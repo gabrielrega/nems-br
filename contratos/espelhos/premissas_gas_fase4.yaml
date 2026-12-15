@@ -1,0 +1,9 @@
+modulo: premissas_gas
+tipo: espelho
+descricao: >
+  As premissas do gás (contratos/espelhos/premissas_gas.yaml) sem o índice da demanda, que na
+  fase 4 vem das demandas setoriais (contratos/fase4/consolidacao.yaml).
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_gas.parquet
+le: []
+grava: [gas_limite_importacao, gas_fracao_upgn]

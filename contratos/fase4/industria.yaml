@@ -1,0 +1,13 @@
+modulo: industria
+tipo: real
+descricao: >
+  IDM-BR: consumo da indústria, da agropecuária e não energético por grupo de fontes:
+  atividade (valor adicionado) vezes o consumo por unidade, que cai ou sobe com a tendência
+  calibrada no PDE 2035 (o papel do TPC do IDM). Equações DEM-3 e DEM-4 em
+  docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:DemandaSetorial
+le: [atividade_indice]
+grava: [demanda_industrial, demanda_agropecuario, demanda_nao_energetico]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas.yaml
+  setores: [industrial, agropecuario, nao_energetico]

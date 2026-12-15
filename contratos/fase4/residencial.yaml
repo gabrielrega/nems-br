@@ -1,0 +1,13 @@
+modulo: residencial
+tipo: real
+descricao: >
+  RDM-BR: consumo residencial por grupo de fontes (eletricidade, GLP, lenha, gás natural,
+  outras), proporcional ao número de domicílios, com elasticidade à renda per capita e
+  tendência autônoma calibrada no PDE 2035. Equações DEM-3 e DEM-4 em
+  docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:DemandaSetorial
+le: [atividade_indice]
+grava: [demanda_residencial]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas.yaml
+  setores: [residencial]

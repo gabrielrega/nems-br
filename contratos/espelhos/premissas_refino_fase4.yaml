@@ -1,0 +1,13 @@
+modulo: premissas_refino
+tipo: espelho
+descricao: >
+  As premissas do refino (contratos/espelhos/premissas_refino.yaml) sem o índice de demanda
+  do GLP, que na fase 4 vem das demandas setoriais (contratos/fase4/consolidacao.yaml).
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_refino.parquet
+le: []
+grava: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max,
+        derivados_indice_demanda]
+parametros:
+  excluir_setores:
+    derivados_indice_demanda: [glp]

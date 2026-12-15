@@ -1,0 +1,11 @@
+modulo: premissas_fase2
+tipo: espelho
+descricao: >
+  As premissas da fase 2 (contratos/espelhos/premissas_fase2.yaml) sem o PIB do cenário, que
+  na fase 4 vem do módulo de atividade (contratos/fase4/atividade.yaml). O PIB de referência
+  continua aqui.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_fase2.parquet
+le: []
+grava: [pib_referencia, populacao, cambio, mistura_anidro, mistura_biodiesel,
+        fracao_flex, referencia_transporte, etanol_outros_usos]

@@ -1,0 +1,22 @@
+# Gerado por scripts/calibrar_demandas.py. Não edite à mão.
+setores:
+  cana: Derivados da cana
+  carvao: Carvão mineral e derivados
+  derivados_petroleo: Derivados de petróleo (exceto GLP)
+  eletricidade: Eletricidade
+  gas_natural: Gás natural
+  glp: GLP
+  lenha: Lenha e carvão vegetal
+  nafta: Nafta
+  nao_energeticos_petroleo: Produtos não energéticos de petróleo
+  oleo_diesel: Óleo diesel
+  outros: Outras fontes
+  total: Total
+  pib: PIB
+  pib_per_capita: PIB per capita
+  domicilios: Domicílios
+  agropecuaria: Agropecuária (VA)
+  servicos: Serviços (VA)
+  transformacao: Indústria de transformação (VA)
+  extrativa: Indústria extrativa (VA)
+  industria_composta: Indústria (VA de transformação e extrativa)

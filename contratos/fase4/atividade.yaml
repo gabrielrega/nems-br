@@ -1,0 +1,12 @@
+modulo: atividade
+tipo: nativo
+descricao: >
+  PIB do cenário (referência do PDE mais a entrada pib_delta, em pontos percentuais ao ano) e
+  índices de atividade que movem as demandas: PIB per capita, domicílios e valor adicionado da
+  agropecuária, dos serviços e da indústria. Equações DEM-1 e DEM-2 em
+  docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:Atividade
+le: [pib_referencia, populacao, habitantes_por_domicilio, atividade_relativa]
+grava: [pib_indice, atividade_indice]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas.yaml

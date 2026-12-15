@@ -1,4 +1,4 @@
-"""Interface do NEMS-BR em Shiny for Python (fase 4: eletricidade).
+"""Interface do NEMS-BR em Shiny for Python (fase 4: eletricidade e demandas).
 
 Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
@@ -88,6 +88,7 @@ SETORES_PADRAO = {
     ],
     "refino_producao": ["oleo_diesel", "gasolina_a", "querosene_de_aviacao", "glp"],
     "eletricidade_geracao": ["hidro", "termica", "eolica", "solar"],
+    "demanda_final_fonte": ["eletricidade", "gas_natural", "glp", "lenha"],
 }
 
 
@@ -177,6 +178,9 @@ aba_rodar = ui.nav_panel(
                     "1.2": "Úmida: 120% da MLT",
                 },
                 selected="mlt",
+            ),
+            ui.input_numeric(
+                "r_pib_delta", "Crescimento do PIB além do PDE (p.p. ao ano, fase 4)", 0, step=0.5
             ),
             ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
             width=300,
@@ -387,9 +391,12 @@ def server(input, output, session):
         try:
             with ui.Progress() as prog:
                 prog.set(message="Rodando o modelo…")
-                pasta = Rodada(
-                    cfg, RAIZ, {"cenario_brent": cen, "hidrologia": input.r_hidrologia()}
-                ).executar()
+                entradas = {
+                    "cenario_brent": cen,
+                    "hidrologia": input.r_hidrologia(),
+                    "pib_delta": float(input.r_pib_delta() or 0),
+                }
+                pasta = Rodada(cfg, RAIZ, entradas).executar()
         except Exception as e:  # mostra o erro do núcleo na interface
             ui.notification_show(f"A rodada falhou: {e}", type="error", duration=None)
             traceback.print_exc()

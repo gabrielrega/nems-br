@@ -5,11 +5,18 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 4, etapa 1 (eletricidade).** Sobre a fase 3, o EMM-BR despacha o SIN mês a
-mês em quatro subsistemas, com energia afluente, armazenamento, térmicas por custo variável,
-eólica, solar e intercâmbio; o custo marginal de operação sai do dual do balanço
-(`docs/rastreabilidade/emm.md`). A carga e as capacidades seguem o PDE 2035, e a hidrologia é
-uma entrada da rodada (`mlt`, `2025` ou um fator sobre a MLT).
+**Situação: fase 4, etapa 2 (demandas setoriais).** Os análogos do RDM, do CDM e do IDM dão o
+consumo residencial, comercial, público, agropecuário, industrial, não energético e do setor
+energético por grupo de fontes, calibrado no BEN 2025 e movido por domicílios, renda e valor
+adicionado, com uma tendência que reproduz o PDE 2035 (`docs/rastreabilidade/demandas.md`).
+Essas demandas passam a mover a carga do SIN, a demanda de gás e a de GLP. O PIB é uma entrada
+da rodada (`pib_delta`, em pontos percentuais ao ano sobre o PDE).
+
+**Fase 4, etapa 1 (eletricidade).** O EMM-BR despacha o SIN mês a mês em quatro subsistemas,
+com energia afluente, armazenamento, térmicas por custo variável, eólica, solar e
+intercâmbio; o custo marginal de operação sai do dual do balanço
+(`docs/rastreabilidade/emm.md`). As capacidades seguem o PDE 2035, e a hidrologia é uma
+entrada da rodada (`mlt`, `2025` ou um fator sobre a MLT).
 
 **Situação: fase 3 concluída (petróleo e gás).** Ao laço da fase 2 (IEM-BR, preços ao
 consumidor, transporte rodoviário e mercado de etanol) somaram-se o HSM-BR, que dá a produção
@@ -22,9 +29,10 @@ O saldo externo de petróleo e derivados passa a sair do refino. Detalhes:
 `docs/rastreabilidade/lfmm.md` e a comparação com o PDE 2035 em
 `docs/comparacao/pde2035_refino.md`.
 
-Ainda são espelho ou hipótese simples: os preços do gás e a rede de gasodutos (fase 4), as
-demandas fora do transporte
-(PDE 2035, até a fase 4) e a macro (PIB e população do PDE 2035). As refinarias têm
+Ainda são espelho ou hipótese simples: os preços da eletricidade e do gás e a resposta das
+demandas a eles (fase 4, etapa 3), o consumo de gás das térmicas (PDE 2035, até a etapa 3), a
+rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
+população do PDE 2035, com o desvio `pib_delta`). As refinarias têm
 rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
 o FOB implícito da ANP.
 
@@ -51,6 +59,7 @@ pip install -e ".[dev]"
 pytest -q                                              # testes
 nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)
 nems rodar config/rodadas/fase4.yaml --entrada hidrologia=0.8
+nems rodar config/rodadas/fase4.yaml --entrada pib_delta=1   # PIB 1 p.p. ao ano acima do PDE
 nems rodar config/rodadas/fase3.yaml                  # fase 3 (petróleo e gás)
 nems rodar config/rodadas/fase2.yaml                  # fase 2 (primeiro laço)
 nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
@@ -214,6 +223,19 @@ python scripts/calibrar_eletricidade.py   # ONS 2025 e premissas do PDE 2035
 Portão (`tests/test_fase4_eletricidade.py`): com a hidrologia de 2025, a geração por fonte do
 SIN fica dentro de 3% do ONS, sem déficit; hidrologia seca (70% da MLT) aumenta a térmica e o
 CMO; a rodada até 2050 não tem déficit.
+
+## Demandas setoriais (fase 4, etapa 2)
+
+```bash
+python scripts/calibrar_demandas.py   # BEN 2025, VA do IBGE, PDE 2035 (capítulos 1, 2 e 7)
+```
+
+Estimação e elasticidades em `docs/estimacao/demandas_br.md`. Portão
+(`tests/test_fase4_demandas.py`): em 2025 o consumo de cada setor e grupo é o do BEN; com o
+PIB do PDE, o consumo de cada setor fica a 0,5% da figura 2-2 do PDE em 2030 e 2035; a carga
+do SIN e o GLP ficam a 2% do PDE em 2035 e o gás a 3%; um PIB 1 p.p. maior ao ano aumenta as
+demandas, a carga e a demanda de gás, com a eletricidade comercial respondendo com a
+elasticidade estimada.
 
 ## Pendências da fase 0
 

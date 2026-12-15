@@ -1,0 +1,170 @@
+"""Demandas setoriais de energia (fase 4, etapa 2): análogos do RDM, CDM e IDM do NEMS.
+
+Três módulos:
+
+- `Atividade` (DEM-1, DEM-2): PIB do cenário e índices de atividade que movem as demandas.
+- `DemandaSetorial` (DEM-3 a DEM-5): consumo por setor e grupo de fontes,
+
+      D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t])
+
+  com escala = domicílios no residencial (como o RDM, que parte do número de domicílios) e
+  A_s o índice da atividade do setor; τ é a tendência autônoma calibrada no PDE 2035, o papel
+  do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
+  (refino, E&P, etanol), lida no barramento.
+- `Consolidacao` (DEM-6 a DEM-8): soma por fonte e liga as demandas à oferta: índice da
+  carga do SIN (EMM-BR), índice da demanda de gás (NGMM-BR) e índice do GLP (LFMM-BR).
+
+Equações em docs/rastreabilidade/demandas.md. Calibração em scripts/calibrar_demandas.py.
+"""
+
+from __future__ import annotations
+
+import math
+
+import pandas as pd
+import yaml
+
+from nucleo.modulo import Modulo, VisaoEstado
+
+ATIVIDADES_SETORIAIS = ["agropecuaria", "servicos", "transformacao", "extrativa"]
+
+
+def _carregar(modulo: Modulo) -> None:
+    modulo.cal = yaml.safe_load((modulo.raiz / modulo.p["calibracao"]).read_text("utf-8"))
+    modulo.ano_base = int(modulo.cal["ano_base"])
+
+
+def _por_ano(serie: list[float], ano_base: int, ano: int) -> float:
+    i = min(max(ano - ano_base, 0), len(serie) - 1)
+    return float(serie[i])
+
+
+class Atividade(Modulo):
+    """PIB do cenário (DEM-1) e índices de atividade (DEM-2).
+
+    Entrada `pib_delta`: diferença de crescimento do PIB em relação à referência, em pontos
+    percentuais ao ano a partir de 2026 (padrão 0).
+    """
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+        self.delta = float(self.entradas.get("pib_delta", 0) or 0) / 100
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        a = self.cal["atividade"]
+        pib = estado.valor("pib_referencia", "BR") * (1 + self.delta) ** (ano - self.ano_base)
+        pop = estado.valor("populacao", "BR") / a["populacao_ano_base"]
+        hab = estado.valor("habitantes_por_domicilio", "BR")
+        ind = {
+            "pib": pib,
+            "pib_per_capita": pib / pop,
+            "domicilios": pop * a["habitantes_por_domicilio_ano_base"] / hab,
+        }
+        for s in ATIVIDADES_SETORIAIS:
+            ind[s] = pib * estado.valor("atividade_relativa", "BR", s)
+        w = a["peso_extrativa_na_industria"]
+        ind["industria_composta"] = w * ind["extrativa"] + (1 - w) * ind["transformacao"]
+        linhas = [self.linha("pib_indice", "BR", pib)]
+        linhas += [self.linha("atividade_indice", "BR", v, s) for s, v in ind.items()]
+        return pd.DataFrame(linhas)
+
+
+class DemandaSetorial(Modulo):
+    """Consumo por setor e grupo de fontes (DEM-3 a DEM-5). Parâmetro `setores`: lista."""
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+        self.setores = list(self.p["setores"])
+        faltam = [s for s in self.setores if s not in self.cal["setores"]]
+        if faltam:
+            raise ValueError(f"{self.nome}: setores sem calibração: {faltam}")
+
+    @staticmethod
+    def _recente(estado: VisaoEstado, variavel: str, setor: str, base: float) -> float:
+        """Valor do ano em curso; na primeira passada do ano (o módulo da oferta ainda não
+        rodou), o do ano anterior; antes do primeiro ano simulado, o do ano base."""
+        for a in (estado.ano, estado.ano - 1):
+            if estado.tem(variavel, "BR", setor, ano=a):
+                return estado.valor(variavel, "BR", setor, ano=a)
+        return base
+
+    def _oferta(self, estado: VisaoEstado, nome: str) -> float:
+        """Atividade da oferta (setor energético, DEM-5), índice 2025 = 1."""
+        e = self.cal["energetico"]
+        if nome == "refino":
+            base = e["carga_refino_ano_base"]
+            carga = sum(
+                self._recente(estado, "refino_carga", r, e["carga_refino_por_refinaria"][r])
+                for r in e["refinarias"]
+            )
+            return carga / base
+        if nome == "ep":
+            base = e["producao_petroleo_ano_base"]
+            return self._recente(estado, "producao_petroleo", "total", base) / base
+        if nome == "etanol":
+            base = e["etanol_ano_base"]
+            return self._recente(estado, "etanol_demanda", "total", base) / base
+        if nome == "energetico_composto":
+            return sum(p * self._oferta(estado, k) for k, p in e["pesos_composto"].items())
+        return estado.valor("atividade_indice", "BR", nome)
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        linhas = []
+        for s in self.setores:
+            cfg = self.cal["setores"][s]
+            escala = 1.0
+            if cfg.get("escala"):
+                escala = estado.valor("atividade_indice", "BR", cfg["escala"])
+            total = 0.0
+            for g, c in cfg["grupos"].items():
+                if s == "setor_energetico":
+                    a = self._oferta(estado, c["atividade"])
+                else:
+                    a = estado.valor("atividade_indice", "BR", c["atividade"])
+                tau = _por_ano(c["tendencia"], self.ano_base, ano)
+                d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau)
+                linhas.append(self.linha(f"demanda_{s}", "BR", d, g))
+                total += d
+            linhas.append(self.linha(f"demanda_{s}", "BR", total, "total"))
+        return pd.DataFrame(linhas)
+
+
+class Consolidacao(Modulo):
+    """Consumo por fonte (DEM-6) e ligações com a oferta (DEM-7 a DEM-8)."""
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        por_fonte: dict[str, float] = {}
+        for s, cfg in self.cal["setores"].items():
+            for g in cfg["grupos"]:
+                por_fonte[g] = por_fonte.get(g, 0.0) + estado.valor(f"demanda_{s}", "BR", g)
+        linhas = [self.linha("demanda_final_fonte", "BR", v, g) for g, v in por_fonte.items()]
+        linhas.append(self.linha("demanda_final_fonte", "BR", sum(por_fonte.values()), "total"))
+
+        lig = self.cal["ligacoes"]
+        # DEM-7: carga do SIN
+        razao = lig["razao_carga_consumo"][min(ano, max(lig["razao_carga_consumo"]))]
+        ic = por_fonte["eletricidade"] / lig["eletricidade_consumo_ano_base"] * razao
+        linhas.append(self.linha("eletricidade_indice_carga", "BR", ic))
+        # DEM-8: gás (não térmico deste módulo; térmico do PDE até a etapa 3) e GLP
+        nao_termico = (
+            lig["gas_nao_termico_ano_base"]
+            * por_fonte["gas_natural"]
+            / lig["gas_consumo_final_ano_base"]
+        )
+        it = lig["gas_indice_termico"][min(ano, max(lig["gas_indice_termico"]))]
+        gas = nao_termico + lig["gas_termico_ano_base"] * it
+        linhas.append(
+            self.linha("gas_indice_demanda", "BR", gas / lig["gas_demanda_mercado_ano_base"])
+        )
+        linhas.append(
+            self.linha(
+                "derivados_indice_demanda",
+                "BR",
+                por_fonte["glp"] / lig["glp_consumo_ano_base"],
+                "glp",
+            )
+        )
+        return pd.DataFrame(linhas)

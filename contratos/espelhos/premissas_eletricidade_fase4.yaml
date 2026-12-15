@@ -1,0 +1,9 @@
+modulo: premissas_eletricidade
+tipo: espelho
+descricao: >
+  As premissas da eletricidade (contratos/espelhos/premissas_eletricidade.yaml) sem o índice
+  da carga, que na fase 4 vem das demandas setoriais (contratos/fase4/consolidacao.yaml).
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_eletricidade.parquet
+le: []
+grava: [eletricidade_indice_capacidade]

@@ -1,6 +1,7 @@
 # Gerado por scripts/montar_base_brasil.py. Não edite à mão.
 # Entradas da fase 2 acrescentadas por scripts/montar_base_fase2.py.
 # Entradas da fase 3 acrescentadas por scripts/montar_base_fase3.py.
+# Entrada ibge_va_setorial acrescentada por scripts/calibrar_demandas.py.
 ben:
   edicao: BEN 2026, ano base 2025
   arquivo: Anexo IX - Balanços Consolidados (tep)
@@ -104,3 +105,9 @@ anp_gas_disponivel:
   url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/gn-disponivel-1000m3.csv
   sha256: e96cc444a51d314732334fd855c3f94d78d77d2d4da956101feb82ae6dff161c
   baixado_em: '2026-12-15'
+ibge_va_setorial:
+  tabela: SIDRA 1620, índice de volume trimestral (média 1995 = 100), média anual
+  url: https://apisidra.ibge.gov.br/values/t/1620/n1/all/v/583/p/all/c11255/90687,90691,90692,90693,90694,90695,90696,90707,90698
+  sha256: 7d73f7d9ff12cd325a53c263c3f7b3266dd4ebbbc48cd74face882ea2dc00ec9
+  baixado_em: '2026-12-15'
+  unidade: índice

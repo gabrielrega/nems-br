@@ -1,0 +1,10 @@
+modulo: premissas_demandas
+tipo: espelho
+descricao: >
+  Premissas das demandas setoriais: valor adicionado de cada setor relativo ao PIB e
+  habitantes por domicílio, do PDE 2035 (capítulo 1). Depois de 2035, o valor adicionado
+  relativo segue a taxa de 2030–2035 e os habitantes por domicílio, a de 2030–2035.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_demandas.parquet
+le: []
+grava: [atividade_relativa, habitantes_por_domicilio]

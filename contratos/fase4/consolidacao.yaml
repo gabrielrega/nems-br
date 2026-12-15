@@ -1,0 +1,15 @@
+modulo: consolidacao
+tipo: nativo
+descricao: >
+  Soma o consumo por grupo de fontes e liga as demandas à oferta: índice da carga do SIN
+  (EMM-BR), índice da demanda de gás natural (NGMM-BR; a parte térmica segue o PDE até a
+  etapa 3) e índice da demanda de GLP (LFMM-BR). Equações DEM-6 a DEM-8 em
+  docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:Consolidacao
+le: [demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
+     demanda_industrial, demanda_nao_energetico, demanda_setor_energetico,
+     demanda_transportes_complemento]
+grava: [demanda_final_fonte, eletricidade_indice_carga, gas_indice_demanda,
+        derivados_indice_demanda]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas.yaml

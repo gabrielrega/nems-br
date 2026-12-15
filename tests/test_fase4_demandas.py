@@ -1,0 +1,139 @@
+"""Fase 4, etapa 2: demandas setoriais (análogos do RDM, CDM e IDM) e ligações com a oferta."""
+
+import io
+import math
+import shutil
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+from nemsbr.entradas import brent
+from nucleo.rodada import Rodada
+
+RAIZ = Path(__file__).resolve().parents[1]
+CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
+CAL_IEM = yaml.safe_load((RAIZ / "dados/parametros/iem_br.yaml").read_text("utf-8"))
+ANO = CAL["ano_base"]
+PDE = RAIZ / "build/fontes/pde_relatorio_final.zip"
+TOTAL_PDE = {
+    "residencial": "Residencial",
+    "comercial": "Comercial",
+    "publico": "Público",
+    "agropecuario": "Agropecuário",
+    "industrial": "Industrial",
+    "nao_energetico": "Consumo Final Não",
+}
+
+
+def _rodar(raiz, anos, entradas, saida):
+    cfg = raiz / "config/rodadas/fase4.yaml"
+    d = yaml.safe_load(cfg.read_text(encoding="utf-8"))
+    d["anos"] = {"inicio": anos[0], "fim": anos[1]}
+    d["entradas"].update(entradas)
+    cfg.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+    pasta = Rodada("config/rodadas/fase4.yaml", raiz).executar(raiz / saida)
+    assert pd.read_parquet(pasta / "convergencia.parquet")["convergiu"].all()
+    return pd.read_parquet(pasta / "estado.parquet")
+
+
+def _v(e, variavel, setor="total", ano=ANO, regiao="BR"):
+    x = e[(e.variavel == variavel) & (e.regiao == regiao) & (e.setor == setor) & (e.ano == ano)]
+    return float(x["valor"].iloc[0])
+
+
+def _base(setor, grupo=None):
+    grupos = CAL["setores"][setor]["grupos"]
+    return grupos[grupo]["base"] if grupo else sum(g["base"] for g in grupos.values())
+
+
+@pytest.fixture(scope="module")
+def raiz(tmp_path_factory):
+    r = tmp_path_factory.mktemp("dem")
+    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
+        shutil.copytree(RAIZ / pasta, r / pasta)
+    p = brent.ParametrosBrent(inicio=2025, fim=2050, semente=7)
+    ref = brent.gerar(p)
+    ref.loc[ref.ano == ANO, "valor"] = CAL_IEM["brent_ano_base"]
+    brent.salvar("referencia", ref, p, r)
+    return r
+
+
+@pytest.fixture(scope="module")
+def referencia(raiz):
+    return _rodar(raiz, (2026, 2035), {"pib_delta": 0, "hidrologia": "mlt"}, "ref")
+
+
+def test_ano_base_reproduz_o_ben(raiz):
+    e = _rodar(raiz, (ANO, ANO), {"pib_delta": 0}, "base")
+    for s, cfg in CAL["setores"].items():
+        for g, c in cfg["grupos"].items():
+            assert _v(e, f"demanda_{s}", g) == pytest.approx(c["base"], rel=1e-6), (s, g)
+    assert _v(e, "eletricidade_indice_carga") == pytest.approx(1.0, rel=1e-6)
+    assert _v(e, "gas_indice_demanda") == pytest.approx(1.0, rel=1e-6)
+    assert _v(e, "derivados_indice_demanda", "glp") == pytest.approx(1.0, rel=1e-6)
+
+
+@pytest.mark.skipif(not PDE.exists(), reason="dados do PDE 2035 não baixados (build/fontes)")
+def test_portao_demandas_seguem_o_pde_2035(referencia):
+    from nemsbr.dados import mercado
+
+    dem = mercado._arquivo(mercado.ler_zip(PDE), "02_Demanda de Energia")
+    f22 = pd.read_excel(io.BytesIO(dem), sheet_name="Figura 2-2", header=5, index_col=0)
+    for s, trecho in TOTAL_PDE.items():
+        col = next(c for c in f22.columns if str(c).startswith(trecho))
+        for ano in (2030, 2035):
+            pde = f22.loc[ano, col] / f22.loc[ANO, col]
+            modelo = _v(referencia, f"demanda_{s}", ano=ano) / _base(s)
+            assert modelo == pytest.approx(pde, rel=0.005), (s, ano)
+
+
+def test_ligacoes_com_a_oferta_perto_do_pde(referencia):
+    """Carga do SIN e GLP a menos de 2% do PDE em 2035; gás a menos de 3%."""
+    esp = pd.read_parquet(RAIZ / "dados/espelhos/premissas_eletricidade.parquet")
+    carga = esp[esp.variavel == "eletricidade_indice_carga"].set_index("ano")["valor"]
+    gas = pd.read_parquet(RAIZ / "dados/espelhos/premissas_gas.parquet")
+    gas = gas[gas.variavel == "gas_indice_demanda"].set_index("ano")["valor"]
+    ref = pd.read_parquet(RAIZ / "dados/espelhos/premissas_refino.parquet")
+    glp = ref[(ref.variavel == "derivados_indice_demanda") & (ref.setor == "glp")]
+    glp = glp.set_index("ano")["valor"]
+    assert _v(referencia, "eletricidade_indice_carga", ano=2035) == pytest.approx(
+        carga.loc[2035], rel=0.02
+    )
+    assert _v(referencia, "derivados_indice_demanda", "glp", ano=2035) == pytest.approx(
+        glp.loc[2035], rel=0.02
+    )
+    assert _v(referencia, "gas_indice_demanda", ano=2035) == pytest.approx(gas.loc[2035], rel=0.03)
+
+
+def test_pib_maior_aumenta_demandas_e_carga(raiz, referencia):
+    alto = _rodar(raiz, (2026, 2035), {"pib_delta": 1.0, "hidrologia": "mlt"}, "pib_alto")
+    fator_pib = 1.01 ** (2035 - ANO)
+    assert _v(alto, "pib_indice", ano=2035) == pytest.approx(
+        _v(referencia, "pib_indice", ano=2035) * fator_pib, rel=1e-9
+    )
+    # a eletricidade comercial responde com a elasticidade estimada (DEM-3)
+    eps = CAL["setores"]["comercial"]["grupos"]["eletricidade"]["elasticidade"]
+    razao = _v(alto, "demanda_comercial", "eletricidade", ano=2035) / _v(
+        referencia, "demanda_comercial", "eletricidade", ano=2035
+    )
+    assert razao == pytest.approx(fator_pib**eps, rel=1e-6)
+    # a lenha residencial não responde à renda: só domicílios (iguais nos dois casos)
+    assert _v(alto, "demanda_residencial", "lenha", ano=2035) == pytest.approx(
+        _v(referencia, "demanda_residencial", "lenha", ano=2035), rel=1e-9
+    )
+    for var in ["eletricidade_indice_carga", "gas_indice_demanda", "demanda_industrial"]:
+        assert _v(alto, var, ano=2035) > _v(referencia, var, ano=2035), var
+    # mais carga, mais geração térmica ou mais CMO
+    assert _v(alto, "eletricidade_geracao", "carga", ano=2035) > _v(
+        referencia, "eletricidade_geracao", "carga", ano=2035
+    )
+
+
+def test_tendencias_comecam_em_zero_e_sao_finitas():
+    for s, cfg in CAL["setores"].items():
+        for g, c in cfg["grupos"].items():
+            assert c["tendencia"][0] == 0.0, (s, g)
+            assert all(math.isfinite(x) for x in c["tendencia"]), (s, g)
+            assert len(c["tendencia"]) == CAL["anos"][1] - CAL["anos"][0] + 1

@@ -1,0 +1,156 @@
+# Gerado por scripts/calibrar_demandas.py. Não edite à mão.
+variaveis:
+  atividade_relativa:
+    descricao: Valor adicionado do setor relativo ao PIB (PDE 2035, referência)
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - agropecuaria
+    - servicos
+    - transformacao
+    - extrativa
+    piso: 0.01
+  habitantes_por_domicilio:
+    descricao: Habitantes por domicílio (PDE 2035)
+    unidade: pessoas
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.01
+  atividade_indice:
+    descricao: Índice da atividade que move as demandas
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - pib
+    - pib_per_capita
+    - domicilios
+    - agropecuaria
+    - servicos
+    - transformacao
+    - extrativa
+    - industria_composta
+    piso: 0.01
+  demanda_final_fonte:
+    descricao: Consumo final por grupo de fontes, fora do TDM-BR (soma dos setores)
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - cana
+    - carvao
+    - derivados_petroleo
+    - eletricidade
+    - gas_natural
+    - glp
+    - lenha
+    - nafta
+    - nao_energeticos_petroleo
+    - oleo_diesel
+    - outros
+    - total
+    piso: 1.0
+  demanda_residencial:
+    descricao: 'Consumo de energia: residencial'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - eletricidade
+    - gas_natural
+    - glp
+    - lenha
+    - outros
+    - total
+    piso: 1.0
+  demanda_comercial:
+    descricao: 'Consumo de energia: comercial'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - eletricidade
+    - gas_natural
+    - glp
+    - outros
+    - total
+    piso: 1.0
+  demanda_publico:
+    descricao: 'Consumo de energia: publico'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - eletricidade
+    - gas_natural
+    - glp
+    - outros
+    - total
+    piso: 1.0
+  demanda_agropecuario:
+    descricao: 'Consumo de energia: agropecuario'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - eletricidade
+    - lenha
+    - oleo_diesel
+    - outros
+    - total
+    piso: 1.0
+  demanda_industrial:
+    descricao: 'Consumo de energia: industrial'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - cana
+    - carvao
+    - derivados_petroleo
+    - eletricidade
+    - gas_natural
+    - glp
+    - lenha
+    - outros
+    - total
+    piso: 1.0
+  demanda_nao_energetico:
+    descricao: 'Consumo de energia: nao energetico'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - gas_natural
+    - nafta
+    - nao_energeticos_petroleo
+    - outros
+    - total
+    piso: 1.0
+  demanda_setor_energetico:
+    descricao: 'Consumo de energia: setor energetico'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - cana
+    - carvao
+    - derivados_petroleo
+    - eletricidade
+    - gas_natural
+    - oleo_diesel
+    - total
+    piso: 1.0
+  demanda_transportes_complemento:
+    descricao: 'Consumo de energia: transportes complemento'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - eletricidade
+    - gas_natural
+    - total
+    piso: 1.0

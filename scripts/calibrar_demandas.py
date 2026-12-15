@@ -1,0 +1,811 @@
+"""Calibra as demandas setoriais (fase 4, etapa 2: análogos do RDM, CDM e IDM do NEMS).
+
+Ano base: BEN 2026 (ano base 2025), consumo por setor e fonte, agrupado em grupos de fontes.
+Trajetória de referência: PDE 2035 (capítulo 2, consumo final por setor e participação das
+fontes; capítulo 1, valor adicionado por setor). Elasticidades: estimadas no histórico do BEN
+contra o valor adicionado do IBGE (tabela 1620), com regras de reserva documentadas.
+
+Forma de cada demanda (setor s, grupo de fontes g, ano t), com 2025 = base:
+
+    D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t])
+
+escala_s é o número de domicílios (residencial) ou 1; A_s é o índice da atividade do setor; τ
+é a tendência autônoma (eficiência, troca de fontes), calibrada para que, com a atividade de
+referência do PDE, a demanda siga o PDE até 2035. Depois de 2035, τ segue a inclinação média
+de 2030–2035. É o mesmo papel do TPC (technology possibility curve) do IDM.
+
+Gera:
+  dados/base/ibge/va_setorial.parquet           índice de volume do valor adicionado, anual
+  dados/parametros/calibracao_demandas.yaml      bases, elasticidades, tendências, ligações
+  dados/espelhos/premissas_demandas.parquet      atividade relativa ao PIB e habitantes por
+                                                 domicílio (PDE 2035), 2025–2050
+  config/variaveis_demandas.yaml e config/dimensoes_demandas.yaml
+  docs/estimacao/demandas_br.md
+
+    python scripts/calibrar_demandas.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sys
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "src"))
+
+from nemsbr.dados import mercado  # noqa: E402
+
+ANO_BASE = 2025
+ANOS = list(range(2025, 2051))
+AVISO = "# Gerado por scripts/calibrar_demandas.py. Não edite à mão.\n"
+URL_VA = (
+    "https://apisidra.ibge.gov.br/values/t/1620/n1/all/v/583/p/all/c11255/"
+    "90687,90691,90692,90693,90694,90695,90696,90707,90698"
+)
+SETORES_VA = {
+    "Agropecuária - total": "agropecuaria",
+    "Indústria - total": "industria",
+    "Indústrias extrativas": "extrativa",
+    "Indústrias de transformação": "transformacao",
+    "Serviços - total": "servicos",
+    "PIB a preços de mercado": "pib",
+}
+
+# Fontes do BEN -> grupo, por setor. O que não está listado vai para "outros".
+GRUPOS = {
+    "residencial": {
+        "eletricidade": "eletricidade",
+        "glp": "glp",
+        "lenha": "lenha",
+        "carvao_vegetal": "lenha",
+        "gas_natural": "gas_natural",
+    },
+    "comercial": {"eletricidade": "eletricidade", "glp": "glp", "gas_natural": "gas_natural"},
+    "publico": {"eletricidade": "eletricidade", "glp": "glp", "gas_natural": "gas_natural"},
+    "agropecuario": {
+        "oleo_diesel": "oleo_diesel",
+        "biodiesel": "oleo_diesel",
+        "lenha": "lenha",
+        "carvao_vegetal": "lenha",
+        "eletricidade": "eletricidade",
+    },
+    "industrial_total": {
+        "gas_natural": "gas_natural",
+        "carvao_vapor": "carvao",
+        "carvao_metalurgico": "carvao",
+        "coque_de_carvao_mineral": "carvao",
+        "gas_de_cidade_e_de_coqueria": "carvao",
+        "alcatrao": "carvao",
+        "lenha": "lenha",
+        "carvao_vegetal": "lenha",
+        "produtos_da_cana": "cana",
+        "eletricidade": "eletricidade",
+        "glp": "glp",
+        "oleo_diesel": "derivados_petroleo",
+        "oleo_combustivel": "derivados_petroleo",
+        "outras_secundarias_de_petroleo": "derivados_petroleo",
+        "nafta": "derivados_petroleo",
+        "querosene": "derivados_petroleo",
+        "gasolina": "derivados_petroleo",
+        "produtos_nao_energeticos_de_petroleo": "derivados_petroleo",
+    },
+    "consumo_final_nao_energetico": {
+        "nafta": "nafta",
+        "produtos_nao_energeticos_de_petroleo": "nao_energeticos_petroleo",
+        "gas_natural": "gas_natural",
+    },
+    "setor_energetico": {
+        "produtos_da_cana": "cana",
+        "gas_natural": "gas_natural",
+        "outras_secundarias_de_petroleo": "derivados_petroleo",
+        "oleo_combustivel": "derivados_petroleo",
+        "oleo_diesel": "oleo_diesel",
+        "gas_de_cidade_e_de_coqueria": "carvao",
+        "eletricidade": "eletricidade",
+    },
+    # Só o que o TDM-BR não modela: gás natural veicular e eletricidade (ferrovias e metrôs).
+    "transportes_total": {"gas_natural": "gas_natural", "eletricidade": "eletricidade"},
+}
+NOME_SETOR = {  # setor do BEN -> nome no modelo
+    "residencial": "residencial",
+    "comercial": "comercial",
+    "publico": "publico",
+    "agropecuario": "agropecuario",
+    "industrial_total": "industrial",
+    "consumo_final_nao_energetico": "nao_energetico",
+    "setor_energetico": "setor_energetico",
+    "transportes_total": "transportes_complemento",
+}
+SO_GRUPOS_LISTADOS = {"transportes_total"}  # nesses, o resto não entra no módulo
+
+# Atividade que move cada setor e elasticidade fixa (IDM: produção × consumo por unidade).
+ATIVIDADE = {
+    "residencial": "pib_per_capita",
+    "comercial": "servicos",
+    "publico": "servicos",
+    "agropecuario": "agropecuaria",
+    "industrial": "industria_composta",
+    "nao_energetico": "transformacao",
+    "transportes_complemento": "pib",
+}
+# Setor energético: cada grupo segue a atividade da oferta que o consome.
+ATIVIDADE_ENERGETICO = {
+    "cana": "etanol",
+    "gas_natural": "refino",
+    "derivados_petroleo": "refino",
+    "oleo_diesel": "ep",
+    "carvao": "transformacao",
+    "eletricidade": "energetico_composto",
+    "outros": "energetico_composto",
+}
+
+# Colunas do PDE (participações ou níveis) que dão a trajetória de cada grupo.
+PDE_GRUPO = {
+    "residencial": (
+        "Figura 2-9",
+        {
+            "eletricidade": "Eletricidade",
+            "glp": "GLP",
+            "lenha": "Lenha",
+            "gas_natural": "Outros",
+            "outros": "Outros",
+        },
+    ),
+    "comercial": (
+        "Figura 2-13",
+        {
+            "eletricidade": "Eletricidade",
+            "glp": "GLP",
+            "gas_natural": "Gás Natural",
+            "outros": "Outros",
+        },
+    ),
+    "publico": (
+        "Figura 2-13",
+        {
+            "eletricidade": "Eletricidade",
+            "glp": "GLP",
+            "gas_natural": "Gás Natural",
+            "outros": "Outros",
+        },
+    ),
+    "agropecuario": (
+        "Figura 2-15",
+        {
+            "oleo_diesel": "Óleo diesel",
+            "lenha": "Lenha",
+            "eletricidade": "Eletricidade",
+            "outros": "Outros",
+        },
+    ),
+    "industrial": (
+        "Figura 2-4",
+        {
+            "gas_natural": "Gás Natural",
+            "carvao": "Carvão Mineral",
+            "lenha": "Lenha e Carvão",
+            "cana": "Derivados da Cana",
+            "eletricidade": "Eletricidade",
+            "glp": "Derivados de Petróleo",
+            "derivados_petroleo": "Derivados de Petróleo",
+            "outros": "Demais Fontes",
+        },
+    ),
+    "transportes_complemento": (
+        "Figura 2-7",
+        {"gas_natural": "Gás Natural", "eletricidade": "Eletricidade"},
+    ),
+}
+TOTAL_PDE = {  # coluna da figura 2-2 (milhões tep) com o total do setor
+    "residencial": "Residencial",
+    "comercial": "Comercial",
+    "publico": "Público",
+    "agropecuario": "Agropecuário",
+    "industrial": "Industrial",
+    "nao_energetico": "Consumo Final Não",
+    "setor_energetico": "Setor Energético",
+}
+
+# Elasticidade-renda da eletricidade residencial: Schmidt e Lima (2004), longo prazo, 0,539.
+ELASTICIDADE_LITERATURA = {("residencial", "eletricidade"): 0.539}
+T_MINIMO = 1.7  # |t| para aceitar a estimativa própria (cerca de 10%)
+
+
+def _baixar(nome: str, url: str) -> tuple[Path, str]:
+    destino = RAIZ / "build/fontes" / nome
+    if not destino.exists():
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url, timeout=120) as r:  # noqa: S310 (URL fixa)
+            destino.write_bytes(r.read())
+    return destino, hashlib.sha256(destino.read_bytes()).hexdigest()
+
+
+def _figura(arquivo: bytes, aba: str) -> pd.DataFrame:
+    """Aba de figura do PDE: devolve a tabela com a primeira coluna (Ano) como índice."""
+    bruto = pd.read_excel(io.BytesIO(arquivo), sheet_name=aba, header=None)
+    i = next(i for i in range(3, 12) if str(bruto.iat[i, 0]).strip() in ("Ano", "Classe"))
+    df = bruto.iloc[i + 1 :].dropna(how="all").dropna(axis=1, how="all")
+    df.columns = [str(c).strip() for c in bruto.iloc[i, : len(df.columns)]]
+    df = df[pd.to_numeric(df.iloc[:, 0], errors="coerce").notna()]
+    return df.astype(float).set_index(df.columns[0]).rename(index=int)
+
+
+def _coluna(df: pd.DataFrame, trecho: str) -> pd.Series:
+    achadas = [c for c in df.columns if c.startswith(trecho)]
+    if len(achadas) != 1:
+        raise ValueError(f"esperava uma coluna começando com '{trecho}', achei {achadas}")
+    return df[achadas[0]]
+
+
+def _interpolar_log(s: pd.Series, anos: list[int]) -> pd.Series:
+    """Interpola em log entre os anos dados (participações do PDE só em 2025, 2030, 2035)."""
+    s = s.astype(float).clip(lower=1e-9)
+    return pd.Series(np.exp(np.interp(anos, s.index.astype(int), np.log(s.values))), index=anos)
+
+
+def _va_anual(caminho: Path) -> pd.DataFrame:
+    dados = json.loads(caminho.read_text("utf-8"))[1:]
+    v = pd.DataFrame(
+        [(r["D3C"][:4], r["D4N"], r["V"]) for r in dados if r["V"] not in ("-", "...", "X")],
+        columns=["ano", "setor", "valor"],
+    )
+    v["ano"] = v["ano"].astype(int)
+    v["valor"] = v["valor"].astype(float)
+    n = v.groupby(["setor", "ano"])["valor"].count()
+    v = v.groupby(["setor", "ano"])["valor"].mean()[n == 4].reset_index()  # anos completos
+    v["setor"] = v["setor"].map(SETORES_VA)
+    return v.dropna()
+
+
+def _ben_grupos(ben: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Consumo por setor do modelo e grupo de fontes, todos os anos (10³ tep)."""
+    fontes_fora = {"total", "energia_primaria_total", "energia_secundaria_total"}
+    out = {}
+    for conta, mapa in GRUPOS.items():
+        x = ben[(ben.conta_id == conta) & ~ben.fonte_id.isin(fontes_fora)].copy()
+        if conta in SO_GRUPOS_LISTADOS:
+            x = x[x.fonte_id.isin(mapa)]
+        x["grupo"] = x.fonte_id.map(mapa).fillna("outros")
+        out[NOME_SETOR[conta]] = x.pivot_table(
+            index="ano", columns="grupo", values="valor", aggfunc="sum"
+        ).fillna(0.0)
+    return out
+
+
+def _estimar(ben_g: dict[str, pd.DataFrame], va: pd.DataFrame, pop: pd.Series) -> list[dict]:
+    """Elasticidade em primeiras diferenças, 2001–2025, com dummy de 2020–2021."""
+    vas = va.pivot_table(index="ano", columns="setor", values="valor")
+    casos = [
+        ("residencial", "eletricidade", "pib", True),
+        ("residencial", "glp", "pib", True),
+        ("comercial", "eletricidade", "servicos", False),
+        ("comercial", "glp", "servicos", False),
+        ("publico", "eletricidade", "servicos", False),
+        ("publico", "glp", "servicos", False),
+    ]
+    res = []
+    for setor, grupo, ativ, per_capita in casos:
+        e = ben_g[setor][grupo]
+        a = vas[ativ]
+        if per_capita:
+            e, a = e / pop, a / pop
+        df = pd.DataFrame({"de": np.log(e).diff(), "da": np.log(a).diff()}).dropna()
+        df = df[(df.index >= 2001) & (df.index <= ANO_BASE)]
+        df["covid"] = df.index.isin([2020, 2021]).astype(float)
+        r = smf.ols("de ~ da + covid", df).fit()
+        res.append(
+            {
+                "setor": setor,
+                "grupo": grupo,
+                "atividade": "PIB per capita" if per_capita else "VA serviços",
+                "eps": float(r.params["da"]),
+                "ep": float(r.bse["da"]),
+                "t": float(r.tvalues["da"]),
+                "n": int(r.nobs),
+            }
+        )
+    return res
+
+
+def _elasticidade(setor: str, grupo: str, estimadas: dict) -> tuple[float, str]:
+    """Regras (docs/estimacao/demandas_br.md): estimativa própria se |t| ≥ 1,7 e 0 ≤ ε ≤ 2;
+    senão literatura; senão 0 (residencial, a não ser a eletricidade: o consumo segue o número
+    de domicílios) ou 1 (consumo proporcional à atividade, como no IDM)."""
+    if setor == "residencial" and grupo == "lenha":
+        return 0.0, "regra: lenha não responde à renda (a queda está na tendência)"
+    est = estimadas.get((setor, grupo))
+    if est and abs(est["t"]) >= T_MINIMO and 0 <= est["eps"] <= 2:
+        return round(est["eps"], 3), "estimada"
+    if (setor, grupo) in ELASTICIDADE_LITERATURA:
+        return ELASTICIDADE_LITERATURA[(setor, grupo)], "literatura (Schmidt e Lima, 2004)"
+    if setor == "residencial":
+        return 0.0, "regra: segue o número de domicílios"
+    return 1.0, "regra: proporcional à atividade (IDM)"
+
+
+def main() -> int:  # noqa: PLR0915
+    hoje = date.today().isoformat()
+    # --- dados -------------------------------------------------------------------------
+    caminho_va, sha_va = _baixar("ibge_va_setorial.json", URL_VA)
+    va = _va_anual(caminho_va)
+    (RAIZ / "dados/base/ibge").mkdir(parents=True, exist_ok=True)
+    va.to_parquet(RAIZ / "dados/base/ibge/va_setorial.parquet", index=False)
+    fontes = yaml.safe_load((RAIZ / "dados/base/fontes.yaml").read_text("utf-8"))
+    fontes["ibge_va_setorial"] = {
+        "tabela": "SIDRA 1620, índice de volume trimestral (média 1995 = 100), média anual",
+        "url": URL_VA,
+        "sha256": sha_va,
+        "baixado_em": hoje,
+        "unidade": "índice",
+    }
+    texto = (RAIZ / "dados/base/fontes.yaml").read_text("utf-8")
+    cab = "".join(linha for linha in texto.splitlines(keepends=True) if linha.startswith("#"))
+    if "calibrar_demandas" not in cab:
+        cab += "# Entrada ibge_va_setorial acrescentada por scripts/calibrar_demandas.py.\n"
+    (RAIZ / "dados/base/fontes.yaml").write_text(
+        cab + yaml.safe_dump(fontes, allow_unicode=True, sort_keys=False), "utf-8"
+    )
+
+    ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
+    ben_g = _ben_grupos(ben)
+    pop_hist = pd.read_parquet(RAIZ / "dados/base/ibge/populacao_estimada.parquet")
+    pop_hist = pop_hist.set_index("ano")["populacao"]
+
+    final = mercado.ler_zip(RAIZ / "build/fontes/pde_relatorio_final.zip")
+    eco = mercado._arquivo(final, "01_Economia e Demografia")
+    dem = mercado._arquivo(final, "02_Demanda de Energia")
+    gas = mercado._arquivo(final, "07_Gás Natural")
+    f11 = _figura(eco, "Figura 1-1")
+    f22 = _figura(dem, "Figura 2-2")
+    f76 = _figura(gas, "Figura 7-6")
+
+    # --- atividade de referência (PDE, capítulo 1) ---------------------------------------
+    def taxas(aba: str) -> pd.DataFrame:
+        bruto = pd.read_excel(io.BytesIO(eco), sheet_name=aba, header=None)
+        i = next(i for i in range(3, 12) if str(bruto.iat[i, 0]).strip() == "Ano")
+        df = bruto.iloc[i + 1 :].dropna(how="all").dropna(axis=1, how="all")
+        df.columns = [str(c).strip() for c in bruto.iloc[i, : len(df.columns)]]
+        return df.set_index("Ano")
+
+    f19, f110 = taxas("Figura 1-9"), taxas("Figura 1-10")
+    tx = {
+        "pib": _coluna(f19, "PIB"),
+        "agropecuaria": _coluna(f19, "Agropecuária"),
+        "servicos": _coluna(f19, "Serviços"),
+        "transformacao": _coluna(f110, "Transformação"),
+        "extrativa": _coluna(f110, "Extrativa"),
+    }
+
+    def caminho(s: pd.Series) -> pd.Series:
+        """Índice (2025 = 1) com as taxas de 2025–2030 e 2030–2035; depois, a de 2030–2035."""
+        g1, g2 = float(s["2025-2030"]), float(s["2030-2035"])
+        v, out = 1.0, {}
+        for a in ANOS:
+            out[a] = v
+            v *= 1 + (g1 if a < 2030 else g2)
+        return pd.Series(out)
+
+    idx_ref = {k: caminho(s) for k, s in tx.items()}
+    pib_ref = pd.read_parquet(RAIZ / "dados/espelhos/premissas_fase2.parquet")
+    pib_ref = pib_ref[(pib_ref.variavel == "pib_referencia")].set_index("ano")["valor"]
+    pop_ref = pd.read_parquet(RAIZ / "dados/espelhos/premissas_fase2.parquet")
+    pop_ref = pop_ref[(pop_ref.variavel == "populacao") & (pop_ref.regiao == "BR")]
+    pop_ref = pop_ref.set_index("ano")["valor"]
+    desvio_pib = float((pib_ref.loc[2035] / idx_ref["pib"].loc[2035]) - 1)
+    # relativo ao PIB: a atividade no modelo é pib_indice × relativa (cenários de PIB passam)
+    relativa = {k: idx_ref[k] / idx_ref["pib"] for k in idx_ref if k != "pib"}
+    hab = _coluna(f11, "Habitantes por domic")
+    ult = int(hab.index.max())
+    taxa_hab = (hab.loc[ult] / hab.loc[ult - 5]) ** (1 / 5)
+    hab = pd.Series(
+        {a: float(hab.loc[a]) if a <= ult else hab.loc[ult] * taxa_hab ** (a - ult) for a in ANOS}
+    )
+
+    # índices de referência por setor (2025 = 1), com o PIB das premissas
+    w_ext = float(
+        ben[
+            (ben.ano == ANO_BASE)
+            & (ben.conta_id == "mineracao_e_pelotizacao")
+            & (ben.fonte_id == "total")
+        ]["valor"].iloc[0]
+        / ben[
+            (ben.ano == ANO_BASE) & (ben.conta_id == "industrial_total") & (ben.fonte_id == "total")
+        ]["valor"].iloc[0]
+    )
+    pib = pib_ref.reindex(ANOS)
+    pop_i = pop_ref.reindex(ANOS) / pop_ref.loc[ANO_BASE]
+    dom = pop_i * hab.loc[ANO_BASE] / hab
+    ativ_ref = {
+        "pib": pib,
+        "pib_per_capita": pib / pop_i,
+        "agropecuaria": pib * relativa["agropecuaria"],
+        "servicos": pib * relativa["servicos"],
+        "transformacao": pib * relativa["transformacao"],
+        "extrativa": pib * relativa["extrativa"],
+    }
+    ativ_ref["industria_composta"] = (
+        w_ext * ativ_ref["extrativa"] + (1 - w_ext) * ativ_ref["transformacao"]
+    )
+
+    # --- estimação --------------------------------------------------------------------------
+    estim = _estimar(ben_g, va, pop_hist)
+    est_d = {(e["setor"], e["grupo"]): e for e in estim}
+
+    # --- trajetória do PDE por setor e grupo (2025–2035) ----------------------------------
+    anos_pde = list(range(ANO_BASE, 2036))
+    total_pde = {s: _coluna(f22, c).reindex(anos_pde) for s, c in TOTAL_PDE.items()}
+    alvo: dict[str, dict[str, pd.Series]] = {}  # índice 2025 = 1
+    for s, tab in ben_g.items():
+        base = tab.loc[ANO_BASE]
+        base = base[base > 0]
+        if s in PDE_GRUPO:
+            aba, mapa = PDE_GRUPO[s]
+            fig = _figura(dem, aba)
+            colunas = {g: _coluna(fig, c) for g, c in mapa.items()}
+            if s == "transportes_complemento":  # níveis por fonte
+                alvo[s] = {
+                    g: _interpolar_log(colunas[g], anos_pde) / float(colunas[g].loc[ANO_BASE])
+                    for g in base.index
+                }
+                continue
+            # razão de participação do PDE aplicada à composição do BEN, total do PDE
+            rho = {
+                g: _interpolar_log(colunas[g], anos_pde) / float(colunas[g].loc[ANO_BASE])
+                for g in base.index
+            }
+            pesos = pd.DataFrame({g: base[g] * rho[g] for g in base.index})
+            comp = pesos.div(pesos.sum(axis=1), axis=0)
+            # total do setor sempre da figura 2-2 (a soma da figura 2-15, em níveis, não bate
+            # com ela; da 2-15 só se usa a composição)
+            tot = total_pde[s] / total_pde[s].loc[ANO_BASE]
+            alvo[s] = {g: tot * comp[g] / comp[g].loc[ANO_BASE] for g in base.index}
+        elif s == "nao_energetico":
+            tot = total_pde[s] / total_pde[s].loc[ANO_BASE]
+            alvo[s] = {g: tot for g in base.index}
+
+    # --- tendências --------------------------------------------------------------------------
+    setores_cal: dict[str, dict] = {}
+    fontes_elast = []
+    for s, tab in ben_g.items():
+        base = tab.loc[ANO_BASE]
+        base = base[base > 0]
+        grupos = {}
+        for g, b in base.items():
+            if s == "setor_energetico":
+                grupos[g] = {
+                    "base": round(float(b), 3),
+                    "atividade": ATIVIDADE_ENERGETICO.get(g, "energetico_composto"),
+                    "elasticidade": 1.0,
+                    "tendencia": [0.0] * len(ANOS),
+                }
+                continue
+            eps, origem = _elasticidade(s, g, est_d)
+            fontes_elast.append((s, g, eps, origem))
+            a = ativ_ref[ATIVIDADE[s]]
+            escala = dom if s == "residencial" else pd.Series(1.0, index=ANOS)
+            tau = (
+                np.log(alvo[s][g])
+                - np.log(escala.reindex(anos_pde))
+                - eps * np.log(a.reindex(anos_pde))
+            )
+            inclinacao = float(tau.loc[2035] - tau.loc[2030]) / 5
+            serie = [
+                float(tau.loc[t]) if t <= 2035 else float(tau.loc[2035]) + inclinacao * (t - 2035)
+                for t in ANOS
+            ]
+            grupos[g] = {
+                "base": round(float(b), 3),
+                "atividade": ATIVIDADE[s],
+                "elasticidade": eps,
+                "tendencia": [round(x, 6) for x in serie],
+            }
+        setores_cal[s] = {"escala": "domicilios" if s == "residencial" else None, "grupos": grupos}
+
+    # --- ligações com a oferta --------------------------------------------------------------
+    ref = yaml.safe_load((RAIZ / "dados/parametros/calibracao_refino.yaml").read_text("utf-8"))
+    f2 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
+    cg = yaml.safe_load((RAIZ / "dados/parametros/calibracao_gas.yaml").read_text("utf-8"))
+    carga_refino = sum(float(r["carga"]) for r in ref["refinarias"].values())
+    se = setores_cal["setor_energetico"]["grupos"]
+    pesos_composto = {
+        "refino": se.get("gas_natural", {}).get("base", 0)
+        + se.get("derivados_petroleo", {}).get("base", 0),
+        "ep": se.get("oleo_diesel", {}).get("base", 0),
+        "etanol": se.get("cana", {}).get("base", 0),
+    }
+    soma = sum(pesos_composto.values())
+    pesos_composto = {k: round(v / soma, 6) for k, v in pesos_composto.items()}
+
+    # eletricidade: consumo de referência e razão para a carga do SIN (PDE, figura 2-25)
+    def consumo_ref(grupo: str) -> pd.Series:
+        tot = pd.Series(0.0, index=ANOS)
+        for s, c in setores_cal.items():
+            gcal = c["grupos"].get(grupo)
+            if not gcal:
+                continue
+            if s == "setor_energetico":
+                ind = total_pde[s] / total_pde[s].loc[ANO_BASE]
+                ult = ind.loc[2035] / ind.loc[2030]
+                serie = pd.Series(
+                    {t: ind.loc[min(t, 2035)] * ult ** (max(t - 2035, 0) / 5) for t in ANOS}
+                )
+            else:
+                a = ativ_ref[gcal["atividade"]]
+                escala = dom if s == "residencial" else 1.0
+                serie = (
+                    escala
+                    * a ** gcal["elasticidade"]
+                    * np.exp(pd.Series(gcal["tendencia"], index=ANOS))
+                )
+            tot = tot + gcal["base"] * serie
+        return tot
+
+    c_el = consumo_ref("eletricidade")
+    pe = pd.read_parquet(RAIZ / "dados/espelhos/premissas_eletricidade.parquet")
+    carga_pde = pe[pe.variavel == "eletricidade_indice_carga"].set_index("ano")["valor"]
+    razao = carga_pde.reindex(ANOS) / (c_el / c_el.loc[ANO_BASE])
+    razao = pd.Series({t: float(razao.loc[min(t, 2035)]) for t in ANOS})
+
+    # gás: demanda de mercado = não térmica (deste módulo) + térmica (PDE, até a etapa 3)
+    # O consumo final de gás do BEN (41,5 milhões m³/d em 2025) não inclui a cogeração e a
+    # autoprodução, que o BEN conta como transformação e o PDE põe na demanda não térmica.
+    # Por isso a parte térmica é a do PDE (figura 7-6) e a não térmica é o resto da demanda
+    # de mercado de 2025, que cresce com o consumo final de gás deste módulo.
+    c_gas = consumo_ref("gas_natural")
+    fator = cg["tep_por_mil_m3_ben"] * 365  # 10³ tep/ano por milhão m³/d
+    term = _coluna(f76, "Demanda Total Média") - (
+        _coluna(f76, "Demanda Industrial")
+        + _coluna(f76, "Gás de Uso")
+        + _coluna(f76, "Demanda de Refinarias")
+    )
+    taxa_t = (term.loc[2035] / term.loc[2030]) ** (1 / 5)
+    term_i = pd.Series(
+        {t: float(term.loc[min(t, 2035)]) * taxa_t ** max(t - 2035, 0) for t in ANOS}
+    ) / float(term.loc[ANO_BASE])
+    termica25 = float(term.loc[ANO_BASE])
+    nao_termica25 = cg["demanda_mercado"] - termica25
+    final_gas25 = float(c_gas.loc[ANO_BASE]) / fator
+
+    c_glp = consumo_ref("glp")
+    glp25 = float(c_glp.loc[ANO_BASE])
+
+    cal = {
+        "ano_base": ANO_BASE,
+        "anos": [ANOS[0], ANOS[-1]],
+        "unidade": "10³ tep/ano",
+        "setores": setores_cal,
+        "atividade": {
+            "peso_extrativa_na_industria": round(w_ext, 6),
+            "habitantes_por_domicilio_ano_base": float(hab.loc[ANO_BASE]),
+            "populacao_ano_base": float(pop_ref.loc[ANO_BASE]),
+        },
+        "energetico": {
+            "carga_refino_ano_base": round(carga_refino, 4),
+            "refinarias": sorted(ref["refinarias"]),
+            "carga_refino_por_refinaria": {
+                k: float(r["carga"]) for k, r in sorted(ref["refinarias"].items())
+            },
+            "producao_petroleo_ano_base": float(ref["producao_petroleo"]),
+            "etanol_ano_base": float(f2["demanda_etanol_ano_base"]),
+            "pesos_composto": pesos_composto,
+        },
+        "ligacoes": {
+            "eletricidade_consumo_ano_base": round(float(c_el.loc[ANO_BASE]), 3),
+            "razao_carga_consumo": {t: round(float(razao.loc[t]), 6) for t in ANOS},
+            "gas_tep_por_milhao_m3_dia": round(fator, 6),
+            "gas_consumo_final_ano_base": round(float(c_gas.loc[ANO_BASE]), 3),
+            "gas_nao_termico_ano_base": round(nao_termica25, 4),
+            "gas_termico_ano_base": round(termica25, 4),
+            "gas_demanda_mercado_ano_base": cg["demanda_mercado"],
+            "gas_indice_termico": {t: round(float(term_i.loc[t]), 6) for t in ANOS},
+            "glp_consumo_ano_base": round(glp25, 3),
+        },
+        "notas": [
+            "Base: BEN 2025 por setor e grupo de fontes. Trajetória: PDE 2035 (figuras 2-2, "
+            "2-4, 2-7, 2-9, 2-13 e 2-15), com a razão de participação do PDE aplicada à "
+            "composição do BEN; depois de 2035, a tendência segue a inclinação de 2030–2035.",
+            "Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, "
+            "etanol), com elasticidade 1 e sem tendência.",
+            "Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do "
+            "PDE (geração distribuída, perdas e autoprodução), fixa depois de 2035.",
+            "Gás: a parte térmica segue o PDE (figura 7-6) até a etapa 3, quando virá do "
+            "despacho do EMM-BR; a não térmica (o resto da demanda de mercado de 2025, com "
+            "cogeração e autoprodução) cresce com o consumo final de gás das demandas.",
+            f"PIB das premissas em 2035 difere do caminho das taxas do PDE em {desvio_pib:+.4%}.",
+        ],
+    }
+    (RAIZ / "dados/parametros/calibracao_demandas.yaml").write_text(
+        AVISO + yaml.safe_dump(cal, allow_unicode=True, sort_keys=False, width=100), "utf-8"
+    )
+
+    # --- premissas (espelho) ----------------------------------------------------------------
+    linhas = []
+    for k, s in relativa.items():
+        for t in ANOS:
+            linhas.append(
+                {
+                    "variavel": "atividade_relativa",
+                    "regiao": "BR",
+                    "setor": k,
+                    "ano": t,
+                    "valor": float(s.loc[t]),
+                }
+            )
+    for t in ANOS:
+        linhas.append(
+            {
+                "variavel": "habitantes_por_domicilio",
+                "regiao": "BR",
+                "setor": "total",
+                "ano": t,
+                "valor": float(hab.loc[t]),
+            }
+        )
+    pd.DataFrame(linhas).to_parquet(RAIZ / "dados/espelhos/premissas_demandas.parquet", index=False)
+
+    # --- registro ------------------------------------------------------------------------
+    grupos_todos = sorted({g for c in setores_cal.values() for g in c["grupos"]} | {"total"})
+    rotulos = {
+        "eletricidade": "Eletricidade",
+        "glp": "GLP",
+        "lenha": "Lenha e carvão vegetal",
+        "gas_natural": "Gás natural",
+        "outros": "Outras fontes",
+        "oleo_diesel": "Óleo diesel",
+        "carvao": "Carvão mineral e derivados",
+        "cana": "Derivados da cana",
+        "derivados_petroleo": "Derivados de petróleo (exceto GLP)",
+        "nafta": "Nafta",
+        "nao_energeticos_petroleo": "Produtos não energéticos de petróleo",
+        "total": "Total",
+        "pib": "PIB",
+        "pib_per_capita": "PIB per capita",
+        "domicilios": "Domicílios",
+        "agropecuaria": "Agropecuária (VA)",
+        "servicos": "Serviços (VA)",
+        "transformacao": "Indústria de transformação (VA)",
+        "extrativa": "Indústria extrativa (VA)",
+        "industria_composta": "Indústria (VA de transformação e extrativa)",
+    }
+    setores_ativ = [
+        "pib",
+        "pib_per_capita",
+        "domicilios",
+        "agropecuaria",
+        "servicos",
+        "transformacao",
+        "extrativa",
+        "industria_composta",
+    ]
+    (RAIZ / "config/dimensoes_demandas.yaml").write_text(
+        AVISO
+        + yaml.safe_dump(
+            {"setores": {k: rotulos[k] for k in grupos_todos + setores_ativ if k in rotulos}},
+            allow_unicode=True,
+            sort_keys=False,
+        ),
+        "utf-8",
+    )
+    variaveis = {
+        "atividade_relativa": {
+            "descricao": "Valor adicionado do setor relativo ao PIB (PDE 2035, referência)",
+            "unidade": "índice (ano base = 1)",
+            "regioes": ["BR"],
+            "setores": ["agropecuaria", "servicos", "transformacao", "extrativa"],
+            "piso": 0.01,
+        },
+        "habitantes_por_domicilio": {
+            "descricao": "Habitantes por domicílio (PDE 2035)",
+            "unidade": "pessoas",
+            "regioes": ["BR"],
+            "setores": ["total"],
+            "piso": 0.01,
+        },
+        "atividade_indice": {
+            "descricao": "Índice da atividade que move as demandas",
+            "unidade": "índice (ano base = 1)",
+            "regioes": ["BR"],
+            "setores": setores_ativ,
+            "piso": 0.01,
+        },
+        "demanda_final_fonte": {
+            "descricao": "Consumo final por grupo de fontes, fora do TDM-BR (soma dos setores)",
+            "unidade": "10³ tep/ano",
+            "regioes": ["BR"],
+            "setores": grupos_todos,
+            "piso": 1.0,
+        },
+    }
+    for s, c in setores_cal.items():
+        variaveis[f"demanda_{s}"] = {
+            "descricao": f"Consumo de energia: {s.replace('_', ' ')}",
+            "unidade": "10³ tep/ano",
+            "regioes": ["BR"],
+            "setores": sorted(c["grupos"]) + ["total"],
+            "piso": 1.0,
+        }
+    (RAIZ / "config/variaveis_demandas.yaml").write_text(
+        AVISO + yaml.safe_dump({"variaveis": variaveis}, allow_unicode=True, sort_keys=False),
+        "utf-8",
+    )
+
+    # --- relatório da estimação ---------------------------------------------------------
+    t = [
+        "# Estimação das demandas setoriais (gerado)",
+        "",
+        "Gerado por `scripts/calibrar_demandas.py`. Dados: BEN 2026 (ano base 2025), consumo "
+        "por setor e fonte; valor adicionado em volume do IBGE (tabela 1620, média anual); "
+        "população do IBGE.",
+        "",
+        "## 1. Elasticidade da atividade",
+        "",
+        "`Δln(consumo) ~ Δln(atividade) + covid` · 2001–2025, anual, Brasil. No residencial, "
+        "consumo e PIB por habitante. A dummy vale 1 em 2020 e 2021.",
+        "",
+        "| setor | grupo | atividade | ε | erro-padrão | t | n |",
+        "|---|---|---|---:|---:|---:|---:|",
+    ]
+    for e in estim:
+        t.append(
+            f"| {e['setor']} | {e['grupo']} | {e['atividade']} | {e['eps']:.3f} | "
+            f"{e['ep']:.3f} | {e['t']:.2f} | {e['n']} |"
+        )
+    t += [
+        "",
+        "Em primeiras diferenças, a estimativa capta a resposta de curto e médio prazo; "
+        "a tendência de longo prazo (eletrificação, eficiência, saída da lenha) fica na "
+        "tendência calibrada no PDE.",
+        "",
+        "## 2. Elasticidades usadas",
+        "",
+        f"Regra: a estimativa própria vale se |t| ≥ {T_MINIMO} e 0 ≤ ε ≤ 2. Senão, a "
+        "literatura (eletricidade residencial: 0,539, longo prazo, Schmidt e Lima, 2004, "
+        "*Revista Brasileira de Economia* 58(1)). Senão, 0 no residencial (o consumo segue "
+        "os domicílios) e 1 nos demais (consumo proporcional à atividade, como o IDM, que "
+        "multiplica a produção pelo consumo por unidade).",
+        "",
+        "| setor | grupo | ε | origem |",
+        "|---|---|---:|---|",
+    ]
+    for s, g, eps, origem in fontes_elast:
+        t.append(f"| {s} | {g} | {eps:.3f} | {origem} |")
+    t += [
+        "",
+        "## 3. Ano base e ligações",
+        "",
+        f"Peso da indústria extrativa (mineração e pelotização) no consumo industrial de "
+        f"2025: {w_ext:.4f}.",
+        f"Consumo de eletricidade fora do TDM em 2025: {c_el.loc[ANO_BASE]:,.0f} mil tep. "
+        f"Razão carga/consumo do PDE em 2035 (2025 = 1): {razao.loc[2035]:.4f}.",
+        f"Gás natural em 2025, milhões m³/d: consumo final do BEN {final_gas25:.2f}; demanda "
+        f"de mercado {cg['demanda_mercado']:.2f}, dos quais térmica {termica25:.2f} (PDE, "
+        f"figura 7-6) e não térmica {nao_termica25:.2f} (inclui cogeração e autoprodução, "
+        f"que o BEN conta como transformação).",
+        "",
+    ]
+    (RAIZ / "docs/estimacao/demandas_br.md").write_text("\n".join(t), "utf-8")
+
+    print(
+        f"elasticidades: {len(fontes_elast)}; eletricidade 2025 {c_el.loc[ANO_BASE]:.0f}; "
+        f"razão 2035 {razao.loc[2035]:.4f}; gás não térmico {nao_termica25:.2f}, "
+        f"térmico {termica25:.2f}; GLP {glp25:.0f}; consumo elétrico 2035/2025 "
+        f"{c_el.loc[2035] / c_el.loc[2025]:.4f}, 2050/2025 {c_el.loc[2050] / c_el.loc[2025]:.4f}"
+    )
+    for s, c in setores_cal.items():
+        tot25 = sum(g["base"] for g in c["grupos"].values())
+        print(f"  {s}: {tot25:,.0f} mil tep, grupos {list(c['grupos'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
