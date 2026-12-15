@@ -5,16 +5,17 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 3, etapa 1 (refino e abastecimento).** Ao laço da fase 2 (IEM-BR, preços
-ao consumidor, transporte rodoviário e mercado de etanol) somou-se o LFMM-BR: um problema
+**Situação: fase 3, etapas 1 e 2 (refino e E&P).** Ao laço da fase 2 (IEM-BR, preços
+ao consumidor, transporte rodoviário e mercado de etanol) somaram-se o HSM-BR, que dá a
+produção de petróleo e gás por classe de recurso respondendo ao Brent com defasagem
+(`docs/rastreabilidade/hsm.md`), e o LFMM-BR: um problema
 linear por ano, em Pyomo com HiGHS, que decide a carga de 13 refinarias, o petróleo nacional e
 importado e a importação e exportação de 11 derivados ao menor custo, aos preços do IEM-BR.
 O saldo externo de petróleo e derivados passa a sair do refino. Detalhes:
 `docs/rastreabilidade/lfmm.md` e a comparação com o PDE 2035 em
 `docs/comparacao/pde2035_refino.md`.
 
-Ainda são espelho ou hipótese simples: a produção de petróleo (PDE 2035, até a etapa do E&P),
-o gás natural e o GLP das plantas de gás (até a etapa do gás), as demandas fora do transporte
+Ainda são espelho ou hipótese simples: o balanço de gás natural e o GLP das plantas de gás (até a etapa do gás), as demandas fora do transporte
 (PDE 2035, até a fase 4) e a macro (PIB e população do PDE 2035). As refinarias têm
 rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
 o FOB implícito da ANP.
@@ -174,6 +175,16 @@ de 3% da ANP; e o saldo externo dentro de 1%. A rodada até 2050 converge em tod
 
 No navegador, o Pyomo escreve o problema em MPS e o HiGHS (highspy) resolve, porque a
 interface direta do Pyomo com o HiGHS usa threads, que o Pyodide não tem.
+
+## E&P (fase 3, etapa 2)
+
+```bash
+python scripts/calibrar_ep.py   # trajetórias do PDE por classe, escala ANP, Brent de referência
+```
+
+Portão (`tests/test_fase3_ep.py`): em 2025 a produção é a da ANP; com o Brent do PDE, a
+produção até 2035 é a do PDE; com Brent 50% mais alto, nada muda até 2028 e a produção das
+classes novas sobe depois.
 
 ## Pendências da fase 0
 

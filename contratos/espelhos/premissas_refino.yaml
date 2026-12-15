@@ -4,10 +4,9 @@ descricao: >
   Premissas do refino: capacidade de destilação por refinaria (PDE 2035, com as ampliações
   da carteira), fator de utilização máximo (do ano base convergindo para o do PDE até 2028),
   fração máxima de petróleo nacional na carga (PDE), índices de demanda dos derivados fora do
-  transporte (PDE) e produção nacional de petróleo (ANP 2025 com o crescimento do PDE), esta
-  até o E&P existir.
+  transporte (PDE). A produção de petróleo vem do E&P (contratos/fase3/ep.yaml).
 classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/premissas_refino.parquet
 le: []
 grava: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max,
-        derivados_indice_demanda, producao_petroleo]
+        derivados_indice_demanda]

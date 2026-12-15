@@ -1,0 +1,12 @@
+modulo: ep
+tipo: real
+descricao: >
+  HSM-BR: produção de petróleo e gás natural por classe de recurso. A reserva segue a
+  referência do PDE 2035; os recursos contingentes e não descobertos respondem ao Brent
+  esperado na época da decisão de investimento (média de t−7 a t−3), com a elasticidade da
+  oferta do IEM da EIA (0,25). Equações EP em docs/rastreabilidade/hsm.md.
+classe: nemsbr.hsm.ep:ProducaoEP
+le: [brent, brent_referencia, ep_referencia_petroleo, ep_referencia_gas]
+grava: [producao_petroleo, producao_petroleo_classe, producao_gas_liquida, ep_preco_esperado]
+parametros:
+  calibracao: dados/parametros/calibracao_ep.yaml

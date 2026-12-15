@@ -1,0 +1,7 @@
+# Gerado por scripts/calibrar_ep.py. Não edite à mão.
+setores:
+  reserva: Reserva (campos em produção e projetos já contratados, RT)
+  contingente: Recursos contingentes (descobertos, ainda sem desenvolvimento, RC)
+  nao_descoberto_empresas: Recursos não descobertos em áreas contratadas (RND-E)
+  nao_descoberto_uniao: Recursos não descobertos da União (RND-U)
+  referencia: Trajetória de referência

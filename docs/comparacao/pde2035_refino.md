@@ -1,6 +1,6 @@
 # NEMS-BR (fase 3, refino) contra o PDE 2035
 
-Gerado por `scripts/comparar_pde_fase3.py` a partir da rodada `20261215-162215-549242_fase3` (Brent: cenário sintético de referência, não o do PDE).
+Gerado por `scripts/comparar_pde_fase3.py` a partir da rodada `20261215-163059-945162_fase3` (Brent: cenário sintético de referência, não o do PDE).
 
 | item | ano | PDE 2035 (mil m³/d) | NEMS-BR (mil m³/d) | diferença |
 |---|---:|---:|---:|---:|

@@ -1,0 +1,63 @@
+# Gerado por scripts/calibrar_ep.py. Não edite à mão.
+variaveis:
+  ep_referencia_petroleo:
+    descricao: Produção de petróleo de referência por classe (PDE 2035, na escala
+      da ANP)
+    unidade: mil b/d
+    regioes:
+    - BR
+    setores: &id001
+    - reserva
+    - contingente
+    - nao_descoberto_empresas
+    - nao_descoberto_uniao
+    piso: 0.01
+  ep_referencia_gas:
+    descricao: Produção líquida de gás de referência por classe (PDE 2035, na escala
+      da ANP)
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores: *id001
+    piso: 0.001
+  brent_referencia:
+    descricao: Brent da trajetória de referência do PDE 2035
+    unidade: US$/bbl
+    regioes:
+    - MUNDO
+    setores:
+    - total
+    piso: 0.01
+  producao_petroleo_classe:
+    descricao: Produção de petróleo por classe de recurso
+    unidade: mil b/d
+    regioes:
+    - BR
+    setores:
+    - reserva
+    - contingente
+    - nao_descoberto_empresas
+    - nao_descoberto_uniao
+    - total
+    piso: 0.01
+  producao_gas_liquida:
+    descricao: Produção líquida de gás natural por classe de recurso
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - reserva
+    - contingente
+    - nao_descoberto_empresas
+    - nao_descoberto_uniao
+    - total
+    piso: 0.001
+  ep_preco_esperado:
+    descricao: Brent esperado na decisão de investimento (média de t−7 a t−3)
+    unidade: US$/bbl
+    regioes:
+    - MUNDO
+    setores:
+    - total
+    - referencia
+    piso: 0.01

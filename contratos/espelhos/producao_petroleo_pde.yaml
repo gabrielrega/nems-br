@@ -1,0 +1,9 @@
+modulo: producao_petroleo_espelho
+tipo: espelho
+descricao: >
+  Produção nacional de petróleo como espelho (ANP 2025 com o crescimento do PDE 2035), para
+  rodadas sem o E&P.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_refino.parquet
+le: []
+grava: [producao_petroleo]

@@ -1,0 +1,33 @@
+# Gerado por scripts/calibrar_ep.py. Não edite à mão.
+ano_base: 2025
+unidades:
+  petroleo: mil b/d
+  gas: milhões m³/d (gás natural líquido)
+producao_petroleo_ano_base: 3770.043
+gas_disponivel_ano_base: 59.8435
+escala_petroleo_anp_pde: 0.982099
+escala_gas_anp_pde: 0.921699
+elasticidade_oferta: 0.25
+janela_expectativa:
+  de: 7
+  ate: 3
+classes_que_respondem_a_preco:
+- contingente
+- nao_descoberto_empresas
+- nao_descoberto_uniao
+brent_historico:
+  2016: 57.21173777533372
+  2017: 69.8301453340762
+  2018: 89.29272637510441
+  2019: 79.44980675400525
+  2020: 50.88895509495453
+  2021: 82.18451264428597
+  2022: 108.71943497102814
+  2023: 85.407935174195
+  2024: 81.03709016903233
+  2025: 69.14
+fontes:
+  classes: PDE 2035, capítulo 5, figuras 5-2 (petróleo) e 5-6 (gás líquido)
+  brent_referencia: PDE 2035, caderno de preços internacionais, figura 14 (US$ de
+    dez/2024; histórico de 2016 a 2024 da mesma figura)
+  elasticidade: 'IEM da EIA, AEO2025 (intallin.xml): oferta mundial, 0,25'

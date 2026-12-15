@@ -1,0 +1,10 @@
+modulo: premissas_ep
+tipo: espelho
+descricao: >
+  Trajetórias de referência do PDE 2035 por classe de recurso (petróleo e gás natural líquido),
+  na escala da ANP no ano base, e o Brent de referência do PDE. Depois de 2035, a reserva segue
+  o declínio de 2030–2035 e as classes novas crescem pelo incremento médio de 2031–2035.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_ep.parquet
+le: []
+grava: [ep_referencia_petroleo, ep_referencia_gas, brent_referencia]
