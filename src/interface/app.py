@@ -9,6 +9,7 @@ Rodar:  nems interface      (ou: shiny run src/interface/app.py)
 from __future__ import annotations
 
 import os
+import sys
 import traceback
 from pathlib import Path
 
@@ -27,9 +28,25 @@ from nemsbr.entradas import brent  # noqa: E402
 from nucleo.registro import Registro  # noqa: E402
 from nucleo.rodada import Rodada  # noqa: E402
 
-RAIZ = Path(os.environ.get("NEMS_RAIZ", Path(__file__).resolve().parents[2]))
+NO_NAVEGADOR = sys.platform == "emscripten"  # versão on-line (Shinylive / GitHub Pages)
+
+
+def _achar_raiz() -> Path:
+    if "NEMS_RAIZ" in os.environ:
+        return Path(os.environ["NEMS_RAIZ"])
+    aqui = Path(__file__).resolve().parent
+    if (aqui / "config").exists():  # pacote do Shinylive: tudo ao lado do app.py
+        return aqui
+    return aqui.parents[1]
+
+
+RAIZ = _achar_raiz()
 AVISO_SINTETICO = (
     "Cenários sintéticos, gerados por código para testar o sistema. Não são projeção de preço."
+)
+AVISO_ONLINE = (
+    "Versão on-line: o modelo roda no seu navegador. Cenários salvos e rodadas ficam só "
+    "nesta aba e somem ao recarregar a página."
 )
 
 
@@ -93,6 +110,7 @@ aba_brent = ui.nav_panel(
             ui.input_action_button("brent_salvar", "Salvar cenário", class_="btn-success"),
             width=300,
         ),
+        ui.div(AVISO_ONLINE, class_="alert alert-info") if NO_NAVEGADOR else None,
         ui.p(ui.em(AVISO_SINTETICO)),
         ui.output_text("brent_status"),
         ui.output_plot("brent_grafico", height="320px"),

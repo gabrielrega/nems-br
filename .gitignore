@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 # Saídas de rodadas: cada rodada grava sua pasta aqui
 /rodadas/
+build/
+site/

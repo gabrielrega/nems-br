@@ -9,6 +9,21 @@ O projeto não usa nenhum dado nem software pago.
 estão prontos e testados. Ainda não há módulo do NEMS-BR: o exemplo da fase 0 usa dois
 módulos fictícios só para exercitar o núcleo.
 
+## Versão on-line
+
+A interface roda no navegador, sem instalar nada: https://gabrielrega.github.io/nems-br/
+
+Ela usa o Shinylive (Shiny for Python sobre Pyodide), então o modelo roda no próprio
+navegador. A primeira carga demora alguns segundos. Cenários salvos e rodadas ficam só na
+aba aberta e somem ao recarregar. O site é atualizado a cada push no `main`
+(`.github/workflows/pages.yml`); para montar localmente:
+
+```bash
+pip install shinylive
+python scripts/montar_pages.py
+python -m http.server -d site 8008
+```
+
 ## Como usar
 
 ```bash
