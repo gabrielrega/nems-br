@@ -3,6 +3,8 @@
 Reprodução do NEMS da EIA aplicada ao Brasil (NEMS-BR, nome provisório) e do WEPS, sobre um
 núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEMS e do WEPS".
 
+O projeto não usa nenhum dado nem software pago.
+
 **Situação: fase 0 (fundação).** O núcleo, a entrada de Brent e o esqueleto da interface
 estão prontos e testados. Ainda não há módulo do NEMS-BR: o exemplo da fase 0 usa dois
 módulos fictícios só para exercitar o núcleo.
@@ -70,4 +72,3 @@ gerados.
 - [ ] Lista de setores do BEN em `config/dimensoes.yaml`.
 - [ ] Equações do IEM na matriz de rastreabilidade (`docs/rastreabilidade/iem.md`).
 - [ ] Pacote do WEPS do IEO2023 e leitura do restart dele.
-- [ ] Licenças já disponíveis (Rystad, Bloomberg) para o WHAM.
