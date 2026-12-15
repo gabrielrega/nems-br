@@ -9,10 +9,11 @@ descricao: >
 classe: nemsbr.lfmm.refino:Refino
 le: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max, derivados_indice_demanda,
      producao_petroleo, transporte_volume, mistura_anidro, mistura_biodiesel,
-     iem_preco_derivado, iem_preco_petroleo]
+     iem_preco_derivado, iem_preco_petroleo, gas_upgn]
 grava: [refino_carga, refino_producao, refino_producao_ben, derivados_demanda, comercio_volume,
         refino_valor_marginal]
 parametros:
   calibracao: dados/parametros/calibracao_refino.yaml
   calibracao_fase2: dados/parametros/calibracao_fase2.yaml
   calibracao_iem: dados/parametros/iem_br.yaml
+  calibracao_gas: dados/parametros/calibracao_gas.yaml

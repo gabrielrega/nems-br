@@ -1,7 +1,7 @@
 nome: fase3
 descricao: >
   Fase 3 (petróleo e gás): o laço da fase 2 mais o E&P (HSM-BR), que dá a produção de
-  petróleo e gás por classe de recurso, e o refino (LFMM-BR), que decide a carga das
+  petróleo e gás por classe de recurso, o balanço de gás natural (NGMM-BR) e o refino (LFMM-BR), que decide a carga das
   refinarias e o comércio exterior de petróleo e derivados.
 anos: {inicio: 2026, fim: 2050}
 entradas:
@@ -17,6 +17,8 @@ modulos:  # ordem de execução (Gauss-Seidel)
   - contrato: contratos/espelhos/premissas_refino.yaml
   - contrato: contratos/espelhos/premissas_ep.yaml
   - contrato: contratos/fase3/ep.yaml
+  - contrato: contratos/espelhos/premissas_gas.yaml
+  - contrato: contratos/fase3/gas.yaml
   - contrato: contratos/iem_br.yaml
   - contrato: contratos/fase2/precos_consumidor.yaml
   - contrato: contratos/fase2/transporte.yaml

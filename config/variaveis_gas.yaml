@@ -1,0 +1,58 @@
+# Gerado por scripts/calibrar_gas.py. Não edite à mão.
+variaveis:
+  gas_indice_demanda:
+    descricao: Índice da demanda média de gás natural (PDE 2035, figura 7-6)
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.001
+  gas_limite_importacao:
+    descricao: Importação potencial por gasoduto e capacidade de regaseificação (PDE
+      2035, figura 7-8)
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - gasoduto
+    - gnl
+    piso: 0.001
+  gas_fracao_upgn:
+    descricao: Fração da produção líquida absorvida nas UPGNs ou indisponível (PDE
+      2035, figura 7-7)
+    unidade: fração
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.001
+  gas_oferta:
+    descricao: Oferta de gás natural ao mercado por origem
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - nacional
+    - gasoduto
+    - gnl
+    - deficit
+    - nao_aproveitado
+    - total
+    piso: 0.001
+  gas_demanda:
+    descricao: Demanda de gás natural do mercado (média)
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.001
+  gas_upgn:
+    descricao: Gás absorvido nas UPGNs ou indisponível
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.001

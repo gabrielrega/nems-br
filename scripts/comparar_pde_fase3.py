@@ -1,4 +1,4 @@
-"""Compara uma rodada da fase 3 com o PDE 2035 (abastecimento de derivados) e grava
+"""Compara uma rodada da fase 3 com o PDE 2035 (abastecimento de derivados e produção) e grava
 docs/comparacao/pde2035_refino.md.
 
     nems rodar config/rodadas/fase3.yaml
@@ -52,6 +52,18 @@ def main() -> int:
             linhas.append(f"| {rotulo} | {ano} | {pde.loc[ano]:.1f} | {m:.1f} | {d:+.1%} |")
             if abs(d) > 0.05:
                 grandes.append(f"{rotulo} em {ano} ({d:+.1%})")
+    # produção de petróleo (mil b/d) e de gás natural líquido (milhões m³/d): o PDE inclui LGN
+    # no petróleo e mede o gás pela própria base; o modelo está na escala da ANP de 2025
+    linhas += ["", "| item | ano | PDE 2035 | NEMS-BR | diferença |", "|---|---:|---:|---:|---:|"]
+    for rotulo, tabela, var, fator in [
+        ("Petróleo (mil b/d)", "producao_petroleo", "producao_petroleo", 1e3),
+        ("Gás natural líquido (milhões m³/d)", "producao_gas_liquida", "producao_gas_liquida", 1.0),
+    ]:
+        pde = pd.read_parquet(RAIZ / f"dados/base/pde2035/{tabela}.parquet").set_index("ano")
+        for ano in ANOS:
+            sel = e[(e.variavel == var) & (e.ano == ano) & (e.setor == "total")].valor.iloc[0]
+            ref = pde.loc[ano, "total"] * fator
+            linhas.append(f"| {rotulo} | {ano} | {ref:.1f} | {sel:.1f} | {sel / ref - 1:+.1%} |")
     texto = (
         f"# NEMS-BR (fase 3, refino) contra o PDE 2035\n\nGerado por "
         f"`scripts/comparar_pde_fase3.py` a partir da rodada `{pasta.name}` (Brent: "

@@ -26,53 +26,10 @@ import yaml
 
 from nucleo import Modulo, VisaoEstado
 
+from ..otimizacao import resolver_highs as _resolver_highs
 from ..tdm.constantes import BBL_POR_M3
 
 PRODUTO_DEMANDA_TRANSPORTE = {"gasolina_a": "gasolina_c", "oleo_diesel": "diesel_b"}
-
-
-def _simbolo_linha(nome: str) -> str:
-    import re
-
-    achado = re.fullmatch(r"[cr]_[lue]_(.*)_", nome)
-    return achado.group(1) if achado else nome
-
-
-def _resolver_highs(m) -> tuple[dict[str, float], dict[str, float]]:
-    """Resolve um modelo Pyomo com o HiGHS (highspy) via arquivo MPS.
-
-    A interface direta do Pyomo com o HiGHS captura a saída do solver com threads, que não
-    existem no navegador (Pyodide). Escrever o MPS e chamar o highspy funciona nos dois
-    ambientes e dá o mesmo resultado. Devolve valores das variáveis e duais das restrições,
-    pelos nomes do Pyomo (sinal do dual: variação do objetivo por unidade a mais no lado
-    direito, como no Pyomo).
-    """
-    import os
-    import tempfile
-
-    import highspy
-
-    with tempfile.TemporaryDirectory() as pasta:
-        arq = os.path.join(pasta, "refino.mps")
-        _, id_mapa = m.write(arq, io_options={"symbolic_solver_labels": True})
-        mapa = m.solutions.symbol_map[id_mapa]
-        h = highspy.Highs()
-        h.setOptionValue("output_flag", False)
-        h.readModel(arq)
-        h.run()
-        if h.getModelStatus() != highspy.HighsModelStatus.kOptimal:
-            raise RuntimeError(
-                f"refino: problema linear sem solução ótima "
-                f"({h.modelStatusToString(h.getModelStatus())})"
-            )
-        sol, lp = h.getSolution(), h.getLp()
-        valores = dict(zip(lp.col_names_, sol.col_value, strict=True))
-        duais = dict(zip(lp.row_names_, sol.row_dual, strict=True))
-    nomes = {simbolo: comp.name for simbolo, comp in mapa.bySymbol.items()}
-    valores = {nomes.get(k, k): x for k, x in valores.items()}
-    # no MPS, as linhas ganham prefixo e sufixo pelo tipo (ex.: c_e_balanco(glp)_)
-    duais = {nomes.get(_simbolo_linha(k), k): x for k, x in duais.items()}
-    return valores, duais
 
 
 def resolver_refino(
@@ -159,6 +116,18 @@ class Refino(Modulo):
         self.cal2 = yaml.safe_load((self.raiz / self.p["calibracao_fase2"]).read_text("utf-8"))
         self.iem = yaml.safe_load((self.raiz / self.p["calibracao_iem"]).read_text("utf-8"))
         self.produtos = list(self.cal["exportacao_cruzada_minima"])
+        gas = self.p.get("calibracao_gas")
+        self.cal_gas = yaml.safe_load((self.raiz / gas).read_text("utf-8")) if gas else None
+
+    def _outros(self, estado: VisaoEstado) -> dict[str, float]:
+        """Produção fixa fora das refinarias; o GLP das plantas de gás (REF-9) acompanha o gás
+        absorvido nas UPGNs, quando o balanço de gás roda."""
+        outros = dict(self.cal["producao_outros"])
+        if self.cal_gas and estado.tem("gas_upgn", "BR"):
+            glp25 = self.cal["glp_plantas_gas_natural_ben"]
+            fator = estado.valor("gas_upgn", "BR") / self.cal_gas["absorcao_upgn"]
+            outros["glp"] += glp25 * (fator - 1)
+        return outros
 
     def _demanda(self, estado: VisaoEstado) -> dict[str, float]:
         """REF-7: gasolina A e diesel A vêm do transporte; os demais, do índice do PDE."""
@@ -198,6 +167,7 @@ class Refino(Modulo):
             for op in ("importacao", "exportacao"):
                 preco[(p, op)] = estado.valor("iem_preco_derivado", "BR", f"{p}_{op}") * BBL_POR_M3
         demanda = self._demanda(estado)
+        outros = self._outros(estado)
         producao_petroleo = estado.valor("producao_petroleo", "BR")
         r = resolver_refino(
             refs,
@@ -223,7 +193,7 @@ class Refino(Modulo):
         total = total_ben = 0.0
         form = self.cal["producao_formuladoras"]
         for p, v in r["producao"].items():
-            v_total = v + self.cal["producao_outros"].get(p, 0.0)
+            v_total = v + outros.get(p, 0.0)
             # na base do BEN, a produção das refinarias inclui as formuladoras
             v_ben = (v + form.get(p, 0.0)) * tep[p]
             linhas.append(self.linha("refino_producao", "BR", v_total, p))

@@ -1,0 +1,10 @@
+modulo: premissas_gas
+tipo: espelho
+descricao: >
+  Premissas do gás natural (PDE 2035): índice da demanda média, importação potencial por
+  gasoduto, capacidade de regaseificação e fração da produção líquida absorvida nas UPGNs ou
+  indisponível. Depois de 2035, a demanda segue a taxa de 2030–2035 e o resto fica constante.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_gas.parquet
+le: []
+grava: [gas_indice_demanda, gas_limite_importacao, gas_fracao_upgn]

@@ -1,0 +1,24 @@
+# Gerado por scripts/calibrar_gas.py. Não edite à mão.
+ano_base: 2025
+unidade: milhões m³/d
+producao_bruta: 179.2371
+producao_liquida: 59.8435
+fracao_upgn_e_indisponivel: 0.184615
+absorcao_upgn: 11.048
+oferta_nacional_mercado: 48.7955
+importacao: 16.9396
+importacao_gasoduto: 13.0
+importacao_gnl: 3.9396
+demanda_mercado: 65.735
+glp_upgn_mil_m3_ano: 3434.407
+tep_por_mil_m3_ben: 0.9927
+custo_relativo:
+  nacional: 1.0
+  gasoduto: 2.0
+  gnl: 3.0
+  deficit: 1000.0
+notas:
+- Importação total pelo BEN 2025; a divisão entre gasoduto e GNL supõe o gasoduto
+  no limite potencial do PDE (figura 7-8) e o resto em GNL.
+- Custos relativos só ordenam as fontes (nacional, gasoduto, GNL); não são preços.
+  Os preços do gás entram com as demandas na fase 4.

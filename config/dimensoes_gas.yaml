@@ -1,0 +1,7 @@
+# Gerado por scripts/calibrar_gas.py. Não edite à mão.
+setores:
+  nacional: Gás nacional
+  gasoduto: Importação por gasoduto (Bolívia)
+  gnl: Gás natural liquefeito importado
+  deficit: Demanda não atendida
+  nao_aproveitado: Gás nacional sem mercado (reinjeção adicional)

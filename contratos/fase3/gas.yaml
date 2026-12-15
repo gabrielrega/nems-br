@@ -1,0 +1,11 @@
+modulo: gas
+tipo: real
+descricao: >
+  NGMM-BR: balanço de gás natural do mercado. Um problema linear por ano atende a demanda
+  com gás nacional (produção líquida do E&P menos UPGNs), importação por gasoduto e GNL, nesta
+  ordem, dentro dos limites do PDE 2035. Equações GAS em docs/rastreabilidade/ngmm.md.
+classe: nemsbr.ngmm.gas:BalancoGas
+le: [producao_gas_liquida, gas_fracao_upgn, gas_indice_demanda, gas_limite_importacao]
+grava: [gas_oferta, gas_demanda, gas_upgn]
+parametros:
+  calibracao: dados/parametros/calibracao_gas.yaml

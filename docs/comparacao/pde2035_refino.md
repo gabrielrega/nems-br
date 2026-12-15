@@ -1,6 +1,6 @@
 # NEMS-BR (fase 3, refino) contra o PDE 2035
 
-Gerado por `scripts/comparar_pde_fase3.py` a partir da rodada `20261215-163059-945162_fase3` (Brent: cenário sintético de referência, não o do PDE).
+Gerado por `scripts/comparar_pde_fase3.py` a partir da rodada `20261215-173525-100664_fase3` (Brent: cenário sintético de referência, não o do PDE).
 
 | item | ano | PDE 2035 (mil m³/d) | NEMS-BR (mil m³/d) | diferença |
 |---|---:|---:|---:|---:|
@@ -19,9 +19,9 @@ Gerado por `scripts/comparar_pde_fase3.py` a partir da rodada `20261215-163059-9
 | QAV: produção | 2026 | 16.1 | 15.9 | -1.1% |
 | QAV: produção | 2030 | 19.3 | 17.0 | -12.1% |
 | QAV: produção | 2035 | 19.1 | 17.0 | -10.8% |
-| GLP: produção | 2026 | 36.3 | 30.1 | -17.0% |
-| GLP: produção | 2030 | 44.3 | 31.6 | -28.6% |
-| GLP: produção | 2035 | 45.2 | 31.6 | -30.0% |
+| GLP: produção | 2026 | 36.3 | 35.7 | -1.7% |
+| GLP: produção | 2030 | 44.3 | 45.9 | +3.6% |
+| GLP: produção | 2035 | 45.2 | 44.2 | -2.2% |
 | Nafta: produção | 2026 | 15.5 | 14.6 | -5.2% |
 | Nafta: produção | 2030 | 23.9 | 18.2 | -23.8% |
 | Nafta: produção | 2035 | 27.5 | 18.2 | -33.6% |
@@ -29,4 +29,13 @@ Gerado por `scripts/comparar_pde_fase3.py` a partir da rodada `20261215-163059-9
 | Óleo combustível: produção | 2030 | 46.6 | 53.5 | +14.8% |
 | Óleo combustível: produção | 2035 | 46.2 | 53.5 | +15.8% |
 
-Diferenças acima de 5%: Gasolina A: produção em 2030 (+8.5%); Gasolina A: produção em 2035 (+10.0%); Gasolina A: demanda em 2030 (+5.1%); Gasolina A: demanda em 2035 (+5.3%); QAV: produção em 2030 (-12.1%); QAV: produção em 2035 (-10.8%); GLP: produção em 2026 (-17.0%); GLP: produção em 2030 (-28.6%); GLP: produção em 2035 (-30.0%); Nafta: produção em 2026 (-5.2%); Nafta: produção em 2030 (-23.8%); Nafta: produção em 2035 (-33.6%); Óleo combustível: produção em 2026 (+9.5%); Óleo combustível: produção em 2030 (+14.8%); Óleo combustível: produção em 2035 (+15.8%). As explicações estão em `docs/rastreabilidade/lfmm.md`, seção "Comparação com o PDE 2035".
+| item | ano | PDE 2035 | NEMS-BR | diferença |
+|---|---:|---:|---:|---:|
+| Petróleo (mil b/d) | 2026 | 4355.7 | 4277.8 | -1.8% |
+| Petróleo (mil b/d) | 2030 | 4947.7 | 4859.6 | -1.8% |
+| Petróleo (mil b/d) | 2035 | 4868.7 | 4770.0 | -2.0% |
+| Gás natural líquido (milhões m³/d) | 2026 | 74.3 | 68.5 | -7.8% |
+| Gás natural líquido (milhões m³/d) | 2030 | 112.5 | 103.7 | -7.8% |
+| Gás natural líquido (milhões m³/d) | 2035 | 127.4 | 117.1 | -8.1% |
+
+Diferenças acima de 5%: Gasolina A: produção em 2030 (+8.5%); Gasolina A: produção em 2035 (+10.0%); Gasolina A: demanda em 2030 (+5.1%); Gasolina A: demanda em 2035 (+5.3%); QAV: produção em 2030 (-12.1%); QAV: produção em 2035 (-10.8%); Nafta: produção em 2026 (-5.2%); Nafta: produção em 2030 (-23.8%); Nafta: produção em 2035 (-33.6%); Óleo combustível: produção em 2026 (+9.5%); Óleo combustível: produção em 2030 (+14.8%); Óleo combustível: produção em 2035 (+15.8%). As explicações estão em `docs/rastreabilidade/lfmm.md`, seção "Comparação com o PDE 2035".
