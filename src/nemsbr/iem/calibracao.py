@@ -34,6 +34,23 @@ def coeficiente_tipo(k: float, r_hs: float) -> float:
     return (r_hs - k) / (1 - k)
 
 
+# Produtos que o refino (fase 3) troca com o exterior: entram nos dois sentidos, qualquer que
+# seja o volume do ano base, para que o modelo linear tenha preço de importação e de exportação.
+PRODUTOS_REFINO = [
+    "asfalto",
+    "coque",
+    "gasolina_a",
+    "glp",
+    "lubrificante",
+    "nafta",
+    "parafina",
+    "querosene_de_aviacao",
+    "solvente",
+    "oleo_combustivel",
+    "oleo_diesel",
+]
+
+
 def calibrar(
     anual_anp: pd.DataFrame, brent: pd.DataFrame, ano_base: int, janela_historica: tuple[int, int]
 ) -> Calibracao:
@@ -45,10 +62,12 @@ def calibrar(
     base = a[a["ano"] == ano_base].set_index("fluxo")
     if base.empty:
         raise ValueError(f"sem dados da ANP para o ano base {ano_base}")
-    hist = a[a["ano"].between(*janela_historica) & (a["mil_bbl_dia"] >= VOLUME_MINIMO)]
+    hist = a[a["ano"].between(*janela_historica) & (a["mil_bbl_dia"] > 0)]
     estat = hist.groupby("fluxo")["k"].agg(k_media="mean", k_min="min", k_max="max")
 
-    dentro = base["mil_bbl_dia"] >= VOLUME_MINIMO
+    dentro = (base["mil_bbl_dia"] >= VOLUME_MINIMO) | (
+        base["produto_id"].isin(PRODUTOS_REFINO) & (base["mil_bbl_dia"] > 0)
+    )
     fluxos = base[dentro].join(estat)
     fluxos = pd.DataFrame(
         {

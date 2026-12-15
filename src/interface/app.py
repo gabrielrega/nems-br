@@ -1,4 +1,4 @@
-"""Interface do NEMS-BR em Shiny for Python (fase 2: primeiro laço).
+"""Interface do NEMS-BR em Shiny for Python (fase 3: refino e abastecimento).
 
 Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
@@ -60,7 +60,7 @@ def _rodadas() -> list[str]:
     )
 
 
-CONFIG_PADRAO = "config/rodadas/fase2.yaml"
+CONFIG_PADRAO = "config/rodadas/fase3.yaml"
 
 
 def _filtrar(sel: pd.DataFrame, setores, regioes) -> pd.DataFrame:
@@ -71,8 +71,23 @@ def _filtrar(sel: pd.DataFrame, setores, regioes) -> pd.DataFrame:
     return sel
 
 
-VARIAVEIS_PADRAO = ["transporte_volume", "comercio_valor", "iem_preco_petroleo", "brent"]
+VARIAVEIS_PADRAO = [
+    "comercio_volume",
+    "transporte_volume",
+    "comercio_valor",
+    "iem_preco_petroleo",
+    "brent",
+]
 MAX_SETORES_PADRAO = 4
+SETORES_PADRAO = {
+    "comercio_volume": [
+        "oleo_diesel_importacao",
+        "gasolina_a_importacao",
+        "petroleo_exportacao",
+        "petroleo_importacao",
+    ],
+    "refino_producao": ["oleo_diesel", "gasolina_a", "querosene_de_aviacao", "glp"],
+}
 
 
 def _configs() -> list[str]:
@@ -195,7 +210,7 @@ app_ui = ui.page_navbar(
     aba_rodar,
     aba_resultados,
     aba_convergencia,
-    title="NEMS-BR · fase 2",
+    title="NEMS-BR · fase 3",
     id="abas",
 )
 
@@ -424,8 +439,11 @@ def server(input, output, session):
         sel = df[df["variavel"] == var]
         setores = sorted(sel["setor"].unique())
         saldos = [s for s in setores if s.startswith("saldo_")]
+        preferidos = [x for x in SETORES_PADRAO.get(var, []) if x in setores]
         ui.update_selectize(
-            "res_setores", choices=setores, selected=saldos or setores[:MAX_SETORES_PADRAO]
+            "res_setores",
+            choices=setores,
+            selected=preferidos or saldos or setores[:MAX_SETORES_PADRAO],
         )
         regioes = sorted(sel["regiao"].unique(), key=lambda r: (r != "BR", r))
         ui.update_selectize(

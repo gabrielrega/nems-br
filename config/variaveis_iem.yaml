@@ -23,15 +23,19 @@ variaveis:
     regioes:
     - BR
     setores:
+    - asfalto_exportacao
     - asfalto_importacao
     - coque_exportacao
     - coque_importacao
     - gasolina_a_exportacao
     - gasolina_a_importacao
+    - glp_exportacao
     - glp_importacao
     - lubrificante_exportacao
     - lubrificante_importacao
+    - nafta_exportacao
     - nafta_importacao
+    - parafina_exportacao
     - parafina_importacao
     - querosene_de_aviacao_exportacao
     - querosene_de_aviacao_importacao
@@ -50,15 +54,19 @@ variaveis:
     setores:
     - petroleo_exportacao
     - petroleo_importacao
+    - asfalto_exportacao
     - asfalto_importacao
     - coque_exportacao
     - coque_importacao
     - gasolina_a_exportacao
     - gasolina_a_importacao
+    - glp_exportacao
     - glp_importacao
     - lubrificante_exportacao
     - lubrificante_importacao
+    - nafta_exportacao
     - nafta_importacao
+    - parafina_exportacao
     - parafina_importacao
     - querosene_de_aviacao_exportacao
     - querosene_de_aviacao_importacao
@@ -77,15 +85,19 @@ variaveis:
     setores:
     - petroleo_exportacao
     - petroleo_importacao
+    - asfalto_exportacao
     - asfalto_importacao
     - coque_exportacao
     - coque_importacao
     - gasolina_a_exportacao
     - gasolina_a_importacao
+    - glp_exportacao
     - glp_importacao
     - lubrificante_exportacao
     - lubrificante_importacao
+    - nafta_exportacao
     - nafta_importacao
+    - parafina_exportacao
     - parafina_importacao
     - querosene_de_aviacao_exportacao
     - querosene_de_aviacao_importacao

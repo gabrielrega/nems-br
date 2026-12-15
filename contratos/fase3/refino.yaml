@@ -1,0 +1,18 @@
+modulo: refino
+tipo: real
+descricao: >
+  LFMM-BR: refino e abastecimento de derivados. Um problema linear por ano (Pyomo + HiGHS)
+  escolhe a carga de cada refinaria, o petróleo nacional e importado e a importação e
+  exportação de cada derivado ao menor custo, aos preços do IEM-BR, atendendo a demanda do
+  transporte (gasolina A e diesel A) e dos demais usos (PDE 2035). Rendimentos fixos por
+  refinaria, do ano base. Equações REF em docs/rastreabilidade/lfmm.md.
+classe: nemsbr.lfmm.refino:Refino
+le: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max, derivados_indice_demanda,
+     producao_petroleo, transporte_volume, mistura_anidro, mistura_biodiesel,
+     iem_preco_derivado, iem_preco_petroleo]
+grava: [refino_carga, refino_producao, refino_producao_ben, derivados_demanda, comercio_volume,
+        refino_valor_marginal]
+parametros:
+  calibracao: dados/parametros/calibracao_refino.yaml
+  calibracao_fase2: dados/parametros/calibracao_fase2.yaml
+  calibracao_iem: dados/parametros/iem_br.yaml

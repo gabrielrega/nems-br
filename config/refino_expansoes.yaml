@@ -1,0 +1,22 @@
+# Ampliações de capacidade de destilação previstas no PDE 2035 (caderno de abastecimento de
+# derivados, "Carteira de investimentos previstos em refino no Brasil", p. 10; fontes citadas
+# pela EPE: Petrobras, Refina Brasil e Riograndense). Capacidade em mil b/d.
+#
+# O caderno dá janelas, não datas. O modelo põe cada ampliação no último ano da janela:
+#   Dax Oil: 2026; ampliações de destilação "2026-2029": 2029; RNEST Trem 2 "2028-2029": 2029.
+# Com elas, a capacidade nacional vai de 2,31 para 2,56 milhões b/d, como na figura 8 do
+# caderno (2,56 em 2035).
+#
+# Não entram como capacidade de destilação: o Complexo Boaventura (processa cargas
+# intermediárias da Reduc), as unidades de HDT, HDS e coqueamento e a conversão do FCC da
+# Riograndense. Num modelo de rendimentos fixos por refinaria, elas mudariam rendimentos, e
+# isso fica registrado como diferença em relação ao PDE.
+ampliacoes:
+  - {refinaria: dax, ano: 2026, mil_bbl_dia: 8}
+  - {refinaria: reduc, ano: 2029, mil_bbl_dia: 19}
+  - {refinaria: regap, ano: 2029, mil_bbl_dia: 15}
+  - {refinaria: repar, ano: 2029, mil_bbl_dia: 13}
+  - {refinaria: replan, ano: 2029, mil_bbl_dia: 25}
+  - {refinaria: revap, ano: 2029, mil_bbl_dia: 19}
+  - {refinaria: rpbc, ano: 2029, mil_bbl_dia: 23}
+  - {refinaria: rnest, ano: 2029, mil_bbl_dia: 130}

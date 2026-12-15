@@ -1,0 +1,30 @@
+# Gerado por scripts/calibrar_refino.py. Não edite à mão.
+setores:
+  lubnor: Refinaria LUBNOR (Fortaleza – CE)
+  potiguar: Refinaria POTIGUAR (Guamaré – RN)
+  recap: Refinaria RECAP (Mauá – SP)
+  reduc: Refinaria REDUC (Duque de Caxias – RJ)
+  refap: Refinaria REFAP (Canoas – RS)
+  refmat: Refinaria REFMAT (São Francisco do Conde – BA)
+  regap: Refinaria REGAP (Betim – MG)
+  repar: Refinaria REPAR (Araucária – PR)
+  replan: Refinaria REPLAN (Paulínia – SP)
+  revap: Refinaria REVAP (São José dos Campos – SP)
+  rnest: Refinaria RNEST (Ipojuca – PE)
+  rpbc: Refinaria RPBC (Cubatão – SP)
+  ssoil: Refinaria SSOIL (Coroados – SP)
+  asfalto: Asfalto
+  coque: Coque de petróleo
+  gasolina_a: Gasolina A
+  glp: GLP
+  lubrificante: Lubrificantes
+  nafta: Nafta
+  parafina: Parafinas
+  querosene_de_aviacao: Querosene de aviação
+  solvente: Solventes
+  oleo_combustivel: Óleo combustível
+  oleo_diesel: Óleo diesel A
+  outros: Outros (não comercializados no modelo)
+  petroleo_nacional: Petróleo nacional
+  petroleo_importado: Petróleo importado
+  outras_cargas: Outras cargas (intermediários, LGN e outros)

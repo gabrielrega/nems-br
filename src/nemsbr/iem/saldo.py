@@ -11,6 +11,7 @@ from __future__ import annotations
 import calendar
 
 import pandas as pd
+import yaml
 
 from nucleo import Modulo, VisaoEstado
 
@@ -22,10 +23,15 @@ def valor_anual(volume_mil_bbl_dia: float, preco: float, ano: int) -> float:
 
 
 class SaldoExterno(Modulo):
+    def preparar(self, anos: list[int]) -> None:
+        cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
+        self.fluxos_petroleo = list(cal["petroleo"])
+        self.fluxos_derivados = list(cal["derivados"])
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         linhas, saldo = [], {"petroleo": 0.0, "derivados": 0.0}
-        for fluxo in self.p["fluxos_petroleo"] + self.p["fluxos_derivados"]:
-            grupo = "petroleo" if fluxo in self.p["fluxos_petroleo"] else "derivados"
+        for fluxo in self.fluxos_petroleo + self.fluxos_derivados:
+            grupo = "petroleo" if fluxo in self.fluxos_petroleo else "derivados"
             var_preco = "iem_preco_petroleo" if grupo == "petroleo" else "iem_preco_derivado"
             v = valor_anual(
                 estado.valor("comercio_volume", "BR", fluxo),

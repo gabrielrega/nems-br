@@ -8,9 +8,4 @@ classe: nemsbr.iem.saldo:SaldoExterno
 le: [comercio_volume, iem_preco_petroleo, iem_preco_derivado]
 grava: [comercio_valor]
 parametros:
-  fluxos_petroleo: [petroleo_exportacao, petroleo_importacao]
-  fluxos_derivados: [asfalto_importacao, coque_exportacao, coque_importacao, gasolina_a_exportacao,
-    gasolina_a_importacao, glp_importacao, lubrificante_exportacao, lubrificante_importacao,
-    nafta_importacao, parafina_importacao, querosene_de_aviacao_exportacao, querosene_de_aviacao_importacao,
-    solvente_exportacao, solvente_importacao, oleo_combustivel_exportacao, oleo_combustivel_importacao,
-    oleo_diesel_exportacao, oleo_diesel_importacao]
+  calibracao: dados/parametros/iem_br.yaml

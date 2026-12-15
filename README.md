@@ -5,20 +5,19 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 2 (primeiro laço).** Em cada ano, o integrador itera o IEM-BR, os preços ao
-consumidor, o transporte rodoviário (TDM-BR) e o mercado de etanol até convergir, com a macro
-do PDE 2035 como premissa. O modelo devolve, até 2050 e por macrorregião, os preços de
-gasolina C, etanol hidratado e diesel B, a escolha da frota flex entre etanol e gasolina, o
-consumo rodoviário na base do BEN, o preço do etanol que fecha o mercado e o comércio
-exterior de gasolina A e diesel A, que alimenta o saldo externo. Detalhes:
-`docs/rastreabilidade/tdm.md` e `docs/estimacao/tdm_br.md`.
+**Situação: fase 3, etapa 1 (refino e abastecimento).** Ao laço da fase 2 (IEM-BR, preços
+ao consumidor, transporte rodoviário e mercado de etanol) somou-se o LFMM-BR: um problema
+linear por ano, em Pyomo com HiGHS, que decide a carga de 13 refinarias, o petróleo nacional e
+importado e a importação e exportação de 11 derivados ao menor custo, aos preços do IEM-BR.
+O saldo externo de petróleo e derivados passa a sair do refino. Detalhes:
+`docs/rastreabilidade/lfmm.md` e a comparação com o PDE 2035 em
+`docs/comparacao/pde2035_refino.md`.
 
-Ainda são espelho ou hipótese simples, até as fases seguintes: o refino (a produção de
-gasolina A e diesel A fica no nível de 2025, então toda alta da demanda vira importação), a
-produção de petróleo, a oferta de etanol (uma curva com elasticidade 0,75 em torno da
-referência do PDE) e a macro (PIB e população do PDE 2035; depois de 2035, a taxa de
-2030–2035 e população constante). O preço de importação é o FOB implícito da ANP, não a
-paridade com frete e internação.
+Ainda são espelho ou hipótese simples: a produção de petróleo (PDE 2035, até a etapa do E&P),
+o gás natural e o GLP das plantas de gás (até a etapa do gás), as demandas fora do transporte
+(PDE 2035, até a fase 4) e a macro (PIB e população do PDE 2035). As refinarias têm
+rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
+o FOB implícito da ANP.
 
 ## Versão on-line
 
@@ -41,7 +40,8 @@ python -m http.server -d site 8008
 pip install -e ".[dev]"
 
 pytest -q                                              # testes
-nems rodar config/rodadas/fase2.yaml                  # rodada da fase 2 (primeiro laço)
+nems rodar config/rodadas/fase3.yaml                  # rodada da fase 3 (com o refino)
+nems rodar config/rodadas/fase2.yaml                  # fase 2 (primeiro laço)
 nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
 nems rodar config/rodadas/mvp_fase1.yaml              # MVP da fase 1 (só IEM-BR)
 nems brent gerar meu_cenario --nivel-longo-prazo 85    # novo cenário sintético
@@ -154,6 +154,26 @@ iterações); rodando 2025 com o Brent histórico, o consumo rodoviário fica de
 por fonte e de 1% no total, as vendas por macrorregião dentro de 3% da ANP e o saldo externo
 dentro de 1%. Testes de resposta: com Brent 50% mais alto, a participação do etanol e o seu
 preço sobem, e a gasolina C e a importação de gasolina A caem.
+
+## Refino e abastecimento (fase 3, etapa 1)
+
+```bash
+python scripts/montar_base_fase3.py   # baixa refino, produção de derivados e E&P (ANP)
+python scripts/calibrar_refino.py     # rendimentos, capacidades e premissas do refino
+python scripts/comparar_pde_fase3.py  # compara a última rodada com o PDE 2035
+```
+
+As capacidades vêm do PDE 2035, com as ampliações da carteira de investimentos
+(`config/refino_expansoes.yaml`). Os rendimentos de cada refinaria são os de 2025 (produção
+sobre carga, ANP).
+
+Portão (`tests/test_fase3_refino.py`): rodando 2025 com o Brent histórico, a produção das
+refinarias fica dentro de 3% do BEN por derivado (gasolina, diesel, óleo combustível, QAV,
+nafta e GLP) e de 1% no total; a carga de petróleo e os principais fluxos de comércio dentro
+de 3% da ANP; e o saldo externo dentro de 1%. A rodada até 2050 converge em todos os anos.
+
+No navegador, o Pyomo escreve o problema em MPS e o HiGHS (highspy) resolve, porque a
+interface direta do Pyomo com o HiGHS usa threads, que o Pyodide não tem.
 
 ## Pendências da fase 0
 

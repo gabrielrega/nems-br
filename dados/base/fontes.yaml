@@ -1,5 +1,6 @@
 # Gerado por scripts/montar_base_brasil.py. Não edite à mão.
 # Entradas da fase 2 acrescentadas por scripts/montar_base_fase2.py.
+# Entradas da fase 3 acrescentadas por scripts/montar_base_fase3.py.
 ben:
   edicao: BEN 2026, ano base 2025
   arquivo: Anexo IX - Balanços Consolidados (tep)
@@ -62,4 +63,44 @@ pde_relatorio_final:
 pde_cadernos:
   url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-894/PDE%202035_Dados_Cadernos.zip
   sha256: 22b2f0fa78f8d59e2d69ac7ab8cc78a035b098e078301662d9f49408255f2e39
+  baixado_em: '2026-12-15'
+anp_processamento:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/pppd/processamento-petroleo-m3-1990-2025.csv
+  sha256: effc18c4efd8b5d4133e49a459f14916e2ded24f3d5171b358698cfd207cf855
+  baixado_em: '2026-12-15'
+anp_producao_refinarias:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/pppd/producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv
+  sha256: 89468d618995a473a090e6e4878b3d8e25272ce5411d67cc99fdd9a051dae25b
+  baixado_em: '2026-12-15'
+anp_producao_petroquimicas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/pppd/producao-derivados-centrais-petroquimicas-m3-2001-2025.csv
+  sha256: a335ae759f2a5d20357507349c47b25079fa7658de2f9c12da0f322a36d5f2f4
+  baixado_em: '2026-12-15'
+anp_producao_outros:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/pppd/producao-derivados-outros-produtores-m3-2001-2026.csv
+  sha256: 6b4799e4f083041c7c480780b87f0e25bef0e2668b8f91062aaed39c88de99c8
+  baixado_em: '2026-12-15'
+anp_producao_petroleo:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/producao-petroleo-m3.csv
+  sha256: 88804d43ec7601318b2f155fd6c98cffe26cebf194d2f11b0e49dba4687f8f12
+  baixado_em: '2026-12-15'
+anp_producao_lgn:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/producao-lgn-m3.csv
+  sha256: a25ab6f4118cb4e41d93c87fc0b819466901c940c565a85417c00b8a775413c3
+  baixado_em: '2026-12-15'
+anp_producao_gas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/producao-gas-natural-1000m3.csv
+  sha256: 4a2a61496c34a5467667cc3e2824452452fa5c3f18738ebcf13fd0dff30fb022
+  baixado_em: '2026-12-15'
+anp_gas_consumo_proprio:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/consumo-proprio-gn1000m3.csv
+  sha256: a1042bb77bffa53b0d1e4fb66c606fa2a16b3d73efffbf3f1ae08efd956a458a
+  baixado_em: '2026-12-15'
+anp_gas_queima:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/queima-e-perda-gn-1000m3.csv
+  sha256: 7b07f382823343f18eb1992703caee06c323d7d100f8c0c7f458c51a3f969ac1
+  baixado_em: '2026-12-15'
+anp_gas_disponivel:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/gn-disponivel-1000m3.csv
+  sha256: e96cc444a51d314732334fd855c3f94d78d77d2d4da956101feb82ae6dff161c
   baixado_em: '2026-12-15'

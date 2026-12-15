@@ -1,0 +1,141 @@
+# Gerado por scripts/calibrar_refino.py. Não edite à mão.
+variaveis:
+  refino_capacidade:
+    descricao: Capacidade de destilação (PDE 2035 e ampliações)
+    unidade: mil b/d
+    regioes: &id001
+    - BR
+    setores: &id002
+    - lubnor
+    - potiguar
+    - recap
+    - reduc
+    - refap
+    - refmat
+    - regap
+    - repar
+    - replan
+    - revap
+    - rnest
+    - rpbc
+    - ssoil
+    piso: 0.01
+  refino_utilizacao_max:
+    descricao: Fator de utilização máximo da refinaria
+    unidade: fração
+    regioes: *id001
+    setores: *id002
+    piso: 0.001
+  petroleo_nacional_max:
+    descricao: Fração máxima de petróleo nacional na carga
+    unidade: fração
+    regioes: *id001
+    setores:
+    - total
+    piso: 0.001
+  derivados_indice_demanda:
+    descricao: Índice de demanda dos derivados fora do transporte (PDE 2035)
+    unidade: índice (ano base = 1)
+    regioes: *id001
+    setores:
+    - glp
+    - nafta
+    - querosene_de_aviacao
+    - oleo_combustivel
+    - coque
+    - asfalto
+    - lubrificante
+    - solvente
+    - parafina
+    piso: 0.001
+  producao_petroleo:
+    descricao: Produção nacional de petróleo
+    unidade: mil b/d
+    regioes: *id001
+    setores:
+    - total
+    piso: 0.01
+  refino_carga:
+    descricao: Carga processada (petróleo e outras cargas)
+    unidade: mil b/d
+    regioes: *id001
+    setores:
+    - lubnor
+    - potiguar
+    - recap
+    - reduc
+    - refap
+    - refmat
+    - regap
+    - repar
+    - replan
+    - revap
+    - rnest
+    - rpbc
+    - ssoil
+    - petroleo_nacional
+    - petroleo_importado
+    - outras_cargas
+    - total
+    piso: 0.01
+  refino_producao:
+    descricao: Produção de derivados (refinarias e outros produtores)
+    unidade: mil m³/ano
+    regioes: *id001
+    setores:
+    - asfalto
+    - coque
+    - gasolina_a
+    - glp
+    - lubrificante
+    - nafta
+    - parafina
+    - querosene_de_aviacao
+    - solvente
+    - oleo_combustivel
+    - oleo_diesel
+    - outros
+    - total
+    piso: 0.01
+  refino_producao_ben:
+    descricao: Produção das refinarias na base do BEN
+    unidade: 10³ tep/ano
+    regioes: *id001
+    setores:
+    - asfalto
+    - coque
+    - gasolina_a
+    - glp
+    - lubrificante
+    - nafta
+    - parafina
+    - querosene_de_aviacao
+    - solvente
+    - oleo_combustivel
+    - oleo_diesel
+    - outros
+    - total
+    piso: 0.01
+  derivados_demanda:
+    descricao: Demanda interna de derivados
+    unidade: mil m³/ano
+    regioes: *id001
+    setores: &id003
+    - asfalto
+    - coque
+    - gasolina_a
+    - glp
+    - lubrificante
+    - nafta
+    - parafina
+    - querosene_de_aviacao
+    - solvente
+    - oleo_combustivel
+    - oleo_diesel
+    piso: 0.01
+  refino_valor_marginal:
+    descricao: Valor marginal de cada derivado no problema do refino (dual)
+    unidade: US$ de 2025/bbl
+    regioes: *id001
+    setores: *id003
+    piso: 0.01

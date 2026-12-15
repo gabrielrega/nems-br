@@ -25,3 +25,4 @@ jobs:
         run: |
           nems rodar config/rodadas/mvp_fase1.yaml
           nems rodar config/rodadas/fase2.yaml
+          nems rodar config/rodadas/fase3.yaml

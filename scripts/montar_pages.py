@@ -30,7 +30,7 @@ def main() -> int:
     for pasta in ["config", "contratos", "dados"]:
         shutil.copytree(RAIZ / pasta, PACOTE / pasta, ignore=ignorar)
     # Pacotes que o Pyodide precisa carregar além dos que o Shinylive detecta sozinho.
-    (PACOTE / "requirements.txt").write_text("pyyaml\npyarrow\n", encoding="utf-8")
+    (PACOTE / "requirements.txt").write_text("pyyaml\npyarrow\nhighspy\npyomo\n", encoding="utf-8")
     subprocess.run(
         [shutil.which("shinylive") or "shinylive", "export", str(PACOTE), str(SITE)], check=True
     )
