@@ -44,11 +44,12 @@ pequeno até 2030 e cresce depois, quando as classes novas passam a pesar.
 de investimento e a produção; pode ser mudada em `scripts/calibrar_ep.py`. Com ela, a produção
 até 2028 não responde a nenhum cenário de Brent, porque depende só de preços até 2025.
 
-**(c) Referência e escala.** As trajetórias por classe são as das figuras 5-2 (petróleo) e
-5-6 (gás natural líquido) do PDE 2035, escaladas para a ANP em 2025 (petróleo: 0,982, porque o
-PDE inclui LGN; gás: 0,922, com o gás disponível da ANP). O Brent de referência é o do caderno
-de preços do PDE (figura 14, em US$ de dezembro de 2024; o modelo o compara com cenários em
-US$ de 2025 sem ajuste).
+**(c) Referência e escala.** Decisão do projeto (dezembro de 2026): a produção fica na escala
+da ANP, não na da EPE; as trajetórias do PDE entram só como taxas de crescimento. As
+trajetórias por classe são as das figuras 5-2 (petróleo) e 5-6 (gás natural líquido) do PDE
+2035, escaladas para a ANP em 2025 (petróleo: 0,982, porque o PDE inclui LGN; gás: 0,922, com o
+gás disponível da ANP). O Brent de referência é o do caderno de preços do PDE (figura 14, em
+US$ de dezembro de 2024; o modelo o compara com cenários em US$ de 2025 sem ajuste).
 
 **(d) Depois de 2035.** O PDE vai até 2035. A reserva segue a taxa de declínio de 2030–2035 e
 as classes novas crescem pelo incremento médio anual de 2031–2035, limitadas ao dobro do nível
