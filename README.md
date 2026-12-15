@@ -85,5 +85,5 @@ gerados.
 - [ ] Portão da fase 0: refazer o BEN a partir do barramento.
 - [ ] Mapeamento entre subsistemas do SIN e macrorregiões do IBGE (`config/dimensoes.yaml`).
 - [ ] Lista de setores do BEN em `config/dimensoes.yaml`.
-- [ ] Equações do IEM na matriz de rastreabilidade (`docs/rastreabilidade/iem.md`).
+- [x] Equações do IEM na matriz de rastreabilidade (`docs/rastreabilidade/iem.md`), a partir do código da EIA; falta conferir com o PDF da documentação.
 - [ ] Pacote do WEPS do IEO2023 e leitura do restart dele.

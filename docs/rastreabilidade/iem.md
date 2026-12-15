@@ -1,0 +1,120 @@
+# Rastreabilidade do IEM (International Energy Module)
+
+**Fonte do método:** código do IEM no NEMS da EIA, versão AEO2025
+(`source/world.f` no repositório [EIAgov/NEMS](https://github.com/EIAgov/NEMS), commit `1bfbb2af`),
+e o arquivo de parâmetros `input/iem/intallin.xml` (SHA-256 `ff2df044…d93d8`).
+A documentação em PDF da EIA ([IEM, AEO2025](https://www.eia.gov/outlooks/aeo/nems/documentation/international/pdf/IEM_AEO2025.pdf))
+ainda precisa ser conferida contra esta lista quando o acesso a `www.eia.gov` estiver liberado.
+Enquanto isso, a referência é o código, que é o que de fato roda no AEO.
+
+Nenhum trecho do código nem dos dados da EIA é copiado para este repositório: só as
+fórmulas, a referência de linha e os valores de parâmetros necessários.
+
+## Como o IEM funciona no NEMS
+
+O IEM liga os EUA ao mercado mundial de petróleo. Ele não é um modelo do mundo: parte de
+uma trajetória de referência (preço do Brent e oferta mundial de líquidos tipo petróleo) e
+de elasticidades constantes, e calcula quanto o preço mundial se move quando a produção
+e as importações líquidas dos EUA se afastam da referência. Depois transforma esse preço em
+curvas de oferta e demanda em degraus, que o módulo de refino (LFMM) usa no seu problema
+linear para decidir importações e exportações.
+
+Pontos que o código mostra e que a documentação não deixa claros:
+
+1. **Dois modos.** Com `INTLFDBK = 0` (casos de preço), o preço é exógeno: o IEM só monta as
+   curvas em torno da trajetória de entrada. Com `INTLFDBK = 1`, o preço responde aos desvios
+   dos EUA (equações IEM-1 a IEM-4).
+2. **Na rodada normal, o Brent de saída não é atualizado pelo preço de equilíbrio.** As linhas
+   que fariam isso (1071–1072) estão dentro de um bloco de depuração desligado (`iFlag = 2`).
+   O preço de partida vem da entrada.
+3. **Elasticidades constantes:** oferta 0,25 e demanda −0,25 em todos os anos de 2008 a 2071.
+4. **Degraus das curvas:** 14 degraus com pontos de quebra −1; −0,8; −0,4; −0,2; −0,1; −0,05;
+   −0,03; −0,015; 0,015; 0,03; 0,05; 0,1; 0,2; 0,4; 0,8 (fração do preço de equilíbrio).
+5. **Ajustes fixos no código:** +1,25 na elasticidade de condensado e de petróleos pesados;
+   −1,25 no denominador do ajuste de preço de petróleos leves exportados; repasse de 0,96 do
+   Brent para os preços de derivados; ±0,15 nas elasticidades de derivados; fatores 0,25 e
+   0,15 para descontar exportações de petróleo das exportações de derivados.
+6. **Possível erro no original:** a quantidade do grupo pesado é calculada como `Q(5) + Q(5)`
+   (linha 1271), quando o esperado seria `Q(5) + Q(6)`. Reproduzimos a intenção (`Q(5) + Q(6)`)
+   e registramos o desvio.
+
+## Notação
+
+- `P_ref(t)`, `Q_ref(t)`: preço do Brent e oferta mundial de líquidos tipo petróleo na trajetória
+  de referência (mil bbl/d).
+- `e_s`, `e_d`: elasticidades de oferta e de demanda mundiais (0,25 e −0,25 no AEO2025).
+- `ΔS(t)`: desvio da produção do país em relação à referência.
+- `ΔD(t)`: desvio das importações líquidas do país (petróleo e derivados) em relação à referência.
+- `b_k`: pontos de quebra dos degraus, k = 1…15.
+
+## Matriz
+
+Situação: **igual** (mesma fórmula, mudam só os dados), **adaptada** (fórmula muda para o
+Brasil, com o motivo nas notas), **não se aplica**. Fase: quando entra no NEMS-BR.
+
+| Eq. | Descrição | Fórmula | No código da EIA (`world.f`) | Situação | Fase | Implementação | Teste |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| IEM-1 | Desvio da produção do país | `ΔS = Q_prod − Q_prod_ref` | 1016–1026 | adaptada (a) | 3 | | |
+| IEM-2 | Desvio das importações líquidas | `ΔD = (M_petróleo − M_petróleo_ref) + (M_derivados − M_derivados_ref)` | 1035 | adaptada (a) | 3 | | |
+| IEM-3 | Preço mundial de equilíbrio | `P* = P_ref · exp( ln[(Q_ref + ΔS)/(Q_ref + ΔD)] / (e_d − e_s) )` | 1042 | igual | 3 | | |
+| IEM-4 | Quantidade mundial de equilíbrio | `Q* = (Q_ref + ΔS) · (P*/P_ref)^e_s` | 1043 | igual | 3 | | |
+| IEM-5 | Caso de preço (preço exógeno) | `P* = P_ref`, `Q* = Q_ref` | 1049–1052 | igual | **1** | | |
+| IEM-6 | Preço do petróleo pesado ácido | `P_hs = P* · r_hs` | 1054 | adaptada (b) | **1** | | |
+| IEM-7 | Degraus da curva mundial de oferta | `P_k = P*·(2 + b_k + b_{k+1})/2`, `Q_k = Q*·[(1+b_{k+1})^e_s − (1+b_k)^e_s]` | 1129–1140 | igual | 3 | | |
+| IEM-8 | Preço por tipo de petróleo | `P_c = (P_hs − a_c·P*)/(1 − a_c)` | 1159–1166 | adaptada (b) | **1** | | |
+| IEM-9 | Oferta externa por tipo de petróleo | `Q_c = Q*·s_c − Q_prod,c` | 1226–1243 | adaptada (c) | 3 | | |
+| IEM-10 | Ajuste de preço por exportação de petróleo | `P_c ← P_c · exp( ln[(Q_g + X_c)/Q_g] / (e_d − e_s − δ_c) )`, δ = 1,25 para leves | 1269–1330 | adaptada (d) | **1** | | |
+| IEM-11 | Degraus da oferta externa por tipo | como IEM-7, com `e_s + 1,25` para condensado e pesados; preço como diferencial ao Brent | 1341–1451 | igual | 3 | | |
+| IEM-12 | Demanda externa por tipo de petróleo | `D_c = Q_c − compras_c + exportações_c`, preço `P_c` | 1502–1720 | adaptada (c) | 3 | | |
+| IEM-13 | Curva de demanda de exportação de derivados | preço-base `p_exp + 0,96·(Brent − Brent_ref)`, degraus `(1 − b_k)`, elasticidade `e_d − 0,15` | 1781–1893 | adaptada (e) | **1** | | |
+| IEM-14 | Curva de oferta de importação de derivados | preço-base `p_imp + 0,96·(Brent − Brent_ref)`, degraus `(1 + b_k)`, elasticidade `e_s + 0,15` | 1945–1993 | adaptada (e) | **1** | | |
+| IEM-15 | Demanda de derivados do Caribe e do Canadá Atlântico | como IEM-13, com `e_d` | 2129–2185 | não se aplica (f) | — | | |
+| IEM-16 | Conversão para dólares constantes | divisão pelo deflator do PIB dos EUA (base 1987) | 1143–1145 e outras | adaptada (g) | **1** | | |
+| IEM-17 | Anos além do horizonte | repete o último ano | 1110–1115 e outras | igual | **1** | | |
+| IEM-18 | Saldo externo (importações e exportações) | no NEMS sai do LP do refino (LFMM), não do IEM | — | adaptada (h) | **1** | | |
+
+## Notas
+
+- **(a)** No NEMS, o país do modelo são os EUA. No NEMS-BR, `ΔS` e `ΔD` medem os desvios do
+  Brasil: produção do módulo de E&P e importações líquidas do refino, contra a referência do
+  PDE 2035. Enquanto esses módulos forem espelhos, os desvios são zero e o preço fica igual à
+  referência; por isso a retroalimentação entra só na fase 3.
+- **(b)** `r_hs` e `a_c` passam a descrever os tipos de petróleo relevantes para o Brasil
+  (correntes do pré-sal e do pós-sal, importados), com diferenciais ao Brent calibrados com
+  dados de preços e exportações da ANP.
+- **(c)** No NEMS, "oferta externa" é o petróleo disponível para as refinarias dos EUA. No
+  NEMS-BR, a mesma lógica descreve o petróleo importado pelas refinarias brasileiras e a
+  demanda externa pelo petróleo brasileiro.
+- **(d)** O Brasil exporta boa parte da produção; o ajuste de preço por exportação vale para
+  as correntes exportadas. Corrige o possível erro `Q(5) + Q(5)` do original.
+- **(e)** O preço-base dos derivados passa a ser a paridade de importação no Brasil (preço
+  internacional mais frete e custos de internação). O repasse de 0,96 do Brent e os ajustes de
+  ±0,15 nas elasticidades ficam como estão até haver dado para recalibrar.
+- **(f)** Mercados vizinhos específicos dos EUA. Um análogo para o Brasil (países vizinhos)
+  pode entrar depois, se fizer diferença.
+- **(g)** Deflator e unidade do NEMS-BR: a definir (dólares constantes de um ano base; a
+  conversão para reais depende de uma trajetória de câmbio, que é outra entrada).
+- **(h)** Enquanto o refino (fase 3) não existe, o saldo externo do MVP sai de uma identidade
+  contábil com as trajetórias-espelho: produção menos carga processada, para petróleo, e
+  consumo menos produção das refinarias, para derivados. Na fase 3, passa a sair do LP do
+  refino, como no NEMS.
+
+## O que entra no MVP (fase 1)
+
+O IEM-BR do MVP roda no modo de caso de preço (IEM-5), que é exatamente o que a EIA faz nos
+casos de preço alto e baixo do AEO: o Brent vem do cenário escolhido na interface. Com ele, o
+módulo calcula:
+
+1. os preços dos tipos de petróleo relevantes para o Brasil (IEM-6, IEM-8 e IEM-10);
+2. as curvas de importação e de exportação de derivados, com a paridade de importação como
+   preço-base (IEM-13 e IEM-14);
+3. o saldo externo de petróleo e derivados por identidade contábil (IEM-18).
+
+A retroalimentação do preço mundial (IEM-1 a IEM-4) e as curvas em degraus para o refino
+(IEM-7, IEM-9, IEM-11 e IEM-12) entram na fase 3, junto com o E&P e o refino.
+
+## Pendências
+
+- Conferir esta lista contra o PDF da documentação da EIA.
+- Calibrar `r_hs`, `a_c` e os preços-base com dados da ANP (base Brasil da fase 0).
+- Definir o deflator e a unidade monetária do NEMS-BR.
