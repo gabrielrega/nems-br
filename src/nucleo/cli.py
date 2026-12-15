@@ -1,6 +1,6 @@
 """Linha de comando.
 
-nems rodar config/rodadas/exemplo_fase0.yaml --entrada cenario_brent=referencia
+nems rodar config/rodadas/mvp_fase1.yaml --entrada cenario_brent=referencia
 nems brent gerar referencia --inicio 2025 --fim 2040 --nivel-inicial 70
 nems interface
 """

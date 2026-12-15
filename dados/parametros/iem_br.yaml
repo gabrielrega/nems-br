@@ -1,0 +1,208 @@
+# Gerado por scripts/calibrar_iem_br.py. Não edite à mão.
+ano_base: 2025
+unidade_preco: US$ de 2025/bbl
+brent_ano_base: 69.14
+janela_historica:
+- 2016
+- 2025
+volume_minimo_mil_bbl_dia: 1.0
+cobertura_do_valor_no_ano_base: 0.999116
+petroleo:
+  petroleo_exportacao:
+    k: 0.917794
+    coeficiente_tipo: -0.187257
+    k_media_historica: 0.873567
+    k_faixa_historica:
+    - 0.792287
+    - 0.934142
+    volume_ano_base: 1922.850098
+  petroleo_importacao:
+    k: 1.063934
+    coeficiente_tipo: 2.526564
+    k_media_historica: 1.045312
+    k_faixa_historica:
+    - 0.946582
+    - 1.267909
+    volume_ano_base: 246.256087
+derivados:
+  asfalto_importacao:
+    produto: ASFALTO
+    k: 1.01591
+    k_media_historica: 0.987045
+    k_faixa_historica:
+    - 0.914529
+    - 1.053422
+    volume_ano_base: 5.270142
+  coque_exportacao:
+    produto: COQUE
+    k: 0.89533
+    k_media_historica: 0.751594
+    k_faixa_historica:
+    - 0.449922
+    - 0.89533
+    volume_ano_base: 27.653601
+  coque_importacao:
+    produto: COQUE
+    k: 0.249588
+    k_media_historica: 0.262744
+    k_faixa_historica:
+    - 0.196128
+    - 0.343482
+    volume_ano_base: 75.946205
+  gasolina_a_exportacao:
+    produto: GASOLINA A
+    k: 1.10684
+    k_media_historica: 1.10773
+    k_faixa_historica:
+    - 1.053204
+    - 1.173697
+    volume_ano_base: 21.227082
+  gasolina_a_importacao:
+    produto: GASOLINA A
+    k: 1.048044
+    k_media_historica: 1.075969
+    k_faixa_historica:
+    - 0.963255
+    - 1.167677
+    volume_ano_base: 60.256855
+  glp_importacao:
+    produto: GLP
+    k: 0.577815
+    k_media_historica: 0.565743
+    k_faixa_historica:
+    - 0.454405
+    - 0.670694
+    volume_ano_base: 49.802333
+  lubrificante_exportacao:
+    produto: LUBRIFICANTE
+    k: 4.475889
+    k_media_historica: 4.209532
+    k_faixa_historica:
+    - 3.671166
+    - 5.444119
+    volume_ano_base: 1.994167
+  lubrificante_importacao:
+    produto: LUBRIFICANTE
+    k: 2.473171
+    k_media_historica: 2.354174
+    k_faixa_historica:
+    - 1.997142
+    - 2.687973
+    volume_ano_base: 16.03739
+  nafta_importacao:
+    produto: NAFTA
+    k: 1.027262
+    k_media_historica: 0.983444
+    k_faixa_historica:
+    - 0.875643
+    - 1.128858
+    volume_ano_base: 76.08552
+  parafina_importacao:
+    produto: PARAFINA
+    k: 2.748006
+    k_media_historica: 2.561241
+    k_faixa_historica:
+    - 2.207768
+    - 3.234607
+    volume_ano_base: 1.153752
+  querosene_de_aviacao_exportacao:
+    produto: QUEROSENE DE AVIAÇÃO
+    k: 1.554317
+    k_media_historica: 1.508505
+    k_faixa_historica:
+    - 1.19084
+    - 1.765389
+    volume_ano_base: 51.707268
+  querosene_de_aviacao_importacao:
+    produto: QUEROSENE DE AVIAÇÃO
+    k: 1.325834
+    k_media_historica: 1.291645
+    k_faixa_historica:
+    - 1.02674
+    - 1.774617
+    volume_ano_base: 27.714268
+  solvente_exportacao:
+    produto: SOLVENTE
+    k: 1.544184
+    k_media_historica: 1.427965
+    k_faixa_historica:
+    - 1.18948
+    - 1.650753
+    volume_ano_base: 2.607934
+  solvente_importacao:
+    produto: SOLVENTE
+    k: 1.271257
+    k_media_historica: 1.208974
+    k_faixa_historica:
+    - 1.07442
+    - 1.516862
+    volume_ano_base: 22.33597
+  oleo_combustivel_exportacao:
+    produto: ÓLEO COMBUSTÍVEL
+    k: 1.039078
+    k_media_historica: 1.005217
+    k_faixa_historica:
+    - 0.713116
+    - 1.094374
+    volume_ano_base: 268.638225
+  oleo_combustivel_importacao:
+    produto: ÓLEO COMBUSTÍVEL
+    k: 1.058774
+    k_media_historica: 1.029001
+    k_faixa_historica:
+    - 0.873319
+    - 1.33376
+    volume_ano_base: 3.829511
+  oleo_diesel_exportacao:
+    produto: ÓLEO DIESEL
+    k: 1.29242
+    k_media_historica: 1.233095
+    k_faixa_historica:
+    - 1.104549
+    - 1.444852
+    volume_ano_base: 12.55968
+  oleo_diesel_importacao:
+    produto: ÓLEO DIESEL
+    k: 1.276933
+    k_media_historica: 1.255172
+    k_faixa_historica:
+    - 1.098913
+    - 1.379955
+    volume_ano_base: 294.545392
+fluxos_excluidos:
+  asfalto_exportacao:
+    volume_ano_base: 0.426015
+    valor_usd_ano_base: 18032387.0
+  combustiveis_para_aeronaves_exportacao:
+    volume_ano_base: 0.0
+    valor_usd_ano_base: 0.0
+  combustiveis_para_navios_exportacao:
+    volume_ano_base: 0.0
+    valor_usd_ano_base: 0.0
+  gasolina_de_aviacao_exportacao:
+    volume_ano_base: 0.0
+    valor_usd_ano_base: 0.0
+  gasolina_de_aviacao_importacao:
+    volume_ano_base: 0.0
+    valor_usd_ano_base: 11.0
+  glp_exportacao:
+    volume_ano_base: 0.250553
+    valor_usd_ano_base: 3754762.0
+  nafta_exportacao:
+    volume_ano_base: 0.279602
+    valor_usd_ano_base: 4499196.0
+  outros_nao_energeticos_exportacao:
+    volume_ano_base: 0.082785
+    valor_usd_ano_base: 1751450.0
+  outros_nao_energeticos_importacao:
+    volume_ano_base: 0.374865
+    valor_usd_ano_base: 31383131.0
+  parafina_exportacao:
+    volume_ano_base: 0.133759
+    valor_usd_ano_base: 10838401.0
+  querosene_iluminante_exportacao:
+    volume_ano_base: 0.0
+    valor_usd_ano_base: 0.0
+  querosene_iluminante_importacao:
+    volume_ano_base: 0.0
+    valor_usd_ano_base: 0.0

@@ -1,0 +1,16 @@
+nome: mvp_fase1
+descricao: >
+  MVP (fase 1): IEM-BR no modo de caso de preço. O Brent vem do cenário escolhido; o módulo
+  calcula os preços do petróleo e dos derivados que o Brasil enfrenta e o saldo externo,
+  com os volumes de comércio no nível do ano base (espelho).
+anos: {inicio: 2026, fim: 2050}
+entradas:
+  cenario_brent: referencia
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+modulos:  # ordem de execução (Gauss-Seidel)
+  - contrato: contratos/brent.yaml
+  - contrato: contratos/espelhos/comercio_exterior.yaml
+  - contrato: contratos/iem_br.yaml
+  - contrato: contratos/saldo_externo.yaml

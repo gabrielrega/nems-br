@@ -15,17 +15,3 @@ variaveis:
     regioes: [MUNDO]
     setores: [total]
     piso: 0.01
-
-  # --- Variáveis do exemplo da fase 0 (saem quando o IEM-BR entrar) ---
-  demo_preco_derivado:
-    descricao: "[exemplo] Preço doméstico de um derivado fictício"
-    unidade: USD/bbl
-    regioes: [BR]
-    setores: [demo]
-    piso: 0.01
-  demo_demanda_derivado:
-    descricao: "[exemplo] Demanda de um derivado fictício"
-    unidade: mil bbl/d
-    regioes: [BR]
-    setores: [demo]
-    piso: 0.01

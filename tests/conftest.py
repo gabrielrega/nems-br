@@ -17,8 +17,8 @@ def registro() -> Registro:
 @pytest.fixture
 def raiz_tmp(tmp_path: Path) -> Path:
     """Cópia mínima do repositório com um cenário de Brent sintético."""
-    for pasta in ["config", "contratos"]:
+    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
-    p = brent.ParametrosBrent(inicio=2025, fim=2045, semente=7)
+    p = brent.ParametrosBrent(inicio=2025, fim=2050, semente=7)
     brent.salvar("referencia", brent.gerar(p), p, tmp_path)
     return tmp_path

@@ -1,0 +1,70 @@
+# Parâmetros do IEM da EIA (AEO2025), tirados de input/iem/intallin.xml, planilha Total_Crude,
+# no repositório EIAgov/NEMS (commit 1bfbb2af; SHA-256 do arquivo ff2df044d41fd60b5371380de8e36e5bfa1b3a7c9aab8507583902db745d93d8).
+# Usados pelo IEM-BR. Ver docs/rastreabilidade/iem.md.
+
+fonte: "EIA, NEMS AEO2025, input/iem/intallin.xml (Total_Crude)"
+
+# Elasticidades mundiais, constantes em todos os anos do arquivo (2008-2071).
+elasticidade_oferta: 0.25
+elasticidade_demanda: -0.25
+
+# Pontos de quebra dos degraus das curvas (fração do preço central).
+pontos_de_quebra: [-1.0, -0.8, -0.4, -0.2, -0.1, -0.05, -0.03, -0.015, 0.015, 0.03, 0.05, 0.1, 0.2, 0.4, 0.8]
+
+# Razão entre o preço do petróleo pesado ácido e o Brent (Heavy_Sour_Crude_Price_Ratio).
+razao_pesado_acido:
+  2025: 0.9024
+  2026: 0.9024
+  2027: 0.9024
+  2028: 0.9024
+  2029: 0.9024
+  2030: 0.9024
+  2031: 0.9024
+  2032: 0.8924
+  2033: 0.9024
+  2034: 0.9024
+  2035: 0.9024
+  2036: 0.9024
+  2037: 0.9024
+  2038: 0.9024
+  2039: 0.9024
+  2040: 0.9024
+  2041: 0.9024
+  2042: 0.9024
+  2043: 0.9024
+  2044: 0.9024
+  2045: 0.9024
+  2046: 0.9024
+  2047: 0.9024
+  2048: 0.9024
+  2049: 0.9024
+  2050: 0.9024
+
+# Oferta mundial de líquidos tipo petróleo na trajetória de referência (mil bbl/d).
+oferta_mundial_referencia:
+  2025: 103810.0
+  2026: 105090.0
+  2027: 106800.0
+  2028: 107178.2319
+  2029: 107532.582
+  2030: 107741.8036
+  2031: 108284.7593
+  2032: 108886.195
+  2033: 109502.7355
+  2034: 110138.5652
+  2035: 110777.967
+  2036: 111464.8264
+  2037: 112149.5425
+  2038: 112878.2463
+  2039: 113615.2168
+  2040: 114442.3057
+  2041: 115318.4852
+  2042: 116279.2718
+  2043: 117235.1596
+  2044: 118209.1119
+  2045: 119176.6345
+  2046: 120181.817
+  2047: 121183.0192
+  2048: 122126.3537
+  2049: 123071.4232
+  2050: 124070.8903

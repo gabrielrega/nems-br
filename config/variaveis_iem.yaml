@@ -1,0 +1,101 @@
+# Gerado por scripts/calibrar_iem_br.py. Não edite à mão.
+variaveis:
+  iem_preco_pesado_acido:
+    descricao: 'IEM-BR: preço do petróleo pesado ácido (r_hs · Brent)'
+    unidade: US$ de 2025/bbl
+    regioes:
+    - MUNDO
+    setores:
+    - total
+    piso: 0.01
+  iem_preco_petroleo:
+    descricao: 'IEM-BR: preço do petróleo brasileiro exportado e do importado'
+    unidade: US$ de 2025/bbl
+    regioes:
+    - BR
+    setores:
+    - petroleo_exportacao
+    - petroleo_importacao
+    piso: 0.01
+  iem_preco_derivado:
+    descricao: 'IEM-BR: preço FOB de derivados importados e exportados'
+    unidade: US$ de 2025/bbl
+    regioes:
+    - BR
+    setores:
+    - asfalto_importacao
+    - coque_exportacao
+    - coque_importacao
+    - gasolina_a_exportacao
+    - gasolina_a_importacao
+    - glp_importacao
+    - lubrificante_exportacao
+    - lubrificante_importacao
+    - nafta_importacao
+    - parafina_importacao
+    - querosene_de_aviacao_exportacao
+    - querosene_de_aviacao_importacao
+    - solvente_exportacao
+    - solvente_importacao
+    - oleo_combustivel_exportacao
+    - oleo_combustivel_importacao
+    - oleo_diesel_exportacao
+    - oleo_diesel_importacao
+    piso: 0.01
+  comercio_volume:
+    descricao: Volume de comércio exterior de petróleo e derivados
+    unidade: mil bbl/d
+    regioes:
+    - BR
+    setores:
+    - petroleo_exportacao
+    - petroleo_importacao
+    - asfalto_importacao
+    - coque_exportacao
+    - coque_importacao
+    - gasolina_a_exportacao
+    - gasolina_a_importacao
+    - glp_importacao
+    - lubrificante_exportacao
+    - lubrificante_importacao
+    - nafta_importacao
+    - parafina_importacao
+    - querosene_de_aviacao_exportacao
+    - querosene_de_aviacao_importacao
+    - solvente_exportacao
+    - solvente_importacao
+    - oleo_combustivel_exportacao
+    - oleo_combustivel_importacao
+    - oleo_diesel_exportacao
+    - oleo_diesel_importacao
+    piso: 0.001
+  comercio_valor:
+    descricao: Valor do comércio exterior e saldo externo de petróleo e derivados
+    unidade: US$ milhões de 2025/ano
+    regioes:
+    - BR
+    setores:
+    - petroleo_exportacao
+    - petroleo_importacao
+    - asfalto_importacao
+    - coque_exportacao
+    - coque_importacao
+    - gasolina_a_exportacao
+    - gasolina_a_importacao
+    - glp_importacao
+    - lubrificante_exportacao
+    - lubrificante_importacao
+    - nafta_importacao
+    - parafina_importacao
+    - querosene_de_aviacao_exportacao
+    - querosene_de_aviacao_importacao
+    - solvente_exportacao
+    - solvente_importacao
+    - oleo_combustivel_exportacao
+    - oleo_combustivel_importacao
+    - oleo_diesel_exportacao
+    - oleo_diesel_importacao
+    - saldo_petroleo
+    - saldo_derivados
+    - saldo_total
+    piso: 0.01

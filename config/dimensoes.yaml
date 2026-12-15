@@ -29,4 +29,6 @@ grupos_regionais:
 # A lista definitiva segue os setores do BEN e entra quando a base Brasil for montada.
 setores:
   total: Sem corte setorial
-  demo: Setor fictício usado só no exemplo da fase 0
+  saldo_petroleo: Saldo externo de petróleo (exportação menos importação)
+  saldo_derivados: Saldo externo de derivados de petróleo
+  saldo_total: Saldo externo de petróleo e derivados

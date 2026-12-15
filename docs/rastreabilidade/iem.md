@@ -59,20 +59,20 @@ Brasil, com o motivo nas notas), **não se aplica**. Fase: quando entra no NEMS-
 | IEM-2 | Desvio das importações líquidas | `ΔD = (M_petróleo − M_petróleo_ref) + (M_derivados − M_derivados_ref)` | 1035 | adaptada (a) | 3 | | |
 | IEM-3 | Preço mundial de equilíbrio | `P* = P_ref · exp( ln[(Q_ref + ΔS)/(Q_ref + ΔD)] / (e_d − e_s) )` | 1042 | igual | 3 | | |
 | IEM-4 | Quantidade mundial de equilíbrio | `Q* = (Q_ref + ΔS) · (P*/P_ref)^e_s` | 1043 | igual | 3 | | |
-| IEM-5 | Caso de preço (preço exógeno) | `P* = P_ref`, `Q* = Q_ref` | 1049–1052 | igual | **1** | | |
-| IEM-6 | Preço do petróleo pesado ácido | `P_hs = P* · r_hs` | 1054 | adaptada (b) | **1** | | |
+| IEM-5 | Caso de preço (preço exógeno) | `P* = P_ref`, `Q* = Q_ref` | 1049–1052 | igual | **1** | `contratos/iem_br.yaml` (Brent do cenário) | `test_portao_fase1_*` |
+| IEM-6 | Preço do petróleo pesado ácido | `P_hs = P* · r_hs` | 1054 | adaptada (b) | **1** | `nemsbr.iem.modulo.preco_pesado_acido` | `test_coeficiente_tipo_reproduz_a_razao` |
 | IEM-7 | Degraus da curva mundial de oferta | `P_k = P*·(2 + b_k + b_{k+1})/2`, `Q_k = Q*·[(1+b_{k+1})^e_s − (1+b_k)^e_s]` | 1129–1140 | igual | 3 | | |
-| IEM-8 | Preço por tipo de petróleo | `P_c = (P_hs − a_c·P*)/(1 − a_c)` | 1159–1166 | adaptada (b) | **1** | | |
+| IEM-8 | Preço por tipo de petróleo | `P_c = (P_hs − a_c·P*)/(1 − a_c)` | 1159–1166 | adaptada (b) | **1** | `preco_tipo_petroleo`; `a` em `calibracao.coeficiente_tipo` | `test_coeficiente_tipo_reproduz_a_razao` |
 | IEM-9 | Oferta externa por tipo de petróleo | `Q_c = Q*·s_c − Q_prod,c` | 1226–1243 | adaptada (c) | 3 | | |
-| IEM-10 | Ajuste de preço por exportação de petróleo | `P_c ← P_c · exp( ln[(Q_g + X_c)/Q_g] / (e_d − e_s − δ_c) )`, δ = 1,25 para leves | 1269–1330 | adaptada (d) | **1** | | |
+| IEM-10 | Ajuste de preço por exportação de petróleo | `P_c ← P_c · exp( ln[(Q_g + X_c)/Q_g] / (e_d − e_s − δ_c) )`, δ = 1,25 para leves | 1269–1330 | adaptada (d) | **1** | `ajuste_exportacao` (sobre o desvio ΔX, nota d) | `test_ajuste_de_exportacao_*` |
 | IEM-11 | Degraus da oferta externa por tipo | como IEM-7, com `e_s + 1,25` para condensado e pesados; preço como diferencial ao Brent | 1341–1451 | igual | 3 | | |
 | IEM-12 | Demanda externa por tipo de petróleo | `D_c = Q_c − compras_c + exportações_c`, preço `P_c` | 1502–1720 | adaptada (c) | 3 | | |
-| IEM-13 | Curva de demanda de exportação de derivados | preço-base `p_exp + 0,96·(Brent − Brent_ref)`, degraus `(1 − b_k)`, elasticidade `e_d − 0,15` | 1781–1893 | adaptada (e) | **1** | | |
-| IEM-14 | Curva de oferta de importação de derivados | preço-base `p_imp + 0,96·(Brent − Brent_ref)`, degraus `(1 + b_k)`, elasticidade `e_s + 0,15` | 1945–1993 | adaptada (e) | **1** | | |
+| IEM-13 | Curva de demanda de exportação de derivados | preço-base `p_exp + 0,96·(Brent − Brent_ref)`, degraus `(1 − b_k)`, elasticidade `e_d − 0,15` | 1781–1893 | adaptada (e) | **1** | `IEMBR.rodar`: só o preço-base, `k·Brent` (nota e) | `test_portao_fase1_valor_por_fluxo` |
+| IEM-14 | Curva de oferta de importação de derivados | preço-base `p_imp + 0,96·(Brent − Brent_ref)`, degraus `(1 + b_k)`, elasticidade `e_s + 0,15` | 1945–1993 | adaptada (e) | **1** | `IEMBR.rodar`: só o preço-base, `k·Brent` (nota e) | `test_portao_fase1_valor_por_fluxo` |
 | IEM-15 | Demanda de derivados do Caribe e do Canadá Atlântico | como IEM-13, com `e_d` | 2129–2185 | não se aplica (f) | — | | |
-| IEM-16 | Conversão para dólares constantes | divisão pelo deflator do PIB dos EUA (base 1987) | 1143–1145 e outras | adaptada (g) | **1** | | |
-| IEM-17 | Anos além do horizonte | repete o último ano | 1110–1115 e outras | igual | **1** | | |
-| IEM-18 | Saldo externo (importações e exportações) | no NEMS sai do LP do refino (LFMM), não do IEM | — | adaptada (h) | **1** | | |
+| IEM-16 | Conversão para dólares constantes | divisão pelo deflator do PIB dos EUA (base 1987) | 1143–1145 e outras | adaptada (g) | **1** | US$ de 2025 (ano base); cenários de Brent na mesma unidade | — |
+| IEM-17 | Anos além do horizonte | repete o último ano | 1110–1115 e outras | igual | **1** | parâmetros da EIA até 2050; rodada recusa anos sem parâmetro | — |
+| IEM-18 | Saldo externo (importações e exportações) | no NEMS sai do LP do refino (LFMM), não do IEM | — | adaptada (h) | **1** | `nemsbr.iem.saldo.SaldoExterno` (volumes do espelho) | `test_portao_fase1_saldos_do_ano_base_contra_a_anp` |
 
 ## Notas
 
@@ -133,3 +133,29 @@ A retroalimentação do preço mundial (IEM-1 a IEM-4) e as curvas em degraus pa
   implícito das exportações brasileiras de petróleo (2000–2025): de US$ 2,76 a US$ 15,33/bbl
   abaixo do Brent, US$ 5,68 abaixo em 2025 (`dados/base/anp/`).
 - Definir o deflator e a unidade monetária do NEMS-BR.
+
+
+## Fase 1: o que foi implementado
+
+- **Calibração** (`scripts/calibrar_iem_br.py` → `dados/parametros/iem_br.yaml`): razão
+  `k = preço implícito ANP / Brent EIA` de cada fluxo em 2025 (ano base). Entram os 20 fluxos com
+  pelo menos 1 mil bbl/d, que cobrem 99,91% do valor do comércio de 2025. A média e a faixa de
+  2016–2025 ficam registradas ao lado. Petróleo exportado: `k` = 0,918 (faixa 0,79–0,93);
+  importado: 1,064.
+- **Unidade (IEM-16)**: US$ de 2025 por barril. Os cenários de Brent são lidos nessa unidade.
+- **Preço dos derivados (nota e, complemento)**: o IEM da EIA usa preço-base + 0,96·(Brent −
+  Brent de referência). O MVP usa a razão constante `k·Brent`, porque o repasse fixo daria preço
+  negativo para produtos baratos, como o coque (`k` = 0,25), nos cenários de Brent baixo. As
+  curvas em degraus (IEM-13 e IEM-14) só fazem sentido quando o refino escolhe quantidades
+  (fase 3).
+- **Ajuste por exportação (nota d, complemento)**: a calibração com preços realizados já contém o
+  efeito das exportações de 2025, então só o desvio em relação a 2025 entra no IEM-10. Com os
+  volumes no espelho do ano base, o desvio é zero.
+- **Volumes**: espelho do ano base (`contratos/espelhos/comercio_exterior.yaml`), repetido até
+  2050, até o E&P, o refino e as demandas existirem (fases 2 a 4).
+- **Preço de importação**: é o preço FOB implícito da ANP, não a paridade de importação, que
+  depende de frete e custos de internação ainda sem fonte gratuita escolhida.
+- **Portão** (`tests/test_iem_br.py`): rodando 2025 com o Brent histórico (US$ 69,14), o saldo de
+  petróleo, o de derivados e o total ficam dentro de 1% dos valores da ANP com todos os fluxos
+  (diferenças medidas: total −0,02%; derivados +0,12%, pelos fluxos pequenos excluídos), e cada
+  fluxo fica dentro de 3%.

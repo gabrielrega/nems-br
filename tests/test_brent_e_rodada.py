@@ -62,27 +62,34 @@ def test_salvar_e_carregar(tmp_path):
         brent.salvar("Nome Ruim!", serie, p, tmp_path)
 
 
-def test_rodada_de_exemplo_ponta_a_ponta(raiz_tmp):
-    pasta = Rodada("config/rodadas/exemplo_fase0.yaml", raiz_tmp).executar(raiz_tmp / "saida")
+def test_rodada_do_mvp_ponta_a_ponta(raiz_tmp):
+    pasta = Rodada("config/rodadas/mvp_fase1.yaml", raiz_tmp).executar(raiz_tmp / "saida")
     conv = pd.read_parquet(pasta / "convergencia.parquet")
     assert conv["convergiu"].all()
     estado = pd.read_parquet(pasta / "estado.parquet")
-    assert set(estado["variavel"]) == {"brent", "demo_preco_derivado", "demo_demanda_derivado"}
+    assert set(estado["variavel"]) == {
+        "brent",
+        "comercio_volume",
+        "iem_preco_pesado_acido",
+        "iem_preco_petroleo",
+        "iem_preco_derivado",
+        "comercio_valor",
+    }
     man = yaml.safe_load((pasta / "manifesto.yaml").read_text(encoding="utf-8"))
     assert man["entradas"]["cenario_brent"] == "referencia"
     assert "dados/entradas/brent/referencia.parquet" in man["hashes"]
 
 
 def test_rodada_com_cenario_inexistente(raiz_tmp):
-    r = Rodada("config/rodadas/exemplo_fase0.yaml", raiz_tmp, {"cenario_brent": "nao_existe"})
+    r = Rodada("config/rodadas/mvp_fase1.yaml", raiz_tmp, {"cenario_brent": "nao_existe"})
     with pytest.raises(ErroContrato, match="não encontrada"):
         r.executar(raiz_tmp / "saida")
 
 
 def test_espelho_recusa_horizonte_maior_que_a_fonte(raiz_tmp):
-    cfg = raiz_tmp / "config" / "rodadas" / "exemplo_fase0.yaml"
+    cfg = raiz_tmp / "config" / "rodadas" / "mvp_fase1.yaml"
     dados = yaml.safe_load(cfg.read_text(encoding="utf-8"))
     dados["anos"]["fim"] = 2060
     cfg.write_text(yaml.safe_dump(dados), encoding="utf-8")
     with pytest.raises(ErroContrato, match="não cobre"):
-        Rodada("config/rodadas/exemplo_fase0.yaml", raiz_tmp).executar(raiz_tmp / "saida")
+        Rodada("config/rodadas/mvp_fase1.yaml", raiz_tmp).executar(raiz_tmp / "saida")

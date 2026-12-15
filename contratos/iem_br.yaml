@@ -1,0 +1,13 @@
+modulo: iem_br
+tipo: real
+descricao: >
+  IEM-BR, módulo internacional do NEMS-BR. Método do IEM da EIA (AEO2025) no modo de caso de
+  preço: o Brent vem do cenário e o módulo calcula o preço do pesado ácido, os preços do
+  petróleo exportado e importado pelo Brasil e os preços FOB dos derivados.
+  Equações em docs/rastreabilidade/iem.md.
+classe: nemsbr.iem.modulo:IEMBR
+le: [brent, comercio_volume]
+grava: [iem_preco_pesado_acido, iem_preco_petroleo, iem_preco_derivado]
+parametros:
+  calibracao: dados/parametros/iem_br.yaml
+  parametros_eia: dados/parametros/iem_eia_aeo2025.yaml

@@ -1,0 +1,9 @@
+modulo: comercio_exterior_espelho
+tipo: espelho
+descricao: >
+  Volumes de importação e exportação de petróleo e derivados no nível do ano base (ANP 2025),
+  repetidos no horizonte. Fica no lugar do E&P, do refino e das demandas até as fases 2 a 4.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/comercio_exterior_ano_base.parquet
+le: []
+grava: [comercio_volume]

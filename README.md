@@ -5,9 +5,12 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 0 (fundação).** O núcleo, a entrada de Brent e o esqueleto da interface
-estão prontos e testados. Ainda não há módulo do NEMS-BR: o exemplo da fase 0 usa dois
-módulos fictícios só para exercitar o núcleo.
+**Situação: fase 1 (MVP).** O primeiro módulo do NEMS-BR, o IEM-BR, roda no modo de caso de
+preço do IEM da EIA: o Brent vem do cenário escolhido e o modelo calcula o preço do petróleo
+brasileiro exportado, o do petróleo importado, os preços FOB de 18 fluxos de derivados e o
+saldo externo de petróleo e derivados até 2050, em US$ de 2025. Os volumes de comércio ainda
+são espelho do ano base (ANP 2025), até as fases 2 a 4. O preço de importação é o FOB implícito
+da ANP, não a paridade de importação. Detalhes: `docs/rastreabilidade/iem.md`.
 
 ## Versão on-line
 
@@ -30,8 +33,8 @@ python -m http.server -d site 8008
 pip install -e ".[dev]"
 
 pytest -q                                              # testes
-nems rodar config/rodadas/exemplo_fase0.yaml           # rodada de exemplo
-nems rodar config/rodadas/exemplo_fase0.yaml --entrada cenario_brent=alto
+nems rodar config/rodadas/mvp_fase1.yaml              # rodada do MVP
+nems rodar config/rodadas/mvp_fase1.yaml --entrada cenario_brent=alto
 nems brent gerar meu_cenario --nivel-longo-prazo 85    # novo cenário sintético
 nems interface                                         # interface em http://127.0.0.1:8000
 ```
@@ -46,7 +49,7 @@ config/
 contratos/*.yaml        contrato de cada módulo: o que lê, o que grava, tipo e parâmetros
 dados/entradas/brent/   cenários de Brent (Parquet + metadados em YAML)
 src/nucleo/             barramento, contratos, integrador, espelho, rodada, CLI
-src/nemsbr/             módulos do modelo nacional (por enquanto: entradas e exemplo)
+src/nemsbr/             modelo nacional: entradas, dados da base Brasil e IEM-BR
 src/interface/          interface em Shiny for Python
 docs/rastreabilidade/   matriz equação da EIA -> código -> teste
 rodadas/                saída de cada rodada (fora do git)
@@ -105,6 +108,20 @@ Acre e Distrito Federal, sem usina no cadastro, ficam no Sudeste/Centro-Oeste. S
 para macrorregião ou subsistema é exato. Passar de subsistema para macrorregião, ou o
 contrário, exige um peso por UF, dado explicitamente (por exemplo, consumo de eletricidade
 por UF do BEN).
+
+## IEM-BR (fase 1)
+
+```bash
+python scripts/calibrar_iem_br.py   # recalibra com a ANP e o Brent da EIA (ano base 2025)
+```
+
+Gera `dados/parametros/iem_br.yaml` (razão preço/Brent de cada fluxo em 2025, com média e
+faixa de 2016–2025 ao lado), o espelho de volumes e `config/variaveis_iem.yaml`. Os parâmetros
+do IEM da EIA (elasticidades, razão do pesado ácido, oferta mundial de referência) estão em
+`dados/parametros/iem_eia_aeo2025.yaml`.
+
+Portão da fase 1 (`tests/test_iem_br.py`): rodando 2025 com o Brent histórico, os saldos de
+petróleo, de derivados e total ficam dentro de 1% da ANP, e cada fluxo dentro de 3%.
 
 ## Pendências da fase 0
 

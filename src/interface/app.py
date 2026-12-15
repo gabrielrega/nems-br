@@ -1,4 +1,4 @@
-"""Interface do NEMS-BR em Shiny for Python (esqueleto da fase 0).
+"""Interface do NEMS-BR em Shiny for Python (MVP, fase 1).
 
 Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import sys
+import textwrap
 import traceback
 from pathlib import Path
 
@@ -59,6 +60,11 @@ def _rodadas() -> list[str]:
     )
 
 
+CONFIG_PADRAO = "config/rodadas/mvp_fase1.yaml"
+VARIAVEIS_PADRAO = ["comercio_valor", "iem_preco_petroleo", "brent"]
+MAX_SETORES_PADRAO = 4
+
+
 def _configs() -> list[str]:
     return sorted(str(p.relative_to(RAIZ)) for p in (RAIZ / "config" / "rodadas").glob("*.yaml"))
 
@@ -68,8 +74,18 @@ def _rotulos() -> dict[str, str]:
     return {n: f"{v.descricao} ({v.unidade})" for n, v in reg.variaveis.items()}
 
 
+def _rotulo_rodada(rid: str) -> str:
+    """'20261215-140233-621830_mvp_fase1' -> '14:02:33 mvp_fase1'."""
+    partes = rid.split("_", 1)
+    carimbo = partes[0].split("-")
+    if len(carimbo) >= 2 and len(carimbo[1]) == 6:
+        h = carimbo[1]
+        return f"{h[:2]}:{h[2:4]}:{h[4:]} {partes[1] if len(partes) > 1 else ''}".strip()
+    return rid
+
+
 def _estilo(ax, titulo: str, unidade: str = "") -> None:
-    ax.set_title(titulo, loc="left", fontsize=11)
+    ax.set_title(textwrap.fill(titulo, 60), loc="left", fontsize=10)
     ax.set_ylabel(unidade)
     ax.grid(alpha=0.3)
     for lado in ("top", "right"):
@@ -141,9 +157,10 @@ aba_resultados = ui.nav_panel(
                 "res_rodadas", "Rodadas (compare várias)", choices=[], multiple=True
             ),
             ui.input_select("res_variavel", "Variável", choices=[]),
+            ui.input_selectize("res_setores", "Setores", choices=[], multiple=True),
             width=320,
         ),
-        ui.output_plot("res_grafico", height="380px"),
+        ui.output_plot("res_grafico", height="480px"),
         ui.output_data_frame("res_tabela"),
     ),
 )
@@ -167,7 +184,7 @@ app_ui = ui.page_navbar(
     aba_rodar,
     aba_resultados,
     aba_convergencia,
-    title="NEMS-BR · fase 0",
+    title="NEMS-BR · fase 1 (MVP)",
     id="abas",
 )
 
@@ -206,7 +223,13 @@ def server(input, output, session):
                 atuais["r_brent"], cenarios, "referencia" if "referencia" in cenarios else None
             ),
         )
-        ui.update_select("r_config", choices=configs, selected=manter(atuais["r_config"], configs))
+        ui.update_select(
+            "r_config",
+            choices=configs,
+            selected=manter(
+                atuais["r_config"], configs, CONFIG_PADRAO if CONFIG_PADRAO in configs else None
+            ),
+        )
         manter_rod = [r for r in atuais["res_rodadas"] if r in rodadas]
         ui.update_selectize(
             "res_rodadas",
@@ -283,7 +306,7 @@ def server(input, output, session):
 
     @render.plot
     def brent_grafico():
-        fig, ax = plt.subplots(figsize=(9, 3.2), layout="constrained")
+        fig, ax = plt.subplots(figsize=(9, 3.2), layout="tight")
         versao()
         for nome in brent.listar(RAIZ):
             s, _ = brent.carregar(nome, RAIZ)
@@ -375,12 +398,28 @@ def server(input, output, session):
             return
         rot = _rotulos()
         nomes = sorted(df["variavel"].unique())
-        ui.update_select("res_variavel", choices={n: rot.get(n, n) for n in nomes})
+        with reactive.isolate():
+            atual = input.res_variavel()
+        padrao = (
+            atual if atual in nomes else next((n for n in VARIAVEIS_PADRAO if n in nomes), None)
+        )
+        ui.update_select("res_variavel", choices={n: rot.get(n, n) for n in nomes}, selected=padrao)
+
+    @reactive.effect
+    def _setores():
+        df, var = _estados(), input.res_variavel()
+        if df.empty or not var:
+            return
+        setores = sorted(df.loc[df["variavel"] == var, "setor"].unique())
+        saldos = [s for s in setores if s.startswith("saldo_")]
+        ui.update_selectize(
+            "res_setores", choices=setores, selected=saldos or setores[:MAX_SETORES_PADRAO]
+        )
 
     @render.plot
     def res_grafico():
         df, var = _estados(), input.res_variavel()
-        fig, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
+        fig, ax = plt.subplots(figsize=(9, 4.6), layout="tight")
         if df.empty or not var:
             ax.text(
                 0.5, 0.5, "Escolha uma rodada e uma variável", ha="center", transform=ax.transAxes
@@ -388,10 +427,18 @@ def server(input, output, session):
             ax.axis("off")
             return fig
         sel = df[df["variavel"] == var]
+        setores = list(input.res_setores() or [])
+        if setores:
+            sel = sel[sel["setor"].isin(setores)]
+        varias_rodadas = sel["rodada"].nunique() > 1
+        varias_regioes = sel["regiao"].nunique() > 1
         for (rid, reg, setor), g in sel.groupby(["rodada", "regiao", "setor"]):
-            ax.plot(g["ano"], g["valor"], marker="o", ms=3, label=f"{rid} · {reg}/{setor}")
+            partes = ([_rotulo_rodada(rid)] if varias_rodadas else []) + (
+                [f"{reg}/{setor}"] if varias_regioes else [setor]
+            )
+            ax.plot(g["ano"], g["valor"], marker="o", ms=3, label=" · ".join(partes))
         _estilo(ax, _rotulos().get(var, var))
-        ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1)
+        ax.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5))
         return fig
 
     @render.data_frame
@@ -400,6 +447,9 @@ def server(input, output, session):
         if df.empty or not var:
             return None
         sel = df[df["variavel"] == var]
+        setores = list(input.res_setores() or [])
+        if setores:
+            sel = sel[sel["setor"].isin(setores)]
         tab = sel.pivot_table(index="ano", columns=["rodada", "regiao", "setor"], values="valor")
         tab.columns = [" · ".join(map(str, c)) for c in tab.columns]
         return render.DataGrid(tab.reset_index().round(3))
@@ -417,7 +467,7 @@ def server(input, output, session):
 
     @render.plot
     def c_grafico():
-        fig, ax = plt.subplots(figsize=(9, 3), layout="constrained")
+        fig, ax = plt.subplots(figsize=(9, 3), layout="tight")
         dados = _conv()
         if dados is None:
             ax.axis("off")
@@ -432,7 +482,7 @@ def server(input, output, session):
 
     @render.plot
     def c_iteracoes():
-        fig, ax = plt.subplots(figsize=(9, 3), layout="constrained")
+        fig, ax = plt.subplots(figsize=(9, 3), layout="tight")
         dados = _conv()
         if dados is None:
             ax.axis("off")
