@@ -1,0 +1,96 @@
+# Gerado por scripts/calibrar_fase2.py. Não edite à mão.
+ano_base: 2025
+unidades:
+  precos: R$ de 2025/l
+  volumes: mil m³/ano
+  energia: 10³ tep/ano
+mistura_anidro_ano_base: 0.2825
+mistura_biodiesel_ano_base: 0.144167
+fracao_flex_ano_base: 0.86462
+cambio_ano_base: 5.587892
+brent_ano_base: 69.14
+paridade_gasolina_a_ano_base: 2.546802
+paridade_diesel_a_ano_base: 3.103015
+preco_etanol_ano_base: 4.289888
+etanol_outros_usos_ano_base: 974.0
+demanda_etanol_ano_base: 35392.538
+populacao_ano_base:
+  N: 18.865312
+  NE: 57.305733
+  CO: 17.320247
+  SE: 88.920532
+  S: 31.40467
+  BR: 213.816494
+fatores_ben:
+  gasolina_a: 0.996867
+  etanol: 1.087826
+  diesel_a: 0.785218
+  biodiesel: 0.7687
+fatores_tep_m3:
+  gasolina_a: 0.77168
+  gasolina_c: 0.70876
+  etanol_anidro: 0.533925
+  etanol_hidratado: 0.50967
+  diesel_a: 0.8484
+  biodiesel: 0.792
+regioes:
+  N:
+    volume_gasolina_c: 3604.34979
+    volume_etanol_hidratado: 473.366215
+    volume_diesel_b: 6925.363393
+    preco_gasolina_c: 6.603851
+    preco_etanol_hidratado: 5.133718
+    preco_diesel_b: 6.470208
+    fixo_gasolina_c: 3.564627
+    diferencial_etanol: 0.84383
+    fixo_diesel_b: 3.814545
+    participacao_flex: 0.100352
+    constante_logit: -1.944525
+  NE:
+    volume_gasolina_c: 10068.172132
+    volume_etanol_hidratado: 1659.418296
+    volume_diesel_b: 11190.63577
+    preco_gasolina_c: 6.230674
+    preco_etanol_hidratado: 4.741271
+    preco_diesel_b: 6.070746
+    fixo_gasolina_c: 3.19145
+    diferencial_etanol: 0.451383
+    fixo_diesel_b: 3.415082
+    participacao_flex: 0.123213
+    constante_logit: -1.799083
+  CO:
+    volume_gasolina_c: 4023.335152
+    volume_etanol_hidratado: 3405.45839
+    volume_diesel_b: 10441.426704
+    preco_gasolina_c: 6.272553
+    preco_etanol_hidratado: 4.346416
+    preco_diesel_b: 6.13415
+    fixo_gasolina_c: 3.233329
+    diferencial_etanol: 0.056528
+    fixo_diesel_b: 3.478486
+    participacao_flex: 0.439246
+    constante_logit: -0.377861
+  SE:
+    volume_gasolina_c: 18387.473869
+    volume_etanol_hidratado: 13943.023332
+    volume_diesel_b: 26929.124862
+    preco_gasolina_c: 6.099981
+    preco_etanol_hidratado: 4.163073
+    preco_diesel_b: 6.028271
+    fixo_gasolina_c: 3.060757
+    diferencial_etanol: -0.126815
+    fixo_diesel_b: 3.372608
+    participacao_flex: 0.409711
+    constante_logit: -0.539653
+  S:
+    volume_gasolina_c: 10570.953608
+    volume_etanol_hidratado: 1757.436177
+    volume_diesel_b: 13990.162446
+    preco_gasolina_c: 6.348298
+    preco_etanol_hidratado: 4.532971
+    preco_diesel_b: 6.074988
+    fixo_gasolina_c: 3.309074
+    diferencial_etanol: 0.243084
+    fixo_diesel_b: 3.419325
+    participacao_flex: 0.12417
+    constante_logit: -1.995149

@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5", "tables>=3.9"]
+dev = ["pytest>=8", "ruff>=0.5", "tables>=3.9", "statsmodels>=0.14"]
 
 [project.scripts]
 nems = "nucleo.cli:main"

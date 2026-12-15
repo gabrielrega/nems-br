@@ -1,0 +1,302 @@
+"""Módulos da fase 2: preços ao consumidor, transporte (TDM-BR), mercado de etanol e balanço
+de gasolina e diesel.
+
+O laço da fase 2, em cada ano:
+  IEM-BR (paridade) → preços ao consumidor → transporte → mercado de etanol → (preço do etanol
+  volta aos preços ao consumidor na iteração seguinte) e balanço → saldo externo.
+
+Equações e números de rastreabilidade em docs/rastreabilidade/tdm.md.
+"""
+
+from __future__ import annotations
+
+import calendar
+import math
+
+import pandas as pd
+import yaml
+
+from nucleo import Modulo, VisaoEstado
+
+from .constantes import BBL_POR_M3, LITROS_POR_BARRIL, TEP_M3, tep_por_m3_gasolina_c
+
+REGIOES = ["N", "NE", "CO", "SE", "S"]
+
+
+def _carregar(modulo: Modulo) -> None:
+    modulo.cal = yaml.safe_load((modulo.raiz / modulo.p["calibracao"]).read_text("utf-8"))
+    if "parametros" in modulo.p:
+        modulo.par = yaml.safe_load((modulo.raiz / modulo.p["parametros"]).read_text("utf-8"))[
+            "adotado"
+        ]
+
+
+def logit_flex(
+    alfa: float, gama: float, preco_gasolina_c: float, preco_etanol: float, mistura: float
+) -> float:
+    """TDM-2: participação do etanol hidratado no consumo dos flex."""
+    x = (
+        preco_gasolina_c
+        - preco_etanol * tep_por_m3_gasolina_c(mistura) / TEP_M3["etanol_hidratado"]
+    )
+    return 1 / (1 + math.exp(-(alfa + gama * x)))
+
+
+def custo_otto(
+    s_flex: float, fracao_flex: float, preco_gasolina_c: float, preco_etanol: float, mistura: float
+) -> float:
+    """TDM-3: custo médio do mix Otto por tep (R$ mil por tep)."""
+    fe = fracao_flex * s_flex
+    return (1 - fe) * preco_gasolina_c / tep_por_m3_gasolina_c(
+        mistura
+    ) + fe * preco_etanol / TEP_M3["etanol_hidratado"]
+
+
+def preco_etanol_mercado(
+    preco_base: float, demanda: float, oferta_referencia: float, elasticidade: float
+) -> float:
+    """ETN-1: preço que iguala a oferta `S = S_ref·(P/P_base)^ε` à demanda."""
+    return preco_base * (demanda / oferta_referencia) ** (1 / elasticidade)
+
+
+class PrecosConsumidor(Modulo):
+    """Preços ao consumidor por macrorregião, em R$ de 2025/l (PRC-1 a PRC-3)."""
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+
+    def _preco_etanol(self, estado: VisaoEstado, ano: int) -> float:
+        for a in (ano, ano - 1):
+            if estado.tem("preco_etanol", "BR", ano=a):
+                return estado.valor("preco_etanol", "BR", ano=a)
+        return self.cal["preco_etanol_ano_base"]
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        cambio = estado.valor("cambio", "BR")
+        m = estado.valor("mistura_anidro", "BR")
+        b = estado.valor("mistura_biodiesel", "BR")
+        pga = (
+            estado.valor("iem_preco_derivado", "BR", "gasolina_a_importacao")
+            * cambio
+            / (LITROS_POR_BARRIL)
+        )
+        pda = (
+            estado.valor("iem_preco_derivado", "BR", "oleo_diesel_importacao")
+            * cambio
+            / (LITROS_POR_BARRIL)
+        )
+        p_eth = self._preco_etanol(estado, ano)
+        linhas = [
+            self.linha("paridade_importacao", "BR", pga, "gasolina_a"),
+            self.linha("paridade_importacao", "BR", pda, "diesel_a"),
+        ]
+        soma = {"gasolina_c": [0.0, 0.0], "etanol_hidratado": [0.0, 0.0], "diesel_b": [0.0, 0.0]}
+        for r in REGIOES:
+            c = self.cal["regioes"][r]
+            precos = {
+                "gasolina_c": c["fixo_gasolina_c"] + (1 - m) * pga + m * p_eth,
+                "etanol_hidratado": p_eth + c["diferencial_etanol"],
+                "diesel_b": c["fixo_diesel_b"] + (1 - b) * pda,
+            }
+            for setor, p in precos.items():
+                linhas.append(self.linha("preco_consumidor", r, p, setor))
+                peso = c[f"volume_{setor}"]
+                soma[setor][0] += p * peso
+                soma[setor][1] += peso
+        for setor, (num, den) in soma.items():
+            linhas.append(self.linha("preco_consumidor", "BR", num / den, setor))
+        return pd.DataFrame(linhas)
+
+
+class Transporte(Modulo):
+    """TDM-BR: demanda rodoviária de gasolina C, etanol hidratado e diesel B (TDM-1 a TDM-7)."""
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+        c, m25 = self.cal, self.cal["mistura_anidro_ano_base"]
+        self.e_otto25 = {
+            r: c["regioes"][r]["volume_gasolina_c"] * tep_por_m3_gasolina_c(m25)
+            + c["regioes"][r]["volume_etanol_hidratado"] * TEP_M3["etanol_hidratado"]
+            for r in REGIOES
+        }
+        self.custo25 = {
+            r: custo_otto(
+                c["regioes"][r]["participacao_flex"],
+                c["fracao_flex_ano_base"],
+                c["regioes"][r]["preco_gasolina_c"],
+                c["regioes"][r]["preco_etanol_hidratado"],
+                m25,
+            )
+            for r in REGIOES
+        }
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        po, pd_ = self.par["otto"], self.par["diesel"]
+        gama = self.par["flex"]["gama"]
+        m = estado.valor("mistura_anidro", "BR")
+        b = estado.valor("mistura_biodiesel", "BR")
+        f = estado.valor("fracao_flex", "BR")
+        ln_renda = math.log(estado.valor("pib_indice", "BR") / estado.valor("pib_referencia", "BR"))
+        ref_otto = estado.valor("referencia_transporte", "BR", "otto")
+        ref_diesel = estado.valor("referencia_transporte", "BR", "diesel")
+        pop_br = estado.valor("populacao", "BR")
+        pop25 = self.cal["populacao_ano_base"]
+
+        # TDM-1: trajetória de referência por região (PDE 2035), repartida pela população
+        pesos = {
+            r: self.e_otto25[r] * (estado.valor("populacao", r) / pop25[r]) / (pop_br / pop25["BR"])
+            for r in REGIOES
+        }
+        total_pesos = sum(pesos.values())
+        e_br25 = sum(self.e_otto25.values())
+
+        linhas, tot = [], {"gasolina_c": 0.0, "etanol_hidratado": 0.0, "diesel_b": 0.0}
+        e_hid_br = e_flex_br = 0.0
+        for r in REGIOES:
+            c = self.cal["regioes"][r]
+            pg = estado.valor("preco_consumidor", r, "gasolina_c")
+            pe = estado.valor("preco_consumidor", r, "etanol_hidratado")
+            pdb = estado.valor("preco_consumidor", r, "diesel_b")
+            s = logit_flex(c["constante_logit"], gama, pg, pe, m)  # TDM-2
+            custo = custo_otto(s, f, pg, pe, m)  # TDM-3
+            dev_otto_ant = estado.valor("transporte_desvio", r, "otto", ano=ano - 1, padrao=0.0)
+            dev_otto = (
+                po["lambda"] * dev_otto_ant
+                + po["renda"] * ln_renda
+                + po["custo"] * math.log(custo / self.custo25[r])
+            )  # TDM-4
+            e_otto = e_br25 * ref_otto * pesos[r] / total_pesos * math.exp(dev_otto)
+            e_hid = f * s * e_otto  # TDM-5
+            vol = {
+                "gasolina_c": (e_otto - e_hid) / tep_por_m3_gasolina_c(m),
+                "etanol_hidratado": e_hid / TEP_M3["etanol_hidratado"],
+            }
+            dev_d_ant = estado.valor("transporte_desvio", r, "diesel", ano=ano - 1, padrao=0.0)
+            dev_d = (
+                pd_["lambda"] * dev_d_ant
+                + pd_["pib"] * ln_renda
+                + pd_["preco"] * math.log(pdb / c["preco_diesel_b"])
+            )  # TDM-6
+            vol["diesel_b"] = c["volume_diesel_b"] * ref_diesel * math.exp(dev_d)
+            for setor, v in vol.items():
+                linhas.append(self.linha("transporte_volume", r, v, setor))
+                tot[setor] += v
+            linhas += [
+                self.linha("participacao_etanol_flex", r, s),
+                self.linha("transporte_desvio", r, dev_otto, "otto"),
+                self.linha("transporte_desvio", r, dev_d, "diesel"),
+            ]
+            linhas += self._consumo(r, vol, m, b)
+            e_hid_br += e_hid
+            e_flex_br += f * e_otto
+        for setor, v in tot.items():
+            linhas.append(self.linha("transporte_volume", "BR", v, setor))
+        linhas.append(self.linha("participacao_etanol_flex", "BR", e_hid_br / e_flex_br))
+        linhas += self._consumo("BR", tot, m, b)
+        anidro = tot["gasolina_c"] * m
+        outros = estado.valor("etanol_outros_usos", "BR")
+        linhas += [  # TDM-7
+            self.linha("etanol_demanda", "BR", tot["etanol_hidratado"], "etanol_hidratado"),
+            self.linha("etanol_demanda", "BR", anidro, "etanol_anidro"),
+            self.linha("etanol_demanda", "BR", outros, "outros"),
+            self.linha("etanol_demanda", "BR", tot["etanol_hidratado"] + anidro + outros, "total"),
+        ]
+        return pd.DataFrame(linhas)
+
+    def _consumo(self, regiao: str, vol: dict, m: float, b: float) -> list[dict]:
+        """Consumo rodoviário na base do BEN (10³ tep), por fonte."""
+        fb = self.cal["fatores_ben"]
+        return [
+            self.linha(
+                "transporte_consumo",
+                regiao,
+                vol["gasolina_c"] * (1 - m) * TEP_M3["gasolina_a"] * fb["gasolina_a"],
+                "gasolina_a",
+            ),
+            self.linha(
+                "transporte_consumo",
+                regiao,
+                vol["gasolina_c"] * m * TEP_M3["etanol_anidro"] * fb["etanol"],
+                "etanol_anidro",
+            ),
+            self.linha(
+                "transporte_consumo",
+                regiao,
+                vol["etanol_hidratado"] * TEP_M3["etanol_hidratado"] * fb["etanol"],
+                "etanol_hidratado",
+            ),
+            self.linha(
+                "transporte_consumo",
+                regiao,
+                vol["diesel_b"] * (1 - b) * TEP_M3["diesel_a"] * fb["diesel_a"],
+                "diesel_a",
+            ),
+            self.linha(
+                "transporte_consumo",
+                regiao,
+                vol["diesel_b"] * b * TEP_M3["biodiesel"] * fb["biodiesel"],
+                "biodiesel",
+            ),
+        ]
+
+
+class MercadoEtanol(Modulo):
+    """Fecha o mercado de etanol: o preço iguala a oferta à demanda (ETN-1)."""
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        demanda = estado.valor("etanol_demanda", "BR", "total")
+        oferta_ref = self.cal["demanda_etanol_ano_base"] * estado.valor(
+            "referencia_transporte", "BR", "etanol"
+        )
+        p = preco_etanol_mercado(
+            self.cal["preco_etanol_ano_base"],
+            demanda,
+            oferta_ref,
+            self.par["etanol"]["elasticidade_oferta"],
+        )
+        return pd.DataFrame(
+            [
+                self.linha("preco_etanol", "BR", p),
+                self.linha("etanol_oferta_referencia", "BR", oferta_ref),
+            ]
+        )
+
+
+class BalancoDerivados(Modulo):
+    """Importação e exportação de gasolina A e diesel A pela variação da demanda (BAL-1)."""
+
+    FLUXOS = {"gasolina_a": "gasolina_a", "diesel_a": "oleo_diesel"}
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+        self.iem = yaml.safe_load((self.raiz / self.p["calibracao_iem"]).read_text("utf-8"))
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        c = self.cal
+        m, b = estado.valor("mistura_anidro", "BR"), estado.valor("mistura_biodiesel", "BR")
+        gc = estado.valor("transporte_volume", "BR", "gasolina_c")
+        db = estado.valor("transporte_volume", "BR", "diesel_b")
+        gc25 = sum(c["regioes"][r]["volume_gasolina_c"] for r in REGIOES)
+        db25 = sum(c["regioes"][r]["volume_diesel_b"] for r in REGIOES)
+        demanda = {
+            "gasolina_a": (gc * (1 - m), gc25 * (1 - c["mistura_anidro_ano_base"])),
+            "diesel_a": (db * (1 - b), db25 * (1 - c["mistura_biodiesel_ano_base"])),
+        }
+        dias = 366 if calendar.isleap(ano) else 365
+        linhas = []
+        for produto, fluxo in self.FLUXOS.items():
+            atual, base = demanda[produto]
+            delta = (atual - base) * BBL_POR_M3 / dias  # mil bbl/d
+            imp25 = self.iem["derivados"][f"{fluxo}_importacao"]["volume_ano_base"]
+            exp25 = self.iem["derivados"][f"{fluxo}_exportacao"]["volume_ano_base"]
+            liquido = imp25 + delta
+            linhas += [
+                self.linha("comercio_volume", "BR", max(liquido, 0.0), f"{fluxo}_importacao"),
+                self.linha(
+                    "comercio_volume", "BR", exp25 + max(-liquido, 0.0), f"{fluxo}_exportacao"
+                ),
+            ]
+        return pd.DataFrame(linhas)

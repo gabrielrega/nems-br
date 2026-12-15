@@ -33,6 +33,9 @@ class Espelho(Modulo):
         if faltam:
             raise ErroContrato(f"espelho '{self.nome}': a fonte não tem as colunas {faltam}")
         dados = dados[dados["variavel"].isin(self.contrato.grava)]
+        # Setores que outro módulo passou a calcular (parâmetro `excluir_setores` do contrato).
+        for variavel, setores in (self.p.get("excluir_setores") or {}).items():
+            dados = dados[~((dados["variavel"] == variavel) & dados["setor"].isin(setores))]
         anos_sem_dado = sorted(set(anos) - set(dados["ano"].astype(int)))
         if anos_sem_dado:
             raise ErroContrato(f"espelho '{self.nome}': a fonte não cobre os anos {anos_sem_dado}")

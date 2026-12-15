@@ -1,0 +1,13 @@
+modulo: precos_consumidor
+tipo: nativo
+descricao: >
+  Preços ao consumidor por macrorregião. A gasolina C soma um componente fixo (tributos,
+  margens e logística, calibrado em 2025) à paridade de importação da gasolina A e ao preço
+  do etanol na proporção da mistura; o etanol hidratado é o preço nacional mais um diferencial
+  regional; o diesel B soma um componente fixo à paridade do diesel A. Fica no lugar do
+  refino e abastecimento (LFMM) até a fase 3. Equações PRC em docs/rastreabilidade/tdm.md.
+classe: nemsbr.tdm.modulos:PrecosConsumidor
+le: [iem_preco_derivado, cambio, mistura_anidro, mistura_biodiesel, preco_etanol]
+grava: [preco_consumidor, paridade_importacao]
+parametros:
+  calibracao: dados/parametros/calibracao_fase2.yaml

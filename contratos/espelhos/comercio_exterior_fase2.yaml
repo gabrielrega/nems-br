@@ -1,0 +1,13 @@
+modulo: comercio_exterior_espelho
+tipo: espelho
+descricao: >
+  Volumes de comércio exterior no nível do ano base (ANP 2025), menos gasolina A e diesel A,
+  que o balanço de derivados calcula a partir da demanda do transporte.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/comercio_exterior_ano_base.parquet
+le: []
+grava: [comercio_volume]
+parametros:
+  excluir_setores:
+    comercio_volume: [gasolina_a_importacao, gasolina_a_exportacao, oleo_diesel_importacao,
+                      oleo_diesel_exportacao]

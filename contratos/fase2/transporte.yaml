@@ -1,0 +1,16 @@
+modulo: transporte
+tipo: real
+descricao: >
+  TDM-BR: demanda de energia do transporte rodoviário por macrorregião. Ciclo Otto com
+  ajuste parcial em renda e custo por tep (análogo ao VMT do TDM), escolha da frota flex por
+  logit de preços (análogo ao FLEXSHR) e diesel B com ajuste parcial no PIB. As trajetórias
+  de referência são as do PDE 2035; as elasticidades estimadas valem para os desvios.
+  Equações TDM em docs/rastreabilidade/tdm.md.
+classe: nemsbr.tdm.modulos:Transporte
+le: [preco_consumidor, mistura_anidro, mistura_biodiesel, fracao_flex, pib_indice,
+     pib_referencia, populacao, referencia_transporte, etanol_outros_usos]
+grava: [transporte_volume, transporte_consumo, participacao_etanol_flex, transporte_desvio,
+        etanol_demanda]
+parametros:
+  calibracao: dados/parametros/calibracao_fase2.yaml
+  parametros: dados/parametros/tdm_br.yaml

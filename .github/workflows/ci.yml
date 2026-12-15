@@ -22,4 +22,6 @@ jobs:
       - name: Testes
         run: pytest -q
       - name: Rodada de exemplo
-        run: nems rodar config/rodadas/mvp_fase1.yaml
+        run: |
+          nems rodar config/rodadas/mvp_fase1.yaml
+          nems rodar config/rodadas/fase2.yaml

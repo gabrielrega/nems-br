@@ -5,12 +5,20 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 1 (MVP).** O primeiro módulo do NEMS-BR, o IEM-BR, roda no modo de caso de
-preço do IEM da EIA: o Brent vem do cenário escolhido e o modelo calcula o preço do petróleo
-brasileiro exportado, o do petróleo importado, os preços FOB de 18 fluxos de derivados e o
-saldo externo de petróleo e derivados até 2050, em US$ de 2025. Os volumes de comércio ainda
-são espelho do ano base (ANP 2025), até as fases 2 a 4. O preço de importação é o FOB implícito
-da ANP, não a paridade de importação. Detalhes: `docs/rastreabilidade/iem.md`.
+**Situação: fase 2 (primeiro laço).** Em cada ano, o integrador itera o IEM-BR, os preços ao
+consumidor, o transporte rodoviário (TDM-BR) e o mercado de etanol até convergir, com a macro
+do PDE 2035 como premissa. O modelo devolve, até 2050 e por macrorregião, os preços de
+gasolina C, etanol hidratado e diesel B, a escolha da frota flex entre etanol e gasolina, o
+consumo rodoviário na base do BEN, o preço do etanol que fecha o mercado e o comércio
+exterior de gasolina A e diesel A, que alimenta o saldo externo. Detalhes:
+`docs/rastreabilidade/tdm.md` e `docs/estimacao/tdm_br.md`.
+
+Ainda são espelho ou hipótese simples, até as fases seguintes: o refino (a produção de
+gasolina A e diesel A fica no nível de 2025, então toda alta da demanda vira importação), a
+produção de petróleo, a oferta de etanol (uma curva com elasticidade 0,75 em torno da
+referência do PDE) e a macro (PIB e população do PDE 2035; depois de 2035, a taxa de
+2030–2035 e população constante). O preço de importação é o FOB implícito da ANP, não a
+paridade com frete e internação.
 
 ## Versão on-line
 
@@ -33,8 +41,9 @@ python -m http.server -d site 8008
 pip install -e ".[dev]"
 
 pytest -q                                              # testes
-nems rodar config/rodadas/mvp_fase1.yaml              # rodada do MVP
-nems rodar config/rodadas/mvp_fase1.yaml --entrada cenario_brent=alto
+nems rodar config/rodadas/fase2.yaml                  # rodada da fase 2 (primeiro laço)
+nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
+nems rodar config/rodadas/mvp_fase1.yaml              # MVP da fase 1 (só IEM-BR)
 nems brent gerar meu_cenario --nivel-longo-prazo 85    # novo cenário sintético
 nems interface                                         # interface em http://127.0.0.1:8000
 ```
@@ -122,6 +131,29 @@ do IEM da EIA (elasticidades, razão do pesado ácido, oferta mundial de referê
 
 Portão da fase 1 (`tests/test_iem_br.py`): rodando 2025 com o Brent histórico, os saldos de
 petróleo, de derivados e total ficam dentro de 1% da ANP, e cada fluxo dentro de 3%.
+
+## Transporte e etanol (fase 2)
+
+```bash
+python scripts/montar_base_fase2.py   # baixa ANP (vendas e preços), IBGE, BCB e PDE 2035
+python scripts/calibrar_fase2.py      # estima o TDM-BR e calibra o ano base 2025
+```
+
+O primeiro grava `dados/base/{anp,ibge,bcb,pde2035}` e acrescenta os arquivos a
+`dados/base/fontes.yaml`, com URL e SHA-256. O segundo gera `dados/parametros/tdm_br.yaml`,
+`dados/parametros/calibracao_fase2.yaml`, o espelho de premissas e o relatório
+`docs/estimacao/tdm_br.md`.
+
+Estimação, com dados públicos de 2002 a 2025: demanda Otto com elasticidade-renda de longo
+prazo 1,34 e elasticidade-custo −0,68; diesel B com elasticidade-PIB 1,30 (preço sem efeito
+significativo, zerado); logit da frota flex com 0,51 por R$ de diferença por litro de
+gasolina C equivalente (painel mensal das 27 UFs, 2020–2025).
+
+Portão da fase 2 (`tests/test_fase2.py`): a rodada converge em todos os anos (4 a 6
+iterações); rodando 2025 com o Brent histórico, o consumo rodoviário fica dentro de 3% do BEN
+por fonte e de 1% no total, as vendas por macrorregião dentro de 3% da ANP e o saldo externo
+dentro de 1%. Testes de resposta: com Brent 50% mais alto, a participação do etanol e o seu
+preço sobem, e a gasolina C e a importação de gasolina A caem.
 
 ## Pendências da fase 0
 

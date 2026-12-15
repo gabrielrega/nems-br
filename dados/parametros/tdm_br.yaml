@@ -1,0 +1,79 @@
+# Gerado por scripts/calibrar_fase2.py. Não edite à mão.
+ano_base_precos: R$ de 2025 (IPCA)
+estimado:
+  otto:
+    formula: le ~ le1 + ly + lc + covid + t
+    amostra: 2002–2025, anual, Brasil
+    n: 23
+    coef:
+      Intercept: 3.133184
+      le1: 0.527725
+      ly: 0.633959
+      lc: -0.319503
+      covid: -0.089567
+      t: 0.007332
+    erro_padrao:
+      Intercept: 0.731562
+      le1: 0.102173
+      ly: 0.115304
+      lc: 0.136721
+      covid: 0.013488
+      t: 0.002906
+    r2: 0.9921
+    notas:
+    - Erros-padrão robustos (HC1).
+    - A tendência absorve a motorização dos anos 2000; na projeção ela fica na trajetória
+      de referência do PDE 2035, e as elasticidades valem para os desvios.
+  diesel:
+    formula: ld ~ ld1 + lpib + lp + covid
+    amostra: 2002–2025, anual, Brasil
+    n: 23
+    coef:
+      Intercept: 2.186555
+      ld1: 0.476749
+      lpib: 0.682315
+      lp: 0.032539
+      covid: 0.015415
+    erro_padrao:
+      Intercept: 0.465234
+      ld1: 0.087327
+      lpib: 0.109798
+      lp: 0.040816
+      covid: 0.011644
+    r2: 0.9818
+    notas:
+    - Erros-padrão robustos (HC1).
+    - Vendas totais de diesel B (todos os usos), como aproximação do rodoviário.
+  flex:
+    formula: logit ~ x + C(uf) + C(mes)
+    amostra: 2020–2025, mensal, 27 UFs, ponderado pela energia
+    n: 1914
+    coef:
+      x: 0.505206
+      Intercept: -2.487858
+    erro_padrao:
+      x: 0.069569
+    r2: 0.9579
+    notas:
+    - Erros-padrão agrupados por UF.
+    - 'Constantes por UF (relativas à primeira UF): 26 estimadas; o modelo recalibra
+      as constantes por macrorregião no ano base.'
+adotado:
+  otto:
+    lambda: 0.527725
+    renda: 0.633959
+    custo: -0.319503
+  diesel:
+    lambda: 0.476749
+    pib: 0.682315
+    preco: 0.0
+  flex:
+    gama: 0.505206
+  etanol:
+    elasticidade_oferta: 0.75
+fontes:
+  elasticidade_oferta_etanol: 'Costa, Burnquist, Valdes e Souza (2015), Supply Behavior
+    of Hydrous Ethanol in Brazil, Economia Aplicada 19(4), 731-748: 0,75 (preço ao
+    produtor). Aqui aplicada ao preço ao consumidor.'
+  fatores_de_conversao: ANP, Anuário Estatístico 2026, fatores de conversão, densidades
+    e poderes caloríficos inferiores

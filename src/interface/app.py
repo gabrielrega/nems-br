@@ -1,4 +1,4 @@
-"""Interface do NEMS-BR em Shiny for Python (MVP, fase 1).
+"""Interface do NEMS-BR em Shiny for Python (fase 2: primeiro laço).
 
 Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
@@ -60,8 +60,18 @@ def _rodadas() -> list[str]:
     )
 
 
-CONFIG_PADRAO = "config/rodadas/mvp_fase1.yaml"
-VARIAVEIS_PADRAO = ["comercio_valor", "iem_preco_petroleo", "brent"]
+CONFIG_PADRAO = "config/rodadas/fase2.yaml"
+
+
+def _filtrar(sel: pd.DataFrame, setores, regioes) -> pd.DataFrame:
+    if setores:
+        sel = sel[sel["setor"].isin(list(setores))]
+    if regioes:
+        sel = sel[sel["regiao"].isin(list(regioes))]
+    return sel
+
+
+VARIAVEIS_PADRAO = ["transporte_volume", "comercio_valor", "iem_preco_petroleo", "brent"]
 MAX_SETORES_PADRAO = 4
 
 
@@ -157,6 +167,7 @@ aba_resultados = ui.nav_panel(
                 "res_rodadas", "Rodadas (compare várias)", choices=[], multiple=True
             ),
             ui.input_select("res_variavel", "Variável", choices=[]),
+            ui.input_selectize("res_regioes", "Regiões", choices=[], multiple=True),
             ui.input_selectize("res_setores", "Setores", choices=[], multiple=True),
             width=320,
         ),
@@ -184,7 +195,7 @@ app_ui = ui.page_navbar(
     aba_rodar,
     aba_resultados,
     aba_convergencia,
-    title="NEMS-BR · fase 1 (MVP)",
+    title="NEMS-BR · fase 2",
     id="abas",
 )
 
@@ -410,10 +421,15 @@ def server(input, output, session):
         df, var = _estados(), input.res_variavel()
         if df.empty or not var:
             return
-        setores = sorted(df.loc[df["variavel"] == var, "setor"].unique())
+        sel = df[df["variavel"] == var]
+        setores = sorted(sel["setor"].unique())
         saldos = [s for s in setores if s.startswith("saldo_")]
         ui.update_selectize(
             "res_setores", choices=setores, selected=saldos or setores[:MAX_SETORES_PADRAO]
+        )
+        regioes = sorted(sel["regiao"].unique(), key=lambda r: (r != "BR", r))
+        ui.update_selectize(
+            "res_regioes", choices=regioes, selected=["BR"] if "BR" in regioes else regioes[:1]
         )
 
     @render.plot
@@ -426,10 +442,7 @@ def server(input, output, session):
             )
             ax.axis("off")
             return fig
-        sel = df[df["variavel"] == var]
-        setores = list(input.res_setores() or [])
-        if setores:
-            sel = sel[sel["setor"].isin(setores)]
+        sel = _filtrar(df[df["variavel"] == var], input.res_setores(), input.res_regioes())
         varias_rodadas = sel["rodada"].nunique() > 1
         varias_regioes = sel["regiao"].nunique() > 1
         for (rid, reg, setor), g in sel.groupby(["rodada", "regiao", "setor"]):
@@ -446,10 +459,7 @@ def server(input, output, session):
         df, var = _estados(), input.res_variavel()
         if df.empty or not var:
             return None
-        sel = df[df["variavel"] == var]
-        setores = list(input.res_setores() or [])
-        if setores:
-            sel = sel[sel["setor"].isin(setores)]
+        sel = _filtrar(df[df["variavel"] == var], input.res_setores(), input.res_regioes())
         tab = sel.pivot_table(index="ano", columns=["rodada", "regiao", "setor"], values="valor")
         tab.columns = [" · ".join(map(str, c)) for c in tab.columns]
         return render.DataGrid(tab.reset_index().round(3))

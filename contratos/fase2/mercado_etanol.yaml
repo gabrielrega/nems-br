@@ -1,0 +1,13 @@
+modulo: mercado_etanol
+tipo: nativo
+descricao: >
+  Fecha o mercado interno de etanol: a oferta cresce como a demanda de referência do PDE 2035
+  e responde ao preço com elasticidade de 0,75; o preço do etanol hidratado é o que iguala
+  oferta e demanda (hidratado, anidro e outros usos). Fica no lugar da oferta de
+  biocombustíveis até a fase 3. Equação ETN-1 em docs/rastreabilidade/tdm.md.
+classe: nemsbr.tdm.modulos:MercadoEtanol
+le: [etanol_demanda, referencia_transporte]
+grava: [preco_etanol, etanol_oferta_referencia]
+parametros:
+  calibracao: dados/parametros/calibracao_fase2.yaml
+  parametros: dados/parametros/tdm_br.yaml

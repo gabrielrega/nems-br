@@ -1,0 +1,113 @@
+# Variáveis da fase 2 (primeiro laço). Premissas exógenas vêm do espelho
+# dados/espelhos/premissas_fase2.parquet (PDE 2035 e regulação); as demais são calculadas.
+variaveis:
+  # --- premissas (espelho) ---
+  pib_indice:
+    descricao: PIB em volume, índice (ano base = 1), no cenário da rodada
+    unidade: índice
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  pib_referencia:
+    descricao: PIB em volume da trajetória de referência do PDE 2035 (ano base = 1)
+    unidade: índice
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  populacao:
+    descricao: População residente (PDE 2035; constante depois de 2035)
+    unidade: milhões de pessoas
+    regioes: [N, NE, CO, SE, S, BR]
+    setores: [total]
+    piso: 0.001
+  cambio:
+    descricao: Taxa de câmbio real, constante na média de 2025
+    unidade: R$ de 2025 por US$ de 2025
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  mistura_anidro:
+    descricao: Teor de etanol anidro na gasolina C (fração do volume)
+    unidade: fração
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  mistura_biodiesel:
+    descricao: Teor de biodiesel no diesel B (fração do volume)
+    unidade: fração
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  fracao_flex:
+    descricao: Fração flex da frota do ciclo Otto (PDE 2035)
+    unidade: fração
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  referencia_transporte:
+    descricao: Trajetórias de referência do PDE 2035 (ano base = 1) para Otto, diesel e etanol
+    unidade: índice
+    regioes: [BR]
+    setores: [otto, diesel, etanol]
+    piso: 0.001
+  etanol_outros_usos:
+    descricao: Etanol para outros usos (não combustível), PDE 2035
+    unidade: mil m³/ano
+    regioes: [BR]
+    setores: [total]
+    piso: 0.01
+  # --- calculadas ---
+  paridade_importacao:
+    descricao: Preço de importação FOB implícito de gasolina A e diesel A, convertido em R$/l
+    unidade: R$ de 2025/l
+    regioes: [BR]
+    setores: [gasolina_a, diesel_a]
+    piso: 0.001
+  preco_consumidor:
+    descricao: Preço médio ao consumidor
+    unidade: R$ de 2025/l
+    regioes: [N, NE, CO, SE, S, BR]
+    setores: [gasolina_c, etanol_hidratado, diesel_b]
+    piso: 0.001
+  preco_etanol:
+    descricao: Preço nacional do etanol hidratado ao consumidor que fecha o mercado de etanol
+    unidade: R$ de 2025/l
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  etanol_oferta_referencia:
+    descricao: Oferta de etanol para o mercado interno ao preço do ano base
+    unidade: mil m³/ano
+    regioes: [BR]
+    setores: [total]
+    piso: 0.01
+  etanol_demanda:
+    descricao: Demanda interna de etanol (hidratado, anidro e outros usos)
+    unidade: mil m³/ano
+    regioes: [BR]
+    setores: [etanol_hidratado, etanol_anidro, outros, total]
+    piso: 0.01
+  transporte_volume:
+    descricao: Vendas de combustíveis rodoviários (base ANP; diesel B em todos os usos)
+    unidade: mil m³/ano
+    regioes: [N, NE, CO, SE, S, BR]
+    setores: [gasolina_c, etanol_hidratado, diesel_b]
+    piso: 0.01
+  transporte_consumo:
+    descricao: Consumo do transporte rodoviário por fonte, na base do BEN
+    unidade: 10³ tep/ano
+    regioes: [N, NE, CO, SE, S, BR]
+    setores: [gasolina_a, etanol_anidro, etanol_hidratado, diesel_a, biodiesel]
+    piso: 0.01
+  participacao_etanol_flex:
+    descricao: Participação do etanol hidratado no consumo dos veículos flex (energia)
+    unidade: fração
+    regioes: [N, NE, CO, SE, S, BR]
+    setores: [total]
+    piso: 0.001
+  transporte_desvio:
+    descricao: Desvio (em log) da demanda em relação à trajetória de referência
+    unidade: log
+    regioes: [N, NE, CO, SE, S]
+    setores: [otto, diesel]
+    piso: 0.01

@@ -1,4 +1,5 @@
 # Gerado por scripts/montar_base_brasil.py. Não edite à mão.
+# Entradas da fase 2 acrescentadas por scripts/montar_base_fase2.py.
 ben:
   edicao: BEN 2026, ano base 2025
   arquivo: Anexo IX - Balanços Consolidados (tep)
@@ -26,3 +27,39 @@ eia_brent:
   baixado_em: '2026-12-15'
   unidade: US$/bbl nominais
 ben_consolidado_parquet_sha256: f933b8b16fc7dcd69b2f042ee754ede9d8816f80b7db4cd2be58d9dc16953d13
+anp_vendas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-1990-2025.csv
+  sha256: e2cb513e145c552c6c697969fda16a3b000ef9a3337226a1c80ba08f0a6b9228
+  baixado_em: '2026-12-15'
+anp_precos_2001_2012:
+  url: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/shlp/2001-2012/mensal-estados-2001-a-2012.xlsx
+  sha256: d9ce51fa35e70d105ad3b8cd34cf399af3b42191f23ef9cd8e245da3d62eb336
+  baixado_em: '2026-12-15'
+anp_precos_2013:
+  url: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/shlp/mensal/mensal-estados-desde-jan2013.xlsx
+  sha256: 405055d334abbe4e44e906e9ffc3f572caf54f229e04864e41c898af39138a6e
+  baixado_em: '2026-12-15'
+ibge_pib_trimestral:
+  url: https://apisidra.ibge.gov.br/values/t/1620/n1/all/v/583/p/all/c11255/90707
+  sha256: 0e98c0c5dd2453922ba0d7a8d8deaf46f26d309f9da45a9c2e12c3b9cc54a418
+  baixado_em: '2026-12-15'
+ibge_ipca:
+  url: https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all
+  sha256: e16c5d12c55a51cf5a0335626d88bbc0557b5b98c39a03e9291edb2b6495aade
+  baixado_em: '2026-12-15'
+ibge_populacao:
+  url: https://apisidra.ibge.gov.br/values/t/6579/n1/all/v/all/p/all
+  sha256: 653dd360119f5e0ea1634babdee172193b07e05ac1e21653191af51d55fa943f
+  baixado_em: '2026-12-15'
+bcb_cambio:
+  url: https://api.bcb.gov.br/dados/serie/bcdata.sgs.3698/dados?formato=json
+  sha256: 52910d9e5e09c984db2d18e31d23d5981184549621e2d35b6aed6540d26ba595
+  baixado_em: '2026-12-15'
+pde_relatorio_final:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/Documents/PDE%202035_Dados_Relat%C3%B3rio%20Final.zip
+  sha256: aac18732cc527fda40b6082593b53705eb596f7e443dd2a7aae81da5075c6f6f
+  baixado_em: '2026-12-15'
+pde_cadernos:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-894/PDE%202035_Dados_Cadernos.zip
+  sha256: 22b2f0fa78f8d59e2d69ac7ab8cc78a035b098e078301662d9f49408255f2e39
+  baixado_em: '2026-12-15'

@@ -1,0 +1,13 @@
+# Setores usados pelos módulos da fase 2 (transporte rodoviário, etanol e preços).
+setores:
+  gasolina_c: Gasolina C (gasolina A com etanol anidro)
+  gasolina_a: Gasolina A (fóssil)
+  etanol_hidratado: Etanol hidratado combustível
+  etanol_anidro: Etanol anidro (misturado à gasolina)
+  diesel_b: Óleo diesel B (diesel A com biodiesel)
+  diesel_a: Óleo diesel A (fóssil)
+  biodiesel: Biodiesel (B100)
+  otto: Ciclo Otto (gasolina C e etanol hidratado)
+  diesel: Diesel
+  etanol: Etanol (todos os usos)
+  outros: Outros usos

@@ -1,0 +1,23 @@
+nome: fase2
+descricao: >
+  Fase 2 (primeiro laço): IEM-BR, preços ao consumidor, transporte rodoviário (TDM-BR) e
+  mercado de etanol iterando até convergir em cada ano, com a macro do PDE 2035 como premissa.
+  O saldo externo passa a refletir a demanda de gasolina e diesel.
+anos: {inicio: 2026, fim: 2050}
+entradas:
+  cenario_brent: referencia
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+relaxacao:
+  preco_etanol: 0.5
+modulos:  # ordem de execução (Gauss-Seidel)
+  - contrato: contratos/brent.yaml
+  - contrato: contratos/espelhos/premissas_fase2.yaml
+  - contrato: contratos/espelhos/comercio_exterior_fase2.yaml
+  - contrato: contratos/iem_br.yaml
+  - contrato: contratos/fase2/precos_consumidor.yaml
+  - contrato: contratos/fase2/transporte.yaml
+  - contrato: contratos/fase2/mercado_etanol.yaml
+  - contrato: contratos/fase2/balanco_derivados.yaml
+  - contrato: contratos/saldo_externo.yaml
