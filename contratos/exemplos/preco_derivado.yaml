@@ -1,0 +1,11 @@
+modulo: exemplo_preco_derivado
+tipo: nativo
+descricao: "[EXEMPLO DA FASE 0, fictício] Preço de um derivado a partir do Brent e da demanda. Sai na fase 1."
+classe: nemsbr.exemplos:PrecoDerivadoExemplo
+le: [brent, demo_demanda_derivado]
+grava: [demo_preco_derivado]
+parametros:
+  fator: 1.0
+  margem_ref: 15.0
+  beta: 0.5
+  demanda_ref: 2000.0

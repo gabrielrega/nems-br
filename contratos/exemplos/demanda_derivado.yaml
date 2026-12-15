@@ -1,0 +1,12 @@
+modulo: exemplo_demanda_derivado
+tipo: nativo
+descricao: "[EXEMPLO DA FASE 0, fictício] Demanda de um derivado em função do preço. Sai na fase 1."
+classe: nemsbr.exemplos:DemandaDerivadoExemplo
+le: [demo_preco_derivado]
+grava: [demo_demanda_derivado]
+parametros:
+  demanda_ref: 2000.0
+  preco_ref: 85.0
+  elasticidade: -0.3
+  crescimento: 0.01
+  ano_ref: 2025

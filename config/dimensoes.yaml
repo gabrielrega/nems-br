@@ -1,0 +1,34 @@
+# Dimensões que o barramento aceita. Toda linha gravada precisa usar valores daqui.
+#
+# Regionalização mista (decisão do plano):
+#   - eletricidade: subsistemas do SIN
+#   - demanda e abastecimento: macrorregiões do IBGE
+# O mapeamento entre as duas regionalizações é tarefa da fase 0 e ainda está em aberto.
+
+regioes:
+  MUNDO: Mundo (variáveis internacionais, como o Brent)
+  BR: Brasil (total nacional)
+  # Macrorregiões do IBGE
+  N: Norte
+  NE: Nordeste
+  CO: Centro-Oeste
+  SE: Sudeste
+  S: Sul
+  # Subsistemas do SIN
+  SIN_SECO: Subsistema Sudeste/Centro-Oeste
+  SIN_S: Subsistema Sul
+  SIN_NE: Subsistema Nordeste
+  SIN_N: Subsistema Norte
+
+grupos_regionais:
+  ibge: [N, NE, CO, SE, S]
+  sin: [SIN_SECO, SIN_S, SIN_NE, SIN_N]
+
+# Mapeamento SIN <-> IBGE: a definir na fase 0 (pesos por UF ou por carga).
+mapeamento_sin_ibge: null
+
+# Setores. "total" vale para variáveis sem corte setorial.
+# A lista definitiva segue os setores do BEN e entra quando a base Brasil for montada.
+setores:
+  total: Sem corte setorial
+  demo: Setor fictício usado só no exemplo da fase 0

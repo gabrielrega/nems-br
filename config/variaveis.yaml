@@ -1,0 +1,31 @@
+# Registro de variáveis do barramento de estado.
+# Toda variável lida ou gravada por um módulo precisa estar aqui.
+#
+# Campos:
+#   descricao: texto livre
+#   unidade:   unidade física ou monetária
+#   regioes:   grupo de regiões permitido (chave de dimensoes.yaml) ou lista explícita
+#   setores:   lista de setores permitidos
+#   piso:      valor absoluto abaixo do qual a variação relativa não é usada na convergência
+
+variaveis:
+  brent:
+    descricao: Preço do petróleo Brent, média anual
+    unidade: USD/bbl
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.01
+
+  # --- Variáveis do exemplo da fase 0 (saem quando o IEM-BR entrar) ---
+  demo_preco_derivado:
+    descricao: "[exemplo] Preço doméstico de um derivado fictício"
+    unidade: USD/bbl
+    regioes: [BR]
+    setores: [demo]
+    piso: 0.01
+  demo_demanda_derivado:
+    descricao: "[exemplo] Demanda de um derivado fictício"
+    unidade: mil bbl/d
+    regioes: [BR]
+    setores: [demo]
+    piso: 0.01

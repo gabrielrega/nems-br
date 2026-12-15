@@ -1,0 +1,446 @@
+"""Interface do NEMS-BR em Shiny for Python (esqueleto da fase 0).
+
+Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
+pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
+
+Rodar:  nems interface      (ou: shiny run src/interface/app.py)
+"""
+
+from __future__ import annotations
+
+import os
+import traceback
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
+
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "legend.fontsize": 8})
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+from shiny import App, reactive, render, ui  # noqa: E402
+
+from nemsbr.entradas import brent  # noqa: E402
+from nucleo.registro import Registro  # noqa: E402
+from nucleo.rodada import Rodada  # noqa: E402
+
+RAIZ = Path(os.environ.get("NEMS_RAIZ", Path(__file__).resolve().parents[2]))
+AVISO_SINTETICO = (
+    "Cenários sintéticos, gerados por código para testar o sistema. Não são projeção de preço."
+)
+
+
+def _rodadas() -> list[str]:
+    pasta = RAIZ / "rodadas"
+    if not pasta.exists():
+        return []
+    return sorted(
+        (p.name for p in pasta.iterdir() if (p / "manifesto.yaml").exists()), reverse=True
+    )
+
+
+def _configs() -> list[str]:
+    return sorted(str(p.relative_to(RAIZ)) for p in (RAIZ / "config" / "rodadas").glob("*.yaml"))
+
+
+def _rotulos() -> dict[str, str]:
+    reg = Registro.carregar(RAIZ / "config")
+    return {n: f"{v.descricao} ({v.unidade})" for n, v in reg.variaveis.items()}
+
+
+def _estilo(ax, titulo: str, unidade: str = "") -> None:
+    ax.set_title(titulo, loc="left", fontsize=11)
+    ax.set_ylabel(unidade)
+    ax.grid(alpha=0.3)
+    for lado in ("top", "right"):
+        ax.spines[lado].set_visible(False)
+
+
+def _tabela_convergencia(conv: pd.DataFrame) -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "Ano": conv["ano"],
+            "Iterações": conv["iteracoes"],
+            "Convergiu": conv["convergiu"].map({True: "sim", False: "NÃO"}),
+            "Maior variação final (%)": (conv["variacao_max"] * 100).round(4),
+            "Variável mais lenta": conv["variavel_mais_lenta"],
+        }
+    )
+
+
+# --------------------------------------------------------------------------- UI
+aba_brent = ui.nav_panel(
+    "Cenários de Brent",
+    ui.layout_sidebar(
+        ui.sidebar(
+            ui.input_select("brent_existente", "Abrir cenário salvo", choices=[]),
+            ui.input_action_button("brent_abrir", "Abrir"),
+            ui.hr(),
+            ui.h6("Gerar cenário sintético"),
+            ui.input_numeric("b_inicio", "Ano inicial", 2025),
+            ui.input_numeric("b_fim", "Ano final", 2050),
+            ui.input_numeric("b_nivel", "Nível inicial (USD/bbl)", 70),
+            ui.input_numeric("b_lp", "Nível de longo prazo (USD/bbl)", 70),
+            ui.input_slider("b_vel", "Velocidade de ajuste", 0, 1, 0.3, step=0.05),
+            ui.input_slider("b_vol", "Volatilidade anual", 0, 0.5, 0.15, step=0.01),
+            ui.input_numeric("b_semente", "Semente", 1),
+            ui.input_action_button("brent_gerar", "Gerar prévia", class_="btn-primary"),
+            ui.hr(),
+            ui.input_text("brent_nome", "Nome para salvar", "meu_cenario"),
+            ui.input_action_button("brent_salvar", "Salvar cenário", class_="btn-success"),
+            width=300,
+        ),
+        ui.p(ui.em(AVISO_SINTETICO)),
+        ui.output_text("brent_status"),
+        ui.output_plot("brent_grafico", height="320px"),
+        ui.p("Os valores da tabela podem ser editados antes de salvar (duplo clique na célula)."),
+        ui.output_data_frame("brent_tabela"),
+    ),
+)
+
+aba_rodar = ui.nav_panel(
+    "Rodar",
+    ui.layout_sidebar(
+        ui.sidebar(
+            ui.input_select("r_config", "Configuração", choices=[]),
+            ui.input_select("r_brent", "Cenário de Brent", choices=[]),
+            ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
+            width=300,
+        ),
+        ui.output_ui("r_resumo"),
+        ui.output_data_frame("r_convergencia"),
+    ),
+)
+
+aba_resultados = ui.nav_panel(
+    "Resultados",
+    ui.layout_sidebar(
+        ui.sidebar(
+            ui.input_selectize(
+                "res_rodadas", "Rodadas (compare várias)", choices=[], multiple=True
+            ),
+            ui.input_select("res_variavel", "Variável", choices=[]),
+            width=320,
+        ),
+        ui.output_plot("res_grafico", height="380px"),
+        ui.output_data_frame("res_tabela"),
+    ),
+)
+
+aba_convergencia = ui.nav_panel(
+    "Convergência",
+    ui.layout_sidebar(
+        ui.sidebar(
+            ui.input_select("c_rodada", "Rodada", choices=[]),
+            ui.input_numeric("c_ano", "Ano para ver as iterações", 2030),
+            width=300,
+        ),
+        ui.output_plot("c_grafico", height="300px"),
+        ui.output_plot("c_iteracoes", height="300px"),
+        ui.output_data_frame("c_tabela"),
+    ),
+)
+
+app_ui = ui.page_navbar(
+    aba_brent,
+    aba_rodar,
+    aba_resultados,
+    aba_convergencia,
+    title="NEMS-BR · fase 0",
+    id="abas",
+)
+
+
+# ----------------------------------------------------------------------- servidor
+def server(input, output, session):
+    previa = reactive.value(None)  # (DataFrame, ParametrosBrent | None, origem)
+    versao = reactive.value(0)  # muda quando cenários ou rodadas são gravados
+
+    @reactive.effect
+    def _atualizar_listas():
+        versao()
+        cenarios = brent.listar(RAIZ)
+        rodadas = _rodadas()
+        configs = _configs()
+        with reactive.isolate():
+            atuais = {
+                "brent_existente": input.brent_existente(),
+                "r_brent": input.r_brent(),
+                "r_config": input.r_config(),
+                "res_rodadas": list(input.res_rodadas() or []),
+            }
+
+        def manter(atual, opcoes, padrao=None):
+            return atual if atual in opcoes else (padrao or (opcoes[0] if opcoes else None))
+
+        ui.update_select(
+            "brent_existente",
+            choices=cenarios,
+            selected=manter(atuais["brent_existente"], cenarios),
+        )
+        ui.update_select(
+            "r_brent",
+            choices=cenarios,
+            selected=manter(
+                atuais["r_brent"], cenarios, "referencia" if "referencia" in cenarios else None
+            ),
+        )
+        ui.update_select("r_config", choices=configs, selected=manter(atuais["r_config"], configs))
+        manter_rod = [r for r in atuais["res_rodadas"] if r in rodadas]
+        ui.update_selectize(
+            "res_rodadas",
+            choices=rodadas,
+            selected=rodadas[:1] + [r for r in manter_rod if r not in rodadas[:1]],
+        )
+        ui.update_select("c_rodada", choices=rodadas, selected=rodadas[0] if rodadas else None)
+
+    # --- Brent ---------------------------------------------------------------
+    @reactive.effect
+    @reactive.event(input.brent_gerar)
+    def _gerar():
+        try:
+            p = brent.ParametrosBrent(
+                inicio=int(input.b_inicio()),
+                fim=int(input.b_fim()),
+                nivel_inicial=float(input.b_nivel()),
+                nivel_longo_prazo=float(input.b_lp()),
+                velocidade=float(input.b_vel()),
+                volatilidade=float(input.b_vol()),
+                semente=int(input.b_semente()),
+            )
+            previa.set((brent.gerar(p), p, "prévia não salva"))
+        except (ValueError, TypeError) as e:
+            ui.notification_show(f"Parâmetros inválidos: {e}", type="error")
+
+    @reactive.effect
+    @reactive.event(input.brent_abrir)
+    def _abrir():
+        nome = input.brent_existente()
+        if nome:
+            serie, meta = brent.carregar(nome, RAIZ)
+            p = meta.get("parametros")
+            previa.set((serie, brent.ParametrosBrent(**p) if p else None, f"cenário '{nome}'"))
+            ui.update_text("brent_nome", value=nome)
+
+    @render.text
+    def brent_status():
+        atual = previa()
+        return (
+            "Gere uma prévia ou abra um cenário salvo."
+            if atual is None
+            else f"Mostrando: {atual[2]}"
+        )
+
+    @render.data_frame
+    def brent_tabela():
+        atual = previa()
+        if atual is None:
+            return None
+        return render.DataGrid(atual[0][["ano", "valor"]], editable=True, height="300px")
+
+    @brent_tabela.set_patch_fn
+    def _validar_edicao(*, patch):
+        valor = float(patch["value"])
+        if patch["column_index"] != 1:
+            raise ValueError("Só a coluna de valor pode ser editada.")
+        if valor <= 0:
+            raise ValueError("O preço precisa ser positivo.")
+        return valor
+
+    def _serie_editada() -> pd.DataFrame | None:
+        atual = previa()
+        if atual is None:
+            return None
+        serie = atual[0].copy()
+        try:
+            editada = brent_tabela.data_patched()
+        except Exception:  # a tabela ainda não foi desenhada
+            return serie
+        if editada is not None and len(editada) == len(serie):
+            serie["valor"] = editada["valor"].astype(float).to_numpy()
+        return serie
+
+    @render.plot
+    def brent_grafico():
+        fig, ax = plt.subplots(figsize=(9, 3.2), layout="constrained")
+        versao()
+        for nome in brent.listar(RAIZ):
+            s, _ = brent.carregar(nome, RAIZ)
+            ax.plot(s["ano"], s["valor"], color="0.75", lw=1)
+            ax.annotate(nome, (s["ano"].iloc[-1], s["valor"].iloc[-1]), fontsize=8, color="0.5")
+        serie = _serie_editada() if previa() is not None else None
+        if serie is not None:
+            ax.plot(serie["ano"], serie["valor"], lw=2.2, color="#1f6feb", label=previa()[2])
+            ax.legend(frameon=False, loc="upper left")
+        _estilo(ax, "Brent, média anual", "USD/bbl")
+        return fig
+
+    @reactive.effect
+    @reactive.event(input.brent_salvar)
+    def _salvar():
+        serie = _serie_editada()
+        if serie is None:
+            ui.notification_show("Nada para salvar: gere ou abra um cenário.", type="warning")
+            return
+        _, params, _ = previa()
+        editado = len(brent_tabela.cell_patches()) > 0
+        try:
+            caminho = brent.salvar(input.brent_nome(), serie, params, RAIZ, editado=editado)
+        except ValueError as e:
+            ui.notification_show(str(e), type="error")
+            return
+        ui.notification_show(f"Cenário salvo em {caminho.relative_to(RAIZ)}", type="message")
+        versao.set(versao() + 1)
+
+    # --- Rodar ---------------------------------------------------------------
+    ultima = reactive.value(None)
+
+    @reactive.effect
+    @reactive.event(input.r_rodar)
+    def _rodar():
+        cfg, cen = input.r_config(), input.r_brent()
+        if not cfg or not cen:
+            ui.notification_show("Escolha a configuração e o cenário de Brent.", type="warning")
+            return
+        try:
+            with ui.Progress() as prog:
+                prog.set(message="Rodando o modelo…")
+                pasta = Rodada(cfg, RAIZ, {"cenario_brent": cen}).executar()
+        except Exception as e:  # mostra o erro do núcleo na interface
+            ui.notification_show(f"A rodada falhou: {e}", type="error", duration=None)
+            traceback.print_exc()
+            return
+        ultima.set(pasta)
+        versao.set(versao() + 1)
+
+    @render.ui
+    def r_resumo():
+        pasta = ultima()
+        if pasta is None:
+            return ui.p("Escolha a configuração e o cenário e clique em Rodar.")
+        man = yaml.safe_load((pasta / "manifesto.yaml").read_text(encoding="utf-8"))
+        ok = man["convergencia"]["todos_os_anos_convergiram"]
+        return ui.div(
+            ui.h5("Convergiu em todos os anos" if ok else "Algum ano NÃO convergiu"),
+            ui.p(
+                f"Rodada {man['id']} · anos {man['anos'][0]}–{man['anos'][1]} · "
+                f"Brent: {man['entradas'].get('cenario_brent')}"
+            ),
+        )
+
+    @render.data_frame
+    def r_convergencia():
+        pasta = ultima()
+        if pasta is None:
+            return None
+        return render.DataGrid(
+            _tabela_convergencia(pd.read_parquet(pasta / "convergencia.parquet"))
+        )
+
+    # --- Resultados ----------------------------------------------------------
+    @reactive.calc
+    def _estados() -> pd.DataFrame:
+        versao()
+        partes = []
+        for rid in input.res_rodadas() or []:
+            df = pd.read_parquet(RAIZ / "rodadas" / rid / "estado.parquet")
+            partes.append(df.assign(rodada=rid))
+        return pd.concat(partes) if partes else pd.DataFrame()
+
+    @reactive.effect
+    def _variaveis():
+        df = _estados()
+        if df.empty:
+            return
+        rot = _rotulos()
+        nomes = sorted(df["variavel"].unique())
+        ui.update_select("res_variavel", choices={n: rot.get(n, n) for n in nomes})
+
+    @render.plot
+    def res_grafico():
+        df, var = _estados(), input.res_variavel()
+        fig, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
+        if df.empty or not var:
+            ax.text(
+                0.5, 0.5, "Escolha uma rodada e uma variável", ha="center", transform=ax.transAxes
+            )
+            ax.axis("off")
+            return fig
+        sel = df[df["variavel"] == var]
+        for (rid, reg, setor), g in sel.groupby(["rodada", "regiao", "setor"]):
+            ax.plot(g["ano"], g["valor"], marker="o", ms=3, label=f"{rid} · {reg}/{setor}")
+        _estilo(ax, _rotulos().get(var, var))
+        ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1)
+        return fig
+
+    @render.data_frame
+    def res_tabela():
+        df, var = _estados(), input.res_variavel()
+        if df.empty or not var:
+            return None
+        sel = df[df["variavel"] == var]
+        tab = sel.pivot_table(index="ano", columns=["rodada", "regiao", "setor"], values="valor")
+        tab.columns = [" · ".join(map(str, c)) for c in tab.columns]
+        return render.DataGrid(tab.reset_index().round(3))
+
+    # --- Convergência --------------------------------------------------------
+    @reactive.calc
+    def _conv():
+        rid = input.c_rodada()
+        if not rid:
+            return None
+        pasta = RAIZ / "rodadas" / rid
+        return pd.read_parquet(pasta / "convergencia.parquet"), pd.read_parquet(
+            pasta / "historico.parquet"
+        )
+
+    @render.plot
+    def c_grafico():
+        fig, ax = plt.subplots(figsize=(9, 3), layout="constrained")
+        dados = _conv()
+        if dados is None:
+            ax.axis("off")
+            return fig
+        conv = dados[0]
+        cores = ["#1f6feb" if c else "#d1242f" for c in conv["convergiu"]]
+        ax.bar(conv["ano"], conv["iteracoes"], color=cores)
+        ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        _estilo(ax, "Iterações até convergir (vermelho = não convergiu)", "iterações")
+        return fig
+
+    @render.plot
+    def c_iteracoes():
+        fig, ax = plt.subplots(figsize=(9, 3), layout="constrained")
+        dados = _conv()
+        if dados is None:
+            ax.axis("off")
+            return fig
+        hist = dados[1]
+        ano = int(input.c_ano() or 0)
+        h = hist[(hist["ano"] == ano) & (hist["iteracao"] > 0)]
+        if h.empty:
+            ax.text(0.5, 0.5, f"Sem dados para {ano}", ha="center", transform=ax.transAxes)
+            ax.axis("off")
+            return fig
+        for (v, r, s), g in h.groupby(["variavel", "regiao", "setor"]):
+            base = g["valor"].iloc[-1] or 1.0
+            desvio = (g["valor"] / base - 1) * 100
+            ax.plot(g["iteracao"], desvio, marker="o", ms=3, label=f"{v} {r}/{s}")
+        ax.axhline(0, color="0.4", lw=0.8)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.set_xlabel("iteração")
+        _estilo(ax, f"Iterações em {ano}: desvio em relação ao valor final", "desvio (%)")
+        ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
+        return fig
+
+    @render.data_frame
+    def c_tabela():
+        dados = _conv()
+        return None if dados is None else render.DataGrid(_tabela_convergencia(dados[0]))
+
+
+app = App(app_ui, server)

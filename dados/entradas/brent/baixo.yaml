@@ -1,0 +1,14 @@
+nome: baixo
+origem: sintetico
+aviso: Cenário sintético gerado por código; não é projeção de preço.
+editado_a_mao: false
+salvo_em: '2026-12-15T08:14:32'
+parametros:
+  inicio: 2025
+  fim: 2050
+  nivel_inicial: 70.0
+  nivel_longo_prazo: 50.0
+  velocidade: 0.3
+  volatilidade: 0.15
+  semente: 3
+  choques: {}

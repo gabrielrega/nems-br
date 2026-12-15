@@ -1,0 +1,9 @@
+modulo: brent
+tipo: espelho
+descricao: >
+  Põe no barramento o cenário de Brent escolhido para a rodada. É um espelho porque ocupa
+  o lugar do futuro modelo de Brent. No começo, os cenários são sintéticos (gerados por código).
+classe: nucleo.espelho:Espelho
+fonte: dados/entradas/brent/{cenario_brent}.parquet
+le: []
+grava: [brent]
