@@ -35,6 +35,7 @@ class Registro:
     setores: dict[str, str]
     variaveis: dict[str, Variavel] = field(default_factory=dict)
     grupos_regionais: dict[str, list[str]] = field(default_factory=dict)
+    mapeamento_uf: dict[str, dict[str, str]] = field(default_factory=dict)  # UF -> {ibge, sin}
 
     @classmethod
     def carregar(cls, pasta_config: str | Path) -> Registro:
@@ -51,6 +52,7 @@ class Registro:
             registro.setores.update(dims.get("setores") or {})
             for k, v in (dims.get("grupos_regionais") or {}).items():
                 registro.grupos_regionais[k] = list(v)
+            registro.mapeamento_uf.update(dims.get("mapeamento_uf") or {})
         specs: dict[str, dict] = {}
         for arq in sorted(pasta.glob("variaveis*.yaml")):
             vars_ = yaml.safe_load(arq.read_text(encoding="utf-8")) or {}

@@ -97,6 +97,15 @@ balanço sai do barramento célula a célula igual ao arquivo da EPE e que as id
 contábeis fecham. A única exceção é o alcatrão de 1970 a 1972, que já vem inconsistente no
 arquivo da EPE e está registrado em `nemsbr/dados/ben.py`.
 
+## Regiões
+
+Cada UF pertence a uma macrorregião do IBGE (API de localidades do IBGE) e a um subsistema do
+SIN: o subsistema onde está a maior parte da sua capacidade instalada ativa no cadastro do ONS.
+Acre e Distrito Federal, sem usina no cadastro, ficam no Sudeste/Centro-Oeste. Somar de UF
+para macrorregião ou subsistema é exato. Passar de subsistema para macrorregião, ou o
+contrário, exige um peso por UF, dado explicitamente (por exemplo, consumo de eletricidade
+por UF do BEN).
+
 ## Pendências da fase 0
 
 - [x] Base Brasil: BEN, comércio exterior da ANP e Brent histórico.
@@ -105,5 +114,6 @@ arquivo da EPE e está registrado em `nemsbr/dados/ben.py`.
 - [x] Equações do IEM na matriz de rastreabilidade, conferidas com o PDF da EIA
       (`docs/rastreabilidade/iem.md`).
 - [x] Pacote do WEPS do IEO2023 e leitura do restart (`docs/weps.md`, `src/weps/restart.py`).
-- [ ] Mapeamento entre subsistemas do SIN e macrorregiões do IBGE (decisão pendente: por UF
-      ou ponderado pela carga).
+- [x] Mapeamento entre subsistemas do SIN e macrorregiões do IBGE, por UF
+      (`config/dimensoes_uf.yaml`, gerado por `scripts/gerar_mapeamento_uf.py`; funções em
+      `src/nucleo/regioes.py`).

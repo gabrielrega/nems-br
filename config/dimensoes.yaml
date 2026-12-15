@@ -3,7 +3,8 @@
 # Regionalização mista (decisão do plano):
 #   - eletricidade: subsistemas do SIN
 #   - demanda e abastecimento: macrorregiões do IBGE
-# O mapeamento entre as duas regionalizações é tarefa da fase 0 e ainda está em aberto.
+# As duas se ligam pelas UFs: cada UF pertence a uma macrorregião e a um subsistema
+# (config/dimensoes_uf.yaml, gerado por scripts/gerar_mapeamento_uf.py).
 
 regioes:
   MUNDO: Mundo (variáveis internacionais, como o Brent)
@@ -23,9 +24,6 @@ regioes:
 grupos_regionais:
   ibge: [N, NE, CO, SE, S]
   sin: [SIN_SECO, SIN_S, SIN_NE, SIN_N]
-
-# Mapeamento SIN <-> IBGE: a definir na fase 0 (pesos por UF ou por carga).
-mapeamento_sin_ibge: null
 
 # Setores. "total" vale para variáveis sem corte setorial.
 # A lista definitiva segue os setores do BEN e entra quando a base Brasil for montada.

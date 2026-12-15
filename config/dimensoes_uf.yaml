@@ -1,0 +1,154 @@
+# Gerado por scripts/gerar_mapeamento_uf.py. Não edite à mão.
+regioes:
+  UF_AC: Acre
+  UF_AL: Alagoas
+  UF_AM: Amazonas
+  UF_AP: Amapá
+  UF_BA: Bahia
+  UF_CE: Ceará
+  UF_DF: Distrito Federal
+  UF_ES: Espírito Santo
+  UF_GO: Goiás
+  UF_MA: Maranhão
+  UF_MG: Minas Gerais
+  UF_MS: Mato Grosso do Sul
+  UF_MT: Mato Grosso
+  UF_PA: Pará
+  UF_PB: Paraíba
+  UF_PE: Pernambuco
+  UF_PI: Piauí
+  UF_PR: Paraná
+  UF_RJ: Rio de Janeiro
+  UF_RN: Rio Grande do Norte
+  UF_RO: Rondônia
+  UF_RR: Roraima
+  UF_RS: Rio Grande do Sul
+  UF_SC: Santa Catarina
+  UF_SE: Sergipe
+  UF_SP: São Paulo
+  UF_TO: Tocantins
+grupos_regionais:
+  uf:
+  - UF_AC
+  - UF_AL
+  - UF_AM
+  - UF_AP
+  - UF_BA
+  - UF_CE
+  - UF_DF
+  - UF_ES
+  - UF_GO
+  - UF_MA
+  - UF_MG
+  - UF_MS
+  - UF_MT
+  - UF_PA
+  - UF_PB
+  - UF_PE
+  - UF_PI
+  - UF_PR
+  - UF_RJ
+  - UF_RN
+  - UF_RO
+  - UF_RR
+  - UF_RS
+  - UF_SC
+  - UF_SE
+  - UF_SP
+  - UF_TO
+mapeamento_uf:
+  UF_AC:
+    ibge: N
+    sin: SIN_SECO
+  UF_AL:
+    ibge: NE
+    sin: SIN_NE
+  UF_AM:
+    ibge: N
+    sin: SIN_N
+  UF_AP:
+    ibge: N
+    sin: SIN_N
+  UF_BA:
+    ibge: NE
+    sin: SIN_NE
+  UF_CE:
+    ibge: NE
+    sin: SIN_NE
+  UF_DF:
+    ibge: CO
+    sin: SIN_SECO
+  UF_ES:
+    ibge: SE
+    sin: SIN_SECO
+  UF_GO:
+    ibge: CO
+    sin: SIN_SECO
+  UF_MA:
+    ibge: NE
+    sin: SIN_N
+  UF_MG:
+    ibge: SE
+    sin: SIN_SECO
+  UF_MS:
+    ibge: CO
+    sin: SIN_SECO
+  UF_MT:
+    ibge: CO
+    sin: SIN_SECO
+  UF_PA:
+    ibge: N
+    sin: SIN_N
+  UF_PB:
+    ibge: NE
+    sin: SIN_NE
+  UF_PE:
+    ibge: NE
+    sin: SIN_NE
+  UF_PI:
+    ibge: NE
+    sin: SIN_NE
+  UF_PR:
+    ibge: S
+    sin: SIN_S
+  UF_RJ:
+    ibge: SE
+    sin: SIN_SECO
+  UF_RN:
+    ibge: NE
+    sin: SIN_NE
+  UF_RO:
+    ibge: N
+    sin: SIN_SECO
+  UF_RR:
+    ibge: N
+    sin: SIN_N
+  UF_RS:
+    ibge: S
+    sin: SIN_S
+  UF_SC:
+    ibge: S
+    sin: SIN_S
+  UF_SE:
+    ibge: NE
+    sin: SIN_NE
+  UF_SP:
+    ibge: SE
+    sin: SIN_SECO
+  UF_TO:
+    ibge: N
+    sin: SIN_SECO
+notas_mapeamento_uf:
+  UF_AC: sem usina no cadastro do ONS; regra fixa (ver o script)
+  UF_BA: 99% da capacidade ativa em NE; o resto em SE (261 MW)
+  UF_DF: sem usina no cadastro do ONS; regra fixa (ver o script)
+  UF_PA: 89% da capacidade ativa em N; o resto em SE (2520 MW)
+  UF_PR: 56% da capacidade ativa em S; o resto em SE (7000 MW)
+fontes_mapeamento_uf:
+  ibge:
+    url: https://servicodados.ibge.gov.br/api/v1/localidades/estados
+    sha256: 7ca1368dea3af83cba1af84ae8a7e88f1173c97586831d086cc8b3c1ba9c6596
+  ons:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/capacidade-geracao/CAPACIDADE_GERACAO.csv
+    sha256: c9767501f1076ae94dadac7b2bc7f7f2504ef4ee9a5fe4cdd875b5a722932ea4
+  gerado_em: '2026-12-15'
