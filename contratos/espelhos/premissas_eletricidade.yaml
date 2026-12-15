@@ -1,0 +1,11 @@
+modulo: premissas_eletricidade
+tipo: espelho
+descricao: >
+  Premissas da eletricidade (PDE 2035): índice da carga de energia do SIN no cenário de
+  referência e índices da capacidade instalada por fonte (existente, contratada e expansão
+  indicativa). Depois de 2035, a carga segue a taxa de 2030–2035 e as capacidades ficam
+  constantes.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_eletricidade.parquet
+le: []
+grava: [eletricidade_indice_carga, eletricidade_indice_capacidade]

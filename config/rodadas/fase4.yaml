@@ -1,0 +1,31 @@
+nome: fase4
+descricao: 'Fase 4, etapa 1 (eletricidade): a fase 3 mais o despacho hidrotérmico
+  mensal do SIN por subsistema (EMM-BR). A carga e as capacidades seguem o PDE 2035;
+  a hidrologia é a MLT, salvo a entrada hidrologia.'
+anos:
+  inicio: 2026
+  fim: 2050
+entradas:
+  cenario_brent: referencia
+  hidrologia: mlt
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+relaxacao:
+  preco_etanol: 0.5
+modulos:
+- contrato: contratos/brent.yaml
+- contrato: contratos/espelhos/premissas_fase2.yaml
+- contrato: contratos/espelhos/premissas_refino.yaml
+- contrato: contratos/espelhos/premissas_ep.yaml
+- contrato: contratos/fase3/ep.yaml
+- contrato: contratos/espelhos/premissas_gas.yaml
+- contrato: contratos/fase3/gas.yaml
+- contrato: contratos/iem_br.yaml
+- contrato: contratos/fase2/precos_consumidor.yaml
+- contrato: contratos/fase2/transporte.yaml
+- contrato: contratos/fase2/mercado_etanol.yaml
+- contrato: contratos/fase3/refino.yaml
+- contrato: contratos/saldo_externo.yaml
+- contrato: contratos/espelhos/premissas_eletricidade.yaml
+- contrato: contratos/fase4/eletricidade.yaml

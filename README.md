@@ -5,6 +5,12 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
+**Situação: fase 4, etapa 1 (eletricidade).** Sobre a fase 3, o EMM-BR despacha o SIN mês a
+mês em quatro subsistemas, com energia afluente, armazenamento, térmicas por custo variável,
+eólica, solar e intercâmbio; o custo marginal de operação sai do dual do balanço
+(`docs/rastreabilidade/emm.md`). A carga e as capacidades seguem o PDE 2035, e a hidrologia é
+uma entrada da rodada (`mlt`, `2025` ou um fator sobre a MLT).
+
 **Situação: fase 3 concluída (petróleo e gás).** Ao laço da fase 2 (IEM-BR, preços ao
 consumidor, transporte rodoviário e mercado de etanol) somaram-se o HSM-BR, que dá a produção
 de petróleo e gás por classe de recurso respondendo ao Brent com defasagem
@@ -43,7 +49,9 @@ python -m http.server -d site 8008
 pip install -e ".[dev]"
 
 pytest -q                                              # testes
-nems rodar config/rodadas/fase3.yaml                  # rodada da fase 3 (com o refino)
+nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)
+nems rodar config/rodadas/fase4.yaml --entrada hidrologia=0.8
+nems rodar config/rodadas/fase3.yaml                  # fase 3 (petróleo e gás)
 nems rodar config/rodadas/fase2.yaml                  # fase 2 (primeiro laço)
 nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
 nems rodar config/rodadas/mvp_fase1.yaml              # MVP da fase 1 (só IEM-BR)
@@ -196,6 +204,16 @@ python scripts/calibrar_gas.py   # balanço de 2025 (BEN e ANP) e premissas do P
 
 Portão (`tests/test_fase3_gas.py`): em 2025 a importação é a do BEN e a oferta nacional a da
 ANP, sem déficit; com Brent alto, mais gás nacional depois da defasagem reduz o GNL.
+
+## Eletricidade (fase 4, etapa 1)
+
+```bash
+python scripts/calibrar_eletricidade.py   # ONS 2025 e premissas do PDE 2035
+```
+
+Portão (`tests/test_fase4_eletricidade.py`): com a hidrologia de 2025, a geração por fonte do
+SIN fica dentro de 3% do ONS, sem déficit; hidrologia seca (70% da MLT) aumenta a térmica e o
+CMO; a rodada até 2050 não tem déficit.
 
 ## Pendências da fase 0
 

@@ -1,0 +1,63 @@
+# Gerado por scripts/calibrar_eletricidade.py. Não edite à mão.
+variaveis:
+  eletricidade_indice_carga:
+    descricao: Índice da carga de energia do SIN (PDE 2035, referência)
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.01
+  eletricidade_indice_capacidade:
+    descricao: Índice da capacidade instalada por fonte (PDE 2035)
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - hidro
+    - eolica
+    - solar
+    - gas
+    - carvao
+    - oleo
+    - nuclear
+    - biomassa
+    piso: 0.01
+  eletricidade_geracao:
+    descricao: Geração média anual por fonte
+    unidade: MWmédio
+    regioes: &id001
+    - SIN_SECO
+    - SIN_S
+    - SIN_NE
+    - SIN_N
+    - BR
+    setores:
+    - hidro
+    - eolica
+    - solar
+    - gas
+    - carvao
+    - oleo
+    - nuclear
+    - biomassa
+    - termica
+    - deficit
+    - vertimento
+    - carga
+    - intercambio
+    piso: 0.01
+  eletricidade_cmo:
+    descricao: Custo marginal de operação, média anual (dual do balanço)
+    unidade: R$ de 2025/MWh
+    regioes: *id001
+    setores:
+    - total
+    piso: 0.01
+  eletricidade_armazenamento:
+    descricao: Armazenamento no fim do ano
+    unidade: MWmês
+    regioes: *id001
+    setores:
+    - total
+    piso: 0.01

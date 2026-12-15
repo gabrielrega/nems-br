@@ -1,4 +1,4 @@
-"""Interface do NEMS-BR em Shiny for Python (fase 3: refino e abastecimento).
+"""Interface do NEMS-BR em Shiny for Python (fase 4: eletricidade).
 
 Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
@@ -60,7 +60,7 @@ def _rodadas() -> list[str]:
     )
 
 
-CONFIG_PADRAO = "config/rodadas/fase3.yaml"
+CONFIG_PADRAO = "config/rodadas/fase4.yaml"
 
 
 def _filtrar(sel: pd.DataFrame, setores, regioes) -> pd.DataFrame:
@@ -87,6 +87,7 @@ SETORES_PADRAO = {
         "petroleo_importacao",
     ],
     "refino_producao": ["oleo_diesel", "gasolina_a", "querosene_de_aviacao", "glp"],
+    "eletricidade_geracao": ["hidro", "termica", "eolica", "solar"],
 }
 
 
@@ -166,6 +167,17 @@ aba_rodar = ui.nav_panel(
         ui.sidebar(
             ui.input_select("r_config", "Configuração", choices=[]),
             ui.input_select("r_brent", "Cenário de Brent", choices=[]),
+            ui.input_select(
+                "r_hidrologia",
+                "Hidrologia (fase 4)",
+                choices={
+                    "mlt": "MLT (média de longo termo)",
+                    "2025": "Observada em 2025",
+                    "0.8": "Seca: 80% da MLT",
+                    "1.2": "Úmida: 120% da MLT",
+                },
+                selected="mlt",
+            ),
             ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
             width=300,
         ),
@@ -210,7 +222,7 @@ app_ui = ui.page_navbar(
     aba_rodar,
     aba_resultados,
     aba_convergencia,
-    title="NEMS-BR · fase 3",
+    title="NEMS-BR · fase 4",
     id="abas",
 )
 
@@ -375,7 +387,9 @@ def server(input, output, session):
         try:
             with ui.Progress() as prog:
                 prog.set(message="Rodando o modelo…")
-                pasta = Rodada(cfg, RAIZ, {"cenario_brent": cen}).executar()
+                pasta = Rodada(
+                    cfg, RAIZ, {"cenario_brent": cen, "hidrologia": input.r_hidrologia()}
+                ).executar()
         except Exception as e:  # mostra o erro do núcleo na interface
             ui.notification_show(f"A rodada falhou: {e}", type="error", duration=None)
             traceback.print_exc()

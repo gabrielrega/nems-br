@@ -1,0 +1,15 @@
+# Gerado por scripts/calibrar_eletricidade.py. Não edite à mão.
+setores:
+  hidro: Hidrelétrica
+  eolica: Eólica
+  solar: Solar fotovoltaica
+  gas: Termelétrica a gás
+  carvao: Termelétrica a carvão
+  oleo: Termelétrica a óleo
+  nuclear: Nuclear
+  biomassa: Termelétrica a biomassa e resíduos
+  termica: Termelétrica (total)
+  deficit: Déficit
+  vertimento: Vertimento
+  carga: Carga
+  intercambio: Intercâmbio líquido (exportação positiva)
