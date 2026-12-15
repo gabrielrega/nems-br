@@ -1,0 +1,37 @@
+modulo: ben_historico
+tipo: espelho
+descricao: >
+  Põe no barramento o BEN consolidado (EPE), 1970 até o ano base, com cada fonte como
+  variável e cada conta do balanço como setor. Serve de ano base e de histórico.
+classe: nucleo.espelho:Espelho
+fonte: dados/base/ben/ben_barramento.parquet
+le: []
+grava:
+  - ben_alcatrao
+  - ben_alcool_etilico_anidro_e_hidratado
+  - ben_biodiesel
+  - ben_carvao_metalurgico
+  - ben_carvao_vapor
+  - ben_carvao_vegetal
+  - ben_coque_de_carvao_mineral
+  - ben_eletricidade
+  - ben_energia_hidraulica
+  - ben_energia_primaria_total
+  - ben_energia_secundaria_total
+  - ben_gas_de_cidade_e_de_coqueria
+  - ben_gas_natural
+  - ben_gasolina
+  - ben_glp
+  - ben_lenha
+  - ben_nafta
+  - ben_oleo_combustivel
+  - ben_oleo_diesel
+  - ben_outras_fontes_primarias
+  - ben_outras_secundarias_de_petroleo
+  - ben_petroleo
+  - ben_produtos_da_cana
+  - ben_produtos_nao_energeticos_de_petroleo
+  - ben_querosene
+  - ben_total
+  - ben_uranio_contido_no_uo2
+  - ben_uranio_u3o8

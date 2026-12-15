@@ -77,13 +77,33 @@ preço.** O Brent entra no barramento por um módulo espelho (`contratos/brent.y
 ocupa o lugar do futuro modelo de Brent. Os cenários `referencia`, `alto` e `baixo` já vêm
 gerados.
 
+## Base Brasil
+
+`python scripts/montar_base_brasil.py` baixa as fontes oficiais e grava `dados/base/`:
+
+- **BEN 2026 (EPE), ano base 2025:** balanços consolidados de 1970 a 2025, em 10³ tep, com
+  28 fontes e 47 contas. No barramento, cada fonte é uma variável (`ben_<fonte>`) e cada conta
+  é um setor.
+- **Comércio exterior (ANP):** importação e exportação de petróleo e de 16 derivados, 2000 a
+  2025, em mil bbl/d, com preço implícito em US$/bbl.
+- **Brent histórico (EIA):** média anual do spot, 1987 a 2025.
+
+`dados/base/fontes.yaml` registra URL, edição, data e SHA-256 de cada arquivo baixado. Os
+arquivos `config/dimensoes_base.yaml` e `config/variaveis_base.yaml` são gerados pelo script.
+
+**Portão da fase 0 (cumprido):** `config/rodadas/fase0_ben.yaml` carrega o BEN de 1970 a 2025 no
+barramento, e o teste `test_portao_fase0_ben_refeito_a_partir_do_barramento` confere que o
+balanço sai do barramento célula a célula igual ao arquivo da EPE e que as identidades
+contábeis fecham. A única exceção é o alcatrão de 1970 a 1972, que já vem inconsistente no
+arquivo da EPE e está registrado em `nemsbr/dados/ben.py`.
+
 ## Pendências da fase 0
 
-- [ ] Base Brasil: BEN mais recente em Parquet, séries da ANP de comércio exterior e preços.
-      O ambiente de desenvolvimento usado até aqui não acessa os sites da EPE, ANP e ONS;
-      os arquivos precisam ser baixados à parte.
-- [ ] Portão da fase 0: refazer o BEN a partir do barramento.
-- [ ] Mapeamento entre subsistemas do SIN e macrorregiões do IBGE (`config/dimensoes.yaml`).
-- [ ] Lista de setores do BEN em `config/dimensoes.yaml`.
-- [x] Equações do IEM na matriz de rastreabilidade (`docs/rastreabilidade/iem.md`), a partir do código da EIA; falta conferir com o PDF da documentação.
-- [ ] Pacote do WEPS do IEO2023 e leitura do restart dele.
+- [x] Base Brasil: BEN, comércio exterior da ANP e Brent histórico.
+- [x] Portão da fase 0: BEN refeito a partir do barramento.
+- [x] Lista de setores: as 47 contas do BEN (`config/dimensoes_base.yaml`).
+- [x] Equações do IEM na matriz de rastreabilidade, conferidas com o PDF da EIA
+      (`docs/rastreabilidade/iem.md`).
+- [x] Pacote do WEPS do IEO2023 e leitura do restart (`docs/weps.md`, `src/weps/restart.py`).
+- [ ] Mapeamento entre subsistemas do SIN e macrorregiões do IBGE (decisão pendente: por UF
+      ou ponderado pela carga).

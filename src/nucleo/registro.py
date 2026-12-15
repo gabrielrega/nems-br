@@ -38,15 +38,29 @@ class Registro:
 
     @classmethod
     def carregar(cls, pasta_config: str | Path) -> Registro:
+        """Lê dimensoes*.yaml e variaveis*.yaml da pasta de configuração.
+
+        Os arquivos com sufixo (ex.: variaveis_base.yaml) são gerados por scripts e
+        somados aos principais. Uma variável definida em dois arquivos é erro.
+        """
         pasta = Path(pasta_config)
-        dims = yaml.safe_load((pasta / "dimensoes.yaml").read_text(encoding="utf-8"))
-        vars_ = yaml.safe_load((pasta / "variaveis.yaml").read_text(encoding="utf-8"))
-        registro = cls(
-            regioes=dict(dims["regioes"]),
-            setores=dict(dims["setores"]),
-            grupos_regionais={k: list(v) for k, v in (dims.get("grupos_regionais") or {}).items()},
-        )
-        for nome, spec in (vars_.get("variaveis") or {}).items():
+        registro = cls(regioes={}, setores={})
+        for arq in sorted(pasta.glob("dimensoes*.yaml")):
+            dims = yaml.safe_load(arq.read_text(encoding="utf-8")) or {}
+            registro.regioes.update(dims.get("regioes") or {})
+            registro.setores.update(dims.get("setores") or {})
+            for k, v in (dims.get("grupos_regionais") or {}).items():
+                registro.grupos_regionais[k] = list(v)
+        specs: dict[str, dict] = {}
+        for arq in sorted(pasta.glob("variaveis*.yaml")):
+            vars_ = yaml.safe_load(arq.read_text(encoding="utf-8")) or {}
+            for nome, spec in (vars_.get("variaveis") or {}).items():
+                if nome in specs:
+                    raise ErroRegistro(
+                        f"variável '{nome}' definida em mais de um arquivo ({arq.name})"
+                    )
+                specs[nome] = spec
+        for nome, spec in specs.items():
             registro.variaveis[nome] = Variavel(
                 nome=nome,
                 descricao=spec["descricao"],

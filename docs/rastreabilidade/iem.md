@@ -3,9 +3,10 @@
 **Fonte do método:** código do IEM no NEMS da EIA, versão AEO2025
 (`source/world.f` no repositório [EIAgov/NEMS](https://github.com/EIAgov/NEMS), commit `1bfbb2af`),
 e o arquivo de parâmetros `input/iem/intallin.xml` (SHA-256 `ff2df044…d93d8`).
-A documentação em PDF da EIA ([IEM, AEO2025](https://www.eia.gov/outlooks/aeo/nems/documentation/international/pdf/IEM_AEO2025.pdf))
-ainda precisa ser conferida contra esta lista quando o acesso a `www.eia.gov` estiver liberado.
-Enquanto isso, a referência é o código, que é o que de fato roda no AEO.
+A lista foi conferida com a documentação em PDF da EIA
+([IEM, AEO2025, agosto de 2025](https://www.eia.gov/outlooks/aeo/nems/documentation/international/pdf/IEM_AEO2025.pdf));
+as diferenças estão na seção "Conferência com a documentação". Onde código e documentação
+divergem, a referência é o código, que é o que de fato roda no AEO.
 
 Nenhum trecho do código nem dos dados da EIA é copiado para este repositório: só as
 fórmulas, a referência de linha e os valores de parâmetros necessários.
@@ -99,6 +100,19 @@ Brasil, com o motivo nas notas), **não se aplica**. Fase: quando entra no NEMS-
   consumo menos produção das refinarias, para derivados. Na fase 3, passa a sair do LP do
   refino, como no NEMS.
 
+## Conferência com a documentação
+
+| Ponto | Documentação (PDF) | Código (`world.f` e `intallin.xml`) | Adotado no NEMS-BR |
+| --- | --- | --- | --- |
+| Preço de equilíbrio (IEM-3) | Seção "Key computations": `P* = P0·exp(ln[(Q0+ΔQs)/(Q0+ΔQd)] / (εs − εd))`, que tem o sinal trocado em relação à relação (iii) do próprio texto. O Apêndice B traz a forma certa. | `ln[(Q_ref+ΔS)/(Q_ref+ΔD)] / (e_d − e_s)`, igual ao Apêndice B e à dedução | Código |
+| Desvio da demanda (IEM-2) | Apêndice B: `ΔD = demanda mundial vista pelo refino − Q_ref` | Calcula isso e logo depois sobrescreve com o desvio das importações líquidas dos EUA (petróleo e derivados), linha 1035 | Código (importações líquidas do Brasil) |
+| Elasticidades | Oferta entre 0,25 e 1,50; demanda estimada a partir dos casos de preço do AEO anterior (−0,11 em 2008) | 0,25 e −0,25 constantes, 2008–2071 | Parâmetros do arquivo como ponto de partida; o método de estimação da documentação fica registrado para recalibrar |
+| Preço por tipo de petróleo (IEM-8) | Razão histórica `r` com a mesma fórmula `P = (P_hs − r·P_Brent)/(1 − r)`; valores de `r` (leve ácido −6,00; médio-médio ácido −2,00; médio ácido −1,10; pesado doce −0,40) | Mesmos valores em `Cr_Type_Coeff` | Igual; `r` recalibrado para correntes brasileiras |
+| Degraus das curvas | Pontos de quebra 20% a 180% do preço central | Preço do degrau = ponto médio entre dois pontos de quebra | Código |
+| Demanda externa por tipo (IEM-12) | Oferta externa menos compras dos EUA | Também soma as exportações dos EUA | Código |
+| Unidades | Preços em dólares reais de 2024, quantidades em mil bbl/d | Converte para dólares de 1987 antes de passar ao refino | Unidade própria a definir (nota g) |
+| Ajustes fixos (0,96; ±0,15; +1,25; 0,25 e 0,15 nas exportações) e preço de saída fixo na rodada normal | Não mencionados | Presentes | Reproduzidos e documentados aqui |
+
 ## O que entra no MVP (fase 1)
 
 O IEM-BR do MVP roda no modo de caso de preço (IEM-5), que é exatamente o que a EIA faz nos
@@ -115,6 +129,7 @@ A retroalimentação do preço mundial (IEM-1 a IEM-4) e as curvas em degraus pa
 
 ## Pendências
 
-- Conferir esta lista contra o PDF da documentação da EIA.
-- Calibrar `r_hs`, `a_c` e os preços-base com dados da ANP (base Brasil da fase 0).
+- Calibrar `r_hs`, `a_c` e os preços-base com dados da ANP. A base da fase 0 já tem o preço
+  implícito das exportações brasileiras de petróleo (2000–2025): de US$ 2,76 a US$ 15,33/bbl
+  abaixo do Brent, US$ 5,68 abaixo em 2025 (`dados/base/anp/`).
 - Definir o deflator e a unidade monetária do NEMS-BR.

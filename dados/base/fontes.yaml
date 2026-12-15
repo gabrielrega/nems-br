@@ -1,0 +1,28 @@
+# Gerado por scripts/montar_base_brasil.py. Não edite à mão.
+ben:
+  edicao: BEN 2026, ano base 2025
+  arquivo: Anexo IX - Balanços Consolidados (tep)
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-145/topico-515/Anexo%20IX%20-%20Balan%C3%A7os%20Consolidados%20(tep)%20-%201970%20a%202025.xlsx
+  sha256: c7da697ac3b6b335c404d94b2b7f3c7a3685d47f867f43c9884566a251edd39c
+  baixado_em: '2026-12-15'
+  unidade: 10³ tep
+  anos:
+  - 1970
+  - 2025
+anp_petroleo:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ie/petroleo/importacoes-exportacoes-petroleo-2000-2025.csv
+  sha256: f2e4524451118ec9a959e93977aff3c99b217e4478d051452383cb13ee6f9dea
+  baixado_em: '2026-12-15'
+  unidade: m³ e US$ (mensal)
+anp_derivados:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ie/derivados/importacoes-exportacoes-derivados-2000-2025.csv
+  sha256: 14cf0f75ddc862f041d4d4998320c8f4a6e6076257daf6832963420e31698120
+  baixado_em: '2026-12-15'
+  unidade: m³ e US$ (mensal)
+eia_brent:
+  serie: RBRTE, Europe Brent Spot Price FOB, média anual
+  url: https://www.eia.gov/dnav/pet/hist_xls/RBRTEa.xls
+  sha256: 00c42202617b5cef26faeb7126d646949b4b9d93c17784a66ab4b8c124285c22
+  baixado_em: '2026-12-15'
+  unidade: US$/bbl nominais
+ben_consolidado_parquet_sha256: f933b8b16fc7dcd69b2f042ee754ede9d8816f80b7db4cd2be58d9dc16953d13

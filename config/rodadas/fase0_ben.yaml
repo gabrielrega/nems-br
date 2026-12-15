@@ -1,0 +1,10 @@
+nome: fase0_ben
+descricao: >
+  Portão da fase 0: carrega o BEN consolidado (1970 até o ano base) no barramento, para
+  conferir que o balanço sai do barramento igual ao arquivo da EPE e com as identidades fechando.
+anos: {inicio: 1970, fim: 2025}
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 5
+modulos:
+  - contrato: contratos/base/ben_historico.yaml

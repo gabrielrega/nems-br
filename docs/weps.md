@@ -1,0 +1,35 @@
+# WEPS (IEO2023): o que vem no pacote público
+
+**Pacote:** `WEPS_IEO23_code_for_public_release_final.zip`, na
+[página do código do WEPS](https://www.eia.gov/outlooks/ieo/ieoweps_sourcecode.php).
+473 MB, 1.708 arquivos, SHA-256 `dc34fd80a02f291979ae16b3da7f9bf9c43e44d3d4c497481cc28084c7feb36c`
+(baixado em 15/12/2026). O pacote não fica no repositório: é grande, e a licença do código
+da EIA ainda não está esclarecida.
+
+## Restart
+
+- O restart é um HDFStore do pandas, não um arquivo binário próprio como o do NEMS. Lê-se com
+  `pandas.HDFStore` (pacote `tables`), sem nenhuma ferramenta da EIA.
+- Há um restart por caso: `Inputs/Restart_final_R.hdf5` (referência, 80 MB) e os casos de
+  crescimento alto e baixo, preço alto e baixo e custo de tecnologia zero (HM, LM, HP, LP, HZ, LZ).
+- **1.609 variáveis**. A tabela `_variablelisting` traz, para cada uma, dimensões, unidade,
+  setor, produto e o módulo dono. Por módulo: GEE 451, macro 320, integração 254, IEMM 173,
+  indústria 95, WHAM 66, transporte 51, carvão 35, aquecimento distrital 35.
+- **16 regiões**, e o Brasil é uma delas (`BRZ`): USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA,
+  CHI, IND, OAS, MID, AFR, BRZ, CSA. Algumas variáveis vêm por país (219 países, códigos ISO).
+- Anos: 2001 a 2050 na maioria das variáveis de projeção.
+- O Brent está em `wptpprc` (US$/bbl) e `wptprc` (US$/MMBtu), do WHAM.
+
+## Leitor
+
+`src/weps/restart.py` (`RestartWEPS`) lista variáveis e subtipos e converte qualquer variável
+para o formato do barramento (`weps_<variável>`, região, setor = subtipo, ano, valor). Os testes
+usam um restart sintético no mesmo formato; com `WEPS_RESTART` apontando para o arquivo real,
+um teste a mais confere a leitura do Brent e da produção por país.
+
+## Consequências para o plano
+
+- A validação por ponto fixo da trilha WEPS (W1) é viável: os valores convergidos de todas
+  as variáveis estão no restart e podem ser lidos direto.
+- Como o Brasil já é uma região do WEPS, o acoplamento da fase 6 (NEMS-BR alimentando a
+  região Brasil do WEPS) não precisa mudar a regionalização do WEPS.
