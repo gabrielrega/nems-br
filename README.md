@@ -117,6 +117,13 @@ rodadas/                saída de cada rodada (fora do git)
 - **Integrador** (`nucleo/integrador.py`): Gauss-Seidel ano a ano, com relaxação por
   variável. A convergência é medida no resíduo bruto do ponto fixo (antes da relaxação),
   com tolerância padrão de 0,1%.
+- **Passagens** (`nucleo/fluxo.py`): dos contratos e da ordem da rodada sai o mapa de quem
+  passa o quê para quem. Uma passagem é *adiante* quando quem grava roda antes de quem lê
+  (valor desta iteração) e de *retorno* quando roda depois (valor da iteração anterior); os
+  retornos formam o laço que itera a cada ano. Na interface, a aba Passagens mostra esse mapa
+  (diagrama de arcos ou matriz), o que cada módulo recebe e entrega com os valores da rodada,
+  e como uma mudança atravessa os módulos de uma iteração para a outra; a aba Rodar acompanha
+  a rodada módulo a módulo (`Integrador.passos` e `Rodada.passos` emitem os eventos).
 - **Rodada** (`nucleo/rodada.py`): cada rodada grava `estado.parquet`, `historico.parquet`,
   `convergencia.parquet` e `manifesto.yaml` (configuração, entradas, hashes dos arquivos e
   commit do código).

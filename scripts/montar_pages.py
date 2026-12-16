@@ -25,7 +25,7 @@ def main() -> int:
     PACOTE.mkdir(parents=True)
     shutil.copy(RAIZ / "src" / "interface" / "app.py", PACOTE / "app.py")
     ignorar = shutil.ignore_patterns("__pycache__", "*.pyc")
-    for pkg in ["nucleo", "nemsbr"]:
+    for pkg in ["nucleo", "nemsbr", "interface"]:  # interface: desenho das passagens
         shutil.copytree(RAIZ / "src" / pkg, PACOTE / pkg, ignore=ignorar)
     for pasta in ["config", "contratos", "dados"]:
         shutil.copytree(RAIZ / pasta, PACOTE / pasta, ignore=ignorar)

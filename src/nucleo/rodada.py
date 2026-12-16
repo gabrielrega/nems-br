@@ -13,6 +13,7 @@ import hashlib
 import importlib
 import platform
 import subprocess
+from collections.abc import Iterator
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -23,7 +24,7 @@ import yaml
 
 from .barramento import Barramento
 from .contratos import Contrato
-from .integrador import ConfigConvergencia, Integrador, StatusAno
+from .integrador import ConfigConvergencia, Evento, Integrador, StatusAno
 from .modulo import Modulo
 from .registro import Registro
 
@@ -73,8 +74,21 @@ class Rodada:
         )
 
     def executar(self, pasta_saida: str | Path | None = None) -> Path:
+        for _ in self.passos(pasta_saida):
+            pass
+        return self.pasta
+
+    def passos(self, pasta_saida: str | Path | None = None) -> Iterator[Evento]:
+        """Executa a rodada devolvendo os eventos do integrador (para acompanhar ao vivo).
+
+        Ao terminar, grava a pasta da rodada e a deixa em `self.pasta`.
+        """
         bar = Barramento(self.registro)
-        status = Integrador(bar, self.modulos, self.cfg_conv).rodar(self.anos)
+        status: list[StatusAno] = []
+        for ev in Integrador(bar, self.modulos, self.cfg_conv).passos(self.anos):
+            if ev.status is not None:
+                status.append(ev.status)
+            yield ev
 
         rid = datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "_" + self.config["nome"]
         pasta = Path(pasta_saida) if pasta_saida else self.raiz / "rodadas" / rid
@@ -86,7 +100,15 @@ class Rodada:
             yaml.safe_dump(self._manifesto(rid, status), allow_unicode=True, sort_keys=False),
             encoding="utf-8",
         )
-        return pasta
+        self.pasta = pasta
+
+    def _relativo(self, caminho: Path | None) -> str | None:
+        if caminho is None:
+            return None
+        try:
+            return Path(caminho).resolve().relative_to(self.raiz).as_posix()
+        except ValueError:
+            return str(caminho)
 
     def _manifesto(self, rid: str, status: list[StatusAno]) -> dict:
         arquivos = [
@@ -100,10 +122,14 @@ class Rodada:
             "id": rid,
             "nome": self.config["nome"],
             "descricao": self.config.get("descricao", ""),
+            "config": self._relativo(self.arquivo_config),
             "criada_em": datetime.now().isoformat(timespec="seconds"),
             "anos": [self.anos[0], self.anos[-1]],
             "entradas": self.entradas,
-            "modulos": [{"modulo": c.modulo, "tipo": c.tipo} for c in self.contratos],
+            "modulos": [
+                {"modulo": c.modulo, "tipo": c.tipo, "contrato": self._relativo(c.caminho)}
+                for c in self.contratos
+            ],
             "convergencia": {
                 "tolerancia": self.cfg_conv.tolerancia,
                 "max_iteracoes": self.cfg_conv.max_iteracoes,

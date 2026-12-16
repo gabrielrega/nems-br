@@ -8,6 +8,7 @@ com o piso definido por variável no registro.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -32,6 +33,26 @@ class StatusAno:
     variavel_mais_lenta: str | None
 
 
+@dataclass
+class Evento:
+    """O que o integrador acabou de fazer, para quem acompanha a rodada.
+
+    tipo "modulo": o módulo `modulo` (posição `indice` de `total`) rodou e gravou;
+    tipo "iteracao": a iteração terminou, com a maior `variacao` (None na primeira);
+    tipo "ano": o ano terminou; `status` traz o resultado.
+    """
+
+    tipo: str
+    ano: int
+    iteracao: int
+    modulo: str | None = None
+    indice: int | None = None
+    total: int | None = None
+    variacao: float | None = None
+    variavel_mais_lenta: str | None = None
+    status: StatusAno | None = None
+
+
 class ErroConvergencia(RuntimeError):
     pass
 
@@ -47,11 +68,16 @@ class Integrador:
                 raise ValueError(f"relaxação de {var} precisa estar em (0, 1]: {lam}")
 
     def rodar(self, anos: list[int]) -> list[StatusAno]:
+        return [ev.status for ev in self.passos(anos) if ev.tipo == "ano"]
+
+    def passos(self, anos: list[int]) -> Iterator[Evento]:
+        """Roda como `rodar`, mas devolve um evento a cada módulo, iteração e ano."""
         for m in self.modulos:
             m.preparar(anos)
-        return [self._rodar_ano(ano) for ano in anos]
+        for ano in anos:
+            yield from self._rodar_ano(ano)
 
-    def _rodar_ano(self, ano: int) -> StatusAno:
+    def _rodar_ano(self, ano: int) -> Iterator[Evento]:
         """Itera o ano até convergir.
 
         A convergência é medida no resíduo do ponto fixo: a saída BRUTA de cada módulo
@@ -60,9 +86,10 @@ class Integrador:
         """
         anterior: dict | None = None
         variacao, lenta = float("inf"), None
+        total = len(self.modulos)
         for it in range(1, self.cfg.max_iteracoes + 1):
             bruto: dict = {}
-            for modulo in self.modulos:
+            for k, modulo in enumerate(self.modulos):
                 visao = VisaoEstado(self.bar, modulo.contrato, ano)
                 saida = modulo.rodar(visao, ano)
                 saida = modulo.contrato.validar_saida(saida, ano, self.bar.registro)
@@ -71,12 +98,19 @@ class Integrador:
                 if anterior is not None:
                     saida = self._relaxar(saida, anterior)
                 self.bar.gravar(saida, iteracao=it, modulo=modulo.nome)
+                yield Evento("modulo", ano, it, modulo.nome, k, total)
             if anterior is not None:
                 variacao, lenta = self._variacao(anterior, bruto)
+                yield Evento("iteracao", ano, it, variacao=variacao, variavel_mais_lenta=lenta)
                 if variacao <= self.cfg.tolerancia:
-                    return StatusAno(ano, it, True, variacao, lenta)
+                    st = StatusAno(ano, it, True, variacao, lenta)
+                    yield Evento("ano", ano, it, variacao=variacao, status=st)
+                    return
+            else:
+                yield Evento("iteracao", ano, it)
             anterior = self.bar.valores_do_ano(ano)
-        return StatusAno(ano, self.cfg.max_iteracoes, False, variacao, lenta)
+        st = StatusAno(ano, self.cfg.max_iteracoes, False, variacao, lenta)
+        yield Evento("ano", ano, self.cfg.max_iteracoes, variacao=variacao, status=st)
 
     def _relaxar(self, saida: pd.DataFrame, anterior: dict) -> pd.DataFrame:
         if not self.cfg.relaxacao:

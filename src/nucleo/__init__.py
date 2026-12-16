@@ -3,7 +3,8 @@
 from .barramento import Barramento
 from .contratos import Contrato, ErroContrato
 from .espelho import Espelho
-from .integrador import ConfigConvergencia, Integrador, StatusAno
+from .fluxo import Fluxo, Passagem
+from .integrador import ConfigConvergencia, Evento, Integrador, StatusAno
 from .modulo import Modulo, VisaoEstado
 from .registro import CHAVES, COLUNAS, Registro
 
@@ -15,8 +16,11 @@ __all__ = [
     "Contrato",
     "ErroContrato",
     "Espelho",
+    "Evento",
+    "Fluxo",
     "Integrador",
     "Modulo",
+    "Passagem",
     "Registro",
     "StatusAno",
     "VisaoEstado",
