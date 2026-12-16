@@ -1,0 +1,132 @@
+# Gerado por scripts/weps_importar.py. Não edite à mão.
+variaveis:
+  weps_pib_ppp:
+    descricao: PIB em paridade de poder de compra (GLAM)
+    unidade: bilhões de US$ de 2015 (PPC)
+    setores:
+    - total
+    regioes: &id001
+    - USA
+    - CAN
+    - MXC
+    - EUR
+    - JPN
+    - ANZ
+    - SKO
+    - RUS
+    - URA
+    - CHI
+    - IND
+    - OAS
+    - MID
+    - AFR
+    - BRZ
+    - CSA
+    piso: 0.01
+  weps_populacao:
+    descricao: População (GLAM)
+    unidade: milhões
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.01
+  weps_renda_disponivel_ppp:
+    descricao: Renda disponível em PPC (GLAM)
+    unidade: bilhões de US$ de 2015 (PPC)
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.01
+  weps_producao_bruta_ppp:
+    descricao: Produção bruta por setor em PPC (GLAM)
+    unidade: bilhões de US$ de 2015 (PPC)
+    setores:
+    - agr
+    - bus_services
+    - chem_basic
+    - chem_other
+    - coal_extraction
+    - commer_services
+    - commer_services_%
+    - constr
+    - distrib
+    - education
+    - energy_int
+    - energy_int_%
+    - extract
+    - financ
+    - food
+    - govt
+    - healthcare
+    - hotels
+    - industrial_other
+    - industry
+    - industry_%
+    - info
+    - iron_and_steel
+    - manufacturing
+    - manufacturing_%
+    - motor_vehicles
+    - non_ferrous
+    - non_metallic
+    - oil_extraction
+    - ombd
+    - oth_extraction
+    - other_svcs
+    - paper
+    - refinery
+    - services
+    - services_%
+    - total
+    - travel
+    - unused
+    regioes: *id001
+    piso: 0.01
+  weps_preco:
+    descricao: Preço ao consumidor (p + a do restart)
+    unidade: US$ de 2015 por milhão de Btu
+    setores:
+    - cl_cm
+    - cl_rs
+    - ds_cm
+    - ds_rs
+    - el_cm
+    - el_rs
+    - ht_cm
+    - ht_rs
+    - ks_cm
+    - ks_rs
+    - lg_cm
+    - lg_rs
+    - mg_cm
+    - ng_cm
+    - ng_rs
+    - rs_cm
+    regioes: *id001
+    piso: 0.01
+  weps_consumo:
+    descricao: Consumo de energia por combustível e setor
+    unidade: trilhões de Btu
+    setores:
+    - bm_cm
+    - bm_rs
+    - cl_cm
+    - cl_rs
+    - ds_cm
+    - ds_rs
+    - el_cm
+    - el_rs
+    - ht_cm
+    - ht_rs
+    - ks_cm
+    - ks_rs
+    - lg_cm
+    - lg_rs
+    - mg_cm
+    - ng_cm
+    - ng_rs
+    - rs_cm
+    - sl_cm
+    - sl_rs
+    regioes: *id001
+    piso: 0.01

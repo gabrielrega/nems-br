@@ -1,0 +1,96 @@
+# Gerado por scripts/weps_importar.py. Não edite à mão.
+regioes:
+  USA: 'WEPS: USA'
+  CAN: 'WEPS: CAN'
+  MXC: 'WEPS: MXC'
+  EUR: 'WEPS: EUR'
+  JPN: 'WEPS: JPN'
+  ANZ: 'WEPS: ANZ'
+  SKO: 'WEPS: SKO'
+  RUS: 'WEPS: RUS'
+  URA: 'WEPS: URA'
+  CHI: 'WEPS: CHI'
+  IND: 'WEPS: IND'
+  OAS: 'WEPS: OAS'
+  MID: 'WEPS: MID'
+  AFR: 'WEPS: AFR'
+  BRZ: 'WEPS: BRZ'
+  CSA: 'WEPS: CSA'
+grupos_regionais:
+  weps:
+  - USA
+  - CAN
+  - MXC
+  - EUR
+  - JPN
+  - ANZ
+  - SKO
+  - RUS
+  - URA
+  - CHI
+  - IND
+  - OAS
+  - MID
+  - AFR
+  - BRZ
+  - CSA
+setores:
+  total: Total
+  agr: 'WEPS (produção bruta): agr'
+  bm_cm: 'WEPS: biomassa, comercial'
+  bm_rs: 'WEPS: biomassa, residencial'
+  bus_services: 'WEPS (produção bruta): bus_services'
+  chem_basic: 'WEPS (produção bruta): chem_basic'
+  chem_other: 'WEPS (produção bruta): chem_other'
+  cl_cm: 'WEPS: carvão, comercial'
+  cl_rs: 'WEPS: carvão, residencial'
+  coal_extraction: 'WEPS (produção bruta): coal_extraction'
+  commer_services: 'WEPS (produção bruta): commer_services'
+  commer_services_%: 'WEPS (produção bruta): commer_services_%'
+  constr: 'WEPS (produção bruta): constr'
+  distrib: 'WEPS (produção bruta): distrib'
+  ds_cm: 'WEPS: diesel, comercial'
+  ds_rs: 'WEPS: diesel, residencial'
+  education: 'WEPS (produção bruta): education'
+  el_cm: 'WEPS: eletricidade, comercial'
+  el_rs: 'WEPS: eletricidade, residencial'
+  energy_int: 'WEPS (produção bruta): energy_int'
+  energy_int_%: 'WEPS (produção bruta): energy_int_%'
+  extract: 'WEPS (produção bruta): extract'
+  financ: 'WEPS (produção bruta): financ'
+  food: 'WEPS (produção bruta): food'
+  govt: 'WEPS (produção bruta): govt'
+  healthcare: 'WEPS (produção bruta): healthcare'
+  hotels: 'WEPS (produção bruta): hotels'
+  ht_cm: 'WEPS: calor, comercial'
+  ht_rs: 'WEPS: calor, residencial'
+  industrial_other: 'WEPS (produção bruta): industrial_other'
+  industry: 'WEPS (produção bruta): industry'
+  industry_%: 'WEPS (produção bruta): industry_%'
+  info: 'WEPS (produção bruta): info'
+  iron_and_steel: 'WEPS (produção bruta): iron_and_steel'
+  ks_cm: 'WEPS: querosene, comercial'
+  ks_rs: 'WEPS: querosene, residencial'
+  lg_cm: 'WEPS: GLP, comercial'
+  lg_rs: 'WEPS: GLP, residencial'
+  manufacturing: 'WEPS (produção bruta): manufacturing'
+  manufacturing_%: 'WEPS (produção bruta): manufacturing_%'
+  mg_cm: 'WEPS: gasolina, comercial'
+  motor_vehicles: 'WEPS (produção bruta): motor_vehicles'
+  ng_cm: 'WEPS: gás natural, comercial'
+  ng_rs: 'WEPS: gás natural, residencial'
+  non_ferrous: 'WEPS (produção bruta): non_ferrous'
+  non_metallic: 'WEPS (produção bruta): non_metallic'
+  oil_extraction: 'WEPS (produção bruta): oil_extraction'
+  ombd: 'WEPS (produção bruta): ombd'
+  oth_extraction: 'WEPS (produção bruta): oth_extraction'
+  other_svcs: 'WEPS (produção bruta): other_svcs'
+  paper: 'WEPS (produção bruta): paper'
+  refinery: 'WEPS (produção bruta): refinery'
+  rs_cm: 'WEPS: óleo combustível, comercial'
+  services: 'WEPS (produção bruta): services'
+  services_%: 'WEPS (produção bruta): services_%'
+  sl_cm: 'WEPS: solar, comercial'
+  sl_rs: 'WEPS: solar, residencial'
+  travel: 'WEPS (produção bruta): travel'
+  unused: 'WEPS (produção bruta): unused'

@@ -97,7 +97,14 @@ SETORES_PADRAO = {
 
 
 def _configs() -> list[str]:
-    return sorted(str(p.relative_to(RAIZ)) for p in (RAIZ / "config" / "rodadas").glob("*.yaml"))
+    """As rodadas do WEPS só aparecem com o pacote do IEO2023 importado (build/weps), que não
+    vai para a versão on-line."""
+    tem_weps = (RAIZ / "build" / "weps" / "barramento_ieo2023_r.parquet").exists()
+    return sorted(
+        str(p.relative_to(RAIZ))
+        for p in (RAIZ / "config" / "rodadas").glob("*.yaml")
+        if tem_weps or not p.name.startswith("weps")
+    )
 
 
 def _rotulos() -> dict[str, str]:

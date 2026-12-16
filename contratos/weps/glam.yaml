@@ -1,0 +1,10 @@
+modulo: glam
+tipo: espelho
+descricao: >
+  GLAM (Global Activity Module) com PIB exógeno: PIB, população, renda disponível e produção
+  bruta por setor do caso de referência do IEO2023, lidos do restart convergido. No WEPS, o
+  GLAM é o modelo da Oxford Economics, que é pago; aqui ele fica de fora do modelo.
+classe: nucleo.espelho:Espelho
+fonte: build/weps/barramento_ieo2023_r.parquet
+le: []
+grava: [weps_pib_ppp, weps_populacao, weps_renda_disponivel_ppp, weps_producao_bruta_ppp]

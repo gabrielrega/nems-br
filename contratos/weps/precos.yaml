@@ -1,0 +1,10 @@
+modulo: precos_weps
+tipo: espelho
+descricao: >
+  Preços ao consumidor (p + a) do restart convergido do IEO2023. Na W1, os módulos de oferta
+  (eletricidade, WHAM, carvão) ainda não existem, então os preços ficam nos do restart; na W2
+  e na W3, eles passam a vir desses módulos e a relaxação de 0,5 do Convergence Module entra.
+classe: nucleo.espelho:Espelho
+fonte: build/weps/barramento_ieo2023_r.parquet
+le: []
+grava: [weps_preco]

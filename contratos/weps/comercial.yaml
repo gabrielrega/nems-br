@@ -1,0 +1,13 @@
+modulo: comercial_weps
+tipo: real
+descricao: >
+  Módulo comercial do WEPS (IEO2023): consumo por combustível e região pela equação dinâmica
+  com produção bruta dos serviços, preço ao consumidor e tendência, mais os multiplicadores de ajuste
+  (porte de models/commercial/commercial.py). Equações EDF em
+  docs/rastreabilidade/weps_edificios.md.
+classe: weps.edificios:EdificiosWEPS
+le: [weps_producao_bruta_ppp, weps_preco]
+grava: [weps_consumo]
+parametros:
+  parametros: build/weps/parametros_edificios.yaml
+  setor: cm

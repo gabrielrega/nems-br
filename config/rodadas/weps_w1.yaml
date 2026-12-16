@@ -1,0 +1,17 @@
+nome: weps_w1
+descricao: >
+  WEPS, etapa W1: o caso de referência do IEO2023 sobre o núcleo comum. GLAM com PIB exógeno
+  e preços do restart convergido (espelhos); módulos residencial e comercial reais. Precisa
+  do pacote público do WEPS (scripts/weps_baixar.py e scripts/weps_importar.py). O portão é
+  o ponto fixo: com as entradas convergidas, os módulos reais devolvem o consumo do restart
+  (scripts/weps_ponto_fixo.py).
+anos: {inicio: 2022, fim: 2050}
+entradas: {}
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 20
+modulos:  # ordem do WEPS: GLAM, residencial, comercial (weps2023_overview.pdf, p. 2)
+  - contrato: contratos/weps/glam.yaml
+  - contrato: contratos/weps/precos.yaml
+  - contrato: contratos/weps/residencial.yaml
+  - contrato: contratos/weps/comercial.yaml

@@ -33,3 +33,23 @@ um teste a mais confere a leitura do Brent e da produção por país.
   as variáveis estão no restart e podem ser lidos direto.
 - Como o Brasil já é uma região do WEPS, o acoplamento da fase 6 (NEMS-BR alimentando a
   região Brasil do WEPS) não precisa mudar a regionalização do WEPS.
+
+## W1: o WEPS sobre o núcleo (dezembro de 2026)
+
+```bash
+python scripts/weps_baixar.py      # baixa o pacote para build/ (fora do git) e confere o hash
+python scripts/weps_importar.py    # restart e parâmetros → build/weps; nomes → config/
+python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o portão
+```
+
+- **GLAM com PIB exógeno:** espelho do restart (PIB, população, renda, produção bruta). O
+  IEO2023 também rodou com o módulo macro desligado.
+- **Residencial e comercial:** portados do Python da EIA para módulos do núcleo
+  (`src/weps/edificios.py`), com os parâmetros lidos do pacote em tempo de execução.
+- **Convergência:** o GPA do Convergence Module portado (`src/weps/convergencia.py`).
+- **Portão (ponto fixo):** com as entradas convergidas do restart, os módulos devolvem o
+  consumo do restart pelo critério do WEPS (GPA > 3,5) em todas as regiões, e 97,8% das
+  células ficam dentro de 0,5% (`docs/comparacao/weps_ponto_fixo.md`).
+- Matriz de rastreabilidade: `docs/rastreabilidade/weps_edificios.md`.
+- A trilha WEPS roda só localmente e na CI (job `weps`, com o pacote em cache); a versão
+  on-line não a inclui, porque não leva os dados da EIA.

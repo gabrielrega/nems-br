@@ -5,7 +5,12 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
+**WEPS, etapa W1 (trilha internacional).** O caso de referência do IEO2023 roda sobre o
+núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados do WEPS e o
+critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
+`docs/comparacao/weps_ponto_fixo.md`).
+
+**Situação do NEMS-BR: fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
 por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
 variação do custo variável das térmicas do despacho e anuidade da capacidade nova do PDE
 (`docs/rastreabilidade/precos.md`). As demandas de eletricidade respondem à tarifa (Schmidt e
@@ -267,6 +272,18 @@ residencial, e a resposta segue a elasticidade com a defasagem; com hidrologia s
 geração a gás aumenta a demanda e a oferta de gás; a tarifa de 2025 é a do Informativo
 Tarifário do MME; com o Brent alto, a tarifa sobe e o consumo de eletricidade cai, com a
 elasticidade e a defasagem.
+
+## WEPS (trilha internacional, etapa W1)
+
+```bash
+python scripts/weps_baixar.py      # pacote público do IEO2023, cerca de 470 MB, em build/
+python scripts/weps_importar.py
+python scripts/weps_ponto_fixo.py
+```
+
+Os dados e o código da EIA ficam fora do repositório; o projeto guarda os métodos, com as
+linhas do original, e o hash do pacote. Detalhes em `docs/weps.md` e
+`docs/rastreabilidade/weps_edificios.md`.
 
 ## Pendências da fase 0
 

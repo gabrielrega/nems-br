@@ -27,3 +27,26 @@ jobs:
           nems rodar config/rodadas/fase2.yaml
           nems rodar config/rodadas/fase3.yaml
           nems rodar config/rodadas/fase4.yaml
+
+  weps:
+    # Trilha WEPS: precisa do pacote público do IEO2023 (cerca de 470 MB, guardado em cache)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: pip install -e ".[dev]"
+      - uses: actions/cache@v4
+        with:
+          path: build/fontes/weps_ieo2023.zip
+          key: weps-ieo2023-dc34fd80a02f
+      - name: Baixar e importar o WEPS do IEO2023
+        run: |
+          python scripts/weps_baixar.py
+          python scripts/weps_importar.py
+          git diff --exit-code config/
+      - name: Ponto fixo do IEO2023 (W1)
+        run: pytest -q tests/test_weps_w1.py
