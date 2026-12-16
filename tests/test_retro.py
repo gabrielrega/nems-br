@@ -61,7 +61,7 @@ def test_rodada_recusa_sobreposicao_invalida(tmp_path, item, erro):
 def test_motores_historicos():
     comp = h.carregar_compilado(RAIZ)
     anos = list(range(2010, 2026))
-    m = h.mistura_anidro_anual(comp, anos)
+    m = h.mistura_anidro_anual(anos)
     assert m[2012] == pytest.approx(0.20)
     assert m[2016] == pytest.approx(0.27)
     assert m[2025] == pytest.approx(

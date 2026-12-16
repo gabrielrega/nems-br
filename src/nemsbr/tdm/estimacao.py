@@ -10,7 +10,8 @@ Três equações, cada uma análoga a um bloco do TDM da EIA (source/tran.f, AEO
 2. Demanda de diesel B (no lugar do bloco de carga, tranfrt.f): mesma forma, com o PIB.
 3. Escolha da frota flex (análoga à sub-rotina FLEXSHR): logit binomial entre etanol hidratado
    e gasolina C, com constante por UF e coeficiente comum na diferença de preço por litro de
-   gasolina C equivalente em energia.
+   gasolina C equivalente em energia. Painel mensal 2010–2025, com a fração flex da série
+   única (Sindipeças até 2025, PDE 2035 depois).
 
 Tudo em R$ de 2025 (deflator: IPCA, média de 2025 = 1).
 """
@@ -133,7 +134,7 @@ def estimar_diesel(d: pd.DataFrame) -> Resultado:
     )
 
 
-def base_flex(vendas, precos, ipca, fracao_flex: pd.Series, anos=(2020, ANO_BASE)) -> pd.DataFrame:
+def base_flex(vendas, precos, ipca, fracao_flex: pd.Series, anos=(2010, ANO_BASE)) -> pd.DataFrame:
     """Painel mensal por UF para o logit da frota flex."""
     p = _real(precos, ipca)
     v = vendas[vendas["ano"].between(*anos)]
@@ -186,6 +187,25 @@ def fracao_flex_pde(frota: pd.DataFrame) -> pd.Series:
     pela composição da frota circulante do PDE 2035 (caderno de transportes, figura 15)."""
     f = frota.set_index("ano")
     return f["flex"] / (f["flex"] + f["gasolina"] + f["etanol"])
+
+
+def fracao_flex_unica(
+    sindipecas: pd.Series, pde: pd.Series, anos, emenda: int = ANO_BASE
+) -> pd.Series:
+    """Série única da fração flex: a do Sindipeças até `emenda` e, depois, o nível de `emenda`
+    multiplicado pela variação relativa da frota do PDE 2035 (interpolada; constante depois do
+    último ano do PDE)."""
+    anos = list(anos)
+    p = pd.Series(np.interp(anos, pde.index, pde.to_numpy()), index=anos)
+    p_emenda = float(np.interp(emenda, pde.index, pde.to_numpy()))
+    return pd.Series(
+        {
+            a: float(sindipecas.loc[a])
+            if a <= emenda
+            else float(sindipecas.loc[emenda]) * p[a] / p_emenda
+            for a in anos
+        }
+    )
 
 
 def mistura_media(ano: int) -> float:

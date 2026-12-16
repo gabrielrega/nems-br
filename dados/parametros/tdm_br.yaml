@@ -46,14 +46,14 @@ estimado:
     - Vendas totais de diesel B (todos os usos), como aproximação do rodoviário.
   flex:
     formula: logit ~ x + C(uf) + C(mes)
-    amostra: 2020–2025, mensal, 27 UFs, ponderado pela energia
-    n: 1914
+    amostra: 2010–2025, mensal, 27 UFs, ponderado pela energia
+    n: 5141
     coef:
-      x: 0.505206
-      Intercept: -2.487858
+      x: 1.073846
+      Intercept: -1.868478
     erro_padrao:
-      x: 0.069569
-    r2: 0.9579
+      x: 0.143679
+    r2: 0.8017
     notas:
     - Erros-padrão agrupados por UF.
     - 'Constantes por UF (relativas à primeira UF): 26 estimadas; o modelo recalibra
@@ -68,7 +68,7 @@ adotado:
     pib: 0.682315
     preco: 0.0
   flex:
-    gama: 0.505206
+    gama: 1.073846
   etanol:
     elasticidade_oferta: 0.75
 fontes:

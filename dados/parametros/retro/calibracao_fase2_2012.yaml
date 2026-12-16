@@ -1,0 +1,83 @@
+# Gerado por scripts/calibrar_retro.py. Não edite à mão.
+ano_base: 2012
+unidades:
+  precos: R$ de 2025/l
+  volumes: mil m³/ano
+  energia: 10³ tep/ano
+mistura_anidro_ano_base: 0.2
+mistura_biodiesel_ano_base: 0.050561
+fracao_flex_ano_base: 0.5165
+cambio_ano_base: 1.954583
+brent_ano_base: 111.63
+preco_etanol_ano_base: 3.993096
+etanol_outros_usos_ano_base: 1130.167
+demanda_etanol_ano_base: 18919.891
+populacao_ano_base:
+  N: 16.63826
+  NE: 54.951228
+  CO: 14.818412
+  SE: 83.461918
+  S: 28.578843
+  BR: 198.448661
+fatores_ben:
+  gasolina_a: 0.997823
+  etanol: 1.069844
+  diesel_a: 0.758853
+  biodiesel: 0.742889
+fatores_tep_m3:
+  gasolina_a: 0.77168
+  gasolina_c: 0.70876
+  etanol_anidro: 0.533925
+  etanol_hidratado: 0.50967
+  diesel_a: 0.8484
+  biodiesel: 0.792
+regioes:
+  N:
+    volume_gasolina_c: 2486.781
+    volume_etanol_hidratado: 129.348
+    volume_diesel_b: 5690.649
+    preco_gasolina_c: 6.013472
+    preco_etanol_hidratado: 4.844212
+    preco_diesel_b: 4.590844
+    participacao_flex: 0.068377
+    constante_logit: -1.678623
+  NE:
+    volume_gasolina_c: 7313.575
+    volume_etanol_hidratado: 645.635
+    volume_diesel_b: 9133.665
+    preco_gasolina_c: 5.623851
+    preco_etanol_hidratado: 4.505752
+    preco_diesel_b: 4.26093
+    participacao_flex: 0.113261
+    constante_logit: -1.222582
+  CO:
+    volume_gasolina_c: 3761.554
+    volume_etanol_hidratado: 1209.494
+    volume_diesel_b: 6788.699
+    preco_gasolina_c: 5.881734
+    preco_etanol_hidratado: 4.050059
+    preco_diesel_b: 4.594041
+    participacao_flex: 0.357304
+    constante_logit: -0.723989
+  SE:
+    volume_gasolina_c: 18057.587
+    volume_etanol_hidratado: 6841.2
+    volume_diesel_b: 23816.232
+    preco_gasolina_c: 5.667342
+    preco_etanol_hidratado: 3.882445
+    preco_diesel_b: 4.297669
+    participacao_flex: 0.407585
+    constante_logit: -0.536369
+  S:
+    volume_gasolina_c: 8078.218
+    volume_etanol_hidratado: 1024.503
+    volume_diesel_b: 10471.119
+    preco_gasolina_c: 5.677361
+    preco_etanol_hidratado: 4.234194
+    preco_diesel_b: 4.326979
+    participacao_flex: 0.15866
+    constante_logit: -1.304738
+notas:
+- 'Teste retroativo (fase 5): ano base 2012. Só as chaves que o transporte (TDM-BR) usa; preços ao consumidor
+  e mercado de etanol entram realizados, pelo espelho.'
+- 'Fração flex: série aproximada do Sindipeças (dados/base/retro).'

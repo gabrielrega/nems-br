@@ -1,0 +1,870 @@
+# Gerado por scripts/calibrar_retro.py. Não edite à mão.
+ano_base: 2012
+anos:
+- 2012
+- 2025
+unidade: 10³ tep/ano
+defasagem_preco:
+- 0.5
+- 0.35
+- 0.15
+setores:
+  residencial:
+    escala: domicilios
+    grupos:
+      eletricidade:
+        atividade: pib_per_capita
+        elasticidade: 0.539
+        precos:
+          eletricidade_residencial: -0.085
+        base: 10117.543
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      gas_natural:
+        atividade: pib_per_capita
+        elasticidade: 0.0
+        precos:
+          gas_residencial: -0.15
+          glp: 0.1
+        base: 295.504
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      glp:
+        atividade: pib_per_capita
+        elasticidade: 0.0
+        precos:
+          glp: -0.15
+          gas_residencial: 0.05
+          eletricidade_residencial: 0.05
+        base: 6393.26
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      lenha:
+        atividade: pib_per_capita
+        elasticidade: 0.0
+        precos:
+          glp: 0.2
+        base: 6950.478
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      outros:
+        atividade: pib_per_capita
+        elasticidade: 0.0
+        base: 356.624
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  comercial:
+    escala: null
+    grupos:
+      eletricidade:
+        atividade: servicos
+        elasticidade: 1.126
+        precos:
+          eletricidade_comercial: -0.174
+        base: 6862.502
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      gas_natural:
+        atividade: servicos
+        elasticidade: 1.0
+        precos:
+          gas_comercial: -0.15
+          glp: 0.1
+        base: 192.799
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      glp:
+        atividade: servicos
+        elasticidade: 1.0
+        precos:
+          glp: -0.15
+          gas_comercial: 0.1
+        base: 438.026
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      outros:
+        atividade: servicos
+        elasticidade: 1.0
+        base: 275.149
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  publico:
+    escala: null
+    grupos:
+      eletricidade:
+        atividade: servicos
+        elasticidade: 0.503
+        precos:
+          eletricidade_publico: -0.174
+        base: 3424.384
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      gas_natural:
+        atividade: servicos
+        elasticidade: 1.0
+        precos:
+          gas_comercial: -0.15
+          glp: 0.1
+        base: 44.601
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      glp:
+        atividade: servicos
+        elasticidade: 1.0
+        precos:
+          glp: -0.15
+          gas_comercial: 0.1
+        base: 255.912
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      outros:
+        atividade: servicos
+        elasticidade: 1.0
+        base: 15.658
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  agropecuario:
+    escala: null
+    grupos:
+      eletricidade:
+        atividade: agropecuaria
+        elasticidade: 1.0
+        precos:
+          eletricidade_rural: -0.174
+        base: 2001.08
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      lenha:
+        atividade: agropecuaria
+        elasticidade: 1.0
+        base: 2428.452
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      oleo_diesel:
+        atividade: agropecuaria
+        elasticidade: 1.0
+        base: 5869.623
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      outros:
+        atividade: agropecuaria
+        elasticidade: 1.0
+        base: 43.002
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  industrial:
+    escala: null
+    grupos:
+      cana:
+        atividade: industria_composta
+        elasticidade: 1.0
+        base: 17868.152
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      carvao:
+        atividade: industria_composta
+        elasticidade: 1.0
+        base: 12924.115
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      derivados_petroleo:
+        atividade: industria_composta
+        elasticidade: 1.0
+        precos:
+          oleo_combustivel: -0.2
+          gas_industrial: 0.1
+        base: 9690.077
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      eletricidade:
+        atividade: industria_composta
+        elasticidade: 1.0
+        precos:
+          eletricidade_industrial: -0.545
+          gas_industrial: 0.05
+        base: 18027.456
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      gas_natural:
+        atividade: industria_composta
+        elasticidade: 1.0
+        precos:
+          gas_industrial: -0.3
+          oleo_combustivel: 0.2
+          eletricidade_industrial: 0.1
+        base: 9713.768
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      glp:
+        atividade: industria_composta
+        elasticidade: 1.0
+        precos:
+          glp: -0.2
+          gas_industrial: 0.1
+        base: 924.118
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      lenha:
+        atividade: industria_composta
+        elasticidade: 1.0
+        base: 11502.451
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      outros:
+        atividade: industria_composta
+        elasticidade: 1.0
+        base: 5993.863
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  nao_energetico:
+    escala: null
+    grupos:
+      gas_natural:
+        atividade: transformacao
+        elasticidade: 1.0
+        precos:
+          gas_industrial: -0.2
+        base: 898.208
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      nafta:
+        atividade: transformacao
+        elasticidade: 1.0
+        base: 9035.989
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      nao_energeticos_petroleo:
+        atividade: transformacao
+        elasticidade: 1.0
+        base: 7399.676
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      outros:
+        atividade: transformacao
+        elasticidade: 1.0
+        base: 1142.786
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  setor_energetico:
+    escala: null
+    grupos:
+      cana:
+        atividade: etanol
+        elasticidade: 1.0
+        base: 10507.81
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      carvao:
+        atividade: transformacao
+        elasticidade: 1.0
+        base: 193.071
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      derivados_petroleo:
+        atividade: refino
+        elasticidade: 1.0
+        base: 3478.235
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      eletricidade:
+        atividade: energetico_composto
+        elasticidade: 1.0
+        base: 2734.012
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      gas_natural:
+        atividade: refino
+        elasticidade: 1.0
+        base: 4471.665
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      oleo_diesel:
+        atividade: ep
+        elasticidade: 1.0
+        base: 687.919
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  transportes_complemento:
+    escala: null
+    grupos:
+      eletricidade:
+        atividade: pib
+        elasticidade: 1.0
+        base: 163.498
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      gas_natural:
+        atividade: pib
+        elasticidade: 1.0
+        precos:
+          gnv: -0.3
+        base: 1708.784
+        tendencia:
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+atividade:
+  peso_extrativa_na_industria: 0.037377
+  habitantes_por_domicilio_ano_base: 3.223333
+  populacao_ano_base: 198.448661
+energetico:
+  carga_refino_ano_base: 1866.8569
+  refinarias:
+  - lubnor
+  - potiguar
+  - recap
+  - reduc
+  - refap
+  - refmat
+  - regap
+  - repar
+  - replan
+  - revap
+  - rnest
+  - rpbc
+  - ssoil
+  carga_refino_por_refinaria:
+    lubnor: 7.8695
+    potiguar: 36.5579
+    recap: 53.4131
+    reduc: 227.9213
+    refap: 157.1571
+    refmat: 238.6275
+    regap: 147.501
+    repar: 199.9361
+    replan: 396.2404
+    revap: 244.4494
+    rnest: 0.0
+    rpbc: 157.1836
+    ssoil: 0.0
+  producao_petroleo_ano_base: 2066.869
+  etanol_ano_base: 18919.891
+  pesos_composto:
+    refino: 0.415233
+    ep: 0.035931
+    etanol: 0.548836
+ligacoes:
+  eletricidade_consumo_ano_base: 43330.475
+  razao_carga_consumo:
+    2012: 1.0
+    2013: 1.0
+    2014: 1.0
+    2015: 1.0
+    2016: 1.0
+    2017: 1.0
+    2018: 1.0
+    2019: 1.0
+    2020: 1.0
+    2021: 1.0
+    2022: 1.0
+    2023: 1.0
+    2024: 1.0
+    2025: 1.0
+  gas_tep_por_milhao_m3_dia: 362.3355
+  gas_consumo_final_ano_base: 17325.329
+  gas_nao_termico_ano_base: 47.816
+  gas_termico_ano_base: 0.0
+  gas_demanda_mercado_ano_base: 47.816
+  gas_indice_termico_pde:
+    2012: 1.0
+    2013: 1.0
+    2014: 1.0
+    2015: 1.0
+    2016: 1.0
+    2017: 1.0
+    2018: 1.0
+    2019: 1.0
+    2020: 1.0
+    2021: 1.0
+    2022: 1.0
+    2023: 1.0
+    2024: 1.0
+    2025: 1.0
+  geracao_gas_ano_base: 1.0
+  glp_consumo_ano_base: 8011.316
+notas:
+- 'Teste retroativo (fase 5): ano base 2012 (BEN), variante de tendência ''nenhuma''. Elasticidades, atividades
+  e elasticidades-preço da projeção.'
+- 'nenhuma: τ = 0. pre_amostra: τ = inclinação, em 2003–2012, de ln(consumo) − ln(escala) − ε·ln(atividade),
+  extrapolada a partir do ano base. Setor energético sem tendência nas duas.'
+- Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.
+- 'setor_energetico: {''outros'': 0.3} (10³ tep) no ano base, fora do modelo'

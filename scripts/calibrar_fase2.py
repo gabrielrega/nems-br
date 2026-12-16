@@ -21,6 +21,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
+from nemsbr.retro import historico  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
 from nemsbr.tdm.constantes import (  # noqa: E402
     FONTE_FATORES,
@@ -87,7 +88,9 @@ def main() -> int:
         _ler("ibge/populacao_estimada.parquet"), _ler("pde2035/populacao.parquet")
     )
     frota = _ler("pde2035/frota_leve.parquet")
-    fracao_flex = est.fracao_flex_pde(frota)
+    anos_flex = list(range(2008, 2051))
+    sind = historico.fracao_flex(historico.carregar_compilado(RAIZ), anos_flex)
+    fracao_flex = est.fracao_flex_unica(sind, est.fracao_flex_pde(frota), anos_flex)
 
     # --- Estimação ------------------------------------------------------------------------
     anual = est.base_anual(vendas, precos, ipca, pib, pop)
@@ -367,7 +370,16 @@ participação do etanol entre os flex em cerca de {100 * 0.1 * r_flex.coef["x"]
 ponto percentual.
 
 A participação `s` é a energia do etanol hidratado dividida pela energia Otto vezes a fração
-flex da frota (PDE 2035, {f25:.3f} em 2025). Teor de anidro: 27% até jul/2025 e 30% depois.
+flex da frota do ciclo Otto ({f25:.3f} em 2025). A fração flex é uma série única: a frota
+circulante do Sindipeças até 2025 (aproximada, `dados/base/retro/historico_motores.yaml`) e,
+depois, esse nível na proporção da frota do PDE 2035. Teor de anidro mês a mês pelas portarias
+(`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
+
+Com a amostra de 2020–2025 e a frota do PDE, o coeficiente era 0,505 (erro-padrão 0,070); o
+teste retroativo mostrou que ele respondia pouco ao preço relativo de 2011–2017
+(`docs/retro.md`). Na amostra 2010–2025 ele dobra e é robusto a efeitos de ano e a
+tendências por UF. Os efeitos de ano mostram uma quebra de nível entre 2010 e 2011–2012 (crise
+de oferta do etanol de 2011) que os preços não explicam; depois deles, ficam estáveis.
 
 ## Ano base por macrorregião (2025)
 

@@ -40,7 +40,7 @@ regioes:
     preco_etanol_hidratado: 4.751462
     preco_diesel_b: 5.022083
     participacao_flex: 0.178018
-    constante_logit: -1.418165
+    constante_logit: -1.292475
   NE:
     volume_gasolina_c: 5212.949
     volume_etanol_hidratado: 1360.029
@@ -49,7 +49,7 @@ regioes:
     preco_etanol_hidratado: 4.406231
     preco_diesel_b: 4.611476
     participacao_flex: 0.368872
-    constante_logit: -0.523388
+    constante_logit: -0.507998
   CO:
     volume_gasolina_c: 2828.152
     volume_etanol_hidratado: 1569.795
@@ -58,7 +58,7 @@ regioes:
     preco_etanol_hidratado: 3.91335
     preco_diesel_b: 4.892576
     participacao_flex: 0.666901
-    constante_logit: 0.328488
+    constante_logit: -0.083147
   SE:
     volume_gasolina_c: 13619.626
     volume_etanol_hidratado: 10044.634
@@ -67,7 +67,7 @@ regioes:
     preco_etanol_hidratado: 3.657718
     preco_diesel_b: 4.609016
     participacao_flex: 0.810596
-    constante_logit: 1.069147
+    constante_logit: 0.636102
   S:
     volume_gasolina_c: 6255.753
     volume_etanol_hidratado: 1878.487
@@ -76,7 +76,7 @@ regioes:
     preco_etanol_hidratado: 3.988312
     preco_diesel_b: 4.68118
     participacao_flex: 0.414744
-    constante_logit: -0.564814
+    constante_logit: -0.812917
 notas:
 - 'Teste retroativo (fase 5): ano base 2010. Só as chaves que o transporte (TDM-BR) usa; preços ao consumidor
   e mercado de etanol entram realizados, pelo espelho.'

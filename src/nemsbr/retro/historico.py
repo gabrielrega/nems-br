@@ -17,7 +17,7 @@ import pandas as pd
 import yaml
 
 from nemsbr.dados.mercado import _sem_acento
-from nemsbr.tdm.constantes import BBL_POR_M3, TEP_M3
+from nemsbr.tdm.constantes import BBL_POR_M3, TEP_M3, media_anual, mistura_anidro_mensal
 
 REGIOES = ["N", "NE", "CO", "SE", "S"]
 
@@ -51,19 +51,9 @@ def interpolar_pontos(pontos: dict[int, float], anos: list[int]) -> pd.Series:
     return pd.Series(out)
 
 
-def mistura_anidro_anual(compilado: dict, anos: list[int]) -> pd.Series:
+def mistura_anidro_anual(anos: list[int]) -> pd.Series:
     """Média anual do teor de anidro, pela vigência mês a mês."""
-    vig = sorted(
-        ((tuple(v["inicio"]), float(v["teor"])) for v in compilado["mistura_anidro"]["vigencia"]),
-    )
-
-    def teor(ano: int, mes: int) -> float:
-        validos = [t for (ini, t) in vig if ini <= (ano, mes)]
-        if not validos:
-            raise ValueError(f"sem teor de anidro registrado para {ano}-{mes:02d}")
-        return validos[-1]
-
-    return pd.Series({a: sum(teor(a, m) for m in range(1, 13)) / 12 for a in anos})
+    return pd.Series({a: media_anual(mistura_anidro_mensal, a) for a in anos})
 
 
 def mistura_biodiesel_ben(ben: pd.DataFrame, fatores_ben: dict, anos: list[int]) -> pd.Series:

@@ -178,7 +178,5 @@ class Rodada:
                 "todos_os_anos_convergiram": all(s.convergiu for s in status),
             },
             "codigo": {"commit": _commit(self.raiz), "python": platform.python_version()},
-            "hashes": {
-                str(p.relative_to(self.raiz)): _sha256(p) for p in arquivos if p is not None
-            },
+            "hashes": {self._relativo(p): _sha256(p) for p in arquivos if p is not None},
         }

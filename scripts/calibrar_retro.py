@@ -149,7 +149,7 @@ def main() -> int:  # noqa: PLR0915
     )
     ativ["industria_composta"] = w_ext * ativ["extrativa"] + (1 - w_ext) * ativ["transformacao"]
 
-    m_an = h.mistura_anidro_anual(comp, anos)
+    m_an = h.mistura_anidro_anual(anos)
     m_bio = h.mistura_biodiesel_ben(ben, f2_25["fatores_ben"], anos)
     flex = h.fracao_flex(comp, anos)
     part = h.participacao_regional(comp, f2_25["populacao_ano_base"], anos)

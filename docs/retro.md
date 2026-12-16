@@ -57,14 +57,16 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 O portão não foi cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
 rodadas convergem, mas os erros de 2011–2025 são grandes em vários blocos:
 
-- **Sem tendência**, o consumo coberto fica 5% abaixo do BEN em 2025 (MAPE de 4,2%).
-- **Com a tendência pré-amostra**, o total fica a 0,6% em 2025 (MAPE de 2,6%), mas por
-  compensação: o rodoviário erra 25% para baixo e o setor energético, 67% para cima.
+- **Sem tendência**, o consumo coberto fica 5,6% abaixo do BEN em 2025 (MAPE de 4,5%).
+- **Com a tendência pré-amostra**, o total fica a 1,1% em 2025 (MAPE de 2,9%), mas por
+  compensação: o rodoviário erra 25% para baixo e o setor energético, 62% para cima.
+
+Os números desta seção já incluem a reestimação da escolha dos flex (abaixo).
 
 O teste mostra onde está o problema. Por ordem de peso:
 
-1. **Rodoviário: escolha dos flex e motorização.** Em 2025 a gasolina A sai 42% abaixo do BEN
-   e o etanol hidratado 48% acima, em volume. São dois erros juntos:
+1. **Rodoviário: escolha dos flex e motorização.** Na primeira rodada, em 2025, a gasolina A
+   saiu 42% abaixo do BEN e o etanol hidratado 48% acima, em volume. São dois erros juntos:
    - A energia do ciclo Otto cresceu 50% de 2010 a 2025, com o PIB crescendo 22%. Só com a
      renda (elasticidade de longo prazo de 1,34, com defasagem) e o custo, o Otto do modelo
      cresce 21% e fica 20% abaixo do realizado em 2025. O resto estava na tendência da equação
@@ -97,6 +99,47 @@ a diferença da eletricidade: as tarifas subiram (o reajuste extraordinário de 
 exemplo), o que reduziria um consumo que o modelo já subestima. A série de tarifas por classe
 está nos dados abertos da ANEEL (dadosabertos.aneel.gov.br), que este ambiente não alcança.
 
+## Reestimação da escolha dos flex
+
+O logit da escolha dos flex (análogo ao FLEXSHR) foi reestimado no painel mensal das 27 UFs de
+2010 a 2025, com constante por UF e por mês, e a fração flex passou a ser uma série única: a
+do Sindipeças até 2025 e, depois, esse nível na proporção da frota do PDE 2035. O teor de anidro
+entra mês a mês pelas portarias (`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
+
+| amostra | coeficiente (por R$/l) | erro-padrão |
+|---|---:|---:|
+| 2020–2025, frota do PDE (antes) | 0,51 | 0,07 |
+| 2010–2025 (adotada) | 1,07 | 0,14 |
+| 2010–2025, com efeito de ano | 1,08 | 0,12 |
+| 2010–2025, com tendência por UF | 1,09 | 0,15 |
+| 2010–2019 | 1,78 | 0,33 |
+
+O coeficiente dobra com a amostra longa. Os efeitos de ano mostram uma queda de nível de 2010
+para 2011–2012 (crise de oferta do etanol de 2011) que os preços não explicam; de 2012 em
+diante eles ficam estáveis, o que indica que a série de frota do Sindipeças não distorce a
+estimação.
+
+Efeito no teste retroativo desde 2010: a gasolina A passa de −42% para −38,5% em 2025, e o erro
+médio do etanol (anidro e hidratado) cai de 14,0% para 9,1%. O que sobra é, sobretudo, a quebra
+de 2011 e a motorização. Para separar os dois, o teste foi refeito com ano base 2012, depois da
+quebra (`docs/comparacao/retro2012.md`):
+
+| rodoviário, ano base 2012 | sem tendência | tendência pré-amostra |
+|---|---|---|
+| gasolina A (MAPE; erro em 2025) | 13,7%; −18,7% | 4,8%; +5,5% |
+| etanol (MAPE; erro em 2025) | 10,9%; −14,6% | 6,1%; +10,9% |
+| rodoviário total (MAPE) | 9,5% | 5,7% |
+| consumo coberto total (MAPE) | 5,0% | 1,7% |
+
+Com o ano base depois da quebra e a tendência de motorização dos dez anos anteriores (2,0% ao
+ano no Otto), o rodoviário fica perto do portão. A motorização precisa entrar no modelo; na
+projeção ela está na referência do PDE.
+
+Na projeção, a calibração de 2025 mudou: fração flex de 0,784 (antes 0,865, do PDE) e
+constantes do logit por macrorregião recalibradas; os preços da rodada de referência foram
+refeitos (`scripts/calibrar_precos_referencia.py`). Os portões das fases 2 a 4 continuam
+cumpridos.
+
 ## Limites
 
 - As elasticidades da projeção foram estimadas com dados até 2025, então o teste é dentro da
@@ -110,8 +153,9 @@ está nos dados abertos da ANEEL (dadosabertos.aneel.gov.br), que este ambiente 
 
 Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 
-1. Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única, e
-   decidir onde fica a motorização (tendência estimada ou frota explícita).
+1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~
+   (feito, acima). Falta decidir onde fica a motorização: tendência estimada ou frota
+   explícita, como o estoque de veículos do TDM.
 2. Mover a indústria por segmento do BEN com produção física, como o IDM.
 3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência.
 4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de

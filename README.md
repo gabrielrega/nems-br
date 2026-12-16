@@ -14,8 +14,10 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: o
 rodoviário (escolha dos flex e motorização), a indústria (atividade) e o setor energético
-erram mais de 10%. Desenho, resultado e próximos passos em `docs/retro.md`; números em
-`docs/comparacao/retro2010.md`.
+erram mais de 10%. A escolha dos flex foi reestimada com 2010–2025 e uma série de frota
+única (Sindipeças até 2025, PDE depois). Desenho, resultado e próximos passos em
+`docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
+`docs/comparacao/retro2012.md`.
 
 **Fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
 por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
@@ -202,8 +204,8 @@ O primeiro grava `dados/base/{anp,ibge,bcb,pde2035}` e acrescenta os arquivos a
 
 Estimação, com dados públicos de 2002 a 2025: demanda Otto com elasticidade-renda de longo
 prazo 1,34 e elasticidade-custo −0,68; diesel B com elasticidade-PIB 1,30 (preço sem efeito
-significativo, zerado); logit da frota flex com 0,51 por R$ de diferença por litro de
-gasolina C equivalente (painel mensal das 27 UFs, 2020–2025).
+significativo, zerado); logit da frota flex com 1,07 por R$ de diferença por litro de
+gasolina C equivalente (painel mensal das 27 UFs, 2010–2025, fração flex do Sindipeças).
 
 Portão da fase 2 (`tests/test_fase2.py`): a rodada converge em todos os anos (4 a 6
 iterações); rodando 2025 com o Brent histórico, o consumo rodoviário fica dentro de 3% do BEN

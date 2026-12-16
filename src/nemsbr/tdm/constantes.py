@@ -29,14 +29,26 @@ def tep_por_m3_diesel_b(mistura: float) -> float:
     return (1 - mistura) * TEP_M3["diesel_a"] + mistura * TEP_M3["biodiesel"]
 
 
-def mistura_anidro_mensal(ano: int, mes: int) -> float:
-    """Teor de etanol anidro na gasolina C, para os meses usados na estimação (2020 em diante).
+# Teor de etanol anidro na gasolina C, por início de vigência (ano, mês).
+VIGENCIA_ANIDRO = [
+    ((2007, 7), 0.25, "Portaria MAPA nº 143/2007"),
+    ((2010, 2), 0.20, "Portaria MAPA nº 7/2010 (fev. a abr. de 2010)"),
+    ((2010, 5), 0.25, "Portaria MAPA nº 7/2010"),
+    ((2011, 10), 0.20, "Portaria MAPA nº 678/2011"),
+    ((2013, 5), 0.25, "Portaria MAPA nº 105/2013"),
+    ((2015, 3), 0.2603, "Portaria MAPA nº 75/2015: 27% desde 16/03/2015 (média de março)"),
+    ((2015, 4), 0.27, "Portaria MAPA nº 75/2015"),
+    ((2025, 8), 0.30, "Resolução CNPE nº 9/2025 (E30)"),
+]
 
-    27% desde 2015 até jul/2025; 30% (E30) desde 1º/ago/2025, pela Resolução CNPE nº 9/2025.
-    """
-    if ano < 2020:
-        raise ValueError("o teor mensal só está registrado de 2020 em diante")
-    return 0.30 if (ano, mes) >= (2025, 8) else 0.27
+
+def mistura_anidro_mensal(ano: int, mes: int) -> float:
+    """Teor de etanol anidro na gasolina C no mês, pela vigência das portarias do MAPA e da
+    Resolução CNPE nº 9/2025 (`VIGENCIA_ANIDRO`), de jul/2007 em diante."""
+    validos = [t for (ini, t, _) in VIGENCIA_ANIDRO if ini <= (ano, mes)]
+    if not validos:
+        raise ValueError(f"teor de anidro não registrado para {ano}-{mes:02d}")
+    return validos[-1]
 
 
 def mistura_biodiesel_mensal(ano: int, mes: int) -> float:
