@@ -1,0 +1,57 @@
+"""Gera os preços de referência das demandas (fase 4, etapa 3).
+
+Roda a fase 4 de 2025 a 2050 com o Brent de referência, o PIB do PDE e a hidrologia MLT,
+sem o espelho de preços de referência (as demandas não respondem a preço nessa rodada), e
+grava os preços ao consumidor em dados/espelhos/precos_referencia.parquet. Nas rodadas
+seguintes, as demandas respondem à razão entre o preço do ano e esse preço, então a rodada
+de referência reproduz o PDE 2035. Rode de novo sempre que mudar a calibração da fase 4
+(o teste test_precos_de_referencia_estao_atualizados avisa).
+
+    python scripts/calibrar_precos_referencia.py
+"""
+
+from __future__ import annotations
+
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "src"))
+
+from nucleo.rodada import Rodada  # noqa: E402
+
+ESPELHO = "contratos/espelhos/precos_referencia.yaml"
+ENTRADAS = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "mlt"}
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        raiz = Path(tmp)
+        for pasta in ["config", "contratos", "dados"]:
+            shutil.copytree(RAIZ / pasta, raiz / pasta)
+        cfg = yaml.safe_load((raiz / "config/rodadas/fase4.yaml").read_text("utf-8"))
+        cfg["anos"] = {"inicio": 2025, "fim": 2050}
+        cfg["entradas"].update(ENTRADAS)
+        cfg["modulos"] = [m for m in cfg["modulos"] if m["contrato"] != ESPELHO]
+        (raiz / "config/rodadas/ref.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True))
+        pasta = Rodada("config/rodadas/ref.yaml", raiz).executar(raiz / "saida")
+        conv = pd.read_parquet(pasta / "convergencia.parquet")
+        if not conv["convergiu"].all():
+            raise SystemExit("a rodada de referência não convergiu")
+        e = pd.read_parquet(pasta / "estado.parquet")
+    p = e[e.variavel == "preco_energia"].copy()
+    p["variavel"] = "preco_energia_referencia"
+    p = p[["variavel", "regiao", "setor", "ano", "valor"]].sort_values(["setor", "ano"])
+    p.to_parquet(RAIZ / "dados/espelhos/precos_referencia.parquet", index=False)
+    piv = p.pivot_table(index="ano", columns="setor", values="valor")
+    print(piv.loc[[2025, 2030, 2035, 2050]].round(2).to_string())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

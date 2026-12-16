@@ -89,6 +89,8 @@ SETORES_PADRAO = {
     "refino_producao": ["oleo_diesel", "gasolina_a", "querosene_de_aviacao", "glp"],
     "eletricidade_geracao": ["hidro", "termica", "eolica", "solar"],
     "demanda_final_fonte": ["eletricidade", "gas_natural", "glp", "lenha"],
+    "gas_preco": ["suprimento", "industrial", "residencial", "gnl"],
+    "gas_oferta": ["nacional", "gasoduto", "gnl"],
 }
 
 

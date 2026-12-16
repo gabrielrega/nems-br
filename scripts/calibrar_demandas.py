@@ -216,6 +216,26 @@ TOTAL_PDE = {  # coluna da figura 2-2 (milhões tep) com o total do setor
     "setor_energetico": "Setor Energético",
 }
 
+# Elasticidades-preço de longo prazo (etapa 3), aplicadas à razão entre o preço do ano e o da
+# rodada de referência, com defasagem distribuída 0,5/0,35/0,15 (a do RDM, resd.f:4272). A
+# própria vem do RDM (−0,15) para edifícios; indústria e GNV e as cruzadas são hipóteses do
+# NEMS-BR, a reestimar na fase 5 (docs/rastreabilidade/demandas.md).
+ELASTICIDADES_PRECO = {
+    ("residencial", "gas_natural"): {"gas_residencial": -0.15, "glp": 0.10},
+    ("residencial", "glp"): {"glp": -0.15, "gas_residencial": 0.05},
+    ("residencial", "lenha"): {"glp": 0.20},
+    ("comercial", "gas_natural"): {"gas_comercial": -0.15, "glp": 0.10},
+    ("comercial", "glp"): {"glp": -0.15, "gas_comercial": 0.10},
+    ("publico", "gas_natural"): {"gas_comercial": -0.15, "glp": 0.10},
+    ("publico", "glp"): {"glp": -0.15, "gas_comercial": 0.10},
+    ("industrial", "gas_natural"): {"gas_industrial": -0.30, "oleo_combustivel": 0.20},
+    ("industrial", "derivados_petroleo"): {"oleo_combustivel": -0.20, "gas_industrial": 0.10},
+    ("industrial", "glp"): {"glp": -0.20, "gas_industrial": 0.10},
+    ("nao_energetico", "gas_natural"): {"gas_industrial": -0.20},
+    ("transportes_complemento", "gas_natural"): {"gnv": -0.30},
+}
+DEFASAGEM_PRECO = [0.5, 0.35, 0.15]
+
 # Elasticidade-renda da eletricidade residencial: Schmidt e Lima (2004), longo prazo, 0,539.
 ELASTICIDADE_LITERATURA = {("residencial", "eletricidade"): 0.539}
 T_MINIMO = 1.7  # |t| para aceitar a estimativa própria (cerca de 10%)
@@ -509,6 +529,8 @@ def main() -> int:  # noqa: PLR0915
                 "elasticidade": eps,
                 "tendencia": [round(x, 6) for x in serie],
             }
+            if (s, g) in ELASTICIDADES_PRECO:
+                grupos[g]["precos"] = ELASTICIDADES_PRECO[(s, g)]
         setores_cal[s] = {"escala": "domicilios" if s == "residencial" else None, "grupos": grupos}
 
     # --- ligações com a oferta --------------------------------------------------------------
@@ -579,10 +601,13 @@ def main() -> int:  # noqa: PLR0915
     c_glp = consumo_ref("glp")
     glp25 = float(c_glp.loc[ANO_BASE])
 
+    ce = yaml.safe_load((RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8"))
+    gas_eletrico25 = sum(sum(v["geracao_termica"]["gas"]) / 12 for v in ce["subsistemas"].values())
     cal = {
         "ano_base": ANO_BASE,
         "anos": [ANOS[0], ANOS[-1]],
         "unidade": "10³ tep/ano",
+        "defasagem_preco": DEFASAGEM_PRECO,
         "setores": setores_cal,
         "atividade": {
             "peso_extrativa_na_industria": round(w_ext, 6),
@@ -607,7 +632,8 @@ def main() -> int:  # noqa: PLR0915
             "gas_nao_termico_ano_base": round(nao_termica25, 4),
             "gas_termico_ano_base": round(termica25, 4),
             "gas_demanda_mercado_ano_base": cg["demanda_mercado"],
-            "gas_indice_termico": {t: round(float(term_i.loc[t]), 6) for t in ANOS},
+            "gas_indice_termico_pde": {t: round(float(term_i.loc[t]), 6) for t in ANOS},
+            "geracao_gas_ano_base": round(gas_eletrico25, 3),
             "glp_consumo_ano_base": round(glp25, 3),
         },
         "notas": [
@@ -618,9 +644,9 @@ def main() -> int:  # noqa: PLR0915
             "etanol), com elasticidade 1 e sem tendência.",
             "Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do "
             "PDE (geração distribuída, perdas e autoprodução), fixa depois de 2035.",
-            "Gás: a parte térmica segue o PDE (figura 7-6) até a etapa 3, quando virá do "
-            "despacho do EMM-BR; a não térmica (o resto da demanda de mercado de 2025, com "
-            "cogeração e autoprodução) cresce com o consumo final de gás das demandas.",
+            "Gás: a parte térmica parte da do PDE em 2025 (figura 7-6) e acompanha a geração "
+            "a gás do despacho do EMM-BR; a não térmica (o resto da demanda de mercado de "
+            "2025, com cogeração e autoprodução) cresce com o consumo final de gás.",
             f"PIB das premissas em 2035 difere do caminho das taxas do PDE em {desvio_pib:+.4%}.",
         ],
     }

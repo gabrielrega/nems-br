@@ -9,12 +9,10 @@ import pandas as pd
 import pytest
 import yaml
 
-from nemsbr.entradas import brent
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
-CAL_IEM = yaml.safe_load((RAIZ / "dados/parametros/iem_br.yaml").read_text("utf-8"))
 ANO = CAL["ano_base"]
 PDE = RAIZ / "build/fontes/pde_relatorio_final.zip"
 TOTAL_PDE = {
@@ -50,13 +48,10 @@ def _base(setor, grupo=None):
 
 @pytest.fixture(scope="module")
 def raiz(tmp_path_factory):
+    # o Brent de referência do repositório: é o dos preços de referência das demandas
     r = tmp_path_factory.mktemp("dem")
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
+    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos", "dados/entradas"]:
         shutil.copytree(RAIZ / pasta, r / pasta)
-    p = brent.ParametrosBrent(inicio=2025, fim=2050, semente=7)
-    ref = brent.gerar(p)
-    ref.loc[ref.ano == ANO, "valor"] = CAL_IEM["brent_ano_base"]
-    brent.salvar("referencia", ref, p, r)
     return r
 
 

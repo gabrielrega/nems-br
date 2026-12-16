@@ -1,0 +1,47 @@
+# Gerado por scripts/calibrar_precos.py. Não edite à mão.
+ano_base: 2025
+unidades:
+  gas: US$ de 2025/MMBtu
+  preco_energia: R$ de 2025/GJ
+  paridade: R$ de 2025/bbl
+brent_ano_base: 69.14
+cambio_ano_base: 5.587892
+gas:
+  preco_origem_ano_base:
+    nacional: 10.769
+    gasoduto: 6.42
+    gnl: 13.49
+  oferta_ano_base:
+    nacional: 48.7955
+    gasoduto: 13.0
+    gnl: 3.9396
+  suprimento_ano_base: 10.072
+  segmento_ano_base:
+    industrial: 18.6
+    comercial: 29.3266
+    residencial: 38.9777
+    gnv: 22.2322
+  repasse: 1.27
+derivados:
+  glp:
+    preco_ano_base: 181.2354
+    paridade_ano_base: 223.237
+    gj_por_bbl: 4.078245
+    repasse: 1.0
+  oleo_combustivel:
+    preco_ano_base: 64.0816
+    paridade_ano_base: 409.054
+    gj_por_bbl: 6.383328
+    repasse: 1.0
+fontes:
+  boletim_mme_gas: https://www.gov.br/mme/pt-br/assuntos/secretarias/petroleo-gas-natural-e-biocombustiveis/publicacoes-1/boletim-mensal-de-acompanhamento-da-industria-de-gas-natural/2025/09-boletim-de-acompanhamento-da-industria-de-gas-natural-setembro-de-2025.pdf
+  anp_precos: build/fontes/anp_precos_2013.xlsx (média de 2025 ponderada por postos)
+  anp_glp_r_por_13kg: 109.4861
+  anp_gnv_r_por_m3: 4.6338
+notas:
+- Gás por origem indexado ao Brent (contratos nacionais, Bolívia e GNL de longo prazo); o GNL spot não
+  é modelado.
+- 'Preço do gás nacional: contratos do Novo Mercado de Gás com as distribuidoras (molécula e transporte).
+  Bolívia na fronteira e GNL FOB, sem transporte nem regaseificação.'
+- 'Repasse do gás 1,27: tributos sobre o valor; margens de distribuição fixas em reais de 2025.'
+- 'Óleo combustível: sem preço público ao consumidor industrial, o preço é a paridade de importação.'

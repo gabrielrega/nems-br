@@ -4,6 +4,10 @@ anos:
 - 2025
 - 2050
 unidade: 10³ tep/ano
+defasagem_preco:
+- 0.5
+- 0.35
+- 0.15
 setores:
   residencial:
     escala: domicilios
@@ -70,6 +74,9 @@ setores:
         - 0.783715
         - 0.818446
         - 0.853177
+        precos:
+          gas_residencial: -0.15
+          glp: 0.1
       glp:
         base: 6531.649
         atividade: pib_per_capita
@@ -101,6 +108,9 @@ setores:
         - -0.124211
         - -0.129355
         - -0.1345
+        precos:
+          glp: -0.15
+          gas_residencial: 0.05
       lenha:
         base: 6784.879
         atividade: pib_per_capita
@@ -132,6 +142,8 @@ setores:
         - -0.767651
         - -0.800904
         - -0.834156
+        precos:
+          glp: 0.2
       outros:
         base: 984.19
         atividade: pib_per_capita
@@ -228,6 +240,9 @@ setores:
         - -0.272488
         - -0.288346
         - -0.304203
+        precos:
+          gas_comercial: -0.15
+          glp: 0.1
       glp:
         base: 704.182
         atividade: servicos
@@ -259,6 +274,9 @@ setores:
         - -0.320144
         - -0.335519
         - -0.350894
+        precos:
+          glp: -0.15
+          gas_comercial: 0.1
       outros:
         base: 475.629
         atividade: servicos
@@ -355,6 +373,9 @@ setores:
         - -0.597462
         - -0.626328
         - -0.655194
+        precos:
+          gas_comercial: -0.15
+          glp: 0.1
       glp:
         base: 250.024
         atividade: servicos
@@ -386,6 +407,9 @@ setores:
         - -0.645118
         - -0.673501
         - -0.701885
+        precos:
+          glp: -0.15
+          gas_comercial: 0.1
       outros:
         base: 14.009
         atividade: servicos
@@ -640,6 +664,9 @@ setores:
         - -0.398732
         - -0.416356
         - -0.43398
+        precos:
+          oleo_combustivel: -0.2
+          gas_industrial: 0.1
       eletricidade:
         base: 20750.367
         atividade: industria_composta
@@ -702,6 +729,9 @@ setores:
         - 0.321068
         - 0.33474
         - 0.348412
+        precos:
+          gas_industrial: -0.3
+          oleo_combustivel: 0.2
       glp:
         base: 1004.306
         atividade: industria_composta
@@ -733,6 +763,9 @@ setores:
         - -0.398732
         - -0.416356
         - -0.43398
+        precos:
+          glp: -0.2
+          gas_industrial: 0.1
       lenha:
         base: 11887.769
         atividade: industria_composta
@@ -829,6 +862,8 @@ setores:
         - -0.595199
         - -0.625788
         - -0.656376
+        precos:
+          gas_industrial: -0.2
       nafta:
         base: 7018.069
         atividade: transformacao
@@ -1176,6 +1211,8 @@ setores:
         - 0.694366
         - 0.722733
         - 0.751099
+        precos:
+          gnv: -0.3
 atividade:
   peso_extrativa_na_industria: 0.028427
   habitantes_por_domicilio_ano_base: 2.709002354043062
@@ -1250,7 +1287,7 @@ ligacoes:
   gas_nao_termico_ano_base: 53.735
   gas_termico_ano_base: 12.0
   gas_demanda_mercado_ano_base: 65.735
-  gas_indice_termico:
+  gas_indice_termico_pde:
     2025: 1.0
     2026: 0.833333
     2027: 1.083333
@@ -1277,6 +1314,7 @@ ligacoes:
     2048: 2.333333
     2049: 2.333333
     2050: 2.333333
+  geracao_gas_ano_base: 4328.876
   glp_consumo_ano_base: 8490.161
 notas:
 - 'Base: BEN 2025 por setor e grupo de fontes. Trajetória: PDE 2035 (figuras 2-2, 2-4, 2-7, 2-9, 2-13
@@ -1286,7 +1324,7 @@ notas:
   1 e sem tendência.'
 - 'Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do PDE (geração distribuída,
   perdas e autoprodução), fixa depois de 2035.'
-- 'Gás: a parte térmica segue o PDE (figura 7-6) até a etapa 3, quando virá do despacho do EMM-BR; a não
-  térmica (o resto da demanda de mercado de 2025, com cogeração e autoprodução) cresce com o consumo final
-  de gás das demandas.'
+- 'Gás: a parte térmica parte da do PDE em 2025 (figura 7-6) e acompanha a geração a gás do despacho do
+  EMM-BR; a não térmica (o resto da demanda de mercado de 2025, com cogeração e autoprodução) cresce com
+  o consumo final de gás.'
 - PIB das premissas em 2035 difere do caminho das taxas do PDE em +0.0000%.

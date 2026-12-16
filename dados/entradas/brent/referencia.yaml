@@ -1,7 +1,8 @@
 nome: referencia
 origem: sintetico
 aviso: Cenário sintético gerado por código; não é projeção de preço.
-editado_a_mao: false
+editado_a_mao: true
+nota: '2025 igualado ao Brent observado (EIA, média anual de 69,14 US$/bbl), ano base do modelo.'
 salvo_em: '2026-12-15T08:14:31'
 parametros:
   inicio: 2025

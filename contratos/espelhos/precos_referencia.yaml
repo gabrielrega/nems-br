@@ -1,0 +1,10 @@
+modulo: precos_referencia
+tipo: espelho
+descricao: >
+  Preços da energia ao consumidor na rodada de referência da fase 4 (Brent de referência, PIB
+  do PDE, hidrologia MLT), gerados por scripts/calibrar_precos_referencia.py. São o pivô das
+  demandas: com esses preços, as demandas seguem o PDE 2035.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/precos_referencia.parquet
+le: []
+grava: [preco_energia_referencia]

@@ -6,7 +6,7 @@ descricao: >
   térmicas por custo variável, eólica e solar e intercâmbio com o Sudeste/Centro-Oeste; o
   custo marginal de operação é o dual do balanço. Equações ELE em docs/rastreabilidade/emm.md.
 classe: nemsbr.emm.despacho:Despacho
-le: [eletricidade_indice_carga, eletricidade_indice_capacidade]
+le: [eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel]
 grava: [eletricidade_geracao, eletricidade_cmo, eletricidade_armazenamento]
 parametros:
   calibracao: dados/parametros/calibracao_eletricidade.yaml

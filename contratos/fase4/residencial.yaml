@@ -6,7 +6,8 @@ descricao: >
   tendência autônoma calibrada no PDE 2035. Equações DEM-3 e DEM-4 em
   docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:DemandaSetorial
-le: [atividade_indice]
+le: [atividade_indice, preco_energia,
+     preco_energia_referencia]
 grava: [demanda_residencial]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml

@@ -138,6 +138,72 @@ subsistemas:
       - 0.648199
       - 0.694192
       - 0.700199
+    geracao_termica:
+      nuclear:
+      - 1824.575
+      - 1979.801
+      - 1939.763
+      - 1425.562
+      - 1356.838
+      - 1361.839
+      - 1741.657
+      - 2012.51
+      - 2012.87
+      - 2007.951
+      - 2012.055
+      - 1985.166
+      carvao:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      gas:
+      - 1256.801
+      - 1241.201
+      - 1146.097
+      - 1274.037
+      - 1196.845
+      - 924.683
+      - 3363.703
+      - 3474.08
+      - 2300.703
+      - 2997.722
+      - 3751.572
+      - 2270.616
+      oleo:
+      - 0.594
+      - 0.021
+      - 0.0
+      - 0.029
+      - 0.003
+      - 0.051
+      - 0.4
+      - 0.545
+      - 0.002
+      - 0.0
+      - 0.0
+      - 0.09
+      biomassa:
+      - 971.405
+      - 1046.246
+      - 1211.81
+      - 1992.63
+      - 2991.557
+      - 3494.259
+      - 3433.107
+      - 3500.714
+      - 3161.331
+      - 2476.234
+      - 2154.958
+      - 1661.742
     limite_intercambio_com_se: null
   S:
     carga:
@@ -271,6 +337,72 @@ subsistemas:
       - 0.0
       - 0.0
       - 0.0
+    geracao_termica:
+      nuclear:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      carvao:
+      - 411.398
+      - 934.502
+      - 655.899
+      - 868.028
+      - 794.122
+      - 1250.497
+      - 1214.418
+      - 940.398
+      - 846.389
+      - 909.022
+      - 1120.609
+      - 746.204
+      gas:
+      - 0.193
+      - 0.314
+      - 3.869
+      - 0.001
+      - 0.0
+      - 106.051
+      - 168.665
+      - 15.143
+      - 0.001
+      - 0.09
+      - 0.0
+      - 0.219
+      oleo:
+      - 1.68
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 1.752
+      - 0.0
+      - 0.0
+      - 0.021
+      - 1.868
+      biomassa:
+      - 36.196
+      - 35.858
+      - 46.37
+      - 128.078
+      - 168.017
+      - 189.585
+      - 202.802
+      - 231.096
+      - 233.342
+      - 211.252
+      - 170.205
+      - 150.227
     limite_intercambio_com_se: 7633.093296773644
   NE:
     carga:
@@ -404,6 +536,72 @@ subsistemas:
       - 0.369374
       - 0.386551
       - 0.408664
+    geracao_termica:
+      nuclear:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      carvao:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 2.06
+      - 10.006
+      - 416.527
+      - 508.257
+      - 441.549
+      - 621.774
+      - 241.88
+      gas:
+      - 110.965
+      - 96.926
+      - 136.882
+      - 109.882
+      - 114.246
+      - 129.593
+      - 121.065
+      - 122.68
+      - 189.318
+      - 1563.685
+      - 1099.646
+      - 232.384
+      oleo:
+      - 1.771
+      - 0.007
+      - 1.934
+      - 0.541
+      - 0.0
+      - 1.131
+      - 0.138
+      - 5.226
+      - 2.993
+      - 0.0
+      - 0.103
+      - 14.566
+      biomassa:
+      - 299.633
+      - 271.474
+      - 240.909
+      - 183.652
+      - 155.555
+      - 160.193
+      - 208.84
+      - 235.51
+      - 235.536
+      - 245.857
+      - 346.262
+      - 350.707
     limite_intercambio_com_se: 11935.343966665283
   N:
     carga:
@@ -537,6 +735,72 @@ subsistemas:
       - 0.0
       - 0.0
       - 0.0
+    geracao_termica:
+      nuclear:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      carvao:
+      - 0.0
+      - 4.036
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 195.421
+      - 153.271
+      - 166.753
+      - 250.412
+      - 152.645
+      gas:
+      - 1669.714
+      - 925.353
+      - 826.363
+      - 1156.903
+      - 1298.475
+      - 2211.036
+      - 2182.655
+      - 2541.799
+      - 2429.426
+      - 2365.874
+      - 2523.274
+      - 2295.767
+      oleo:
+      - 36.668
+      - 41.939
+      - 32.761
+      - 27.695
+      - 17.805
+      - 21.732
+      - 27.371
+      - 28.41
+      - 18.707
+      - 8.803
+      - 5.919
+      - 3.855
+      biomassa:
+      - 185.897
+      - 239.218
+      - 239.175
+      - 233.718
+      - 231.893
+      - 235.665
+      - 216.259
+      - 202.316
+      - 238.491
+      - 242.37
+      - 225.381
+      - 231.253
     limite_intercambio_com_se: 9214.32133064279
 custo_variavel:
   biomassa: 0.0
@@ -573,4 +837,52 @@ fontes:
   ons_capacidade:
     url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/capacidade-geracao/CAPACIDADE_GERACAO.csv
     sha256: c9767501f1076ae94dadac7b2bc7f7f2504ef4ee9a5fe4cdd875b5a722932ea4
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_01:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_01.parquet
+    sha256: e2fc1e1d7dbd061198f63348c424b99e03620ef261813b199a1d0c012fd7f0ac
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_02:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_02.parquet
+    sha256: 60eb1f50f67a8a531423d0c9a2b2f19f2658d444a1c71946f42d5f8ece62c55c
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_03:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_03.parquet
+    sha256: feaa7532d387395cd55616f16b51c970efe71b69f7e9826dc3bcdb7faeebfb7f
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_04:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_04.parquet
+    sha256: c673855b8f510ce470497b2322a02ec9a9d4cb62cf065e3ddb33069b24934fa1
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_05:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_05.parquet
+    sha256: 306994d883b8e118aedc51839fd7d9b5cac4f2bda7ba89c7ab1bc5f0415c839f
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_06:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_06.parquet
+    sha256: c4bcd99ecb240cd6394f01428c4747e29c7ab204342db883d58b75d4308e6811
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_07:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_07.parquet
+    sha256: 7968c094da67469ae748d417da8028cc516c0183e850a3804861247ad7e01957
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_08:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_08.parquet
+    sha256: 105e14fc913b51b0aced08e5c8062147c0a41d0d2c9cd43ba1b43df747dd3abc
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_09:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_09.parquet
+    sha256: adc987c963829d622290fadc2b62a0688ed2cc6f88c91c8ad9c34113e75056af
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_10:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_10.parquet
+    sha256: 108482042cc2de3a817cdc9e3e87edb5ecf437af2d6a77529e22b712e3c45577
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_11:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_11.parquet
+    sha256: 84790f2d84d96267921d800c2af6959d287ea94748e400f2f41e95885518e465
+    baixado_em: '2026-12-15'
+  ons_geracao_usina_2025_12:
+    url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_12.parquet
+    sha256: 6eab1db070c3ea962a65bee8f18b53409ec0909e49d43ff4fb19e270099d1be7
     baixado_em: '2026-12-15'

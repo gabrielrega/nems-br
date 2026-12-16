@@ -43,6 +43,26 @@ URLS = {
     "ons_cvu_2025": f"{S3}/cvu_usitermica_se/CVU_USINA_TERMICA_2025.csv",
     "ons_capacidade": f"{S3}/capacidade-geracao/CAPACIDADE_GERACAO.csv",
 }
+# Geração por usina, horária (para a geração térmica por combustível e a da biomassa)
+URLS_USINAS = {
+    f"ons_geracao_usina_2025_{m:02d}": (
+        f"{S3}/geracao_usina_2_ho/GERACAO_USINA-2_2025_{m:02d}.parquet"
+    )
+    for m in range(1, 13)
+}
+# Combustível no arquivo de geração por usina -> grupo do modelo. "Outras multi-combustível"
+# são as pequenas térmicas (cogeração de cana, sobretudo em SP, MG e GO).
+GRUPO_GERACAO = {
+    "Gás": "gas",
+    "Carvão": "carvao",
+    "Óleo Combustível": "oleo",
+    "Óleo Diesel": "oleo",
+    "Multi-Combustível Diesel/Óleo": "oleo",
+    "Nuclear": "nuclear",
+    "Biomassa": "biomassa",
+    "Resíduos Industriais": "biomassa",
+    "Outras Multi-Combustível": "biomassa",
+}
 SUBSISTEMAS = {"SE": "SIN_SECO", "S": "SIN_S", "NE": "SIN_NE", "N": "SIN_N"}
 GRUPO_TERMICO = {
     "GÁS": "gas",
@@ -71,11 +91,11 @@ PDE_FONTES = {
 CUSTO_DEFICIT = 10_000.0  # R$/MWh: penalidade do modelo, não o custo de déficit regulatório
 
 
-def _baixar(nome: str) -> tuple[Path, str]:
-    destino = RAIZ / "build/fontes" / f"{nome}.csv"
+def _baixar(nome: str, url: str | None = None, ext: str = "csv") -> tuple[Path, str]:
+    destino = RAIZ / "build/fontes" / f"{nome}.{ext}"
     destino.parent.mkdir(parents=True, exist_ok=True)
     if not destino.exists():
-        with urllib.request.urlopen(URLS[nome], timeout=300) as r:  # noqa: S310 (URL fixa)
+        with urllib.request.urlopen(url or URLS[nome], timeout=300) as r:  # noqa: S310
             destino.write_bytes(r.read())
     return destino, hashlib.sha256(destino.read_bytes()).hexdigest()
 
@@ -112,6 +132,21 @@ def main() -> int:
         if "id_subsistema" in df:
             df["id_subsistema"] = df["id_subsistema"].astype(str).str.strip()
         return df
+
+    # --- geração térmica por grupo e por subsistema e mês (geração por usina) -------------
+    partes = []
+    for nome, url in URLS_USINAS.items():
+        caminho, shas[nome] = _baixar(nome, url, "parquet")
+        g = pd.read_parquet(
+            caminho, columns=["din_instante", "id_subsistema", "nom_tipocombustivel", "val_geracao"]
+        )
+        g["grupo"] = g.nom_tipocombustivel.map(GRUPO_GERACAO)
+        g = g.dropna(subset=["grupo"])
+        g["mes"] = pd.to_datetime(g.din_instante).dt.month
+        g["val_geracao"] = pd.to_numeric(g.val_geracao)
+        horas = g.din_instante.nunique()
+        partes.append(g.groupby(["id_subsistema", "grupo", "mes"]).val_geracao.sum() / horas)
+    ger_termica = pd.concat(partes)
 
     # --- balanço mensal por subsistema (MWmédios) -----------------------------------------
     bal = ler("ons_balanco_2025")
@@ -203,6 +238,12 @@ def main() -> int:
             "armazenamento_final": round(float(ear_g.loc[s, "final"]), 3),
             "capacidade": {f: round(float(capac.loc[s].get(f, 0.0)), 3) for f in capac.columns},
             "fator_capacidade": fc[s],
+            # geração de 2025 por grupo térmico (geração por usina): piso do despacho e, na
+            # biomassa, a própria geração (não despachável)
+            "geracao_termica": {
+                g: [round(float(ger_termica.get((s, g, m), 0.0)), 3) for m in range(1, 13)]
+                for g in ["nuclear", "carvao", "gas", "oleo", "biomassa"]
+            },
             "limite_intercambio_com_se": limites.get(s),
         }
     with open(RAIZ / "dados/parametros/calibracao_eletricidade.yaml", "w", encoding="utf-8") as f:
@@ -224,11 +265,11 @@ def main() -> int:
                     "disponibilidade": {"hidro": 0.90, "termica": 0.90},
                     "fontes": {
                         k: {
-                            "url": URLS[k],
+                            "url": URLS.get(k) or URLS_USINAS[k],
                             "sha256": shas[k],
                             "baixado_em": date.today().isoformat(),
                         }
-                        for k in URLS
+                        for k in list(URLS) + list(URLS_USINAS)
                     },
                 },
                 allow_unicode=True,

@@ -3,15 +3,21 @@
 Um problema linear por ano, 4 subsistemas × 12 meses (MWmédios; armazenamento em MWmês):
 
     min  Σ CVU_g·T_sgm + C_def·D_sm + c_R·R_sm + ε·(V_sm + Σ fluxos),  c_R > ε
-    s.a. H + Σ_g T + Ren − R + importação − exportação + D = carga          (ELE-1, dual = CMO)
+    s.a. H + Σ_g T + Ren + Bio − R + importação − exportação + D = carga    (ELE-1, dual = CMO)
          E_sm = E_s,m−1 + ENA_sm − H_sm − V_sm,  0 ≤ E ≤ E_max              (ELE-2)
          E_s,12 ≥ E_s,0                                                      (ELE-3)
-         H ≤ disp·cap_hidro;  T_g ≤ disp·cap_g;  Σ_g T ≥ térmica mínima      (ELE-4)
+         H ≤ disp·cap_hidro;  piso_g ≤ T_g ≤ disp·cap_g                      (ELE-4)
          fluxo entre cada subsistema e o SE ≤ limite                         (ELE-5)
+         CVU_g = CVU_g,2025 · (1 − w + w · índice do combustível)            (ELE-7)
 
-Ren = geração mensal de 2025 de eólica e solar × índice de capacidade; R é o corte. A carga e
-as capacidades seguem os índices do PDE 2035. A hidrologia é a MLT (padrão), a de 2025 ou um
-fator sobre a MLT (entrada `hidrologia`). Equações e notas em docs/rastreabilidade/emm.md.
+g ∈ {nuclear, carvão, gás, óleo}. Ren = geração mensal de 2025 de eólica e solar × índice de
+capacidade; R é o corte (R ≤ Ren). Bio = geração mensal de 2025 da biomassa × índice de
+capacidade (cogeração, não despachável). O piso de cada grupo térmico é a geração de 2025 no
+mesmo mês; no gás, mais 70% da capacidade acrescentada, até 8.000 MW (térmicas inflexíveis
+da Lei 14.182/2021); a nuclear opera na base, na disponibilidade. A carga vem das demandas
+(fase 4, etapa 2), as capacidades do PDE 2035 e o custo do combustível dos preços do gás e do
+óleo (etapa 3). A hidrologia é a MLT (padrão), a de 2025 ou um fator sobre a MLT (entrada
+`hidrologia`). Equações e notas em docs/rastreabilidade/emm.md.
 """
 
 from __future__ import annotations
@@ -24,15 +30,20 @@ from nucleo import Modulo, VisaoEstado
 from ..otimizacao import resolver_highs
 
 SUBSISTEMAS = {"SE": "SIN_SECO", "S": "SIN_S", "NE": "SIN_NE", "N": "SIN_N"}
-TERMICAS = ["nuclear", "biomassa", "carvao", "gas", "oleo"]
+TERMICAS = ["nuclear", "carvao", "gas", "oleo"]  # despacháveis; a biomassa é fixa
+PESO_COMBUSTIVEL = 0.9  # parcela do combustível no custo variável (ELE-7)
+# Térmicas a gás novas inflexíveis da Lei 14.182/2021: até 8.000 MW, com 70% de
+# inflexibilidade (ELE-4). Entram na proporção da capacidade a gás acrescentada pelo PDE.
+INFLEXIBILIDADE_GAS_NOVA = 0.7
+CAPACIDADE_INFLEXIVEL_MAX = 8000.0
 MESES = range(1, 13)
 EPS = 0.01
 CUSTO_CORTE = 1.0  # cortar eólica ou solar custa mais que verter água: o vento não se guarda
 
 
 def resolver_despacho(dados: dict) -> dict:
-    """`dados[s]`: carga, ena, ren (listas de 12), cap_hidro, cap_termica {g: MW},
-    termica_min (12), e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
+    """`dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
+    piso {g: lista de 12}, e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
     `['_disp']`. Devolve geração, armazenamento e CMO por subsistema e mês."""
     import pyomo.environ as pyo
 
@@ -51,7 +62,10 @@ def resolver_despacho(dados: dict) -> dict:
         TERMICAS,
         M,
         within=pyo.NonNegativeReals,
-        bounds=lambda m, s, g, t: (0, disp["termica"] * dados[s]["cap_termica"].get(g, 0)),
+        bounds=lambda m, s, g, t: (
+            min(dados[s]["piso"][g][t - 1], disp["termica"] * dados[s]["cap_termica"][g]),
+            disp["termica"] * dados[s]["cap_termica"][g],
+        ),
     )
     m.E = pyo.Var(S, M, within=pyo.NonNegativeReals, bounds=lambda m, s, t: (0, dados[s]["e_max"]))
     m.V = pyo.Var(S, M, within=pyo.NonNegativeReals)
@@ -85,6 +99,7 @@ def resolver_despacho(dados: dict) -> dict:
             m.H[s, t]
             + sum(m.T[s, g, t] for g in TERMICAS)
             + dados[s]["ren"][t - 1]
+            + dados[s]["bio"][t - 1]
             - m.R[s, t]
             + liquido(m, s, t)
             + m.D[s, t]
@@ -103,11 +118,6 @@ def resolver_despacho(dados: dict) -> dict:
         ),
     )
     m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] >= dados[s]["e_fim_min"])
-    m.termica_min = pyo.Constraint(
-        S,
-        M,
-        rule=lambda m, s, t: sum(m.T[s, g, t] for g in TERMICAS) >= dados[s]["termica_min"][t - 1],
-    )
     m.custo = pyo.Objective(
         expr=(
             sum(cvu.get(g, 0.0) * m.T[s, g, t] for s in S for g in TERMICAS for t in M)
@@ -147,6 +157,31 @@ class Despacho(Modulo):
         self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
         self.hidrologia = str(self.entradas.get("hidrologia", "mlt"))
 
+    def _piso(self, s: str, idx: dict) -> dict:
+        """ELE-4: piso de cada grupo térmico = geração de 2025 no mês; no gás, mais 70% da
+        capacidade a gás acrescentada desde 2025, até 8.000 MW no SIN (térmicas inflexíveis
+        da Lei 14.182/2021), repartida pelos subsistemas na proporção do acréscimo."""
+        subs = self.cal["subsistemas"]
+        c = subs[s]
+        piso = {g: list(c["geracao_termica"][g]) for g in TERMICAS}
+        delta = {
+            k: max(0.0, v["capacidade"].get("gas", 0.0) * (idx["gas"] - 1)) for k, v in subs.items()
+        }
+        total = sum(delta.values())
+        escala = min(1.0, CAPACIDADE_INFLEXIVEL_MAX / total) if total > 0 else 0.0
+        extra = INFLEXIBILIDADE_GAS_NOVA * delta[s] * escala
+        piso["gas"] = [x + extra for x in piso["gas"]]
+        # nuclear: geração na base, na disponibilidade (inclui Angra 3 quando o PDE a põe)
+        nuc = self.cal["disponibilidade"]["termica"] * c["capacidade"].get("nuclear", 0.0)
+        piso["nuclear"] = [nuc * idx["nuclear"]] * 12
+        return piso
+
+    def _tem_combustivel(self, estado: VisaoEstado, g: str) -> bool:
+        """O índice do combustível só existe quando os preços do gás estão na rodada."""
+        if "eletricidade_indice_combustivel" not in self.contrato.le:
+            return False
+        return estado.tem("eletricidade_indice_combustivel", "BR", g)
+
     def _ena(self, s: str) -> list[float]:
         c = self.cal["subsistemas"][s]
         if self.hidrologia == "2025":
@@ -160,10 +195,16 @@ class Despacho(Modulo):
         ic = estado.valor("eletricidade_indice_carga", "BR")
         idx = {
             f: estado.valor("eletricidade_indice_capacidade", "BR", f)
-            for f in ["hidro", "eolica", "solar"] + TERMICAS
+            for f in ["hidro", "eolica", "solar", "biomassa"] + TERMICAS
         }
+        cvu = {}
+        for g in TERMICAS:
+            ind = 1.0
+            if g in ("gas", "oleo") and self._tem_combustivel(estado, g):
+                ind = estado.valor("eletricidade_indice_combustivel", "BR", g)
+            cvu[g] = cal["custo_variavel"][g] * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind)
         dados = {
-            "_cvu": cal["custo_variavel"],
+            "_cvu": cvu,
             "_deficit": cal["custo_deficit"],
             "_disp": cal["disponibilidade"],
         }
@@ -182,14 +223,16 @@ class Despacho(Modulo):
             eol = [c["geracao"]["eolica"][i] * idx["eolica"] for i in range(12)]
             sol = [c["geracao"]["solar"][i] * idx["solar"] for i in range(12)]
             ren = [a + b for a, b in zip(eol, sol, strict=True)]
+            bio = [x * idx["biomassa"] for x in c["geracao_termica"]["biomassa"]]
             dados[s] = {
                 "carga": [x * ic for x in c["carga"]],
                 "ena": self._ena(s),
                 "ren": ren,
+                "bio": bio,
                 "eol": eol,
                 "cap_hidro": cap.get("hidro", 0.0) * idx["hidro"],
                 "cap_termica": {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS},
-                "termica_min": c["geracao"]["termica"],
+                "piso": self._piso(s, idx),
                 "e_max": c["armazenamento_max"],
                 "e0": e0,
                 "e_fim_min": c["armazenamento_final"] if base else e0,
@@ -204,7 +247,8 @@ class Despacho(Modulo):
             ger = {"hidro": sum(o["hidro"]) / 12}
             for g in TERMICAS:
                 ger[g] = sum(o["termica"][g]) / 12
-            ger["termica"] = sum(ger[g] for g in TERMICAS)
+            ger["biomassa"] = sum(d["bio"]) / 12
+            ger["termica"] = sum(ger[g] for g in TERMICAS) + ger["biomassa"]
             ren = sum(d["ren"]) / 12
             corte = sum(o["ren_corte"]) / 12
             eol = sum(d["eol"]) / 12

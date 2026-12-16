@@ -1,0 +1,47 @@
+# Gerado por scripts/calibrar_precos.py. Não edite à mão.
+variaveis:
+  gas_preco:
+    descricao: 'Preço do gás natural: por origem, custo médio de suprimento e ao consumidor
+      por segmento (com tributos)'
+    unidade: US$ de 2025/MMBtu
+    regioes:
+    - BR
+    setores:
+    - nacional
+    - gasoduto
+    - gnl
+    - suprimento
+    - industrial
+    - comercial
+    - residencial
+    - gnv
+    piso: 0.01
+  preco_energia:
+    descricao: Preço da energia ao consumidor, por energético e segmento
+    unidade: R$ de 2025/GJ
+    regioes:
+    - BR
+    setores: &id001
+    - gas_industrial
+    - gas_comercial
+    - gas_residencial
+    - gnv
+    - glp
+    - oleo_combustivel
+    piso: 0.01
+  preco_energia_referencia:
+    descricao: Preço da energia na rodada de referência (pivô das demandas)
+    unidade: R$ de 2025/GJ
+    regioes:
+    - BR
+    setores: *id001
+    piso: 0.01
+  eletricidade_indice_combustivel:
+    descricao: Índice do custo do combustível das térmicas (2025 = 1)
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - gas
+    - oleo
+    piso: 0.01

@@ -1,0 +1,8 @@
+# Gerado por scripts/calibrar_precos.py. Não edite à mão.
+setores:
+  suprimento: Custo médio de suprimento
+  industrial: Industrial
+  gnv: GNV
+  gas_industrial: Gás natural, industrial
+  gas_comercial: Gás natural, comercial
+  gas_residencial: Gás natural, residencial

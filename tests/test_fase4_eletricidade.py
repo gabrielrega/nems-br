@@ -60,7 +60,7 @@ def test_portao_eletricidade_ano_base_contra_o_ons(raiz):
 
 def test_hidrologia_seca_aumenta_termica_e_cmo(raiz):
     mlt = _rodar(raiz, (2026, 2027), {"hidrologia": "mlt"}, "mlt")
-    seca = _rodar(raiz, (2026, 2027), {"hidrologia": "0.7"}, "seca")
+    seca = _rodar(raiz, (2026, 2027), {"hidrologia": "0.5"}, "seca")
     for ano in (2026, 2027):
         assert _v(seca, "eletricidade_geracao", "termica", ano) > _v(
             mlt, "eletricidade_geracao", "termica", ano

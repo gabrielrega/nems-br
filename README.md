@@ -5,7 +5,16 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 4, etapa 2 (demandas setoriais).** Os análogos do RDM, do CDM e do IDM dão o
+**Situação: fase 4, etapa 3a (preços do gás e dos derivados).** O preço do gás sai da
+carteira de suprimento do NGMM-BR (nacional, Bolívia e GNL, indexados ao Brent), com margens e
+tributos por segmento; GLP e óleo combustível seguem a paridade de importação do IEM-BR
+(`docs/rastreabilidade/precos.md`). As demandas respondem a esses preços com defasagem, em
+torno de uma rodada de referência que reproduz o PDE 2035. O consumo de gás das térmicas sai
+do despacho do EMM-BR, e o custo variável das térmicas a gás e a óleo segue o preço do
+combustível. O despacho passou a ter piso por grupo térmico (geração por usina do ONS),
+térmicas a gás inflexíveis novas (Lei 14.182) e biomassa não despachável.
+
+**Fase 4, etapa 2 (demandas setoriais).** Os análogos do RDM, do CDM e do IDM dão o
 consumo residencial, comercial, público, agropecuário, industrial, não energético e do setor
 energético por grupo de fontes, calibrado no BEN 2025 e movido por domicílios, renda e valor
 adicionado, com uma tendência que reproduz o PDE 2035 (`docs/rastreabilidade/demandas.md`).
@@ -29,9 +38,8 @@ O saldo externo de petróleo e derivados passa a sair do refino. Detalhes:
 `docs/rastreabilidade/lfmm.md` e a comparação com o PDE 2035 em
 `docs/comparacao/pde2035_refino.md`.
 
-Ainda são espelho ou hipótese simples: os preços da eletricidade e do gás e a resposta das
-demandas a eles (fase 4, etapa 3), o consumo de gás das térmicas (PDE 2035, até a etapa 3), a
-rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
+Ainda são espelho ou hipótese simples: a tarifa de eletricidade e a resposta das demandas a
+ela (fase 4, etapa 3b), a rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
 população do PDE 2035, com o desvio `pib_delta`). As refinarias têm
 rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
 o FOB implícito da ANP.
@@ -221,7 +229,7 @@ python scripts/calibrar_eletricidade.py   # ONS 2025 e premissas do PDE 2035
 ```
 
 Portão (`tests/test_fase4_eletricidade.py`): com a hidrologia de 2025, a geração por fonte do
-SIN fica dentro de 3% do ONS, sem déficit; hidrologia seca (70% da MLT) aumenta a térmica e o
+SIN fica dentro de 3% do ONS, sem déficit; hidrologia seca (50% da MLT) aumenta a térmica e o
 CMO; a rodada até 2050 não tem déficit.
 
 ## Demandas setoriais (fase 4, etapa 2)
@@ -236,6 +244,20 @@ PIB do PDE, o consumo de cada setor fica a 0,5% da figura 2-2 do PDE em 2030 e 2
 do SIN e o GLP ficam a 2% do PDE em 2035 e o gás a 3%; um PIB 1 p.p. maior ao ano aumenta as
 demandas, a carga e a demanda de gás, com a eletricidade comercial respondendo com a
 elasticidade estimada.
+
+## Preços do gás e dos derivados (fase 4, etapa 3a)
+
+```bash
+python scripts/calibrar_precos.py              # preços de 2025 (MME e ANP)
+python scripts/calibrar_precos_referencia.py   # preços da rodada de referência (pivô)
+```
+
+Rode `calibrar_precos_referencia.py` de novo sempre que mudar a calibração da fase 4. Portão
+(`tests/test_fase4_precos.py`): os preços de 2025 batem com o MME e a ANP; na rodada de
+referência os preços ficam nos de referência; com o Brent 50% acima, o gás encarece, cai o
+consumo de derivados na indústria e o gás ganha participação, cai o GLP e sobe a lenha
+residencial, e a resposta segue a elasticidade com a defasagem; com hidrologia seca, mais
+geração a gás aumenta a demanda e a oferta de gás.
 
 ## Pendências da fase 0
 

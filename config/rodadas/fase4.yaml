@@ -1,8 +1,8 @@
 nome: fase4
-descricao: 'Fase 4, etapas 1 e 2: a fase 3 mais as demandas setoriais (análogos do RDM, CDM e IDM),
-  que movem a carga do SIN, a demanda de gás e a de GLP, e o despacho hidrotérmico mensal do SIN
-  (EMM-BR). A hidrologia é a MLT, salvo a entrada hidrologia; o PIB é o do PDE, salvo a entrada pib_delta
-  (pontos percentuais ao ano).'
+descricao: 'Fase 4, etapas 1 a 3: a fase 3 mais as demandas setoriais (análogos do RDM, CDM e IDM),
+  os preços do gás, do GLP e do óleo combustível ao consumidor, com resposta das demandas, e o despacho
+  hidrotérmico mensal do SIN (EMM-BR), que usa o gás do NGMM-BR. A hidrologia é a MLT, salvo a entrada
+  hidrologia; o PIB é o do PDE, salvo a entrada pib_delta (pontos percentuais ao ano).'
 anos:
   inicio: 2026
   fim: 2050
@@ -20,6 +20,7 @@ modulos:
 - contrato: contratos/espelhos/premissas_fase2_fase4.yaml
 - contrato: contratos/espelhos/premissas_demandas.yaml
 - contrato: contratos/fase4/atividade.yaml
+- contrato: contratos/espelhos/precos_referencia.yaml
 - contrato: contratos/espelhos/premissas_refino_fase4.yaml
 - contrato: contratos/espelhos/premissas_ep.yaml
 - contrato: contratos/fase3/ep.yaml
@@ -31,6 +32,7 @@ modulos:
 - contrato: contratos/espelhos/premissas_gas_fase4.yaml
 - contrato: contratos/fase3/gas.yaml
 - contrato: contratos/iem_br.yaml
+- contrato: contratos/fase4/precos.yaml
 - contrato: contratos/fase2/precos_consumidor.yaml
 - contrato: contratos/fase2/transporte.yaml
 - contrato: contratos/fase2/mercado_etanol.yaml

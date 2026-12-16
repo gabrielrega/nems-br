@@ -1,0 +1,85 @@
+"""Preços da energia ao consumidor (fase 4, etapa 3).
+
+`PrecosEnergia` forma, a cada ano:
+
+- PRE-1: preço do gás por origem (US$/MMBtu) = preço de 2025 × Brent / Brent de 2025. Os
+  contratos de gás nacional, o da Bolívia e o GNL importado são indexados ao petróleo.
+- PRE-2: custo médio de suprimento = média dos preços por origem, ponderada pela oferta do
+  NGMM-BR (as distribuidoras compram uma carteira, não o gás marginal).
+- PRE-3: preço ao consumidor por segmento (industrial, comercial, residencial, GNV) = preço de
+  2025 + repasse · (custo médio de suprimento − o de 2025); o repasse inclui os tributos
+  sobre o valor.
+- PRE-4: GLP (P13) e óleo combustível: preço de 2025 + (paridade de importação do IEM-BR em
+  reais − a de 2025).
+- PRE-5: índice do custo do combustível das térmicas a gás e a óleo (EMM-BR), em reais.
+
+Os preços ao consumidor vão em R$ de 2025 por GJ (`preco_energia`), para as demandas; o gás
+também em US$/MMBtu (`gas_preco`). Equações em docs/rastreabilidade/precos.md.
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+import yaml
+
+from nucleo.modulo import Modulo, VisaoEstado
+
+ORIGENS = ["nacional", "gasoduto", "gnl"]
+SEGMENTOS_GAS = ["industrial", "comercial", "residencial", "gnv"]
+GJ_POR_MMBTU = 1.055056
+
+
+class PrecosEnergia(Modulo):
+    def preparar(self, anos: list[int]) -> None:
+        self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
+
+    def _oferta(self, estado: VisaoEstado, origem: str) -> float:
+        g = self.cal["gas"]
+        for a in (estado.ano, estado.ano - 1):
+            if estado.tem("gas_oferta", "BR", origem, ano=a):
+                return estado.valor("gas_oferta", "BR", origem, ano=a)
+        return g["oferta_ano_base"][origem]
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        g, d = self.cal["gas"], self.cal["derivados"]
+        brent = estado.valor("brent", "MUNDO")
+        cambio = estado.valor("cambio", "BR")
+        fator = brent / self.cal["brent_ano_base"]
+        # PRE-1 e PRE-2
+        preco_origem = {o: g["preco_origem_ano_base"][o] * fator for o in ORIGENS}
+        q = {o: self._oferta(estado, o) for o in ORIGENS}
+        soma = sum(q.values())
+        suprimento = (
+            sum(preco_origem[o] * q[o] for o in ORIGENS) / soma
+            if soma > 0
+            else g["suprimento_ano_base"] * fator
+        )
+        # PRE-3: em US$/MMBtu; o repasse se aplica à variação em reais
+        delta_brl = suprimento * cambio - g["suprimento_ano_base"] * self.cal["cambio_ano_base"]
+        seg_brl = {
+            s: g["segmento_ano_base"][s] * self.cal["cambio_ano_base"] + g["repasse"] * delta_brl
+            for s in SEGMENTOS_GAS
+        }
+        linhas = [self.linha("gas_preco", "BR", preco_origem[o], o) for o in ORIGENS]
+        linhas.append(self.linha("gas_preco", "BR", suprimento, "suprimento"))
+        linhas += [self.linha("gas_preco", "BR", seg_brl[s] / cambio, s) for s in SEGMENTOS_GAS]
+        precos_gj = {
+            f"gas_{s}" if s != "gnv" else "gnv": v / GJ_POR_MMBTU for s, v in seg_brl.items()
+        }
+        # PRE-4: GLP e óleo combustível, R$/GJ
+        for p, c in d.items():
+            paridade = estado.valor("iem_preco_derivado", "BR", f"{p}_importacao") * cambio
+            precos_gj[p] = (
+                c["preco_ano_base"]
+                + c["repasse"] * (paridade - c["paridade_ano_base"]) / c["gj_por_bbl"]
+            )
+        linhas += [self.linha("preco_energia", "BR", v, k) for k, v in precos_gj.items()]
+        # PRE-5: índices do custo do combustível das térmicas
+        ind_gas = suprimento * cambio / (g["suprimento_ano_base"] * self.cal["cambio_ano_base"])
+        oc = estado.valor("iem_preco_derivado", "BR", "oleo_combustivel_importacao") * cambio
+        ind_oleo = oc / d["oleo_combustivel"]["paridade_ano_base"]
+        linhas += [
+            self.linha("eletricidade_indice_combustivel", "BR", ind_gas, "gas"),
+            self.linha("eletricidade_indice_combustivel", "BR", ind_oleo, "oleo"),
+        ]
+        return pd.DataFrame(linhas)

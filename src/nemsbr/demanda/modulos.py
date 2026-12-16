@@ -5,12 +5,13 @@ Três módulos:
 - `Atividade` (DEM-1, DEM-2): PIB do cenário e índices de atividade que movem as demandas.
 - `DemandaSetorial` (DEM-3 a DEM-5): consumo por setor e grupo de fontes,
 
-      D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t])
+      D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) · Π_k R_k^η[s,g,k]
 
   com escala = domicílios no residencial (como o RDM, que parte do número de domicílios) e
   A_s o índice da atividade do setor; τ é a tendência autônoma calibrada no PDE 2035, o papel
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
-  (refino, E&P, etanol), lida no barramento.
+  (refino, E&P, etanol), lida no barramento. R_k é a razão entre o preço do energético k e o
+  da rodada de referência, com defasagem distribuída (DEM-9, etapa 3).
 - `Consolidacao` (DEM-6 a DEM-8): soma por fonte e liga as demandas à oferta: índice da
   carga do SIN (EMM-BR), índice da demanda de gás (NGMM-BR) e índice do GLP (LFMM-BR).
 
@@ -108,8 +109,25 @@ class DemandaSetorial(Modulo):
             return sum(p * self._oferta(estado, k) for k, p in e["pesos_composto"].items())
         return estado.valor("atividade_indice", "BR", nome)
 
+    def _ln_razao_preco(self, estado: VisaoEstado, chave: str) -> float:
+        """DEM-9: Σ_i w_i · ln(P(t−i) / P_ref(t−i)); anos sem preço ou sem referência contam 0."""
+        if "preco_energia" not in self.contrato.le:
+            return 0.0
+        tot = 0.0
+        for i, w in enumerate(self.cal["defasagem_preco"]):
+            a = estado.ano - i
+            if estado.tem("preco_energia", "BR", chave, ano=a) and estado.tem(
+                "preco_energia_referencia", "BR", chave, ano=a
+            ):
+                tot += w * math.log(
+                    estado.valor("preco_energia", "BR", chave, ano=a)
+                    / estado.valor("preco_energia_referencia", "BR", chave, ano=a)
+                )
+        return tot
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         linhas = []
+        cache: dict[str, float] = {}
         for s in self.setores:
             cfg = self.cal["setores"][s]
             escala = 1.0
@@ -122,7 +140,12 @@ class DemandaSetorial(Modulo):
                 else:
                     a = estado.valor("atividade_indice", "BR", c["atividade"])
                 tau = _por_ano(c["tendencia"], self.ano_base, ano)
-                d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau)
+                preco = 0.0
+                for k, eta in (c.get("precos") or {}).items():
+                    if k not in cache:
+                        cache[k] = self._ln_razao_preco(estado, k)
+                    preco += eta * cache[k]
+                d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau + preco)
                 linhas.append(self.linha(f"demanda_{s}", "BR", d, g))
                 total += d
             linhas.append(self.linha(f"demanda_{s}", "BR", total, "total"))
@@ -134,6 +157,21 @@ class Consolidacao(Modulo):
 
     def preparar(self, anos: list[int]) -> None:
         _carregar(self)
+
+    def _indice_termico(self, estado: VisaoEstado) -> float:
+        """Geração a gás do EMM-BR / a de 2025. Na primeira passada do ano, o despacho ainda
+        não rodou: usa o ano anterior. Sem o EMM no contrato, o índice do PDE."""
+        lig = self.cal["ligacoes"]
+        if "eletricidade_geracao" not in self.contrato.le:
+            serie = lig["gas_indice_termico_pde"]
+            return serie[min(estado.ano, max(serie))]
+        for a in (estado.ano, estado.ano - 1):
+            if estado.tem("eletricidade_geracao", "BR", "gas", ano=a):
+                return (
+                    estado.valor("eletricidade_geracao", "BR", "gas", ano=a)
+                    / lig["geracao_gas_ano_base"]
+                )
+        return 1.0
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         por_fonte: dict[str, float] = {}
@@ -148,14 +186,13 @@ class Consolidacao(Modulo):
         razao = lig["razao_carga_consumo"][min(ano, max(lig["razao_carga_consumo"]))]
         ic = por_fonte["eletricidade"] / lig["eletricidade_consumo_ano_base"] * razao
         linhas.append(self.linha("eletricidade_indice_carga", "BR", ic))
-        # DEM-8: gás (não térmico deste módulo; térmico do PDE até a etapa 3) e GLP
+        # DEM-8: gás (não térmico deste módulo; térmico da geração a gás do EMM-BR) e GLP
         nao_termico = (
             lig["gas_nao_termico_ano_base"]
             * por_fonte["gas_natural"]
             / lig["gas_consumo_final_ano_base"]
         )
-        it = lig["gas_indice_termico"][min(ano, max(lig["gas_indice_termico"]))]
-        gas = nao_termico + lig["gas_termico_ano_base"] * it
+        gas = nao_termico + lig["gas_termico_ano_base"] * self._indice_termico(estado)
         linhas.append(
             self.linha("gas_indice_demanda", "BR", gas / lig["gas_demanda_mercado_ano_base"])
         )

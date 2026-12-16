@@ -34,7 +34,8 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol), com ε = 1 e τ = 0 | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_ligacoes_com_a_oferta_perto_do_pde` |
 | DEM-6 | Consumo por grupo de fontes = soma dos setores (fora do TDM-BR) | totais nacionais (`NATTOTAL`, ind.f:8741) | adaptada | `Consolidacao` | idem |
 | DEM-7 | Índice da carga do SIN = consumo de eletricidade / o de 2025 · razão carga/consumo do PDE | demanda de eletricidade passada ao EMM | adaptada (nota f) | `Consolidacao` | idem |
-| DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica do PDE; GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM | adaptada (nota g) | `Consolidacao` | idem |
+| DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica de 2025 · (geração a gás do EMM-BR / a de 2025); GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM; consumo de combustível das usinas no EMM | adaptada (nota g) | `Consolidacao` | `test_gas_termico_segue_o_despacho` |
+| DEM-9 | Resposta ao preço: D · Π_k R_k^η[s,g,k], com ln R_k = Σ_i w_i · ln(P_k(t−i) / P_k,ref(t−i)), w = 0,5; 0,35; 0,15; P_ref = preços da rodada de referência | elasticidade-preço com defasagem distribuída do RDM (resd.f:4272) | adaptada (nota h) | `DemandaSetorial._ln_razao_preco` | `test_resposta_ao_preco_segue_a_elasticidade_com_defasagem` |
 
 ## Notas
 
@@ -68,16 +69,42 @@ carrega essas diferenças; depois de 2035 fica fixa. Em 2035, a carga fica a 0,2
 
 **(g) Gás e GLP.** O consumo final de gás do BEN (41,5 milhões m³/d em 2025) não inclui a
 cogeração e a autoprodução, que o BEN conta como transformação e o PDE põe na demanda não
-térmica (53,7 milhões m³/d). A parte térmica (12 milhões m³/d em 2025) segue o PDE (figura
-7-6) até a etapa 3, quando virá do despacho do EMM-BR. Em 2030 a demanda fica 6% abaixo do
-PDE, que prevê novas fábricas de fertilizantes e mais gás nas refinarias; em 2035, 1% abaixo.
-Depois de 2035, as tendências levam a demanda acima da extrapolação anterior, com mais GNL.
+térmica (53,7 milhões m³/d). A parte térmica parte dos 12 milhões m³/d de 2025 do PDE
+(figura 7-6) e, desde a etapa 3, acompanha a geração a gás do despacho do EMM-BR (4,3 GWmédios
+em 2025, da geração por usina do ONS); a razão implícita, 2,8 milhões m³/d por GWmédio, é
+baixa para o rendimento das usinas, porque parte das térmicas a GNL tem terminal próprio e o
+PDE conta esse gás de outra forma; fica como calibração. Em 2030 a demanda fica 7% abaixo do
+PDE, que prevê novas fábricas de fertilizantes e mais gás nas refinarias; em 2035, 1,5%
+abaixo. Depois de 2035, as tendências levam a demanda acima da extrapolação do PDE, com mais
+GNL.
 O GLP segue o consumo final residencial, comercial, público e industrial; os demais
 derivados fora do transporte continuam com os índices do PDE.
 
-## O que fica para a etapa 3
+**(h) Preços.** Os preços vêm do módulo de preços (docs/rastreabilidade/precos.md). O pivô é
+a rodada de referência (Brent de referência, PIB do PDE, MLT): seus preços ficam em
+`dados/espelhos/precos_referencia.parquet` (scripts/calibrar_precos_referencia.py), e nessa
+rodada as demandas seguem o PDE. Em outro cenário, cada demanda responde à razão entre o
+preço do ano e o de referência, com a defasagem do RDM. Elasticidades de longo prazo:
 
-Preços: elasticidade-preço do consumo (no RDM, −0,15 com defasagem distribuída) e escolha
-entre fontes (eletricidade, GLP, gás natural, lenha) pelos preços ao consumidor, com a
-tarifa de eletricidade e o preço do gás formados pela oferta; o consumo de gás das térmicas
-vindo do EMM-BR; a demanda por região (hoje nacional).
+| setor | grupo | preços e elasticidades |
+|---|---|---|
+| residencial | gás natural | gás residencial −0,15; GLP +0,10 |
+| residencial | GLP | GLP −0,15; gás residencial +0,05 |
+| residencial | lenha | GLP +0,20 |
+| comercial e público | gás natural | gás comercial −0,15; GLP +0,10 |
+| comercial e público | GLP | GLP −0,15; gás comercial +0,10 |
+| industrial | gás natural | gás industrial −0,30; óleo combustível +0,20 |
+| industrial | derivados de petróleo | óleo combustível −0,20; gás industrial +0,10 |
+| industrial | GLP | GLP −0,20; gás industrial +0,10 |
+| não energético | gás natural | gás industrial −0,20 |
+| transporte (GNV) | gás natural | GNV −0,30 |
+
+As próprias dos edifícios são a do RDM (−0,15). As da indústria, do GNV e as cruzadas são
+hipóteses do NEMS-BR, a reestimar com o histórico na fase 5. Com o Brent 50% acima da
+referência, em 2035: gás industrial −1,1% (o óleo sobe mais e o gás ganha participação),
+derivados na indústria −4,9%, GLP residencial −1,5%, lenha residencial +3,2%, GNV −7,7%.
+
+## O que fica para a etapa 3b
+
+A tarifa de eletricidade (custo médio, como o EFP do EMM) e a resposta das demandas a ela,
+inclusive a troca entre eletricidade, gás e GLP; a demanda por região (hoje nacional).
