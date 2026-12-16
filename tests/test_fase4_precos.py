@@ -109,26 +109,55 @@ def test_brent_alto_encarece_o_gas_e_reduz_a_demanda(raiz, referencia):
     )
 
 
-def test_resposta_ao_preco_segue_a_elasticidade_com_defasagem(raiz, referencia):
+def _preco(e, chave, ano):
+    if chave.startswith("eletricidade_"):
+        return _v(e, "eletricidade_tarifa", chave.removeprefix("eletricidade_"), ano)
+    return _v(e, "preco_energia", chave, ano)
+
+
+@pytest.mark.parametrize(
+    ("setor", "grupo"), [("industrial", "gas_natural"), ("industrial", "eletricidade")]
+)
+def test_resposta_ao_preco_segue_a_elasticidade_com_defasagem(raiz, referencia, setor, grupo):
     """DEM-9: com a defasagem completa, ln(D_alto/D_ref) = Σ η_k · Σ w_i ln(P_k/P_k,ref)."""
-    alto = _rodar(raiz, (2026, 2032), {"cenario_brent": "teste_alto"}, "alto2")
+    alto = _rodar(raiz, (2026, 2032), {"cenario_brent": "teste_alto"}, f"alto_{grupo}")
     ano = 2032
     w = CAL_DEM["defasagem_preco"]
-    precos = CAL_DEM["setores"]["industrial"]["grupos"]["gas_natural"]["precos"]
+    precos = CAL_DEM["setores"][setor]["grupos"][grupo]["precos"]
     esperado = 0.0
     for k, eta in precos.items():
         for i, wi in enumerate(w):
             a = ano - i
-            esperado += (
-                eta
-                * wi
-                * math.log(_v(alto, "preco_energia", k, a) / _v(referencia, "preco_energia", k, a))
-            )
+            esperado += eta * wi * math.log(_preco(alto, k, a) / _preco(referencia, k, a))
     obs = math.log(
-        _v(alto, "demanda_industrial", "gas_natural", ano)
-        / _v(referencia, "demanda_industrial", "gas_natural", ano)
+        _v(alto, f"demanda_{setor}", grupo, ano) / _v(referencia, f"demanda_{setor}", grupo, ano)
     )
     assert obs == pytest.approx(esperado, abs=0.002)
+
+
+def test_tarifa_de_2025_e_a_do_informativo(raiz):
+    e = _rodar(raiz, (ANO, ANO), {"hidrologia": "2025"}, "base_tarifa")
+    el = CAL["eletricidade"]
+    assert _v(e, "eletricidade_custo", "total") == pytest.approx(
+        el["custo_energia_ano_base"], rel=0.02
+    )
+    for c, t in el["tarifa_ano_base"].items():
+        assert _v(e, "eletricidade_tarifa", c) == pytest.approx(t, rel=0.01), c
+
+
+def test_brent_alto_encarece_a_eletricidade(raiz, referencia):
+    alto = _rodar(raiz, (2026, 2032), {"cenario_brent": "teste_alto"}, "alto_ele")
+    ano = 2032
+    assert _v(alto, "eletricidade_custo", "variavel", ano) > _v(
+        referencia, "eletricidade_custo", "variavel", ano
+    )
+    for c in CAL["eletricidade"]["tarifa_ano_base"]:
+        assert _v(alto, "eletricidade_tarifa", c, ano) > _v(
+            referencia, "eletricidade_tarifa", c, ano
+        ), c
+    assert _v(alto, "demanda_industrial", "eletricidade", ano) < _v(
+        referencia, "demanda_industrial", "eletricidade", ano
+    )
 
 
 def test_gas_termico_segue_o_despacho(raiz, referencia):

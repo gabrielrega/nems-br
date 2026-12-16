@@ -88,23 +88,30 @@ preço do ano e o de referência, com a defasagem do RDM. Elasticidades de longo
 
 | setor | grupo | preços e elasticidades |
 |---|---|---|
+| residencial | eletricidade | tarifa residencial −0,085 |
 | residencial | gás natural | gás residencial −0,15; GLP +0,10 |
-| residencial | GLP | GLP −0,15; gás residencial +0,05 |
+| residencial | GLP | GLP −0,15; gás residencial +0,05; tarifa residencial +0,05 |
 | residencial | lenha | GLP +0,20 |
+| comercial e público | eletricidade | tarifa da classe −0,174 |
+| agropecuário | eletricidade | tarifa rural −0,174 |
 | comercial e público | gás natural | gás comercial −0,15; GLP +0,10 |
 | comercial e público | GLP | GLP −0,15; gás comercial +0,10 |
-| industrial | gás natural | gás industrial −0,30; óleo combustível +0,20 |
+| industrial | eletricidade | tarifa industrial −0,545; gás industrial +0,05 |
+| industrial | gás natural | gás industrial −0,30; óleo combustível +0,20; tarifa industrial +0,10 |
 | industrial | derivados de petróleo | óleo combustível −0,20; gás industrial +0,10 |
 | industrial | GLP | GLP −0,20; gás industrial +0,10 |
 | não energético | gás natural | gás industrial −0,20 |
 | transporte (GNV) | gás natural | GNV −0,30 |
 
-As próprias dos edifícios são a do RDM (−0,15). As da indústria, do GNV e as cruzadas são
-hipóteses do NEMS-BR, a reestimar com o histórico na fase 5. Com o Brent 50% acima da
+Eletricidade: elasticidades-preço de longo prazo de Schmidt e Lima (2004, *Revista
+Brasileira de Economia* 58(1)): residencial −0,085, comercial −0,174, industrial −0,545;
+público e rural com a comercial. Gás e GLP nos edifícios: a do RDM (−0,15). As da indústria
+para combustíveis, do GNV e as cruzadas são hipóteses do NEMS-BR, a reestimar com o
+histórico na fase 5. A tarifa de eletricidade vem do EFP-BR (docs/rastreabilidade/precos.md). Com o Brent 50% acima da
 referência, em 2035: gás industrial −1,1% (o óleo sobe mais e o gás ganha participação),
 derivados na indústria −4,9%, GLP residencial −1,5%, lenha residencial +3,2%, GNV −7,7%.
 
-## O que fica para a etapa 3b
+## O que fica para depois
 
-A tarifa de eletricidade (custo médio, como o EFP do EMM) e a resposta das demandas a ela,
-inclusive a troca entre eletricidade, gás e GLP; a demanda por região (hoje nacional).
+A demanda por região (hoje nacional); a escolha de equipamentos por custo (o núcleo do RDM e
+do CDM), que exige dados de estoque de equipamentos; a reestimação das elasticidades na fase 5.

@@ -1,5 +1,7 @@
 # Rastreabilidade dos preços da energia ao consumidor (fase 4, etapa 3)
 
+Etapa 3a: gás natural, GLP e óleo combustível (PRE). Etapa 3b: tarifa de eletricidade (TAR).
+
 **Fonte do método:** no NEMS, os preços ao consumidor saem dos módulos de oferta: o NGMM
 calcula o preço do gás no *city gate* pelo equilíbrio de oferta e demanda e soma as margens
 de distribuição por setor; o LFMM dá os preços dos derivados por região e setor; o EMM dá o
@@ -9,7 +11,7 @@ da eletricidade pelo submódulo de finanças e preços (EFP). Repositório
 No Brasil, as distribuidoras de gás compram uma carteira de contratos indexados ao petróleo
 (gás nacional, gás boliviano e GNL), e o preço ao consumidor final é regulado pelos estados:
 custo do gás, margem da distribuidora e tributos. O módulo de preços do NEMS-BR segue essa
-estrutura. A tarifa de eletricidade fica para a etapa 3b.
+estrutura. A tarifa de eletricidade segue o custo médio, como o EFP (`emm/tarifa.py`).
 
 ## Matriz
 
@@ -20,6 +22,9 @@ estrutura. A tarifa de eletricidade fica para a etapa 3b.
 | PRE-3 | Preço por segmento (industrial, comercial, residencial, GNV) = o de 2025 + 1,27 · variação do custo de suprimento em reais | margens de distribuição por setor do NGMM | adaptada (nota c) | idem | idem |
 | PRE-4 | GLP (P13) e óleo combustível = preço de 2025 + variação da paridade de importação do IEM-BR em reais | preços dos derivados ao consumidor do LFMM | adaptada (nota d) | idem | idem |
 | PRE-5 | Índice do custo do combustível das térmicas: gás = custo de suprimento em reais / o de 2025; óleo = paridade do óleo combustível em reais / a de 2025 | preço dos combustíveis das usinas no EMM | adaptada | idem | idem |
+| TAR-1 | Custo variável: 8760 · Σ_g (CVU_g·T_g − CVU_g,2025·T_g,2025), com o CVU de ELE-7 e a geração térmica do despacho | custo de combustível na receita requerida do EFP | adaptada (nota f) | `TarifaEletricidade.rodar` | `test_brent_alto_encarece_a_eletricidade` |
+| TAR-2 | Capacidade nova: Σ_g ΔCap_g · (investimento · FRC(8%, vida) + O&M fixo + encargos), com a capacidade do PDE desde 2025 | custo de capital e O&M na receita requerida do EFP | adaptada (nota g) | idem | idem |
+| TAR-3 | Custo médio = (E_2025 · c_2025 + TAR-1 + TAR-2) / E(t); tarifa da classe = tarifa de 2025 + (custo médio − c_2025) | preço médio = receita requerida / vendas (EFP) | adaptada (nota h) | idem | `test_tarifa_de_2025_e_a_do_informativo` |
 
 ## Notas
 
@@ -52,6 +57,35 @@ rodada de referência (Brent de referência, PIB do PDE, MLT), gravado em
 teste `test_precos_de_referencia_estao_atualizados` avisa quando a calibração muda e o
 arquivo precisa ser refeito. O Brent dos três cenários do repositório tem 2025 igual ao
 observado (69,14 US$/bbl, média anual da EIA), o ano base do modelo.
+
+**(f) Custo variável.** A diferença entre o custo variável das térmicas no ano e o de 2025 entra
+inteira no custo médio, como nos contratos por disponibilidade e nos encargos de serviço do
+sistema. Os pisos térmicos (as térmicas a gás inflexíveis da Lei 14.182) e o preço do gás
+aparecem aqui.
+
+**(g) Capacidade nova.** Investimento, O&M fixo e encargos do PDE 2035 (figuras 3-19 a 3-21):
+solar e eólica da faixa 2, gás 100% flexível, biomassa de bagaço da faixa 2, hidrelétrica
+como PCH da faixa 2, nuclear e carvão nacional. Taxa de 8% a.a. real e vidas úteis de 25
+anos (30 a hidrelétrica, 40 a nuclear) são hipóteses. A capacidade é a do PDE (figuras 3-6 e
+3-23), não decidida pelo modelo; quando a ECP existir, será a escolhida por ela.
+
+**(h) Tarifa.** Tarifa média faturada por classe em dezembro de 2025 (Informativo Tarifário do
+Setor Elétrico 2025, MME, tabela 7, R$/MWh): residencial 746,42; comercial 828,28; industrial
+785,53; rural 836,09; poder público 788,58. Custo médio da energia comprada pelas
+distribuidoras em 2025: 271,69 R$/MWh (gráficos 4 e 5: leilões, bilaterais, Angra, cotas,
+Itaipu, Proinfa). A energia existente fica nesse custo, constante em reais, e se dilui quando
+a carga cresce; transmissão, distribuição e encargos ficam constantes por MWh; a variação do
+custo médio passa inteira a todas as classes. A tarifa não usa o CMO, que é zero na MLT por
+falta de valor da água; o próprio PDE projeta CMO médio mensal do SE/CO entre 12 e 47 R$/MWh em 2026 e 2030
+(figura 3-28).
+
+## Resultados da tarifa
+
+Na referência, o custo médio da energia vai de 272 R$/MWh em 2025 a 327 em 2030, 331 em 2035 e
+351 em 2050. Em 2035: energia existente 196, custo variável +50 (térmicas a gás inflexíveis
+e gás mais caro), capacidade nova 84. A tarifa residencial passa de 746 a 805 R$/MWh em 2035
+(+8%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 842 R$/MWh, e o consumo de
+eletricidade cai 0,8% na indústria, 0,7% no comércio e 0,4% nas residências.
 
 ## Resultados (referência e Brent 50% acima)
 

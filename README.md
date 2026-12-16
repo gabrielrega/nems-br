@@ -5,7 +5,14 @@ núcleo comum em Python. Plano completo: documento "Plano de reprodução do NEM
 
 O projeto não usa nenhum dado nem software pago.
 
-**Situação: fase 4, etapa 3a (preços do gás e dos derivados).** O preço do gás sai da
+**Situação: fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
+por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
+variação do custo variável das térmicas do despacho e anuidade da capacidade nova do PDE
+(`docs/rastreabilidade/precos.md`). As demandas de eletricidade respondem à tarifa (Schmidt e
+Lima, 2004), e a tarifa responde à carga e ao preço do gás: o laço oferta–demanda–preço da
+fase 4 está fechado.
+
+**Fase 4, etapa 3a (preços do gás e dos derivados).** O preço do gás sai da
 carteira de suprimento do NGMM-BR (nacional, Bolívia e GNL, indexados ao Brent), com margens e
 tributos por segmento; GLP e óleo combustível seguem a paridade de importação do IEM-BR
 (`docs/rastreabilidade/precos.md`). As demandas respondem a esses preços com defasagem, em
@@ -38,8 +45,8 @@ O saldo externo de petróleo e derivados passa a sair do refino. Detalhes:
 `docs/rastreabilidade/lfmm.md` e a comparação com o PDE 2035 em
 `docs/comparacao/pde2035_refino.md`.
 
-Ainda são espelho ou hipótese simples: a tarifa de eletricidade e a resposta das demandas a
-ela (fase 4, etapa 3b), a rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
+Ainda são espelho ou hipótese simples: a expansão da capacidade elétrica (PDE 2035, até a
+ECP), a rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
 população do PDE 2035, com o desvio `pib_delta`). As refinarias têm
 rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
 o FOB implícito da ANP.
@@ -245,10 +252,10 @@ do SIN e o GLP ficam a 2% do PDE em 2035 e o gás a 3%; um PIB 1 p.p. maior ao a
 demandas, a carga e a demanda de gás, com a eletricidade comercial respondendo com a
 elasticidade estimada.
 
-## Preços do gás e dos derivados (fase 4, etapa 3a)
+## Preços do gás, dos derivados e tarifa de eletricidade (fase 4, etapa 3)
 
 ```bash
-python scripts/calibrar_precos.py              # preços de 2025 (MME e ANP)
+python scripts/calibrar_precos.py              # preços e tarifas de 2025 (MME, ANP, PDE)
 python scripts/calibrar_precos_referencia.py   # preços da rodada de referência (pivô)
 ```
 
@@ -257,7 +264,9 @@ Rode `calibrar_precos_referencia.py` de novo sempre que mudar a calibração da 
 referência os preços ficam nos de referência; com o Brent 50% acima, o gás encarece, cai o
 consumo de derivados na indústria e o gás ganha participação, cai o GLP e sobe a lenha
 residencial, e a resposta segue a elasticidade com a defasagem; com hidrologia seca, mais
-geração a gás aumenta a demanda e a oferta de gás.
+geração a gás aumenta a demanda e a oferta de gás; a tarifa de 2025 é a do Informativo
+Tarifário do MME; com o Brent alto, a tarifa sobe e o consumo de eletricidade cai, com a
+elasticidade e a defasagem.
 
 ## Pendências da fase 0
 

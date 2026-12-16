@@ -43,6 +43,8 @@ setores:
         - 0.116631
         - 0.120227
         - 0.123822
+        precos:
+          eletricidade_residencial: -0.085
       gas_natural:
         base: 509.69
         atividade: pib_per_capita
@@ -111,6 +113,7 @@ setores:
         precos:
           glp: -0.15
           gas_residencial: 0.05
+          eletricidade_residencial: 0.05
       lenha:
         base: 6784.879
         atividade: pib_per_capita
@@ -209,6 +212,8 @@ setores:
         - 0.184023
         - 0.189235
         - 0.194448
+        precos:
+          eletricidade_comercial: -0.174
       gas_natural:
         base: 128.863
         atividade: servicos
@@ -342,6 +347,8 @@ setores:
         - 0.288219
         - 0.299714
         - 0.311209
+        precos:
+          eletricidade_publico: -0.174
       gas_natural:
         base: 8.361
         atividade: servicos
@@ -475,6 +482,8 @@ setores:
         - -0.094812
         - -0.100038
         - -0.105264
+        precos:
+          eletricidade_rural: -0.174
       lenha:
         base: 3516.115
         atividade: agropecuaria
@@ -698,6 +707,9 @@ setores:
         - -0.157201
         - -0.164323
         - -0.171446
+        precos:
+          eletricidade_industrial: -0.545
+          gas_industrial: 0.05
       gas_natural:
         base: 9186.508
         atividade: industria_composta
@@ -732,6 +744,7 @@ setores:
         precos:
           gas_industrial: -0.3
           oleo_combustivel: 0.2
+          eletricidade_industrial: 0.1
       glp:
         base: 1004.306
         atividade: industria_composta

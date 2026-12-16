@@ -217,18 +217,32 @@ TOTAL_PDE = {  # coluna da figura 2-2 (milhões tep) com o total do setor
 }
 
 # Elasticidades-preço de longo prazo (etapa 3), aplicadas à razão entre o preço do ano e o da
-# rodada de referência, com defasagem distribuída 0,5/0,35/0,15 (a do RDM, resd.f:4272). A
-# própria vem do RDM (−0,15) para edifícios; indústria e GNV e as cruzadas são hipóteses do
-# NEMS-BR, a reestimar na fase 5 (docs/rastreabilidade/demandas.md).
+# rodada de referência, com defasagem distribuída 0,5/0,35/0,15 (a do RDM, resd.f:4272).
+# Eletricidade: Schmidt e Lima (2004), longo prazo (residencial −0,085; comercial −0,174;
+# industrial −0,545); público e rural com a comercial. Gás e GLP nos edifícios: a do RDM
+# (−0,15). Indústria, GNV e cruzadas: hipóteses do NEMS-BR, a reestimar na fase 5.
 ELASTICIDADES_PRECO = {
+    ("residencial", "eletricidade"): {"eletricidade_residencial": -0.085},
     ("residencial", "gas_natural"): {"gas_residencial": -0.15, "glp": 0.10},
-    ("residencial", "glp"): {"glp": -0.15, "gas_residencial": 0.05},
+    ("residencial", "glp"): {
+        "glp": -0.15,
+        "gas_residencial": 0.05,
+        "eletricidade_residencial": 0.05,
+    },
     ("residencial", "lenha"): {"glp": 0.20},
+    ("comercial", "eletricidade"): {"eletricidade_comercial": -0.174},
     ("comercial", "gas_natural"): {"gas_comercial": -0.15, "glp": 0.10},
     ("comercial", "glp"): {"glp": -0.15, "gas_comercial": 0.10},
+    ("publico", "eletricidade"): {"eletricidade_publico": -0.174},
     ("publico", "gas_natural"): {"gas_comercial": -0.15, "glp": 0.10},
     ("publico", "glp"): {"glp": -0.15, "gas_comercial": 0.10},
-    ("industrial", "gas_natural"): {"gas_industrial": -0.30, "oleo_combustivel": 0.20},
+    ("agropecuario", "eletricidade"): {"eletricidade_rural": -0.174},
+    ("industrial", "eletricidade"): {"eletricidade_industrial": -0.545, "gas_industrial": 0.05},
+    ("industrial", "gas_natural"): {
+        "gas_industrial": -0.30,
+        "oleo_combustivel": 0.20,
+        "eletricidade_industrial": 0.10,
+    },
     ("industrial", "derivados_petroleo"): {"oleo_combustivel": -0.20, "gas_industrial": 0.10},
     ("industrial", "glp"): {"glp": -0.20, "gas_industrial": 0.10},
     ("nao_energetico", "gas_natural"): {"gas_industrial": -0.20},

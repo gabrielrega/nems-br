@@ -111,17 +111,21 @@ class DemandaSetorial(Modulo):
 
     def _ln_razao_preco(self, estado: VisaoEstado, chave: str) -> float:
         """DEM-9: Σ_i w_i · ln(P(t−i) / P_ref(t−i)); anos sem preço ou sem referência contam 0."""
-        if "preco_energia" not in self.contrato.le:
+        if chave.startswith("eletricidade_"):  # tarifa por classe (EFP-BR)
+            var, setor = "eletricidade_tarifa", chave.removeprefix("eletricidade_")
+        else:
+            var, setor = "preco_energia", chave
+        if var not in self.contrato.le:
             return 0.0
         tot = 0.0
         for i, w in enumerate(self.cal["defasagem_preco"]):
             a = estado.ano - i
-            if estado.tem("preco_energia", "BR", chave, ano=a) and estado.tem(
-                "preco_energia_referencia", "BR", chave, ano=a
+            if estado.tem(var, "BR", setor, ano=a) and estado.tem(
+                f"{var}_referencia", "BR", setor, ano=a
             ):
                 tot += w * math.log(
-                    estado.valor("preco_energia", "BR", chave, ano=a)
-                    / estado.valor("preco_energia_referencia", "BR", chave, ano=a)
+                    estado.valor(var, "BR", setor, ano=a)
+                    / estado.valor(f"{var}_referencia", "BR", setor, ano=a)
                 )
         return tot
 

@@ -1,4 +1,4 @@
-"""Gera os preços de referência das demandas (fase 4, etapa 3).
+"""Gera os preços e as tarifas de referência das demandas (fase 4, etapa 3).
 
 Roda a fase 4 de 2025 a 2050 com o Brent de referência, o PIB do PDE e a hidrologia MLT,
 sem o espelho de preços de referência (as demandas não respondem a preço nessa rodada), e
@@ -44,11 +44,11 @@ def main() -> int:
         if not conv["convergiu"].all():
             raise SystemExit("a rodada de referência não convergiu")
         e = pd.read_parquet(pasta / "estado.parquet")
-    p = e[e.variavel == "preco_energia"].copy()
-    p["variavel"] = "preco_energia_referencia"
+    p = e[e.variavel.isin(["preco_energia", "eletricidade_tarifa"])].copy()
+    p["variavel"] = p["variavel"] + "_referencia"
     p = p[["variavel", "regiao", "setor", "ano", "valor"]].sort_values(["setor", "ano"])
     p.to_parquet(RAIZ / "dados/espelhos/precos_referencia.parquet", index=False)
-    piv = p.pivot_table(index="ano", columns="setor", values="valor")
+    piv = p.pivot_table(index="ano", columns=["variavel", "setor"], values="valor")
     print(piv.loc[[2025, 2030, 2035, 2050]].round(2).to_string())
     return 0
 

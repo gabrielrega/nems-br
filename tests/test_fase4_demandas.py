@@ -108,12 +108,23 @@ def test_pib_maior_aumenta_demandas_e_carga(raiz, referencia):
     assert _v(alto, "pib_indice", ano=2035) == pytest.approx(
         _v(referencia, "pib_indice", ano=2035) * fator_pib, rel=1e-9
     )
-    # a eletricidade comercial responde com a elasticidade estimada (DEM-3)
-    eps = CAL["setores"]["comercial"]["grupos"]["eletricidade"]["elasticidade"]
+    # a eletricidade comercial responde com a elasticidade estimada (DEM-3) e, como a
+    # carga maior dilui os custos fixos e muda a tarifa, com a elasticidade-preço (DEM-9)
+    cfg = CAL["setores"]["comercial"]["grupos"]["eletricidade"]
+    preco = sum(
+        eta
+        * w
+        * math.log(
+            _v(alto, "eletricidade_tarifa", k.removeprefix("eletricidade_"), ano=2035 - i)
+            / _v(referencia, "eletricidade_tarifa", k.removeprefix("eletricidade_"), ano=2035 - i)
+        )
+        for k, eta in cfg["precos"].items()
+        for i, w in enumerate(CAL["defasagem_preco"])
+    )
     razao = _v(alto, "demanda_comercial", "eletricidade", ano=2035) / _v(
         referencia, "demanda_comercial", "eletricidade", ano=2035
     )
-    assert razao == pytest.approx(fator_pib**eps, rel=1e-6)
+    assert razao == pytest.approx(fator_pib ** cfg["elasticidade"] * math.exp(preco), rel=1e-6)
     # a lenha residencial não responde à renda: só domicílios (iguais nos dois casos)
     assert _v(alto, "demanda_residencial", "lenha", ano=2035) == pytest.approx(
         _v(referencia, "demanda_residencial", "lenha", ano=2035), rel=1e-9

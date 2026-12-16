@@ -9,6 +9,10 @@ Fontes do ano base (2025):
 - GLP (botijão de 13 kg) e GNV: levantamento de preços da ANP, média mensal por UF de 2025
   (build/fontes/anp_precos_2013.xlsx, baixado por scripts/montar_base_fase2.py).
 - Paridades de importação: IEM-BR (dados/parametros/iem_br.yaml).
+- Eletricidade: Informativo Tarifário do Setor Elétrico 2025 do MME (tarifa média faturada
+  por classe em dezembro de 2025 e custo da energia comprada pelas distribuidoras em 2025,
+  transcritos abaixo); custos da capacidade nova do PDE 2035 (figuras 3-19 a 3-21) e
+  capacidade por fonte do PDE (figuras 3-6 e 3-23).
 
     python scripts/calibrar_precos.py
 """
@@ -43,6 +47,42 @@ MME = {
     "nacional": round((10.445 + 11.144 + 11.545 + 9.942) / 4, 4),
     "gasoduto": 6.42,
     "gnl": 13.49,
+}
+INFORMATIVO_TARIFARIO = (
+    "https://www.gov.br/mme/pt-br/assuntos/secretarias/secretaria-nacional-energia-eletrica/"
+    "informativo-tarifario-do-setor-eletrico/informativo-tarifario-do-setor-eletrico-ano-2025.pdf"
+)
+# Tarifa média faturada por classe, Brasil, dezembro de 2025 (R$/MWh), tabela 7 do Informativo
+TARIFA_2025 = {
+    "residencial": 746.42,
+    "comercial": 828.28,
+    "industrial": 785.53,
+    "rural": 836.09,
+    "publico": 788.58,
+}
+# Energia comprada pelas distribuidoras em 2025 (gráficos 4 e 5 do Informativo): custo
+# (R$ mil, como impresso) e energia (MWh), por modalidade
+ENERGIA_COMPRADA = {
+    "ccear": (64_376_152.01, 240_048_400.40),
+    "bilateral": (6_173_560.16, 16_648_697.03),
+    "cota_angra": (4_009_879.35, 12_694_938.53),
+    "cotas_lei_12783": (9_450_196.81, 46_299_007.78),
+    "itaipu": (11_075_496.16, 47_502_646.00),
+    "geracao_propria": (53_650.10, 223_093.74),
+    "proinfa": (5_452_482.65, 6_823_809.74),
+}
+# Capacidade nova (PDE 2035, figuras 3-19 a 3-21): investimento (R$/kW), O&M fixo e encargos
+# (R$/kW.ano) e vida útil (anos, hipótese); taxa de desconto de 8% a.a. real (hipótese)
+TAXA_DESCONTO = 0.08
+CUSTO_CAPACIDADE = {
+    "solar": (3500, 60, 130, 25),  # fotovoltaica, faixa 2
+    "eolica": (5500, 110, 150, 25),  # eólica onshore, faixa 2
+    "gas": (4500, 190, 240, 25),  # gás natural, 100% flexível
+    "biomassa": (4500, 100, 140, 25),  # bagaço de cana, faixa 2
+    "hidro": (9000, 60, 150, 30),  # PCH, faixa 2
+    "nuclear": (35000, 760, 820, 40),
+    "carvao": (15000, 300, 900, 25),
+    "oleo": (0, 0, 0, 20),  # sem expansão
 }
 MMBTU_POR_M3 = 0.0373  # gás natural com PCS de referência de 9.400 kcal/m³
 GJ_POR_MMBTU = 1.055056
@@ -110,6 +150,51 @@ def main() -> int:
             "repasse": 1.0,
         },
     }
+    # --- eletricidade (EFP-BR) -------------------------------------------------------------
+    sys.path.insert(0, str(RAIZ / "src"))
+    sys.path.insert(0, str(RAIZ / "scripts"))
+    import calibrar_eletricidade as ce_mod  # noqa: PLC0415
+
+    from nemsbr.dados import mercado  # noqa: PLC0415
+
+    final = mercado.ler_zip(RAIZ / "build/fontes/pde_relatorio_final.zip")
+    ger = mercado._arquivo(final, "03_Geração Centralizada")
+    existente = ce_mod._figura(ger, "Figura 3-6")
+    indicativa = ce_mod._figura(ger, "Figura 3-23")
+    cap25 = {}
+    for fonte, (cols_e, cols_i) in ce_mod.PDE_FONTES.items():
+        total = existente[cols_e].sum(axis=1) * 1e3
+        if cols_i:
+            total = total.add(
+                indicativa[cols_i].sum(axis=1).reindex(total.index, fill_value=0), fill_value=0
+            )
+        cap25[fonte] = round(float(total.loc[ANO_BASE]), 1)
+    crf = {}
+    anuidade = {}
+    for f, (capex, om, enc, vida) in CUSTO_CAPACIDADE.items():
+        r = TAXA_DESCONTO
+        crf[f] = r / (1 - (1 + r) ** -vida)
+        anuidade[f] = round(capex * crf[f] + om + enc, 3)  # R$/kW.ano
+    custo_energia = sum(v[0] for v in ENERGIA_COMPRADA.values()) * 1e3  # R$
+    energia = sum(v[1] for v in ENERGIA_COMPRADA.values())  # MWh
+    preco_energia25 = custo_energia / energia
+    ce = yaml.safe_load((RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8"))
+    geracao25 = {
+        g: sum(sum(v["geracao_termica"][g]) / 12 for v in ce["subsistemas"].values())
+        for g in ["nuclear", "carvao", "gas", "oleo"]
+    }
+    carga25 = sum(sum(v["carga"]) / 12 for v in ce["subsistemas"].values())
+    eletricidade = {
+        "tarifa_ano_base": TARIFA_2025,
+        "custo_energia_ano_base": round(preco_energia25, 4),
+        "carga_ano_base": round(carga25, 3),
+        "geracao_termica_ano_base": {g: round(x, 3) for g, x in geracao25.items()},
+        "custo_variavel_ano_base": ce["custo_variavel"],
+        "capacidade_pde_ano_base": cap25,
+        "anuidade_capacidade": anuidade,
+        "taxa_desconto": TAXA_DESCONTO,
+    }
+
     cal = {
         "ano_base": ANO_BASE,
         "unidades": {
@@ -127,7 +212,9 @@ def main() -> int:
             "repasse": REPASSE_GAS,
         },
         "derivados": derivados,
+        "eletricidade": eletricidade,
         "fontes": {
+            "informativo_tarifario_mme": INFORMATIVO_TARIFARIO,
             "boletim_mme_gas": BOLETIM_MME,
             "anp_precos": "build/fontes/anp_precos_2013.xlsx (média de 2025 ponderada por postos)",
             "anp_glp_r_por_13kg": round(anp["GLP"], 4),
@@ -143,6 +230,10 @@ def main() -> int:
             "reais de 2025.",
             "Óleo combustível: sem preço público ao consumidor industrial, o preço é a "
             "paridade de importação.",
+            "Eletricidade: tarifa por custo médio. A energia existente fica no custo médio de "
+            "compra das distribuidoras em 2025, constante em reais; somam-se a variação do "
+            "custo variável das térmicas e a anuidade da capacidade nova do PDE; transmissão, "
+            "distribuição e encargos ficam constantes por MWh.",
         ],
     }
     (RAIZ / "dados/parametros/calibracao_precos.yaml").write_text(
@@ -156,6 +247,7 @@ def main() -> int:
         "glp",
         "oleo_combustivel",
     ]
+    classes = list(TARIFA_2025)
     variaveis = {
         "gas_preco": {
             "descricao": "Preço do gás natural: por origem, custo médio de suprimento e ao "
@@ -188,6 +280,27 @@ def main() -> int:
             "setores": chaves,
             "piso": 0.01,
         },
+        "eletricidade_tarifa": {
+            "descricao": "Tarifa média de eletricidade por classe (custo médio, EFP-BR)",
+            "unidade": "R$ de 2025/MWh",
+            "regioes": ["BR"],
+            "setores": classes,
+            "piso": 0.01,
+        },
+        "eletricidade_tarifa_referencia": {
+            "descricao": "Tarifa de eletricidade na rodada de referência (pivô das demandas)",
+            "unidade": "R$ de 2025/MWh",
+            "regioes": ["BR"],
+            "setores": classes,
+            "piso": 0.01,
+        },
+        "eletricidade_custo": {
+            "descricao": "Custo médio da energia elétrica por MWh de carga: total e parcelas",
+            "unidade": "R$ de 2025/MWh",
+            "regioes": ["BR"],
+            "setores": ["total", "existente", "variavel", "capacidade_nova"],
+            "piso": 0.01,
+        },
         "eletricidade_indice_combustivel": {
             "descricao": "Índice do custo do combustível das térmicas (2025 = 1)",
             "unidade": "índice (ano base = 1)",
@@ -212,6 +325,10 @@ def main() -> int:
         "glp": "GLP",
         "gas": "Gás natural",
         "oleo": "Óleo",
+        "rural": "Rural",
+        "existente": "Energia existente (2025)",
+        "variavel": "Variação do custo variável das térmicas",
+        "capacidade_nova": "Capacidade nova",
     }
     (RAIZ / "config/variaveis_precos.yaml").write_text(
         AVISO + yaml.safe_dump({"variaveis": variaveis}, allow_unicode=True, sort_keys=False),
@@ -225,6 +342,7 @@ def main() -> int:
     (RAIZ / "config/dimensoes_precos.yaml").write_text(
         AVISO + yaml.safe_dump({"setores": novos}, allow_unicode=True, sort_keys=False), "utf-8"
     )
+    print(f"energia comprada 2025 {preco_energia25:.2f} R$/MWh; anuidades {anuidade}")
     print(
         f"suprimento {suprimento:.3f} US$/MMBtu; segmentos {segmento}; GLP {glp_gj:.2f} "
         f"R$/GJ (P13 R$ {anp['GLP']:.2f}); paridade GLP {paridade('glp'):.1f} R$/bbl"

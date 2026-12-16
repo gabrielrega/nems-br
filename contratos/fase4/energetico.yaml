@@ -6,7 +6,7 @@ descricao: >
   natural veicular e eletricidade). Equações DEM-3 e DEM-5 em docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:DemandaSetorial
 le: [atividade_indice, refino_carga, producao_petroleo, etanol_demanda, preco_energia,
-     preco_energia_referencia]
+     preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
 grava: [demanda_setor_energetico, demanda_transportes_complemento]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml

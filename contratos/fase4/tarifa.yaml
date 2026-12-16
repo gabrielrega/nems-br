@@ -1,0 +1,12 @@
+modulo: tarifa
+tipo: real
+descricao: >
+  EFP-BR: tarifa média de eletricidade por classe pelo custo médio: energia existente ao custo
+  médio de compra das distribuidoras em 2025, variação do custo variável das térmicas do
+  despacho e anuidade da capacidade nova do PDE, por MWh de carga; transmissão, distribuição
+  e encargos constantes por MWh. Equações TAR em docs/rastreabilidade/precos.md.
+classe: nemsbr.emm.tarifa:TarifaEletricidade
+le: [eletricidade_geracao, eletricidade_indice_combustivel, eletricidade_indice_capacidade]
+grava: [eletricidade_custo, eletricidade_tarifa]
+parametros:
+  calibracao: dados/parametros/calibracao_precos.yaml

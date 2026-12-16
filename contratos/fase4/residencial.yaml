@@ -7,7 +7,7 @@ descricao: >
   docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:DemandaSetorial
 le: [atividade_indice, preco_energia,
-     preco_energia_referencia]
+     preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
 grava: [demanda_residencial]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml

@@ -6,7 +6,7 @@ descricao: >
   DEM-4 em docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:DemandaSetorial
 le: [atividade_indice, preco_energia,
-     preco_energia_referencia]
+     preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
 grava: [demanda_comercial, demanda_publico]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml

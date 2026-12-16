@@ -6,3 +6,7 @@ setores:
   gas_industrial: Gás natural, industrial
   gas_comercial: Gás natural, comercial
   gas_residencial: Gás natural, residencial
+  rural: Rural
+  existente: Energia existente (2025)
+  variavel: Variação do custo variável das térmicas
+  capacidade_nova: Capacidade nova

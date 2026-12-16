@@ -1,4 +1,4 @@
-"""Interface do NEMS-BR em Shiny for Python (fase 4: eletricidade e demandas).
+"""Interface do NEMS-BR em Shiny for Python (fase 4: demandas, preços e eletricidade).
 
 Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
@@ -91,6 +91,8 @@ SETORES_PADRAO = {
     "demanda_final_fonte": ["eletricidade", "gas_natural", "glp", "lenha"],
     "gas_preco": ["suprimento", "industrial", "residencial", "gnl"],
     "gas_oferta": ["nacional", "gasoduto", "gnl"],
+    "eletricidade_tarifa": ["residencial", "comercial", "industrial", "rural"],
+    "eletricidade_custo": ["existente", "variavel", "capacidade_nova", "total"],
 }
 
 

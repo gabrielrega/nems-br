@@ -36,6 +36,36 @@ variaveis:
     - BR
     setores: *id001
     piso: 0.01
+  eletricidade_tarifa:
+    descricao: Tarifa média de eletricidade por classe (custo médio, EFP-BR)
+    unidade: R$ de 2025/MWh
+    regioes:
+    - BR
+    setores: &id002
+    - residencial
+    - comercial
+    - industrial
+    - rural
+    - publico
+    piso: 0.01
+  eletricidade_tarifa_referencia:
+    descricao: Tarifa de eletricidade na rodada de referência (pivô das demandas)
+    unidade: R$ de 2025/MWh
+    regioes:
+    - BR
+    setores: *id002
+    piso: 0.01
+  eletricidade_custo:
+    descricao: 'Custo médio da energia elétrica por MWh de carga: total e parcelas'
+    unidade: R$ de 2025/MWh
+    regioes:
+    - BR
+    setores:
+    - total
+    - existente
+    - variavel
+    - capacidade_nova
+    piso: 0.01
   eletricidade_indice_combustivel:
     descricao: Índice do custo do combustível das térmicas (2025 = 1)
     unidade: índice (ano base = 1)
