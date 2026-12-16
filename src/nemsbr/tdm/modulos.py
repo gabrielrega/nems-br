@@ -109,7 +109,11 @@ class PrecosConsumidor(Modulo):
 
 
 class Transporte(Modulo):
-    """TDM-BR: demanda rodoviária de gasolina C, etanol hidratado e diesel B (TDM-1 a TDM-7)."""
+    """TDM-BR: demanda rodoviária de gasolina C, etanol hidratado e diesel B (TDM-1 a TDM-7).
+
+    Otto: frota Otto efetiva (módulo de frota) × intensidade de uso por veículo. Diesel:
+    trajetória de referência com desvio de renda (o PIB do cenário contra o de referência).
+    """
 
     def preparar(self, anos: list[int]) -> None:
         _carregar(self)
@@ -137,10 +141,16 @@ class Transporte(Modulo):
         b = estado.valor("mistura_biodiesel", "BR")
         f = estado.valor("fracao_flex", "BR")
         ln_renda = math.log(estado.valor("pib_indice", "BR") / estado.valor("pib_referencia", "BR"))
-        ref_otto = estado.valor("referencia_transporte", "BR", "otto")
         ref_diesel = estado.valor("referencia_transporte", "BR", "diesel")
         pop_br = estado.valor("populacao", "BR")
         pop25 = self.cal["populacao_ano_base"]
+        # TDM-1: a frota Otto efetiva (FRT-2) leva a motorização; a intensidade de uso por
+        # veículo responde à renda per capita e ao custo (TDM-4), em relação ao ano base.
+        ind_frota = (
+            estado.valor("frota_leve", "BR", "otto_efetiva")
+            / self.cal["frota"]["otto_efetiva_ano_base"]
+        )
+        ln_renda_pc = math.log(estado.valor("pib_indice", "BR") * pop25["BR"] / pop_br)
 
         # TDM-1: trajetória de referência por região (PDE 2035), repartida pela população
         pesos = {
@@ -162,10 +172,10 @@ class Transporte(Modulo):
             dev_otto_ant = estado.valor("transporte_desvio", r, "otto", ano=ano - 1, padrao=0.0)
             dev_otto = (
                 po["lambda"] * dev_otto_ant
-                + po["renda"] * ln_renda
+                + po["renda"] * ln_renda_pc
                 + po["custo"] * math.log(custo / self.custo25[r])
             )  # TDM-4
-            e_otto = e_br25 * ref_otto * pesos[r] / total_pesos * math.exp(dev_otto)
+            e_otto = e_br25 * ind_frota * pesos[r] / total_pesos * math.exp(dev_otto)
             e_hid = f * s * e_otto  # TDM-5
             vol = {
                 "gasolina_c": (e_otto - e_hid) / tep_por_m3_gasolina_c(m),

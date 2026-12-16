@@ -81,11 +81,13 @@ def series(
     ben: pd.DataFrame,
     calibracao: dict,
     vendas_regionais: pd.DataFrame,
+    frota_estimada: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Modelo e realizado lado a lado. Colunas: nivel, serie, rotulo, ano, modelo, observado.
 
     nivel: "agregado" (consumo coberto e famílias de energéticos), "setor", "grupo",
-    "rodoviario" (BEN) ou "regiao" (vendas da ANP por macrorregião, mil m³)."""
+    "rodoviario" (BEN), "regiao" (vendas da ANP por macrorregião, mil m³) ou "frota" (frota de
+    leves contra a estimativa da Anfavea, quando dada)."""
     anos = sorted(estado.ano.unique())
     linhas = []
 
@@ -133,6 +135,15 @@ def series(
         for p in NOME_PRODUTO:
             mod = _serie(estado, "transporte_volume", p, r)
             add("regiao", f"{r}:{p}", f"{NOME_REGIAO[r]}: {NOME_PRODUTO[p]}", mod, vr[(r, p)])
+    if frota_estimada is not None and (estado.variavel == "frota_leve").any():
+        obs = frota_estimada.groupby("ano").frota.sum()
+        add(
+            "frota",
+            "frota:total",
+            "Frota de leves (Anfavea)",
+            _serie(estado, "frota_leve", "total"),
+            obs,
+        )
     return pd.DataFrame(linhas, columns=["nivel", "serie", "rotulo", "ano", "modelo", "observado"])
 
 

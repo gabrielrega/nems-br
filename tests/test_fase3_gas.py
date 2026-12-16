@@ -49,7 +49,13 @@ def _v(e, variavel, setor="total", ano=ANO):
 @pytest.fixture(scope="module")
 def raiz(tmp_path_factory):
     r = tmp_path_factory.mktemp("gas")
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
+    for pasta in [
+        "config",
+        "contratos",
+        "dados/parametros",
+        "dados/espelhos",
+        "dados/base/anfavea",
+    ]:
         shutil.copytree(RAIZ / pasta, r / pasta)
     p = brent.ParametrosBrent(inicio=2025, fim=2050, semente=7)
     ref = brent.gerar(p)

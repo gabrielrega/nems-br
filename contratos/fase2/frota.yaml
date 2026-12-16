@@ -1,0 +1,14 @@
+modulo: frota
+tipo: real
+descricao: >
+  Frota de veículos leves (análogo ao estoque de veículos leves do TDM): vendas por categoria
+  e combustível, sobrevivência por idade (curva do inventário do MMA, recalibrada na frota da
+  Anfavea) e estoque; depois do último ano de vendas realizadas, a posse por habitante segue
+  um alvo de Gompertz no PIB per capita com ajuste parcial e as vendas fecham o estoque. Dá a
+  frota Otto efetiva e a fração flex. Equações FRT em docs/rastreabilidade/tdm.md.
+classe: nemsbr.tdm.frota:Frota
+le: [pib_indice, populacao]
+grava: [frota_leve, vendas_leves, fracao_flex]
+parametros:
+  calibracao: dados/parametros/calibracao_fase2.yaml
+  vendas_historicas: dados/base/anfavea/emplacamentos_leves.parquet

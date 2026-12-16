@@ -35,6 +35,7 @@ modulos:
 - contrato: contratos/iem_br.yaml
 - contrato: contratos/fase4/precos.yaml
 - contrato: contratos/fase2/precos_consumidor.yaml
+- contrato: contratos/fase2/frota.yaml
 - contrato: contratos/fase2/transporte.yaml
 - contrato: contratos/fase2/mercado_etanol.yaml
 - contrato: contratos/fase3/refino.yaml

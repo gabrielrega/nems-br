@@ -50,7 +50,14 @@ def _base(setor, grupo=None):
 def raiz(tmp_path_factory):
     # o Brent de referência do repositório: é o dos preços de referência das demandas
     r = tmp_path_factory.mktemp("dem")
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos", "dados/entradas"]:
+    for pasta in [
+        "config",
+        "contratos",
+        "dados/parametros",
+        "dados/espelhos",
+        "dados/entradas",
+        "dados/base/anfavea",
+    ]:
         shutil.copytree(RAIZ / pasta, r / pasta)
     return r
 

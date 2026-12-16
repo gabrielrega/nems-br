@@ -6,7 +6,7 @@ unidades:
   energia: 10³ tep/ano
 mistura_anidro_ano_base: 0.2825
 mistura_biodiesel_ano_base: 0.144167
-fracao_flex_ano_base: 0.784
+fracao_flex_ano_base: 0.8210805016
 cambio_ano_base: 5.587892
 brent_ano_base: 69.14
 paridade_gasolina_a_ano_base: 2.546802
@@ -44,8 +44,8 @@ regioes:
     fixo_gasolina_c: 3.564627
     diferencial_etanol: 0.84383
     fixo_diesel_b: 3.814545
-    participacao_flex: 0.110671
-    constante_logit: -1.555074
+    participacao_flex: 0.105673
+    constante_logit: -1.606977
   NE:
     volume_gasolina_c: 10068.172132
     volume_etanol_hidratado: 1659.418296
@@ -56,8 +56,8 @@ regioes:
     fixo_gasolina_c: 3.19145
     diferencial_etanol: 0.451383
     fixo_diesel_b: 3.415082
-    participacao_flex: 0.135884
-    constante_logit: -1.502884
+    participacao_flex: 0.129747
+    constante_logit: -1.556229
   CO:
     volume_gasolina_c: 4023.335152
     volume_etanol_hidratado: 3405.45839
@@ -68,8 +68,8 @@ regioes:
     fixo_gasolina_c: 3.233329
     diferencial_etanol: 0.056528
     fixo_diesel_b: 3.478486
-    participacao_flex: 0.484415
-    constante_logit: -0.34642
+    participacao_flex: 0.462538
+    constante_logit: -0.434141
   SE:
     volume_gasolina_c: 18387.473869
     volume_etanol_hidratado: 13943.023332
@@ -80,8 +80,8 @@ regioes:
     fixo_gasolina_c: 3.060757
     diferencial_etanol: -0.126815
     fixo_diesel_b: 3.372608
-    participacao_flex: 0.451842
-    constante_logit: -0.564123
+    participacao_flex: 0.431436
+    constante_logit: -0.646824
   S:
     volume_gasolina_c: 10570.953608
     volume_etanol_hidratado: 1757.436177
@@ -92,5 +92,44 @@ regioes:
     fixo_gasolina_c: 3.309074
     diferencial_etanol: 0.243084
     fixo_diesel_b: 3.419325
-    participacao_flex: 0.136938
-    constante_logit: -1.929435
+    participacao_flex: 0.130754
+    constante_logit: -1.982773
+frota:
+  ano_base: 2025
+  sucateamento:
+    automoveis:
+    - 1.798
+    - -0.113837
+    comerciais_leves:
+    - 1.618
+    - -0.131358
+  peso_eletrificado: 0.5
+  vendas:
+    a: -3.118928
+    lambda: 0.529356
+    c: 0.79437
+    k: -0.150097
+    beta: -7.54702
+  posse_ano_base: 0.221113
+  vendas_por_habitante_ano_base: 0.01193641
+  populacao_ano_base: 213.816494
+  pib_per_capita_relativo_2025: 1.0
+  participacoes_base:
+    automoveis:diesel: 0.010526
+    automoveis:eletrificado: 0.110844
+    automoveis:etanol: 5.0e-06
+    automoveis:flex: 0.623803
+    automoveis:gasolina: 0.037388
+    comerciais_leves:diesel: 0.089342
+    comerciais_leves:eletrificado: 0.001023
+    comerciais_leves:etanol: 2.0e-06
+    comerciais_leves:flex: 0.119687
+    comerciais_leves:gasolina: 0.00738
+  ano_alvo_eletrificados: 2035
+  otto_efetiva_ano_base: 43771421.1
+  eletrificados_alvo: 0.148195
+  notas:
+  - 'Eletrificados: 14.8% das vendas de leves em 2035, para a frota eletrificada chegar
+    a 8.0% (PDE 2035, caderno de transportes).'
+  - 'Participações das vendas por categoria e combustível: as de 2025 (Anfavea); os
+    eletrificados vão em linha reta até o alvo e os demais se ajustam na proporção.'

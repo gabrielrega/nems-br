@@ -52,43 +52,44 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 
 **Portão do plano:** agregados nacionais até 3% de erro médio; setores e regiões até 10%.
 
-## Resultado da etapa 5.1
+## Resultado
 
-O portão não foi cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
-rodadas convergem, mas os erros de 2011–2025 são grandes em vários blocos:
+O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
+rodadas convergem. Os números abaixo já incluem a frota de veículos e a reestimação da escolha
+dos flex (seções seguintes); a evolução está no histórico do repositório.
 
-- **Sem tendência**, o consumo coberto fica 5,6% abaixo do BEN em 2025 (MAPE de 4,5%).
-- **Com a tendência pré-amostra**, o total fica a 1,1% em 2025 (MAPE de 2,9%), mas por
-  compensação: o rodoviário erra 25% para baixo e o setor energético, 62% para cima.
+| desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
+|---|---|---|---|
+| consumo coberto total | 1,5% (−0,4%) | 1,6% (+2,2%) | 1,4% (−0,2%) |
+| rodoviário total | 3,0% (−7,6%) | 9,5% (−20,5%) | 2,9% (−6,7%) |
+| gasolina A | 18,1% (−31,4%) | 18,1% (−31,4%) | 16,5% (−27,2%) |
+| etanol | 40,4% (+35,2%) | 40,4% (+35,2%) | 38,3% (+33,9%) |
+| setor energético | 41,0% (+84,3%) | 41,0% (+84,3%) | 39,5% (+83,0%) |
+| industrial | 9,8% (−17,9%) | 3,5% (−3,1%) | 9,8% (−17,9%) |
 
-Os números desta seção já incluem a reestimação da escolha dos flex (abaixo).
+O total já fica dentro de 3%, mas por compensação entre blocos. Por ordem de peso, o que
+falta:
 
-O teste mostra onde está o problema. Por ordem de peso:
-
-1. **Rodoviário: escolha dos flex e motorização.** Na primeira rodada, em 2025, a gasolina A
-   saiu 42% abaixo do BEN e o etanol hidratado 48% acima, em volume. São dois erros juntos:
-   - A energia do ciclo Otto cresceu 50% de 2010 a 2025, com o PIB crescendo 22%. Só com a
-     renda (elasticidade de longo prazo de 1,34, com defasagem) e o custo, o Otto do modelo
-     cresce 21% e fica 20% abaixo do realizado em 2025. O resto estava na tendência da equação
-     estimada (motorização), que na projeção foi trocada pela referência do PDE.
-   - Com a frota do Sindipeças, a participação do etanol entre os flex caiu de 0,62 em 2010
-     para 0,27–0,37 em 2012–2017, quando o etanol deixou de compensar. O modelo fica entre
-     0,53 e 0,61: o coeficiente do logit (0,51 por R$/l), estimado em 2020–2025 com a frota do
-     PDE, responde pouco ao preço relativo daquela época. Ou a frota do Sindipeças e a do PDE
-     medem coisas diferentes; a projeção usa a do PDE, o retroativo a do Sindipeças.
-2. **Indústria: atividade errada.** O consumo industrial cresceu 10%, mas o índice que move a
+1. **Rodoviário: a quebra de 2011 na escolha dos flex.** Com a frota de veículos, o total do
+   rodoviário erra 3% na média; a divisão entre etanol e gasolina é que falha a partir de 2010.
+   Em 2010 o etanol compensava e a participação do etanol entre os flex era 0,62; em 2012 tinha
+   caído para 0,29, mais do que os preços explicam (crise de oferta do etanol de 2011). O
+   modelo calibrado em 2010 carrega essa preferência para a frente. Com ano base 2012
+   (`docs/comparacao/retro2012.md`), a gasolina A erra 6,1% e o etanol 7,3% na média.
+2. **Setor energético: elasticidade 1 com a oferta.** O bagaço do setor energético segue a
+   demanda de etanol, que sai alta pelo item 1, e ficou estável na realidade com mais etanol.
+   O diesel do E&P caiu dois terços (troca por gás nas plataformas) enquanto a produção de
+   petróleo cresceu 83%. Os derivados consumidos no refino caíram um quarto, com a carga 12%
+   maior.
+3. **Indústria: atividade errada.** O consumo industrial cresceu 10%, mas o índice que move a
    indústria (valor adicionado da transformação, com a extrativa) caiu 9%. Cresceram
    setores intensivos em energia (celulose, mineração, alimentos) e encolheram outros. Sem
    tendência, o modelo fica 18% abaixo em 2025. O IDM usa a produção física de cada
    segmento; o BEN tem 11 segmentos industriais.
-3. **Setor energético: elasticidade 1 com a oferta.** O diesel do E&P caiu dois terços (troca
-   por gás nas plataformas) enquanto a produção de petróleo cresceu 83%. O bagaço consumido no
-   setor energético ficou estável com mais etanol. Os derivados consumidos no refino caíram um
-   quarto, com a carga 12% maior. O modelo erra 59% para cima em 2025.
 4. **Edifícios.** Sem tendência, a eletricidade residencial e a comercial ficam uns 20% abaixo
    em 2025: o PIB por habitante cresceu só 12% e a posse de equipamentos subiu mais que isso.
    A lenha residencial, que caiu, sai 60% acima porque a saída da lenha está toda na
-   tendência. A tendência pré-amostra corrige o residencial (MAPE de 3,5%), mas exagera onde
+   tendência. A tendência pré-amostra corrige o residencial (MAPE de 3,6%), mas exagera onde
    a década de 2000 foi atípica: em 2025 o GNV sai 500% acima do realizado e o gás não
    energético, 446% acima (este já erra 357% sem tendência, com o fechamento de fábricas de
    fertilizantes).
@@ -98,6 +99,35 @@ ficaram sem série realizada; nessas, o efeito de preço é zero. Incluir as tar
 a diferença da eletricidade: as tarifas subiram (o reajuste extraordinário de 2015, por
 exemplo), o que reduziria um consumo que o modelo já subestima. A série de tarifas por classe
 está nos dados abertos da ANEEL (dadosabertos.aneel.gov.br), que este ambiente não alcança.
+
+## Frota de veículos leves (motorização)
+
+Na primeira rodada do teste, a energia do ciclo Otto ficou 20% abaixo do realizado em 2025: ela
+cresceu 50% de 2010 a 2025, com o PIB crescendo 22%, e a motorização estava numa tendência que
+a projeção trocava pela referência do PDE. Agora os veículos leves têm estoque por safra e
+combustível, como o TDM (FRT-1 a FRT-3 em `docs/rastreabilidade/tdm.md`):
+
+- **Vendas:** emplacamento de automóveis e comerciais leves novos por combustível, 1957–2025
+  (Anfavea, `scripts/montar_base_frota.py`).
+- **Sobrevivência:** curva de Gompertz do inventário de emissões veiculares do MMA, com a
+  inclinação recalibrada para reproduzir a frota estimada pela Anfavea de 2016 a 2025 (erro
+  abaixo de 0,5%; vida mediana de 19 anos nos automóveis). A fração flex que sai do estoque
+  confere com os pontos do Sindipeças de 2012 e 2016 e substitui a série aproximada.
+- **Otto:** frota Otto efetiva × intensidade de uso por veículo, que responde à renda per
+  capita (elasticidade de longo prazo 0,35) e ao custo (−0,25), sem tendência.
+- **Vendas projetadas:** vendas por habitante com ajuste parcial e uma posse desejada de
+  Gompertz na renda, que satura (Dargay e Gately). Simulada sem dados novos de 2011 a 2025,
+  erra as vendas em 9% na média e reproduz a frota de 2025 com 0,5% de diferença. Sem a
+  saturação, a elasticidade-renda de longo prazo das vendas sai 5,4 e a frota passaria de 170
+  milhões em 2050.
+
+No teste desde 2010, o rodoviário total passou de 11,9% para 3,0% de erro médio, e o consumo
+coberto total de 4,5% para 1,5%. Com as vendas pela equação, em vez das realizadas, a frota
+fica a 0,5% da Anfavea e os resultados quase não mudam.
+
+Na projeção (PIB do PDE), a frota de leves vai de 47 milhões em 2025 a 54 milhões em 2035 e 58
+milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 10% acima da
+do PDE em 2035: o modelo ainda não tem ganho de eficiência por safra, que o PDE embute.
 
 ## Reestimação da escolha dos flex
 
@@ -119,33 +149,17 @@ para 2011–2012 (crise de oferta do etanol de 2011) que os preços não explica
 diante eles ficam estáveis, o que indica que a série de frota do Sindipeças não distorce a
 estimação.
 
-Efeito no teste retroativo desde 2010: a gasolina A passa de −42% para −38,5% em 2025, e o erro
-médio do etanol (anidro e hidratado) cai de 14,0% para 9,1%. O que sobra é, sobretudo, a quebra
-de 2011 e a motorização. Para separar os dois, o teste foi refeito com ano base 2012, depois da
-quebra (`docs/comparacao/retro2012.md`):
-
-| rodoviário, ano base 2012 | sem tendência | tendência pré-amostra |
-|---|---|---|
-| gasolina A (MAPE; erro em 2025) | 13,7%; −18,7% | 4,8%; +5,5% |
-| etanol (MAPE; erro em 2025) | 10,9%; −14,6% | 6,1%; +10,9% |
-| rodoviário total (MAPE) | 9,5% | 5,7% |
-| consumo coberto total (MAPE) | 5,0% | 1,7% |
-
-Com o ano base depois da quebra e a tendência de motorização dos dez anos anteriores (2,0% ao
-ano no Otto), o rodoviário fica perto do portão. A motorização precisa entrar no modelo; na
-projeção ela está na referência do PDE.
-
-Na projeção, a calibração de 2025 mudou: fração flex de 0,784 (antes 0,865, do PDE) e
-constantes do logit por macrorregião recalibradas; os preços da rodada de referência foram
-refeitos (`scripts/calibrar_precos_referencia.py`). Os portões das fases 2 a 4 continuam
-cumpridos.
+Na primeira versão, com a fração flex do Sindipeças, a reestimação levou a gasolina A de −42%
+para −38,5% em 2025 no teste desde 2010. Hoje a fração flex sai do estoque de veículos (acima).
 
 ## Limites
 
 - As elasticidades da projeção foram estimadas com dados até 2025, então o teste é dentro da
   amostra delas. Mesmo assim os erros aparecem, o que aponta para a forma das equações e para
   as tendências, mais do que para os coeficientes.
-- A fração flex é uma série aproximada, montada com pontos do Sindipeças publicados na imprensa.
+- A saturação da posse de veículos é estimada com dados só do Brasil (2003–2025), longe da
+  saturação; a curva de longo prazo é pouco precisa. Os eletrificados contam pela metade na
+  frota Otto (hipótese).
 - Em 2010 houve redução temporária do anidro para 20% (fevereiro a abril). O ano base usa a
   média do ano (23,75%).
 
@@ -153,9 +167,9 @@ cumpridos.
 
 Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 
-1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~
-   (feito, acima). Falta decidir onde fica a motorização: tendência estimada ou frota
-   explícita, como o estoque de veículos do TDM.
+1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
+   ~~pôr a motorização numa frota explícita~~ (feito, acima). Falta tratar a quebra de 2011 na
+   preferência pelo etanol e a eficiência por safra dos veículos novos.
 2. Mover a indústria por segmento do BEN com produção física, como o IDM.
 3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência.
 4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de

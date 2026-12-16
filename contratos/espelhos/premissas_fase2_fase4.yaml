@@ -8,4 +8,4 @@ classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/premissas_fase2.parquet
 le: []
 grava: [pib_referencia, populacao, cambio, mistura_anidro, mistura_biodiesel,
-        fracao_flex, referencia_transporte, etanol_outros_usos]
+        referencia_transporte, etanol_outros_usos]

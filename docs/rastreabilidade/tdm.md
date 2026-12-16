@@ -20,21 +20,23 @@ caminhões segue a produção industrial (`tranfrt.f`).
 
 No Brasil, a frota flex é a maior parte dos veículos leves e a escolha entre etanol hidratado
 e gasolina C é diária e sensível a preço; o E85 nos EUA é marginal. Por isso o bloco flex é o
-coração da fase 2. Sem séries públicas de quilometragem, de motoristas habilitados e de
-estoque por idade, o TDM-BR trabalha com energia do ciclo Otto em vez de VMT, e com
-trajetórias de referência do PDE 2035 (que já embutem frota, eficiência e motorização) em
-vez do modelo de estoque. As elasticidades, estimadas com dados públicos, valem para os
-desvios em relação a essa referência. O modelo de estoque e tecnologias fica para depois da
-fase 5.
+coração da fase 2. Sem séries públicas de quilometragem e de motoristas habilitados, o
+TDM-BR trabalha com energia do ciclo Otto por veículo em vez de VMT. Desde a fase 5, os
+veículos leves têm estoque por safra e combustível (FRT-1 a FRT-3), montado com os
+emplacamentos da Anfavea desde 1957: a motorização sai da frota, e não mais da referência
+do PDE 2035. O diesel B ainda segue a referência do PDE, com desvios de renda.
 
 ## Matriz
 
 | Nº | Equação no NEMS-BR | Origem no TDM | Status | Implementação | Teste |
 |---|---|---|---|---|---|
-| TDM-1 | Referência regional: `E_ref(r,t) = E_BR(2025) · R_otto(t) · w(r,t)/Σw`, com `w = E(r,2025) · [pop(r,t)/pop(r,2025)] / [pop(BR,t)/pop(BR,2025)]` | estoque, vendas e eficiência (`TSMOD`, `TMPGSTK`) | substituída pela trajetória do PDE 2035 | `Transporte.rodar` | `test_portao_fase2_vendas_por_regiao_contra_a_anp` |
+| FRT-1 | Sobrevivência: `S(t) = 1 − exp(−exp(a + b·t))`, por categoria; `a` do inventário do MMA (2011), `b` recalibrado na frota estimada pela Anfavea | sobrevivência por idade do estoque de leves (`TSMOD`) | adaptada (nota g) | `sobrevivencia` | `test_estoque_reproduz_a_frota_da_anfavea` |
+| FRT-2 | Estoque: `N(t) = Σ_v V(v) · S(t − v)`, por categoria e combustível; frota Otto efetiva = gasolina + etanol + flex + 0,5 · eletrificados; `f = flex / Otto efetiva` | estoque por idade e tecnologia (`TSMOD`) | adaptada (nota g) | `estoque`, `Frota.rodar` | `test_estoque_reproduz_a_frota_da_anfavea`, `test_fracao_flex_do_estoque_confere_com_o_sindipecas` |
+| FRT-3 | Vendas por habitante: `ln v = a + λ ln v₋₁ + c·(k·exp(β(Y−1)) − ln p₋₁)`, repartidas por categoria e combustível (eletrificados numa trajetória até o alvo) | vendas de veículos novos (`TSALES`) | adaptada (nota h) | `ModeloFrota.projetar_ano` | `test_vendas_pela_equacao_seguem_a_frota_e_saturam` |
+| TDM-1 | Otto regional: `E_otto(r,t) = E_BR(ano base) · [N_otto(t)/N_otto(ano base)] · w(r,t)/Σw · exp(d)`, com `w = E(r,ano base) · [pop(r,t)/pop(r,ano base)] / [pop(BR,t)/pop(BR,ano base)]` | estoque e VMT por veículo (`TSMOD`, `VMTLD`) | adaptada | `Transporte.rodar` | `test_portao_fase2_vendas_por_regiao_contra_a_anp` |
 | TDM-2 | Logit flex: `s = 1/(1+exp(−(α_r + γ·x)))`, `x = P_gC − P_hid · tep_gC/tep_hid` (R$ por litro de gasolina C equivalente) | `FLEXSHR`, `tran.f` 8652–8661 | adaptada (nota a) | `logit_flex` | `test_logit_sobe_quando_o_etanol_fica_mais_barato`, `test_resposta_brent_alto` |
 | TDM-3 | Custo do mix Otto por tep: média dos preços por energia, ponderada pela participação do etanol `f·s` | `COSTMI`, `tran.f` 7734–7758 | adaptada (por tep, não por milha) | `custo_otto` | `test_custo_otto_e_a_media_por_energia` |
-| TDM-4 | Desvio Otto: `d(t) = λ·d(t−1) + b_y·ln(PIB/PIB_ref) + b_c·ln(c/c_2025)`; `E_otto = E_ref·exp(d)` | `VMTLD`, `tran.f` 7768 | adaptada (nota b) | `Transporte.rodar` | `test_resposta_tem_ordem_de_grandeza_plausivel` |
+| TDM-4 | Intensidade de uso: `d(t) = λ·d(t−1) + b_y·ln(y_t/y_base) + b_c·ln(c/c_base)`, `y` = PIB per capita | `VMTLD`, `tran.f` 7768 | adaptada (nota b) | `Transporte.rodar` | `test_resposta_tem_ordem_de_grandeza_plausivel` |
 | TDM-5 | Partição Otto: `E_hid = f·s·E_otto`; o resto é gasolina C | `TQLDV`, `tran.f` 8510–8523 | igual | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
 | TDM-6 | Diesel B: `d(t) = λ_d·d(t−1) + b_pib·ln(PIB/PIB_ref) + b_p·ln(P_dB/P_dB,2025)`, sobre a referência do PDE | atividade dos caminhões pela produção, `tranfrt.f` 3726–3732 | adaptada (nota c) | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
 | TDM-7 | Demanda de etanol: hidratado + anidro (`m · gasolina C`) + outros usos | ligação com a oferta de biocombustíveis no LFMM | nativa | `Transporte.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
@@ -52,14 +54,15 @@ disponibilidade de postos; o resultado nunca fica abaixo de um piso por combust�
 NEMS-BR o coeficiente dos dois preços é o mesmo (o logit fica na diferença de preço, que é o
 que os dados identificam), as constantes são por macrorregião (calibradas em 2025) e não há
 termo de disponibilidade, porque o etanol hidratado está em praticamente todos os postos.
-A fração flex `f` da frota Otto vem do PDE 2035.
+A fração flex `f` vem do estoque de veículos (FRT-2). O coeficiente γ é estimado no painel
+mensal de 2010 a 2025.
 
 **(b) Demanda Otto.** A equação do TDM é para VMT por motorista, com veículos por motorista
-e emprego. Aqui ela é estimada para energia Otto per capita, com renda per capita, custo
-por tep, uma variável para 2020 e tendência linear (2002–2025). A tendência e a constante
-não entram na projeção: a trajetória de referência é a do PDE 2035, e o modelo aplica só os
-coeficientes de curto prazo e o de ajuste parcial aos desvios de renda e custo. Assim, com
-as premissas do PDE e o custo de 2025, o modelo devolve a energia Otto do PDE.
+e emprego. Aqui ela é estimada para energia Otto por veículo da frota Otto efetiva, com
+renda per capita, custo por tep e uma variável para 2020 (2002–2025); a tendência linear não
+é significativa e ficou de fora. A motorização entra pela frota (FRT-2). Não há ganho de
+eficiência por safra: em 2035 a energia Otto da projeção fica uns 10% acima da do PDE, que
+embute a melhora de eficiência dos veículos novos.
 
 **(c) Diesel.** No TDM, as toneladas-milha de caminhão seguem a produção industrial de cada
 setor (elasticidade unitária ao produto do setor). Aqui, o diesel B segue o PIB com ajuste
@@ -78,6 +81,27 @@ câmbio real de 2025; não inclui frete nem custos de internação. Os component
 repasse da paridade é integral, o que é uma hipótese de longo prazo: a política de preços da
 gasolina e do diesel no Brasil não acompanha a paridade no curto prazo. O etanol anidro
 entra no preço da gasolina C ao preço nacional do hidratado ao consumidor, como aproximação.
+
+**(g) Estoque.** Vendas: emplacamento de automóveis e comerciais leves novos por
+combustível (gasolina, etanol, flex, eletrificado, diesel), 1957–2025 (Anfavea, Anuário 2025,
+tabela 2.5, e Anuário 2026, tabela 2.2.8). Ano de emplacamento = safra. Com o `a` do
+inventário do MMA, o `b` que reproduz a frota estimada pela Anfavea (Anuário 2026, tabela
+1.11) é −0,114 para automóveis (vida mediana de 19 anos) e −0,131 para comerciais leves; o
+inventário usa −0,137 e −0,141 (vida mais curta), e a Quarta Comunicação Nacional, −0,096
+para automóveis. A fração flex do estoque confere com os pontos do Sindipeças de 2012 e 2016
+(0,518 e 0,662, contra 0,517 e 0,664) e fica 4 pontos acima em 2022. Os eletrificados contam
+pela metade na frota Otto (hipótese: elétricos não consomem combustível, híbridos consomem
+menos); os comerciais leves a diesel ficam fora do Otto e dentro do diesel B.
+
+**(h) Vendas.** O TDM projeta vendas de veículos leves por população, renda e preços. Aqui a
+equação tem ajuste parcial e um termo de posse desejada de Gompertz (Dargay e Gately) que
+satura com a renda; a constante da curva fica no intercepto. Estimada por mínimos quadrados
+não lineares (2003–2025); simulada sem dados novos de 2011 a 2025, erra as vendas em 9% na
+média e reproduz a frota de 2025 com 0,5% de diferença. Com ln Y no lugar do termo de
+Gompertz, a elasticidade-renda de longo prazo das vendas sai 5,4 e a frota passa de 170
+milhões em 2050. A participação dos eletrificados nas vendas vai em linha reta até um alvo
+(entrada `eletrificados_alvo`), calibrado para a frota eletrificada chegar à participação do
+PDE 2035 (8,0%).
 
 **(f) Elasticidade da oferta de etanol.** 0,75, de Costa, Burnquist, Valdes e Souza (2015),
 *Economia Aplicada* 19(4), estimada para o preço ao produtor; aqui aplicada ao preço ao

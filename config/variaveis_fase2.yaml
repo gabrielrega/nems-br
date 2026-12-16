@@ -39,7 +39,7 @@ variaveis:
     setores: [total]
     piso: 0.001
   fracao_flex:
-    descricao: Fração flex da frota do ciclo Otto (PDE 2035)
+    descricao: Fração flex da frota Otto efetiva (módulo de frota)
     unidade: fração
     regioes: [BR]
     setores: [total]

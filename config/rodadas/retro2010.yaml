@@ -10,11 +10,15 @@ anos:
 entradas:
   retro_ano_base: 2010
   tendencia: nenhuma
+  vendas_leves: realizadas
 convergencia:
   tolerancia: 0.001
   max_iteracoes: 50
 modulos:
 - contrato: contratos/retro/motores.yaml
+- contrato: contratos/fase2/frota.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
 - contrato: contratos/fase2/transporte.yaml
   parametros:
     calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml

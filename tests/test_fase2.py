@@ -49,7 +49,13 @@ def test_mercado_de_etanol_inverte_a_oferta():
 
 
 def _copiar(tmp_path: Path) -> Path:
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
+    for pasta in [
+        "config",
+        "contratos",
+        "dados/parametros",
+        "dados/espelhos",
+        "dados/base/anfavea",
+    ]:
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
     return tmp_path
 

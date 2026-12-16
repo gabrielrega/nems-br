@@ -1,0 +1,6 @@
+# Setores da frota de veículos leves (módulo de frota do TDM-BR).
+setores:
+  gasolina: Veículos a gasolina
+  flex: Veículos flex (etanol ou gasolina)
+  eletrificado: Veículos eletrificados (elétricos e híbridos)
+  otto_efetiva: Frota Otto efetiva (gasolina, etanol, flex e parte dos eletrificados)

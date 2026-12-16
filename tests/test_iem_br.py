@@ -43,7 +43,13 @@ def test_valor_anual_conta_dias():
 @pytest.fixture
 def rodada_ano_base(tmp_path):
     """Roda o MVP só no ano base, com o Brent histórico (EIA) como cenário."""
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
+    for pasta in [
+        "config",
+        "contratos",
+        "dados/parametros",
+        "dados/espelhos",
+        "dados/base/anfavea",
+    ]:
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
     ano = CAL["ano_base"]
     (tmp_path / "dados/entradas/brent").mkdir(parents=True)

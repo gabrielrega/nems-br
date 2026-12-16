@@ -68,7 +68,13 @@ def test_lp_nao_refina_com_margem_negativa():
 
 
 def _copiar(tmp_path: Path) -> Path:
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos"]:
+    for pasta in [
+        "config",
+        "contratos",
+        "dados/parametros",
+        "dados/espelhos",
+        "dados/base/anfavea",
+    ]:
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
     return tmp_path
 

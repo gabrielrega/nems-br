@@ -37,7 +37,14 @@ def _v(e, variavel, setor="total", ano=ANO, regiao="BR"):
 @pytest.fixture(scope="module")
 def raiz(tmp_path_factory):
     r = tmp_path_factory.mktemp("precos")
-    for pasta in ["config", "contratos", "dados/parametros", "dados/espelhos", "dados/entradas"]:
+    for pasta in [
+        "config",
+        "contratos",
+        "dados/parametros",
+        "dados/espelhos",
+        "dados/entradas",
+        "dados/base/anfavea",
+    ]:
         shutil.copytree(RAIZ / pasta, r / pasta)
     # Brent 50% acima da referência a partir de 2026
     ref = pd.read_parquet(r / "dados/entradas/brent/referencia.parquet")

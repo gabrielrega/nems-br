@@ -111,3 +111,14 @@ ibge_va_setorial:
   sha256: 7d73f7d9ff12cd325a53c263c3f7b3266dd4ebbbc48cd74face882ea2dc00ec9
   baixado_em: '2026-12-15'
   unidade: índice
+# Entradas da Anfavea acrescentadas por scripts/montar_base_frota.py.
+anfavea_anuario_2025:
+  url: https://anfavea.com.br/site/wp-content/uploads/2025/06/DIGITAL-ANUARIO-2025ALT.CAP_.4_compressed.pdf
+  sha256: 8cb8e4dbdd33ee74843625aaba0e545be07c6d1e2ea931d1ceb693edefa6e2bc
+  baixado_em: '2026-12-16'
+  uso: tabela 2.5, emplacamento de leves novos por combustível, 1957–2015
+anfavea_anuario_2026:
+  url: https://anfavea.com.br/site/wp-content/uploads/2026/07/BOOK-ANUARIO-ANFAVEA-2026BAIXA.pdf
+  sha256: f7c7103d1944ef0c8124024269103d7eef9f15e9af2271c9d262ca90fa959d64
+  baixado_em: '2026-12-16'
+  uso: tabelas 2.2.8 (emplacamentos 2016–2025) e 1.11 (frota estimada 2016–2025)

@@ -14,8 +14,10 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: o
 rodoviário (escolha dos flex e motorização), a indústria (atividade) e o setor energético
-erram mais de 10%. A escolha dos flex foi reestimada com 2010–2025 e uma série de frota
-única (Sindipeças até 2025, PDE depois). Desenho, resultado e próximos passos em
+erram mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
+(emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
+sai da frota, e não mais da referência do PDE. Com isso o rodoviário total erra 3% e o
+consumo coberto 1,5% na média desde 2010. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md`.
 
@@ -202,10 +204,25 @@ O primeiro grava `dados/base/{anp,ibge,bcb,pde2035}` e acrescenta os arquivos a
 `dados/parametros/calibracao_fase2.yaml`, o espelho de premissas e o relatório
 `docs/estimacao/tdm_br.md`.
 
-Estimação, com dados públicos de 2002 a 2025: demanda Otto com elasticidade-renda de longo
-prazo 1,34 e elasticidade-custo −0,68; diesel B com elasticidade-PIB 1,30 (preço sem efeito
-significativo, zerado); logit da frota flex com 1,07 por R$ de diferença por litro de
-gasolina C equivalente (painel mensal das 27 UFs, 2010–2025, fração flex do Sindipeças).
+Estimação, com dados públicos: intensidade de uso do Otto por veículo com elasticidade-renda
+de longo prazo 0,35 e elasticidade-custo −0,25 (2002–2025); diesel B com elasticidade-PIB de
+longo prazo 1,34 (preço sem efeito significativo, zerado); logit da frota flex com 1,07 por R$
+de diferença por litro de gasolina C equivalente (painel mensal das 27 UFs, 2010–2025); vendas
+de leves por habitante com posse desejada de Gompertz (2003–2025).
+
+## Frota de veículos leves
+
+```bash
+python scripts/montar_base_frota.py   # emplacamentos e frota estimada (Anuários da Anfavea)
+```
+
+O módulo de frota (`contratos/fase2/frota.yaml`) monta o estoque de automóveis e comerciais
+leves por safra e combustível com os emplacamentos desde 1957 e a curva de sobrevivência do
+inventário do MMA, recalibrada na frota estimada pela Anfavea. Depois do ano base, as vendas
+saem da equação de posse; a participação dos eletrificados nas vendas é a entrada
+`eletrificados_alvo` (padrão: a que leva a frota eletrificada aos 8% do PDE em 2035). Ele dá a
+frota Otto efetiva, que move o Otto do TDM-BR, e a fração flex. No teste retroativo, a entrada
+`vendas_leves=realizadas` usa as vendas da Anfavea até 2025. Testes em `tests/test_frota.py`.
 
 Portão da fase 2 (`tests/test_fase2.py`): a rodada converge em todos os anos (4 a 6
 iterações); rodando 2025 com o Brent histórico, o consumo rodoviário fica dentro de 3% do BEN

@@ -18,6 +18,7 @@ Tudo em R$ de 2025 (deflator: IPCA, média de 2025 = 1).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -189,22 +190,112 @@ def fracao_flex_pde(frota: pd.DataFrame) -> pd.Series:
     return f["flex"] / (f["flex"] + f["gasolina"] + f["etanol"])
 
 
-def fracao_flex_unica(
-    sindipecas: pd.Series, pde: pd.Series, anos, emenda: int = ANO_BASE
-) -> pd.Series:
-    """Série única da fração flex: a do Sindipeças até `emenda` e, depois, o nível de `emenda`
-    multiplicado pela variação relativa da frota do PDE 2035 (interpolada; constante depois do
-    último ano do PDE)."""
-    anos = list(anos)
-    p = pd.Series(np.interp(anos, pde.index, pde.to_numpy()), index=anos)
-    p_emenda = float(np.interp(emenda, pde.index, pde.to_numpy()))
-    return pd.Series(
-        {
-            a: float(sindipecas.loc[a])
-            if a <= emenda
-            else float(sindipecas.loc[emenda]) * p[a] / p_emenda
-            for a in anos
-        }
+def estoque_historico(vendas: pd.DataFrame, curvas: dict, anos) -> pd.DataFrame:
+    """Estoque de leves por combustível no fim de cada ano (FRT-1 e FRT-2)."""
+    from .frota import estoque
+
+    return pd.DataFrame({a: estoque(vendas, a, curvas) for a in anos}).T
+
+
+def calibrar_sucateamento(
+    vendas: pd.DataFrame, frota: pd.DataFrame, a: dict[str, float]
+) -> dict[str, float]:
+    """`b` da curva de sobrevivência de cada categoria, com o `a` do inventário do MMA fixo,
+    que minimiza o erro quadrático em log contra a frota estimada pela Anfavea."""
+    from scipy.optimize import minimize_scalar
+
+    from .frota import sobrevivencia
+
+    out = {}
+    for c, a_c in a.items():
+        v = vendas[vendas.categoria == c].groupby("ano").unidades.sum()
+        obs = frota[frota.categoria == c].set_index("ano").frota
+
+        def erro(b, v=v, obs=obs, a_c=a_c):
+            tot = 0.0
+            for ano, n in obs.items():
+                s = v.loc[:ano]
+                est = float((s.to_numpy() * sobrevivencia(ano - s.index.to_numpy(), a_c, b)).sum())
+                tot += (math.log(est) - math.log(n)) ** 2
+            return tot
+
+        out[c] = float(minimize_scalar(erro, bounds=(-0.3, -0.03), method="bounded").x)
+    return out
+
+
+def estimar_vendas(d: pd.DataFrame) -> Resultado:
+    """FRT-3, vendas de leves por habitante, por mínimos quadrados não lineares:
+        ln v = a + λ ln v₋₁ + c·(k·exp(β·(Y − 1)) − ln p₋₁) + d·covid,
+    com v = vendas por habitante, p = frota por habitante e Y = PIB per capita (2025 = 1). O
+    termo k·exp(β·(Y − 1)) é o log da posse desejada (forma de Gompertz, Dargay e Gately), a
+    menos de uma constante que fica em `a`: a posse desejada cresce com a renda e satura.
+    `d`: índice ano, colunas vendas, frota (fim do ano), populacao (milhões) e Y."""
+    from scipy.optimize import least_squares
+
+    x = d.copy()
+    x["lv"] = np.log(x["vendas"] / (x["populacao"] * 1e6))
+    x["lp"] = np.log(x["frota"] / (x["populacao"] * 1e6))
+    x["lv1"], x["lp1"] = x["lv"].shift(), x["lp"].shift()
+    x["covid"] = (x.index == 2020).astype(float)
+    x = x.dropna()
+    nomes = ["a", "lambda", "c", "k", "beta", "covid"]
+
+    def residuo(q):
+        a, lam, c, k, be, dc = q
+        alvo = k * np.exp(be * (x["Y"] - 1))
+        return a + lam * x["lv1"] + c * (alvo - x["lp1"]) + dc * x["covid"] - x["lv"]
+
+    r = least_squares(residuo, [-2.0, 0.5, 0.8, -0.3, -5.0, -0.1])
+    gl = len(x) - len(nomes)
+    cov = np.linalg.inv(r.jac.T @ r.jac) * float(np.sum(r.fun**2)) / gl
+    ep = np.sqrt(np.diag(cov))
+    return Resultado(
+        "vendas",
+        "ln v = a + λ·ln v₋₁ + c·(k·exp(β·(Y − 1)) − ln p₋₁) + d·covid",
+        f"{x.index.min()}–{x.index.max()}, anual, Brasil",
+        len(x),
+        {n: float(v) for n, v in zip(nomes, r.x, strict=True)},
+        {n: float(v) for n, v in zip(nomes, ep, strict=True)},
+        float(1 - np.var(r.fun) / np.var(x["lv"])),
+        [
+            "Mínimos quadrados não lineares; erros-padrão pela jacobiana.",
+            "v: vendas de leves por habitante; p: frota de leves por habitante (FRT-2); Y: PIB "
+            "per capita, 2025 = 1. O juro real (Selic deflacionada pelo IPCA) não saiu "
+            "significativo numa versão log-linear e ficou de fora.",
+            "Sem o termo de Gompertz (ln Y no lugar), a elasticidade-renda de longo prazo das "
+            "vendas sai 5,4 e a frota explode na projeção.",
+        ],
+    )
+
+
+def estimar_intensidade(d: pd.DataFrame) -> Resultado:
+    """Intensidade de uso do Otto (energia por veículo da frota Otto efetiva), ajuste parcial:
+    ln i = a + λ ln i₋₁ + b_y ln y + b_c ln c + d·covid. `d`: índice ano, colunas e_otto,
+    frota_otto, pib_volume, populacao, custo_otto."""
+    import statsmodels.formula.api as smf
+
+    x = d.copy()
+    x["li"] = np.log(x["e_otto"] / x["frota_otto"])
+    x["li1"] = x["li"].shift()
+    x["ly"] = np.log(x["pib_volume"] / x["populacao"])
+    x["lc"] = np.log(x["custo_otto"])
+    x["covid"] = (x.index == 2020).astype(int)
+    x = x.dropna()
+    f = "li ~ li1 + ly + lc + covid"
+    r = smf.ols(f, data=x).fit(cov_type="HC1")
+    return Resultado(
+        "otto",
+        f,
+        f"{x.index.min()}–{x.index.max()}, anual, Brasil",
+        int(r.nobs),
+        r.params.to_dict(),
+        r.bse.to_dict(),
+        float(r.rsquared),
+        [
+            "Erros-padrão robustos (HC1).",
+            "Energia Otto por veículo da frota Otto efetiva (FRT-2). A motorização está na "
+            "frota; a equação não tem tendência (o termo de tendência sai não significativo).",
+        ],
     )
 
 

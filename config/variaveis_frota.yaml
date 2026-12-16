@@ -1,0 +1,14 @@
+# Variáveis da frota de veículos leves (contratos/fase2/frota.yaml).
+variaveis:
+  frota_leve:
+    descricao: Frota circulante de automóveis e comerciais leves no fim do ano, por combustível
+    unidade: veículos
+    regioes: [BR]
+    setores: [gasolina, etanol, flex, eletrificado, diesel, total, otto_efetiva]
+    piso: 1000
+  vendas_leves:
+    descricao: Emplacamento de automóveis e comerciais leves novos, por combustível
+    unidade: veículos/ano
+    regioes: [BR]
+    setores: [gasolina, etanol, flex, eletrificado, diesel, total]
+    piso: 100

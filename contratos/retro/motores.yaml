@@ -10,6 +10,6 @@ classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/retro/motores_{retro_ano_base}_{tendencia}.parquet
 le: []
 grava: [pib_referencia, pib_indice, atividade_indice, populacao, mistura_anidro,
-        mistura_biodiesel, fracao_flex, referencia_transporte, etanol_outros_usos,
+        mistura_biodiesel, referencia_transporte, etanol_outros_usos,
         preco_consumidor, preco_energia, preco_energia_referencia, refino_carga,
         producao_petroleo]

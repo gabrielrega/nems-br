@@ -2,45 +2,43 @@
 ano_base_precos: R$ de 2025 (IPCA)
 estimado:
   otto:
-    formula: le ~ le1 + ly + lc + covid + t
+    formula: li ~ li1 + ly + lc + covid
     amostra: 2002–2025, anual, Brasil
-    n: 23
+    n: 24
     coef:
-      Intercept: 3.133184
-      le1: 0.527725
-      ly: 0.633959
-      lc: -0.319503
-      covid: -0.089567
-      t: 0.007332
+      Intercept: -4.31762
+      li1: 0.321218
+      ly: 0.239604
+      lc: -0.172939
+      covid: -0.119959
     erro_padrao:
-      Intercept: 0.731562
-      le1: 0.102173
-      ly: 0.115304
-      lc: 0.136721
-      covid: 0.013488
-      t: 0.002906
-    r2: 0.9921
+      Intercept: 1.249995
+      li1: 0.211886
+      ly: 0.076413
+      lc: 0.128573
+      covid: 0.010566
+    r2: 0.8478
     notas:
     - Erros-padrão robustos (HC1).
-    - A tendência absorve a motorização dos anos 2000; na projeção ela fica na trajetória
-      de referência do PDE 2035, e as elasticidades valem para os desvios.
+    - Energia Otto por veículo da frota Otto efetiva (FRT-2). A motorização está na
+      frota; a equação não tem tendência (o termo de tendência sai não significativo).
   diesel:
     formula: ld ~ ld1 + lpib + lp + covid
     amostra: 2002–2025, anual, Brasil
-    n: 23
+    n: 24
     coef:
-      Intercept: 2.186555
-      ld1: 0.476749
-      lpib: 0.682315
-      lp: 0.032539
-      covid: 0.015415
+      Intercept: 1.790904
+      ld1: 0.555154
+      lpib: 0.597105
+      lp: 0.017813
+      covid: 0.009766
     erro_padrao:
-      Intercept: 0.465234
-      ld1: 0.087327
-      lpib: 0.109798
-      lp: 0.040816
-      covid: 0.011644
-    r2: 0.9818
+      Intercept: 0.459825
+      ld1: 0.092715
+      lpib: 0.118054
+      lp: 0.039809
+      covid: 0.012872
+    r2: 0.983
     notas:
     - Erros-padrão robustos (HC1).
     - Vendas totais de diesel B (todos os usos), como aproximação do rodoviário.
@@ -49,26 +47,52 @@ estimado:
     amostra: 2010–2025, mensal, 27 UFs, ponderado pela energia
     n: 5141
     coef:
-      x: 1.073846
-      Intercept: -1.868478
+      x: 1.073671
+      Intercept: -1.861819
     erro_padrao:
-      x: 0.143679
-    r2: 0.8017
+      x: 0.143734
+    r2: 0.7701
     notas:
     - Erros-padrão agrupados por UF.
     - 'Constantes por UF (relativas à primeira UF): 26 estimadas; o modelo recalibra
       as constantes por macrorregião no ano base.'
+  vendas:
+    formula: ln v = a + λ·ln v₋₁ + c·(k·exp(β·(Y − 1)) − ln p₋₁) + d·covid
+    amostra: 2003–2025, anual, Brasil
+    n: 23
+    coef:
+      a: -3.118928
+      lambda: 0.529356
+      c: 0.79437
+      k: -0.150097
+      beta: -7.54702
+      covid: -0.123761
+    erro_padrao:
+      a: 0.565192
+      lambda: 0.096818
+      c: 0.1689
+      k: 0.125163
+      beta: 2.711412
+      covid: 0.09881
+    r2: 0.9308
+    notas:
+    - Mínimos quadrados não lineares; erros-padrão pela jacobiana.
+    - 'v: vendas de leves por habitante; p: frota de leves por habitante (FRT-2);
+      Y: PIB per capita, 2025 = 1. O juro real (Selic deflacionada pelo IPCA) não
+      saiu significativo numa versão log-linear e ficou de fora.'
+    - Sem o termo de Gompertz (ln Y no lugar), a elasticidade-renda de longo prazo
+      das vendas sai 5,4 e a frota explode na projeção.
 adotado:
   otto:
-    lambda: 0.527725
-    renda: 0.633959
-    custo: -0.319503
+    lambda: 0.321218
+    renda: 0.239604
+    custo: -0.172939
   diesel:
-    lambda: 0.476749
-    pib: 0.682315
+    lambda: 0.555154
+    pib: 0.597105
     preco: 0.0
   flex:
-    gama: 1.073846
+    gama: 1.073671
   etanol:
     elasticidade_oferta: 0.75
 fontes:

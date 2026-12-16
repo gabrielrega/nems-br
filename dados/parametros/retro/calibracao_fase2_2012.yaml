@@ -6,7 +6,7 @@ unidades:
   energia: 10³ tep/ano
 mistura_anidro_ano_base: 0.2
 mistura_biodiesel_ano_base: 0.050561
-fracao_flex_ano_base: 0.5165
+fracao_flex_ano_base: 0.5175857625
 cambio_ano_base: 1.954583
 brent_ano_base: 111.63
 preco_etanol_ano_base: 3.993096
@@ -39,8 +39,8 @@ regioes:
     preco_gasolina_c: 6.013472
     preco_etanol_hidratado: 4.844212
     preco_diesel_b: 4.590844
-    participacao_flex: 0.068377
-    constante_logit: -1.678623
+    participacao_flex: 0.068234
+    constante_logit: -1.681029
   NE:
     volume_gasolina_c: 7313.575
     volume_etanol_hidratado: 645.635
@@ -48,8 +48,8 @@ regioes:
     preco_gasolina_c: 5.623851
     preco_etanol_hidratado: 4.505752
     preco_diesel_b: 4.26093
-    participacao_flex: 0.113261
-    constante_logit: -1.222582
+    participacao_flex: 0.113024
+    constante_logit: -1.225086
   CO:
     volume_gasolina_c: 3761.554
     volume_etanol_hidratado: 1209.494
@@ -57,8 +57,8 @@ regioes:
     preco_gasolina_c: 5.881734
     preco_etanol_hidratado: 4.050059
     preco_diesel_b: 4.594041
-    participacao_flex: 0.357304
-    constante_logit: -0.723989
+    participacao_flex: 0.356555
+    constante_logit: -0.727233
   SE:
     volume_gasolina_c: 18057.587
     volume_etanol_hidratado: 6841.2
@@ -66,8 +66,8 @@ regioes:
     preco_gasolina_c: 5.667342
     preco_etanol_hidratado: 3.882445
     preco_diesel_b: 4.297669
-    participacao_flex: 0.407585
-    constante_logit: -0.536369
+    participacao_flex: 0.40673
+    constante_logit: -0.539885
   S:
     volume_gasolina_c: 8078.218
     volume_etanol_hidratado: 1024.503
@@ -75,9 +75,42 @@ regioes:
     preco_gasolina_c: 5.677361
     preco_etanol_hidratado: 4.234194
     preco_diesel_b: 4.326979
-    participacao_flex: 0.15866
-    constante_logit: -1.304738
+    participacao_flex: 0.158327
+    constante_logit: -1.307293
+frota:
+  sucateamento:
+    automoveis:
+    - 1.798
+    - -0.113837
+    comerciais_leves:
+    - 1.618
+    - -0.131358
+  peso_eletrificado: 0.5
+  vendas:
+    a: -3.118928
+    lambda: 0.529356
+    c: 0.79437
+    k: -0.150097
+    beta: -7.54702
+  ano_base: 2012
+  posse_ano_base: 0.18415
+  vendas_por_habitante_ano_base: 0.01831296
+  populacao_ano_base: 198.448661
+  pib_per_capita_relativo_2025: 0.9353
+  participacoes_base:
+    automoveis:diesel: 0.00599199
+    automoveis:eletrificado: 3.219e-05
+    automoveis:etanol: 1.266e-05
+    automoveis:flex: 0.77990954
+    automoveis:gasolina: 0.07125398
+    comerciais_leves:diesel: 0.04829173
+    comerciais_leves:etanol: 1.65e-06
+    comerciais_leves:flex: 0.0903884
+    comerciais_leves:gasolina: 0.00411784
+  ano_alvo_eletrificados: 2025
+  eletrificados_alvo: 0.111867
+  otto_efetiva_ano_base: 34967786.1
 notas:
 - 'Teste retroativo (fase 5): ano base 2012. Só as chaves que o transporte (TDM-BR) usa; preços ao consumidor
   e mercado de etanol entram realizados, pelo espelho.'
-- 'Fração flex: série aproximada do Sindipeças (dados/base/retro).'
+- 'Fração flex e frota Otto efetiva: módulo de frota (vendas da Anfavea).'

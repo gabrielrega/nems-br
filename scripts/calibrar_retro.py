@@ -15,9 +15,10 @@ PDE 2035. Duas variantes de tendência:
 Os motores realizados (espelho) são: PIB e valor adicionado em volume (IBGE), população,
 habitantes por domicílio, preços ao consumidor da ANP (gasolina C, etanol hidratado e diesel B
 por macrorregião; GLP e GNV no Brasil), teores de anidro (legislação) e de biodiesel (BEN),
-fração flex da frota (Sindipeças), carga das refinarias e produção de petróleo (ANP) e etanol
-para outros usos (BEN). Ficam sem preço realizado, e por isso sem efeito de preço nesta etapa:
-tarifas de eletricidade, gás canalizado e óleo combustível.
+carga das refinarias e produção de petróleo (ANP) e etanol para outros usos (BEN). A frota de
+leves sai do módulo de frota, com as vendas da Anfavea (realizadas) ou a equação de vendas.
+Ficam sem preço realizado, e por isso sem efeito de preço nesta etapa: tarifas de
+eletricidade, gás canalizado e óleo combustível.
 
 Gera, para cada variante:
   dados/parametros/retro/calibracao_demandas_<ano>_<variante>.yaml
@@ -49,6 +50,7 @@ from nemsbr.dados import mercado  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
 from nemsbr.tdm.constantes import TEP_M3, tep_por_m3_gasolina_c  # noqa: E402
+from nemsbr.tdm.frota import estoque, otto_efetiva  # noqa: E402
 
 ANO_FIM = 2025  # último ano do BEN e ano dos preços (R$ de 2025)
 JANELA_TENDENCIA = 10  # anos antes do ano base usados na variante pre_amostra
@@ -84,6 +86,34 @@ def _etanol_outros_usos(ben: pd.DataFrame, fator_etanol: float, anos: list[int])
     return (fora / (TEP_M3["etanol_hidratado"] * fator_etanol)).reindex(anos)
 
 
+def _frota_ano_base(cal25, emplac, n_ab, otto_ab, ab, pop, pib, ano_fim) -> dict:
+    """Bloco `frota` da calibração no ano base do teste: curvas e equação de vendas da
+    projeção; posse, vendas e participações do ano base; eletrificados até a participação
+    realizada no último ano (só usada com vendas pela equação)."""
+    v = emplac[emplac.ano == ab]
+    tot = float(v.unidades.sum())
+    ult = emplac[emplac.ano == ano_fim]
+    ypc = pib / pop
+    return {
+        **{k: cal25[k] for k in ("sucateamento", "peso_eletrificado", "vendas")},
+        "ano_base": ab,
+        "posse_ano_base": round(float(n_ab.sum() / (pop.loc[ab] * 1e6)), 6),
+        "vendas_por_habitante_ano_base": round(float(tot / (pop.loc[ab] * 1e6)), 8),
+        "populacao_ano_base": round(float(pop.loc[ab]), 6),
+        "pib_per_capita_relativo_2025": round(float(ypc.loc[ab] / ypc.loc[ano_fim]), 6),
+        "participacoes_base": {
+            f"{r.categoria}:{r.combustivel}": round(float(r.unidades / tot), 8)
+            for r in v.itertuples()
+            if r.unidades > 0
+        },
+        "ano_alvo_eletrificados": ano_fim,
+        "eletrificados_alvo": round(
+            float(ult[ult.combustivel == "eletrificado"].unidades.sum() / ult.unidades.sum()), 6
+        ),
+        "otto_efetiva_ano_base": round(float(otto_ab), 1),
+    }
+
+
 def main() -> int:  # noqa: PLR0915
     ap = argparse.ArgumentParser()
     ap.add_argument("--ano-base", type=int, default=2010)
@@ -104,6 +134,7 @@ def main() -> int:  # noqa: PLR0915
     pop = est.populacao_historica(
         _ler("ibge/populacao_estimada.parquet"), _ler("pde2035/populacao.parquet")
     )
+    pop = np.exp(np.log(pop.reindex(range(pop.index.min(), pop.index.max() + 1))).interpolate())
     vendas, precos = _ler("anp/vendas_uf_mensal.parquet"), _ler("anp/precos_uf_mensal.parquet")
     ipca = _ler("ibge/ipca_mensal.parquet")
     proc, ep = (
@@ -151,7 +182,12 @@ def main() -> int:  # noqa: PLR0915
 
     m_an = h.mistura_anidro_anual(anos)
     m_bio = h.mistura_biodiesel_ben(ben, f2_25["fatores_ben"], anos)
-    flex = h.fracao_flex(comp, anos)
+    # frota de leves no ano base (módulo de frota, calibração de 2025 para as curvas e a equação)
+    cal_frota25 = f2_25["frota"]
+    curvas = {c: tuple(v) for c, v in cal_frota25["sucateamento"].items()}
+    emplac = _ler("anfavea/emplacamentos_leves.parquet")
+    n_ab = estoque(emplac, ab, curvas)
+    otto_ab = otto_efetiva(n_ab, cal_frota25["peso_eletrificado"])
     part = h.participacao_regional(comp, f2_25["populacao_ano_base"], anos)
     pc = h.precos_consumidor_reais(precos, vendas, ipca, uf_regiao, ANO_FIM)
     vol = h.volumes_regionais(vendas, uf_regiao)
@@ -180,7 +216,7 @@ def main() -> int:  # noqa: PLR0915
     # --- calibração do TDM-BR no ano base -------------------------------------------------
     gama = tdm["flex"]["gama"]
     tep_gc = tep_por_m3_gasolina_c(m0)
-    f0 = float(flex.loc[ab])
+    f0 = float(n_ab["flex"] / otto_ab)
     pc_ab = pc[pc.ano == ab].pivot_table(index="regiao", columns="produto", values="preco")
     regioes = {}
     for r in REGIOES:
@@ -220,7 +256,7 @@ def main() -> int:  # noqa: PLR0915
             },
             "mistura_anidro_ano_base": round(m0, 6),
             "mistura_biodiesel_ano_base": round(b0, 6),
-            "fracao_flex_ano_base": round(f0, 6),
+            "fracao_flex_ano_base": round(f0, 10),
             "cambio_ano_base": round(float(cambio.loc[cambio.ano == ab, "cambio"].mean()), 6),
             "brent_ano_base": round(float(brent.loc[ab]), 4),
             "preco_etanol_ano_base": round(float(pc_ab.loc["BR", "etanol_hidratado"]), 6),
@@ -233,10 +269,11 @@ def main() -> int:  # noqa: PLR0915
             "fatores_ben": {k: round(v, 6) for k, v in fatores_ben.items()},
             "fatores_tep_m3": f2_25["fatores_tep_m3"],
             "regioes": regioes,
+            "frota": _frota_ano_base(cal_frota25, emplac, n_ab, otto_ab, ab, pop, pib, ANO_FIM),
             "notas": [
                 f"Teste retroativo (fase 5): ano base {ab}. Só as chaves que o transporte (TDM-BR) "
                 "usa; preços ao consumidor e mercado de etanol entram realizados, pelo espelho.",
-                "Fração flex: série aproximada do Sindipeças (dados/base/retro).",
+                "Fração flex e frota Otto efetiva: módulo de frota (vendas da Anfavea).",
             ],
         },
     )
@@ -338,15 +375,8 @@ def main() -> int:  # noqa: PLR0915
         }
 
     # --- tendências do transporte (pre_amostra) -----------------------------------------
-    lr_renda = tdm["otto"]["renda"] / (1 - tdm["otto"]["lambda"])
     lr_pib_d = tdm["diesel"]["pib"] / (1 - tdm["diesel"]["lambda"])
     vbr = vol.groupby(["ano", "produto"]).volume.sum().unstack()
-    m_pre = pd.Series({a: 0.25 for a in anos_pre})  # teor de 25% na janela (2001–2010)
-    e_otto = (
-        vbr["gasolina_c"].reindex(anos_pre) * m_pre.map(tep_por_m3_gasolina_c)
-        + vbr["etanol_hidratado"].reindex(anos_pre) * TEP_M3["etanol_hidratado"]
-    )
-    g_otto = _inclinacao(np.log(e_otto) - lr_renda * np.log(pib_i.reindex(anos_pre)))
     g_diesel = _inclinacao(
         np.log(vbr["diesel_b"].reindex(anos_pre)) - lr_pib_d * np.log(pib_i.reindex(anos_pre))
     )
@@ -369,10 +399,9 @@ def main() -> int:  # noqa: PLR0915
             add("populacao", r, "total", pop.reindex(anos) * part[r])
         add("mistura_anidro", "BR", "total", m_an)
         add("mistura_biodiesel", "BR", "total", m_bio)
-        add("fracao_flex", "BR", "total", flex)
         t = pd.Series({a: a - ab for a in anos})
         pre = variante == "pre_amostra"
-        add("referencia_transporte", "BR", "otto", np.exp(g_otto * t) if pre else 1.0)
+        add("referencia_transporte", "BR", "otto", 1.0)  # o Otto segue a frota
         add("referencia_transporte", "BR", "diesel", np.exp(g_diesel * t) if pre else 1.0)
         add("referencia_transporte", "BR", "etanol", 1.0)
         add("etanol_outros_usos", "BR", "total", outros_usos)
@@ -400,7 +429,7 @@ def main() -> int:  # noqa: PLR0915
 
     print(
         f"retro {ab}: fração flex {f0:.3f}, anidro {m0:.3f}, biodiesel {b0:.3f}; "
-        f"tendência pré-amostra Otto {g_otto:+.4f}/ano, diesel {g_diesel:+.4f}/ano; "
+        f"tendência pré-amostra do diesel {g_diesel:+.4f}/ano; "
         f"{len(notas_grupos)} setores com grupos somados a 'outros'"
     )
     return 0

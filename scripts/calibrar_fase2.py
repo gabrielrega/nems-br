@@ -21,7 +21,6 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
-from nemsbr.retro import historico  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
 from nemsbr.tdm.constantes import (  # noqa: E402
     FONTE_FATORES,
@@ -32,6 +31,7 @@ from nemsbr.tdm.constantes import (  # noqa: E402
     mistura_biodiesel_mensal,
     tep_por_m3_gasolina_c,
 )
+from nemsbr.tdm.frota import ModeloFrota  # noqa: E402
 
 ANO_BASE = 2025
 HORIZONTE = range(2025, 2051)
@@ -46,11 +46,82 @@ NOME_REGIAO_PDE = {
 MISTURA_ANIDRO_FUTURA = 0.30  # E30, Resolução CNPE nº 9/2025
 MISTURA_BIODIESEL_FUTURA = 0.15  # B15; o B16 previsto em lei ainda depende do CNPE
 ELASTICIDADE_OFERTA_ETANOL = 0.75  # Costa et al. (2015), Economia Aplicada 19(4); edite aqui
+# Sobrevivência dos leves: `a` do 1º Inventário de Emissões por Veículos (MMA, 2011); o `b` é
+# recalibrado na frota estimada pela Anfavea.
+SUCATEAMENTO_A = {"automoveis": 1.798, "comerciais_leves": 1.618}
+PESO_ELETRIFICADO = 0.5  # parte da frota eletrificada que conta como Otto: hipótese
+ANO_ALVO_ELETRIFICADOS = 2035  # ano em que a frota eletrificada bate a participação do PDE
 AVISO = "# Gerado por scripts/calibrar_fase2.py. Não edite à mão.\n"
 CABECALHO_REGIOES = (
     "| região | gasolina C (mil m³) | etanol hidratado (mil m³) | diesel B (mil m³) "
     "| s flex | preço gasolina C | preço etanol |\n|---|---:|---:|---:|---:|---:|---:|"
 )
+
+
+def _trajetorias_pde(anos) -> tuple[dict, pd.Series]:
+    """PIB (índice, ano base = 1) pelas taxas do PDE 2035 e população do PDE, até 2050."""
+    taxas = _ler("pde2035/pib_taxas.parquet").set_index("periodo")["taxa"]
+    pib_idx, x = {}, 1.0
+    for a in anos:
+        if a > ANO_BASE:
+            x *= 1 + (taxas["2025-2030"] if a <= 2030 else taxas["2030-2035"])
+        pib_idx[a] = x
+    pop_br = _ler("pde2035/populacao.parquet").set_index("ano")["populacao"]
+    return pib_idx, pd.Series({a: pop_br.loc[min(a, 2035)] for a in anos})
+
+
+def _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde) -> dict:
+    """Bloco `frota` da calibração: curvas, posse, participações nas vendas do ano base e o
+    alvo dos eletrificados que leva a frota eletrificada à participação do PDE em 2035."""
+    v25 = emplac[emplac.ano == ANO_BASE]
+    tot = v25.unidades.sum()
+    part = {f"{r.categoria}:{r.combustivel}": float(r.unidades / tot) for r in v25.itertuples()}
+    n25 = estoque.loc[ANO_BASE]
+    cal = {
+        "ano_base": ANO_BASE,
+        "sucateamento": {c: [round(a, 4), round(b, 6)] for c, (a, b) in curvas.items()},
+        "peso_eletrificado": PESO_ELETRIFICADO,
+        "vendas": {k: round(float(r_vendas.coef[k]), 6) for k in ("a", "lambda", "c", "k", "beta")},
+        "posse_ano_base": round(float(n25.sum() / (pop.loc[ANO_BASE] * 1e6)), 6),
+        "vendas_por_habitante_ano_base": round(float(tot / (pop.loc[ANO_BASE] * 1e6)), 8),
+        "populacao_ano_base": round(float(pop.loc[ANO_BASE]), 6),
+        "pib_per_capita_relativo_2025": 1.0,
+        "participacoes_base": {k: round(v, 6) for k, v in part.items()},
+        "ano_alvo_eletrificados": ANO_ALVO_ELETRIFICADOS,
+        "otto_efetiva_ano_base": round(
+            float(n25.gasolina + n25.etanol + n25.flex + PESO_ELETRIFICADO * n25.eletrificado),
+            1,
+        ),
+    }
+    f = frota_pde.set_index("ano").loc[ANO_ALVO_ELETRIFICADOS]
+    meta = float(
+        f["eletrificado"] / f[["flex", "etanol", "gasolina", "diesel", "eletrificado"]].sum()
+    )
+    anos = list(range(ANO_BASE + 1, ANO_ALVO_ELETRIFICADOS + 1))
+    pib_idx, pop_br = _trajetorias_pde(anos)
+
+    def participacao_final(e_alvo: float) -> float:
+        m = ModeloFrota(cal, emplac, ANO_BASE, e_alvo)
+        p, v = cal["posse_ano_base"], cal["vendas_por_habitante_ano_base"]
+        for a in anos:
+            m.projetar_ano(a, pib_idx[a], float(pop_br[a]), v, p)
+            n, vend = m.estado(a)
+            p, v = float(n.sum() / (pop_br[a] * 1e6)), float(vend.sum() / (pop_br[a] * 1e6))
+        return float(n["eletrificado"] / n.sum())
+
+    lo, hi = sum(v for k, v in part.items() if k.endswith(":eletrificado")), 0.95
+    for _ in range(40):
+        meio = (lo + hi) / 2
+        lo, hi = (meio, hi) if participacao_final(meio) < meta else (lo, meio)
+    cal["eletrificados_alvo"] = round((lo + hi) / 2, 6)
+    cal["notas"] = [
+        f"Eletrificados: {100 * cal['eletrificados_alvo']:.1f}% das vendas de leves em "
+        f"{ANO_ALVO_ELETRIFICADOS}, para a frota eletrificada chegar a {100 * meta:.1f}% (PDE "
+        "2035, caderno de transportes).",
+        "Participações das vendas por categoria e combustível: as de 2025 (Anfavea); os "
+        "eletrificados vão em linha reta até o alvo e os demais se ajustam na proporção.",
+    ]
+    return cal
 
 
 def _ler(nome: str) -> pd.DataFrame:
@@ -87,19 +158,41 @@ def main() -> int:
     pop = est.populacao_historica(
         _ler("ibge/populacao_estimada.parquet"), _ler("pde2035/populacao.parquet")
     )
-    frota = _ler("pde2035/frota_leve.parquet")
-    anos_flex = list(range(2008, 2051))
-    sind = historico.fracao_flex(historico.carregar_compilado(RAIZ), anos_flex)
-    fracao_flex = est.fracao_flex_unica(sind, est.fracao_flex_pde(frota), anos_flex)
+    pop = np.exp(np.log(pop.reindex(range(pop.index.min(), pop.index.max() + 1))).interpolate())
+    frota_pde = _ler("pde2035/frota_leve.parquet")
+
+    # --- Frota de leves (FRT-1 a FRT-3) ----------------------------------------------------
+    emplac = _ler("anfavea/emplacamentos_leves.parquet")
+    frota_anfavea = _ler("anfavea/frota_estimada.parquet")
+    b_suc = est.calibrar_sucateamento(emplac, frota_anfavea, SUCATEAMENTO_A)
+    # arredondado como vai para o YAML, para o ano base fechar com o que o módulo calcula
+    curvas = {c: (SUCATEAMENTO_A[c], round(b_suc[c], 6)) for c in SUCATEAMENTO_A}
+    estoque = est.estoque_historico(emplac, curvas, range(2000, ANO_BASE + 1))
+    otto_ef = (
+        estoque.gasolina + estoque.etanol + estoque.flex + PESO_ELETRIFICADO * estoque.eletrificado
+    )
+    fracao_flex = estoque.flex / otto_ef
 
     # --- Estimação ------------------------------------------------------------------------
     anual = est.base_anual(vendas, precos, ipca, pib, pop)
-    r_otto, r_diesel = est.estimar_otto(anual), est.estimar_diesel(anual)
+    r_otto = est.estimar_intensidade(anual.join(otto_ef.rename("frota_otto")))
+    r_diesel = est.estimar_diesel(anual)
     painel = est.base_flex(vendas, precos, ipca, fracao_flex)
     r_flex = est.estimar_flex(painel)
+    pib_s = pib.set_index("ano")["pib_volume"]
+    ypc = pib_s / pop
+    d_vendas = pd.DataFrame(
+        {
+            "vendas": emplac.groupby("ano").unidades.sum(),
+            "frota": estoque.sum(axis=1),
+            "populacao": pop,
+            "Y": ypc / ypc.loc[ANO_BASE],
+        }
+    ).loc[2002:ANO_BASE]
+    r_vendas = est.estimar_vendas(d_vendas)
     adotado = {
         "otto": {
-            "lambda": r_otto.coef["le1"],
+            "lambda": r_otto.coef["li1"],
             "renda": r_otto.coef["ly"],
             "custo": r_otto.coef["lc"],
         },
@@ -122,7 +215,7 @@ def main() -> int:
                     "r2": round(r.r2, 4),
                     "notas": r.notas,
                 }
-                for r in (r_otto, r_diesel, r_flex)
+                for r in (r_otto, r_diesel, r_flex, r_vendas)
             },
             "adotado": {
                 k: {kk: round(float(vv), 6) for kk, vv in v.items()} for k, v in adotado.items()
@@ -163,8 +256,10 @@ def main() -> int:
     }
     p_eth_br = float(pr_br["etanol_hidratado"])
     tep_gc = tep_por_m3_gasolina_c(m25)
-    f25 = float(_interp(fracao_flex, [ANO_BASE]).iloc[0])
+    f25 = float(fracao_flex.loc[ANO_BASE])
     gama = adotado["flex"]["gama"]
+
+    cal_frota = _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde)
 
     regioes = {}
     for r in REGIOES:
@@ -227,7 +322,7 @@ def main() -> int:
             },
             "mistura_anidro_ano_base": round(m25, 6),
             "mistura_biodiesel_ano_base": round(b25, 6),
-            "fracao_flex_ano_base": round(f25, 6),
+            "fracao_flex_ano_base": round(f25, 10),
             "cambio_ano_base": round(cambio25, 6),
             "brent_ano_base": brent25,
             "paridade_gasolina_a_ano_base": round(paridade["gasolina_a"], 6),
@@ -239,19 +334,13 @@ def main() -> int:
             "fatores_ben": {k: round(v, 6) for k, v in fatores_ben.items()},
             "fatores_tep_m3": {k: round(v, 6) for k, v in TEP_M3.items()},
             "regioes": {r: {k: round(v, 6) for k, v in d.items()} for r, d in regioes.items()},
+            "frota": cal_frota,
         },
     )
 
     # --- Premissas (espelho do PDE 2035 e da regulação) -----------------------------------
     anos = list(HORIZONTE)
-    taxas = _ler("pde2035/pib_taxas.parquet").set_index("periodo")["taxa"]
-    pib_idx, x = {}, 1.0
-    for a in anos:
-        if a > ANO_BASE:
-            x *= 1 + (taxas["2025-2030"] if a <= 2030 else taxas["2030-2035"])
-        pib_idx[a] = x
-    pop_br = _ler("pde2035/populacao.parquet").set_index("ano")["populacao"]
-    pop_br = pd.Series({a: pop_br.loc[min(a, 2035)] for a in anos})
+    pib_idx, pop_br = _trajetorias_pde(anos)
     pr_pde = _ler("pde2035/populacao_regional.parquet").set_index("ano")
     pop_reg = {r: pop_br * _interp(pr_pde[NOME_REGIAO_PDE[r]], anos) for r in REGIOES}
     tf = _ler("pde2035/transporte_fontes.parquet").set_index("ano")
@@ -265,7 +354,6 @@ def main() -> int:
             for a in anos
         }
     )
-    ff = _interp(fracao_flex.loc[ANO_BASE:], anos)
 
     linhas = []
 
@@ -293,7 +381,6 @@ def main() -> int:
         "total",
         {a: (b25 if a == ANO_BASE else MISTURA_BIODIESEL_FUTURA) for a in anos},
     )
-    add("fracao_flex", "BR", "total", ff)
     add("referencia_transporte", "BR", "otto", ref_otto / ref_otto[ANO_BASE])
     add("referencia_transporte", "BR", "diesel", ref_diesel / ref_diesel[ANO_BASE])
     add("referencia_transporte", "BR", "etanol", ref_etanol / ref_etanol[ANO_BASE])
@@ -309,6 +396,8 @@ def main() -> int:
         r_otto,
         r_diesel,
         r_flex,
+        r_vendas,
+        cal_frota,
         adotado,
         regioes,
         fatores_ben,
@@ -322,8 +411,20 @@ def main() -> int:
     return 0
 
 
-def _relatorio(
-    r_otto, r_diesel, r_flex, adotado, regioes, fatores_ben, f25, m25, cambio25, paridade, painel
+def _relatorio(  # noqa: PLR0913
+    r_otto,
+    r_diesel,
+    r_flex,
+    r_vendas,
+    cal_frota,
+    adotado,
+    regioes,
+    fatores_ben,
+    f25,
+    m25,
+    cambio25,
+    paridade,
+    painel,
 ) -> None:
     def tabela(r):
         linhas = ["| termo | coeficiente | erro-padrão |", "|---|---:|---:|"]
@@ -334,21 +435,44 @@ def _relatorio(
 
     lo = adotado["otto"]
     ld = adotado["diesel"]
+    e0 = 100 * sum(v for k, v in cal_frota["participacoes_base"].items() if k.endswith("trificado"))
     s = (
         f"""# Estimação do TDM-BR (gerado)
 
 Gerado por `scripts/calibrar_fase2.py`. Preços em R$ de 2025 (IPCA). Dados: vendas e preços
 mensais por UF da ANP, PIB (IBGE, tabela 1620), população (IBGE até 2009 e PDE 2035 desde
-2010), composição da frota do PDE 2035. Fatores de conversão: {FONTE_FATORES}.
+2010), emplacamentos e frota estimada da Anfavea. Fatores de conversão: {FONTE_FATORES}.
 
-## 1. Demanda do ciclo Otto (análoga ao VMT do TDM)
+## 0. Frota de veículos leves (análoga ao estoque do TDM)
+
+Vendas: emplacamento de automóveis e comerciais leves novos por combustível, 1957–2025
+(Anfavea, Anuários 2025 e 2026). Sobrevivência S(t) = 1 − exp(−exp(a + b·t)) com o `a` do
+1º Inventário de Emissões por Veículos (MMA, 2011) e o `b` recalibrado na frota estimada pela
+Anfavea (2016–2025): automóveis {cal_frota["sucateamento"]["automoveis"]}, comerciais leves
+{cal_frota["sucateamento"]["comerciais_leves"]}. A frota Otto efetiva soma gasolina, etanol,
+flex e {cal_frota["peso_eletrificado"]:.0%} dos eletrificados (hipótese).
+
+Vendas por habitante (FRT-3): `{r_vendas.formula}` · {r_vendas.amostra} · n = {r_vendas.n}
+· R² = {r_vendas.r2:.4f}
+
+{tabela(r_vendas)}
+
+{" ".join(r_vendas.notas[1:])}
+
+Na projeção, os eletrificados vão de {e0:.1f}% das vendas de leves em 2025 a
+{100 * cal_frota["eletrificados_alvo"]:.1f}% em
+{cal_frota["ano_alvo_eletrificados"]}, o que leva a frota eletrificada à participação do PDE
+2035.
+
+## 1. Intensidade de uso do ciclo Otto (análoga ao VMT por veículo do TDM)
 
 `{r_otto.formula}` · {r_otto.amostra} · n = {r_otto.n} · R² = {r_otto.r2:.4f}
 
 {tabela(r_otto)}
 
-Elasticidades de longo prazo: renda {lo["renda"] / (1 - lo["lambda"]):.2f}; custo
-{lo["custo"] / (1 - lo["lambda"]):.2f}.
+Energia Otto (gasolina C e etanol hidratado) por veículo da frota Otto efetiva. Elasticidades
+de longo prazo: renda per capita {lo["renda"] / (1 - lo["lambda"]):.2f}; custo
+{lo["custo"] / (1 - lo["lambda"]):.2f}. A motorização está na frota.
 
 ## 2. Demanda de diesel B
 
@@ -370,10 +494,8 @@ participação do etanol entre os flex em cerca de {100 * 0.1 * r_flex.coef["x"]
 ponto percentual.
 
 A participação `s` é a energia do etanol hidratado dividida pela energia Otto vezes a fração
-flex da frota do ciclo Otto ({f25:.3f} em 2025). A fração flex é uma série única: a frota
-circulante do Sindipeças até 2025 (aproximada, `dados/base/retro/historico_motores.yaml`) e,
-depois, esse nível na proporção da frota do PDE 2035. Teor de anidro mês a mês pelas portarias
-(`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
+flex da frota Otto efetiva ({f25:.3f} em 2025), que sai do estoque de veículos (seção 0). Teor
+de anidro mês a mês pelas portarias (`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
 
 Com a amostra de 2020–2025 e a frota do PDE, o coeficiente era 0,505 (erro-padrão 0,070); o
 teste retroativo mostrou que ele respondia pouco ao preço relativo de 2011–2017
