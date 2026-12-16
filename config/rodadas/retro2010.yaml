@@ -1,0 +1,35 @@
+nome: retro2010
+descricao: >
+  Teste retroativo, etapa 1 (demanda condicionada): demandas setoriais e transporte rodoviário
+  recalibrados no BEN de 2010 e rodados até 2025 com os motores realizados. A entrada tendencia
+  escolhe a variante: nenhuma (só motores e elasticidades) ou pre_amostra (tendência de
+  2001–2010 extrapolada). Comparação com o BEN: scripts/comparar_retro.py.
+anos:
+  inicio: 2010
+  fim: 2025
+entradas:
+  retro_ano_base: 2010
+  tendencia: nenhuma
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+modulos:
+- contrato: contratos/retro/motores.yaml
+- contrato: contratos/fase2/transporte.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+- contrato: contratos/fase4/residencial.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/servicos.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/industria.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/energetico.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/consolidacao.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml

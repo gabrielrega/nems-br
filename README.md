@@ -10,7 +10,14 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
+**Situação do NEMS-BR: fase 5 em andamento (etapa 1: teste retroativo da demanda).** As
+demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
+realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: o
+rodoviário (escolha dos flex e motorização), a indústria (atividade) e o setor energético
+erram mais de 10%. Desenho, resultado e próximos passos em `docs/retro.md`; números em
+`docs/comparacao/retro2010.md`.
+
+**Fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
 por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
 variação do custo variável das térmicas do despacho e anuidade da capacidade nova do PDE
 (`docs/rastreabilidade/precos.md`). As demandas de eletricidade respondem à tarifa (Schmidt e
@@ -84,6 +91,7 @@ nems rodar config/rodadas/fase3.yaml                  # fase 3 (petróleo e gás
 nems rodar config/rodadas/fase2.yaml                  # fase 2 (primeiro laço)
 nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
 nems rodar config/rodadas/mvp_fase1.yaml              # MVP da fase 1 (só IEM-BR)
+nems rodar config/rodadas/retro2010.yaml --entrada tendencia=pre_amostra  # teste retroativo
 nems brent gerar meu_cenario --nivel-longo-prazo 85    # novo cenário sintético
 nems interface                                         # interface em http://127.0.0.1:8000
 ```
@@ -101,6 +109,7 @@ src/nucleo/             barramento, contratos, integrador, espelho, rodada, CLI
 src/nemsbr/             modelo nacional: entradas, dados da base Brasil e IEM-BR
 src/interface/          interface em Shiny for Python
 docs/rastreabilidade/   matriz equação da EIA -> código -> teste
+docs/retro.md           teste retroativo: desenho, resultado e próximos passos
 rodadas/                saída de cada rodada (fora do git)
 ```
 
@@ -279,6 +288,30 @@ residencial, e a resposta segue a elasticidade com a defasagem; com hidrologia s
 geração a gás aumenta a demanda e a oferta de gás; a tarifa de 2025 é a do Informativo
 Tarifário do MME; com o Brent alto, a tarifa sobe e o consumo de eletricidade cai, com a
 elasticidade e a defasagem.
+
+## Teste retroativo (fase 5, etapa 1)
+
+```bash
+python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
+python scripts/comparar_retro.py   # roda as variantes de tendência e compara com o BEN
+```
+
+A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
+ano base 2010 (`dados/parametros/retro/`) e põe no lugar da atividade e das premissas do PDE um
+espelho com os motores realizados (`contratos/retro/motores.yaml`): PIB e valor adicionado,
+população, domicílios, preços da ANP, teores de anidro e biodiesel, frota flex, carga das
+refinarias e produção de petróleo. A entrada `tendencia` escolhe entre `nenhuma` (τ = 0) e
+`pre_amostra` (tendência de 2001–2010). Tarifas de eletricidade e preços do gás ainda não têm
+série realizada.
+
+Uma rodada pode trocar parâmetros de um módulo sem duplicar o contrato: na lista `modulos`, o
+item aceita `parametros` (e `fonte`, nos espelhos), com campos das entradas como
+`{tendencia}`. O manifesto registra a troca e o hash dos arquivos.
+
+Testes (`tests/test_retro.py`): a troca de parâmetros, as séries dos motores, os preços
+realizados contra as calibrações de 2025, a reprodução do ano base e a convergência das duas
+variantes. O portão do plano (agregados até 3%, setores e regiões até 10%) é medido em
+`docs/comparacao/retro2010.md` e ainda não é cumprido.
 
 ## WEPS (trilha internacional, etapa W1)
 

@@ -14,7 +14,7 @@ import importlib
 import platform
 import subprocess
 from collections.abc import Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -59,10 +59,7 @@ class Rodada:
         self.config = yaml.safe_load(self.arquivo_config.read_text(encoding="utf-8"))
         self.entradas = {**(self.config.get("entradas") or {}), **(entradas or {})}
         self.registro = Registro.carregar(self.raiz / "config")
-        self.contratos = [
-            Contrato.carregar(self.raiz / m["contrato"], self.registro)
-            for m in self.config["modulos"]
-        ]
+        self.contratos = [self._contrato(m) for m in self.config["modulos"]]
         self.modulos = [_importar(c.classe)(c, self.raiz, self.entradas) for c in self.contratos]
         anos = self.config["anos"]
         self.anos = list(range(int(anos["inicio"]), int(anos["fim"]) + 1))
@@ -72,6 +69,35 @@ class Rodada:
             max_iteracoes=int(conv.get("max_iteracoes", 50)),
             relaxacao={k: float(v) for k, v in (self.config.get("relaxacao") or {}).items()},
         )
+
+    def _contrato(self, item: dict) -> Contrato:
+        """Carrega o contrato e aplica o que a rodada sobrepõe a ele.
+
+        Um item da lista `modulos` pode trazer `parametros` (mesclados por chave aos do
+        contrato) e `fonte` (para espelhos). É assim que uma rodada troca a calibração de um
+        módulo, como no teste retroativo, sem duplicar o contrato. O que muda fica no
+        manifesto. Textos sobrepostos podem usar campos das entradas, como {tendencia}.
+        """
+        c = Contrato.carregar(self.raiz / item["contrato"], self.registro)
+        extra = set(item) - {"contrato", "parametros", "fonte"}
+        if extra:
+            raise ValueError(f"{item['contrato']}: campos desconhecidos na rodada: {sorted(extra)}")
+        if item.get("parametros"):
+            novos = {k: self._formatar(v) for k, v in item["parametros"].items()}
+            c = replace(c, parametros={**c.parametros, **novos})
+        if item.get("fonte"):
+            if c.tipo != "espelho":
+                raise ValueError(f"{item['contrato']}: só espelhos aceitam 'fonte'")
+            c = replace(c, fonte=item["fonte"])
+        return c
+
+    def _formatar(self, valor: Any) -> Any:
+        if not isinstance(valor, str):
+            return valor
+        try:
+            return valor.format(**self.entradas)
+        except KeyError as e:
+            raise ValueError(f"parâmetro '{valor}' usa {e}, que não está nas entradas") from None
 
     def executar(self, pasta_saida: str | Path | None = None) -> Path:
         for _ in self.passos(pasta_saida):
@@ -118,6 +144,11 @@ class Rodada:
         ]
         arquivos += [c.caminho for c in self.contratos]
         arquivos += [m.fonte_resolvida for m in self.modulos if hasattr(m, "fonte_resolvida")]
+        for c, m in zip(self.contratos, self.config["modulos"], strict=True):
+            for k in m.get("parametros") or {}:  # arquivos que a rodada trocou
+                v = c.parametros[k]
+                if isinstance(v, str) and (self.raiz / v).is_file():
+                    arquivos.append(self.raiz / v)
         return {
             "id": rid,
             "nome": self.config["nome"],
@@ -127,8 +158,18 @@ class Rodada:
             "anos": [self.anos[0], self.anos[-1]],
             "entradas": self.entradas,
             "modulos": [
-                {"modulo": c.modulo, "tipo": c.tipo, "contrato": self._relativo(c.caminho)}
-                for c in self.contratos
+                {
+                    "modulo": c.modulo,
+                    "tipo": c.tipo,
+                    "contrato": self._relativo(c.caminho),
+                    **(
+                        {"parametros": {k: c.parametros[k] for k in m["parametros"]}}
+                        if m.get("parametros")
+                        else {}
+                    ),
+                    **({"fonte": c.fonte} if m.get("fonte") else {}),
+                }
+                for c, m in zip(self.contratos, self.config["modulos"], strict=True)
             ],
             "convergencia": {
                 "tolerancia": self.cfg_conv.tolerancia,

@@ -1,0 +1,49 @@
+# Séries históricas compiladas à mão para o teste retroativo (fase 5). Cada item traz a fonte.
+# As séries baixadas por script (ANP, IBGE, BEN) ficam em dados/base/<fonte>/ e em fontes.yaml.
+
+mistura_anidro:
+  descricao: Teor de etanol anidro na gasolina C (fração do volume), por período de vigência.
+  vigencia:  # [início (ano, mês), teor]
+    - {inicio: [2007, 7], teor: 0.25, norma: Portaria MAPA nº 143/2007}
+    - {inicio: [2010, 2], teor: 0.20, norma: Portaria MAPA nº 7/2010 (fev. a abr. de 2010)}
+    - {inicio: [2010, 5], teor: 0.25, norma: Portaria MAPA nº 7/2010}
+    - {inicio: [2011, 10], teor: 0.20, norma: Portaria MAPA nº 678/2011}
+    - {inicio: [2013, 5], teor: 0.25, norma: Portaria MAPA nº 105/2013}
+    - {inicio: [2015, 3], teor: 0.2603, norma: 'Portaria MAPA nº 75/2015: 27% desde 16/03/2015 (média de março)'}
+    - {inicio: [2015, 4], teor: 0.27, norma: Portaria MAPA nº 75/2015}
+    - {inicio: [2025, 8], teor: 0.30, norma: Resolução CNPE nº 9/2025 (E30)}
+
+mistura_biodiesel:
+  descricao: >
+    Teor de biodiesel no diesel B. Não é tabela de legislação: sai do BEN (consumo rodoviário
+    de biodiesel e de óleo diesel, convertido a volume com os fatores da ANP e os fatores de
+    ajuste ao BEN da calibração), porque houve reduções temporárias entre 2020 e 2023. Confere
+    com a legislação nos anos sem mudança (4,9% em 2010 com o B5; 14,4% em 2025).
+
+frota_flex:
+  descricao: >
+    Fração flex da frota do ciclo Otto, flex / (flex + gasolina + álcool), pela frota
+    circulante do Sindipeças. Série aproximada: pontos publicados pela imprensa e interpolação
+    linear; antes de 2012 e depois de 2022, extrapolação com a inclinação dos pontos vizinhos.
+    Não é a mesma fonte da projeção (PDE 2035, 0,80 em 2020), que mede a frota de outro jeito;
+    o teste retroativo usa só esta série, para não ter quebra.
+  pontos:
+    2012: {valor: 0.5165, base: '47% flex, 41% gasolina, 3% álcool na frota total', fonte: 'Sindipeças, via O Estado de S. Paulo (NovaCana, 05/08/2013)'}
+    2014: {valor: 0.608, base: 'flex perto de 55% da frota total; diesel perto de 9,5%', fonte: 'Sindipeças, via Automotive Business (SETCESP, 07/05/2015)'}
+    2016: {valor: 0.664, base: '59,8% flex, 29,4% gasolina, álcool abaixo de 1%', fonte: 'Sindipeças, via AutoData (2017)'}
+    2022: {valor: 0.744, base: '74,4% da frota do ciclo Otto é flex', fonte: 'Sindipeças, via AutoData nº 400 (jun. 2023)'}
+
+habitantes_por_domicilio:
+  descricao: Média de moradores por domicílio particular ocupado; interpolação linear entre os pontos.
+  pontos:
+    2010: {valor: 3.31, fonte: IBGE, Censo Demográfico 2010}
+    2022: {valor: 2.79, fonte: IBGE, Censo Demográfico 2022}
+    2025: {valor: 2.709002, fonte: 'calibração das demandas (PDE 2035), dados/parametros/calibracao_demandas.yaml'}
+
+populacao_regional:
+  descricao: >
+    Participação de cada macrorregião na população. Interpolação linear entre o Censo 2010 e a
+    população do ano base da projeção (PDE 2035, 2025).
+  pontos:
+    2010: {N: 15864454, NE: 53081950, SE: 80364410, S: 27386891, CO: 14058094, fonte: IBGE, Censo Demográfico 2010}
+    2025: {fonte: 'calibração da fase 2 (PDE 2035), dados/parametros/calibracao_fase2.yaml'}

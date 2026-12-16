@@ -1,0 +1,15 @@
+modulo: motores_realizados
+tipo: espelho
+descricao: >
+  Motores realizados do teste retroativo (fase 5): PIB e valor adicionado em volume, população,
+  domicílios, teores de anidro e biodiesel, fração flex, preços ao consumidor da ANP, carga das
+  refinarias e produção de petróleo, do ano base até 2025. Fica no lugar do módulo de atividade
+  e das premissas do PDE. O PIB de referência é o do ano base (índice 1), para que o desvio de
+  renda do TDM-BR seja o crescimento realizado. Gerado por scripts/calibrar_retro.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/motores_{retro_ano_base}_{tendencia}.parquet
+le: []
+grava: [pib_referencia, pib_indice, atividade_indice, populacao, mistura_anidro,
+        mistura_biodiesel, fracao_flex, referencia_transporte, etanol_outros_usos,
+        preco_consumidor, preco_energia, preco_energia_referencia, refino_carga,
+        producao_petroleo]
