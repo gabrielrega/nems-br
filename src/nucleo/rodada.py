@@ -68,6 +68,7 @@ class Rodada:
             tolerancia=float(conv.get("tolerancia", 1e-3)),
             max_iteracoes=int(conv.get("max_iteracoes", 50)),
             relaxacao={k: float(v) for k, v in (self.config.get("relaxacao") or {}).items()},
+            aceleracao=str(conv.get("aceleracao", "fixa")),
         )
 
     def _contrato(self, item: dict) -> Contrato:
@@ -175,6 +176,7 @@ class Rodada:
                 "tolerancia": self.cfg_conv.tolerancia,
                 "max_iteracoes": self.cfg_conv.max_iteracoes,
                 "relaxacao": self.cfg_conv.relaxacao,
+                "aceleracao": self.cfg_conv.aceleracao,
                 "todos_os_anos_convergiram": all(s.convergiu for s in status),
             },
             "codigo": {"commit": _commit(self.raiz), "python": platform.python_version()},

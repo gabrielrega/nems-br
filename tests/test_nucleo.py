@@ -47,7 +47,7 @@ class Afim(Modulo):
         return pd.DataFrame([self.linha(sai, "BR", self.p["a"] * x + self.p["b"])])
 
 
-def _integrador(a, b, tol=1e-6, max_it=200, relax=None, a_y=None, b_y=None):
+def _integrador(a, b, tol=1e-6, max_it=200, relax=None, a_y=None, b_y=None, acel="fixa"):
     """x = a * y + b  e  y = a_y * x + b_y (por padrão, a_y = a e b_y = b)."""
     reg = _registro_xy()
     bar = Barramento(reg)
@@ -57,7 +57,9 @@ def _integrador(a, b, tol=1e-6, max_it=200, relax=None, a_y=None, b_y=None):
         Afim(_contrato("mx", ["y"], ["x"], a=a, b=b), raiz="."),
         Afim(_contrato("my", ["x"], ["y"], a=a_y, b=b_y), raiz="."),
     ]
-    cfg = ConfigConvergencia(tolerancia=tol, max_iteracoes=max_it, relaxacao=relax or {})
+    cfg = ConfigConvergencia(
+        tolerancia=tol, max_iteracoes=max_it, relaxacao=relax or {}, aceleracao=acel
+    )
     return bar, Integrador(bar, mods, cfg)
 
 
@@ -78,6 +80,24 @@ def test_relaxacao_faz_convergir_um_laco_que_oscila():
     (status,) = com.rodar([2030])
     assert status.convergiu
     assert bar.valor("x", 2030, "BR") == pytest.approx(2.0, rel=1e-4)
+
+
+@pytest.mark.parametrize("a", [-1.5, -3.0, -0.2])
+def test_secante_acha_o_mesmo_ponto_fixo_em_menos_iteracoes(a):
+    """Laço tipo cobweb x = a·y + b, y = x: a relaxação adaptativa (secante) chega ao mesmo
+    ponto fixo que a relaxação fixa, com menos iterações."""
+    b = 2.0 * (1 - a)  # ponto fixo x = y = 2
+    bar_f, fixa = _integrador(a, b, max_it=500, relax={"x": 0.2}, a_y=1.0, b_y=0.0)
+    bar_s, sec = _integrador(a, b, max_it=500, relax={"x": 0.2}, a_y=1.0, b_y=0.0, acel="secante")
+    (st_f,), (st_s,) = fixa.rodar([2030]), sec.rodar([2030])
+    assert st_f.convergiu and st_s.convergiu
+    assert bar_s.valor("x", 2030, "BR") == pytest.approx(2.0, rel=1e-5)
+    assert st_s.iteracoes < st_f.iteracoes
+
+
+def test_aceleracao_desconhecida_e_recusada():
+    with pytest.raises(ValueError, match="aceleração"):
+        _integrador(0.5, 1.0, acel="newton")
 
 
 def test_convergencia_mede_o_residuo_bruto_e_nao_o_relaxado():

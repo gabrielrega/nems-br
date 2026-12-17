@@ -129,7 +129,12 @@ rodadas/                saída de cada rodada (fora do git)
   NEMS ou do WEPS) e `nativo` (o que a EIA não tem, como a hidrologia).
 - **Integrador** (`nucleo/integrador.py`): Gauss-Seidel ano a ano, com relaxação por
   variável. A convergência é medida no resíduo bruto do ponto fixo (antes da relaxação),
-  com tolerância padrão de 0,1%.
+  com tolerância padrão de 0,1%. Com `aceleracao: secante` em `convergencia`, o λ de cada
+  variável relaxada vem da inclinação estimada nas duas últimas iterações (método da secante
+  no resíduo), em vez de fixo: no laço do etanol das fases 2 a 4, que oscila, as iterações
+  por ano caem de 12 para 6–7. A validação das saídas e a gravação no barramento são feitas
+  em Python puro, sem pandas por linha; a rodada da fase 4 leva uns 10 s fora do navegador
+  (antes, 56 s).
 - **Passagens** (`nucleo/fluxo.py`): dos contratos e da ordem da rodada sai o mapa de quem
   passa o quê para quem. Uma passagem é *adiante* quando quem grava roda antes de quem lê
   (valor desta iteração) e de *retorno* quando roda depois (valor da iteração anterior); os

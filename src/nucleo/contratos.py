@@ -14,7 +14,7 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from .registro import CHAVES, COLUNAS, Registro
+from .registro import COLUNAS, Registro
 
 TIPOS = {"espelho", "real", "nativo"}
 
@@ -64,34 +64,55 @@ class Contrato:
 
     def validar_saida(self, saida: pd.DataFrame, ano: int, registro: Registro) -> pd.DataFrame:
         """Confere a saída de um ano contra o contrato e devolve no formato canônico."""
+        return pd.DataFrame(self.validar_linhas(saida, ano, registro), columns=COLUNAS)
+
+    def validar_linhas(
+        self, saida: pd.DataFrame, ano: int, registro: Registro
+    ) -> list[tuple[str, str, str, int, float]]:
+        """Como `validar_saida`, mas devolve as linhas (variável, região, setor, ano, valor).
+
+        Feito em Python puro, sem operações do pandas por linha: roda a cada módulo, ano e
+        iteração, e no navegador o pandas pesa muito.
+        """
         quem = f"módulo '{self.modulo}', ano {ano}"
-        if "ano" not in saida.columns:
-            saida = saida.assign(ano=ano)
-        faltam = [c for c in COLUNAS if c not in saida.columns]
+        faltam = [c for c in COLUNAS if c not in saida.columns and c != "ano"]
         if faltam:
             raise ErroContrato(f"{quem}: faltam as colunas {faltam}")
-        saida = saida[COLUNAS].copy()
-        saida["ano"] = saida["ano"].astype(int)
-        saida["valor"] = saida["valor"].astype(float)
+        n = len(saida)
+        variaveis = saida["variavel"].tolist()
+        regioes = saida["regiao"].tolist()
+        setores = saida["setor"].tolist()
+        anos = saida["ano"].tolist() if "ano" in saida.columns else [ano] * n
+        valores = saida["valor"].tolist()
+        linhas = []
+        for v, r, s, a, x in zip(variaveis, regioes, setores, anos, valores, strict=True):
+            a, x = int(a), float(x)
+            if a != ano:
+                raise ErroContrato(f"{quem}: gravou linhas de outro ano")
+            linhas.append((v, r, s, a, x))
 
-        if (saida["ano"] != ano).any():
-            raise ErroContrato(f"{quem}: gravou linhas de outro ano")
-        fora = sorted(set(saida["variavel"]) - set(self.grava))
+        nomes = set(variaveis)
+        fora = sorted(nomes - set(self.grava))
         if fora:
             raise ErroContrato(f"{quem}: gravou variáveis não declaradas {fora}")
-        ausentes = sorted(set(self.grava) - set(saida["variavel"]))
+        ausentes = sorted(set(self.grava) - nomes)
         if ausentes:
             raise ErroContrato(f"{quem}: não gravou as variáveis declaradas {ausentes}")
-        for nome, grupo in saida.groupby("variavel"):
+        regs: dict[str, set] = {}
+        sets: dict[str, set] = {}
+        for v, r, s, _, _ in linhas:
+            regs.setdefault(v, set()).add(r)
+            sets.setdefault(v, set()).add(s)
+        for nome in sorted(nomes):
             var = registro.variavel(nome)
-            regioes_ruins = sorted(set(grupo["regiao"]) - var.regioes)
-            setores_ruins = sorted(set(grupo["setor"]) - var.setores)
+            regioes_ruins = sorted(regs[nome] - var.regioes)
+            setores_ruins = sorted(sets[nome] - var.setores)
             if regioes_ruins:
                 raise ErroContrato(f"{quem}: {nome} com regiões não permitidas {regioes_ruins}")
             if setores_ruins:
                 raise ErroContrato(f"{quem}: {nome} com setores não permitidos {setores_ruins}")
-        if not all(math.isfinite(v) for v in saida["valor"]):
+        if not all(math.isfinite(x) for *_, x in linhas):
             raise ErroContrato(f"{quem}: valores não finitos (NaN ou infinito)")
-        if saida.duplicated(CHAVES).any():
+        if len({ln[:4] for ln in linhas}) != len(linhas):
             raise ErroContrato(f"{quem}: linhas duplicadas para a mesma chave")
-        return saida
+        return linhas

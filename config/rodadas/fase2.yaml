@@ -9,6 +9,7 @@ entradas:
 convergencia:
   tolerancia: 0.001
   max_iteracoes: 50
+  aceleracao: secante  # relaxação adaptativa (secante) nas variáveis de "relaxacao"
 relaxacao:
   preco_etanol: 0.5
 modulos:  # ordem de execução (Gauss-Seidel)

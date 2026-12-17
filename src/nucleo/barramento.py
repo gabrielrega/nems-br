@@ -24,7 +24,13 @@ class Barramento:
 
     # --- escrita -----------------------------------------------------------
     def gravar(self, df: pd.DataFrame, *, iteracao: int, modulo: str) -> None:
-        for v, r, s, a, x in df[COLUNAS].itertuples(index=False, name=None):
+        self.gravar_linhas(
+            df[COLUNAS].itertuples(index=False, name=None), iteracao=iteracao, modulo=modulo
+        )
+
+    def gravar_linhas(self, linhas, *, iteracao: int, modulo: str) -> None:
+        """Grava linhas (variável, região, setor, ano, valor)."""
+        for v, r, s, a, x in linhas:
             chave = (v, r, s, int(a))
             self._estado[chave] = float(x)
             self._historico.append((v, r, s, int(a), iteracao, modulo, float(x)))

@@ -10,6 +10,21 @@ def _simbolo_linha(nome: str) -> str:
     return achado.group(1) if achado else nome
 
 
+_HIGHS = None
+
+
+def _instancia():
+    """Uma instância do HiGHS reaproveitada entre resoluções: criar uma nova a cada problema
+    custa caro (o construtor do highspy liga callbacks), sobretudo no navegador."""
+    global _HIGHS
+    import highspy
+
+    if _HIGHS is None:
+        _HIGHS = highspy.Highs()
+        _HIGHS.setOptionValue("output_flag", False)
+    return _HIGHS
+
+
 def resolver_highs(m) -> tuple[dict[str, float], dict[str, float]]:
     """Resolve um modelo Pyomo com o HiGHS (highspy) via arquivo MPS.
 
@@ -28,8 +43,7 @@ def resolver_highs(m) -> tuple[dict[str, float], dict[str, float]]:
         arq = os.path.join(pasta, "modelo.mps")
         _, id_mapa = m.write(arq, io_options={"symbolic_solver_labels": True})
         mapa = m.solutions.symbol_map[id_mapa]
-        h = highspy.Highs()
-        h.setOptionValue("output_flag", False)
+        h = _instancia()
         h.readModel(arq)
         h.run()
         if h.getModelStatus() != highspy.HighsModelStatus.kOptimal:

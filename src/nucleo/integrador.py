@@ -11,8 +11,6 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
-import pandas as pd
-
 from .barramento import Barramento
 from .modulo import Modulo, VisaoEstado
 
@@ -22,6 +20,13 @@ class ConfigConvergencia:
     tolerancia: float = 1e-3  # 0,1% (tolerância do plano)
     max_iteracoes: int = 50
     relaxacao: dict[str, float] = field(default_factory=dict)  # variável -> lambda
+    # "fixa": x ← λ·g(x) + (1 − λ)·x. "secante": λ de cada chave relaxada vem da inclinação
+    # estimada nas duas últimas iterações (método da secante no resíduo g(x) − x), entre
+    # LAMBDA_MIN e 1; λ fixo na primeira vez e quando a inclinação não é confiável.
+    aceleracao: str = "fixa"
+
+
+LAMBDA_MIN = 0.05
 
 
 @dataclass
@@ -66,6 +71,9 @@ class Integrador:
             barramento.registro.variavel(var)
             if not 0 < lam <= 1:
                 raise ValueError(f"relaxação de {var} precisa estar em (0, 1]: {lam}")
+        if config.aceleracao not in ("fixa", "secante"):
+            raise ValueError(f"aceleração desconhecida: {config.aceleracao}")
+        self._secante: dict = {}  # chave -> (x usado, resíduo) da iteração anterior
 
     def rodar(self, anos: list[int]) -> list[StatusAno]:
         return [ev.status for ev in self.passos(anos) if ev.tipo == "ano"]
@@ -86,18 +94,19 @@ class Integrador:
         """
         anterior: dict | None = None
         variacao, lenta = float("inf"), None
+        self._secante = {}
         total = len(self.modulos)
         for it in range(1, self.cfg.max_iteracoes + 1):
             bruto: dict = {}
             for k, modulo in enumerate(self.modulos):
                 visao = VisaoEstado(self.bar, modulo.contrato, ano)
                 saida = modulo.rodar(visao, ano)
-                saida = modulo.contrato.validar_saida(saida, ano, self.bar.registro)
-                for v, r, s, a, x in saida.itertuples(index=False, name=None):
-                    bruto[(v, r, s, int(a))] = float(x)
+                linhas = modulo.contrato.validar_linhas(saida, ano, self.bar.registro)
+                for v, r, s, a, x in linhas:
+                    bruto[(v, r, s, a)] = x
                 if anterior is not None:
-                    saida = self._relaxar(saida, anterior)
-                self.bar.gravar(saida, iteracao=it, modulo=modulo.nome)
+                    linhas = self._relaxar(linhas, anterior)
+                self.bar.gravar_linhas(linhas, iteracao=it, modulo=modulo.nome)
                 yield Evento("modulo", ano, it, modulo.nome, k, total)
             if anterior is not None:
                 variacao, lenta = self._variacao(anterior, bruto)
@@ -112,28 +121,45 @@ class Integrador:
         st = StatusAno(ano, self.cfg.max_iteracoes, False, variacao, lenta)
         yield Evento("ano", ano, self.cfg.max_iteracoes, variacao=variacao, status=st)
 
-    def _relaxar(self, saida: pd.DataFrame, anterior: dict) -> pd.DataFrame:
+    def _relaxar(self, linhas: list[tuple], anterior: dict) -> list[tuple]:
         if not self.cfg.relaxacao:
-            return saida
-        saida = saida.copy()
-        for i, (v, r, s, a) in enumerate(
-            saida[["variavel", "regiao", "setor", "ano"]].itertuples(index=False, name=None)
-        ):
+            return linhas
+        out = []
+        for v, r, s, a, g in linhas:
             lam = self.cfg.relaxacao.get(v)
-            chave = (v, r, s, int(a))
+            chave = (v, r, s, a)
             if lam is not None and chave in anterior:
-                novo = saida.iloc[i, saida.columns.get_loc("valor")]
-                saida.iloc[i, saida.columns.get_loc("valor")] = (
-                    lam * novo + (1 - lam) * anterior[chave]
-                )
-        return saida
+                x = anterior[chave]  # valor usado nesta iteração
+                if self.cfg.aceleracao == "secante":
+                    lam = self._lambda_secante(chave, x, g - x, lam)
+                g = lam * g + (1 - lam) * x
+            out.append((v, r, s, a, g))
+        return out
+
+    def _lambda_secante(self, chave, x: float, residuo: float, lam_fixo: float) -> float:
+        """Passo da secante no resíduo r(x) = g(x) − x: x ← x + λ·r, com
+        λ = −Δx / Δr. Cai no λ fixo sem par anterior ou com inclinação não confiável."""
+        ant = self._secante.get(chave)
+        self._secante[chave] = (x, residuo)
+        if ant is None:
+            return lam_fixo
+        dx, dr = x - ant[0], residuo - ant[1]
+        if dx == 0 or dr == 0 or abs(dr) < 1e-12 * max(abs(x), 1.0):
+            return lam_fixo
+        lam = -dx / dr
+        if not lam > 0:  # resíduo crescendo com x: a secante não ajuda
+            return lam_fixo
+        return min(max(lam, LAMBDA_MIN), 1.0)
 
     def _variacao(self, anterior: dict, atual: dict) -> tuple[float, str | None]:
         pior, var_pior = 0.0, None
+        pisos: dict[str, float] = {}
         for chave, x in atual.items():
             if chave not in anterior:
                 return float("inf"), chave[0]
-            piso = self.bar.registro.variavel(chave[0]).piso
+            piso = pisos.get(chave[0])
+            if piso is None:
+                piso = pisos[chave[0]] = self.bar.registro.variavel(chave[0]).piso
             d = abs(x - anterior[chave]) / max(abs(anterior[chave]), piso)
             if d > pior:
                 pior, var_pior = d, chave[0]
