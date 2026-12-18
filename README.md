@@ -142,6 +142,14 @@ rodadas/                saída de cada rodada (fora do git)
   (diagrama de arcos ou matriz), o que cada módulo recebe e entrega com os valores da rodada,
   e como uma mudança atravessa os módulos de uma iteração para a outra; a aba Rodar acompanha
   a rodada módulo a módulo (`Integrador.passos` e `Rodada.passos` emitem os eventos).
+- **Passo a passo** (`interface/passo.py`): a rodada em câmera lenta. Ela para em cada módulo
+  e mostra o que ele leu do barramento, com a origem de cada valor (adiante, retorno da
+  iteração anterior, ano anterior ou sem valor), o que devolveu, o que foi gravado depois da
+  relaxação (com o λ), a variação contra a iteração anterior e como ficou o barramento. No
+  fim de cada iteração, mostra a conta da convergência módulo a módulo. Dá para avançar um
+  passo, até o fim da iteração ou do ano, pular para um ano, reproduzir com pausa e parar só
+  em alguns módulos. O detalhe vem do integrador (`detalhar=True` ou uma função que escolhe os
+  passos), que anota as leituras de cada módulo pela `VisaoEstado`; os resultados não mudam.
 - **Rodada** (`nucleo/rodada.py`): cada rodada grava `estado.parquet`, `historico.parquet`,
   `convergencia.parquet` e `manifesto.yaml` (configuração, entradas, hashes dos arquivos e
   commit do código).

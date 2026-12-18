@@ -21,6 +21,7 @@ class Barramento:
         self.registro = registro
         self._estado: dict[Chave, float] = {}
         self._historico: list[tuple[str, str, str, int, int, str, float]] = []
+        self._origem: dict[Chave, tuple[int, str]] = {}  # última gravação: (iteração, módulo)
 
     # --- escrita -----------------------------------------------------------
     def gravar(self, df: pd.DataFrame, *, iteracao: int, modulo: str) -> None:
@@ -33,6 +34,7 @@ class Barramento:
         for v, r, s, a, x in linhas:
             chave = (v, r, s, int(a))
             self._estado[chave] = float(x)
+            self._origem[chave] = (iteracao, modulo)
             self._historico.append((v, r, s, int(a), iteracao, modulo, float(x)))
 
     def semear(self, df: pd.DataFrame, origem: str = "semente") -> None:
@@ -69,6 +71,19 @@ class Barramento:
     def valores_do_ano(self, ano: int) -> dict[Chave, float]:
         return {k: x for k, x in self._estado.items() if k[3] == ano}
 
+    def origem(self, chave: Chave) -> tuple[int, str] | None:
+        """Iteração e módulo da última gravação da chave (None se nunca foi gravada)."""
+        return self._origem.get(chave)
+
+    def registro_do_ano(self, ano: int) -> list[tuple[str, str, str, float, int, str]]:
+        """Estado do ano com a origem de cada valor: (variável, região, setor, valor,
+        iteração, módulo da última gravação)."""
+        return [
+            (k[0], k[1], k[2], x, *self._origem.get(k, (0, "?")))
+            for k, x in self._estado.items()
+            if k[3] == ano
+        ]
+
     def estado(self) -> pd.DataFrame:
         df = pd.DataFrame([(*k, x) for k, x in self._estado.items()], columns=COLUNAS)
         return df.sort_values(CHAVES, ignore_index=True)
@@ -94,4 +109,6 @@ class Barramento:
         bar._historico = list(
             hist[CHAVES + ["iteracao", "modulo", "valor"]].itertuples(index=False, name=None)
         )
+        for v, r, s, a, it, mod, _ in bar._historico:
+            bar._origem[(v, r, s, int(a))] = (int(it), mod)
         return bar

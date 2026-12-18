@@ -4,7 +4,8 @@ Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de 
 pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
 
 A aba Passagens mostra o que cada módulo recebe e entrega (derivado dos contratos e da
-ordem da rodada), e a aba Rodar acompanha a rodada módulo a módulo.
+ordem da rodada), a aba Rodar acompanha a rodada módulo a módulo e a aba Passo a passo
+executa a rodada em câmera lenta, parando em cada módulo.
 
 Rodar:  nems interface      (ou: shiny run src/interface/app.py)
 """
@@ -34,6 +35,7 @@ import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 from shiny import App, reactive, render, ui  # noqa: E402
 
+from interface import passo  # noqa: E402
 from interface.diagrama import (  # noqa: E402
     CORES_TIPO,
     CSS,
@@ -42,6 +44,9 @@ from interface.diagrama import (  # noqa: E402
     svg_arcos,
     svg_matriz,
 )
+from interface.formato import num as _num  # noqa: E402
+from interface.formato import pct as _pct  # noqa: E402
+from interface.formato import tabela_html as _tabela_html  # noqa: E402
 from nemsbr.entradas import brent  # noqa: E402
 from nucleo.contratos import Contrato  # noqa: E402
 from nucleo.fluxo import Fluxo, variacao_por_iteracao  # noqa: E402
@@ -188,29 +193,6 @@ def _fluxo_rodada(rid: str) -> Fluxo:
     return _fluxo_config(man.get("config") or f"config/rodadas/{man['nome']}.yaml")
 
 
-def _num(x: float) -> str:
-    if x == 0:
-        return "0"
-    if abs(x) >= 1e9:
-        txt = f"{x:.3e}"
-    elif abs(x) >= 1000:
-        txt = f"{x:,.0f}"
-    else:
-        txt = f"{x:.4g}"
-    return txt.replace(",", "\u2009").replace(".", ",")
-
-
-def _pct(x: float) -> str:
-    p = x * 100
-    if p >= 10:
-        txt = f"{p:.0f}"
-    elif p >= 0.001:
-        txt = f"{p:.2g}"
-    else:
-        txt = f"{p:.1e}"
-    return txt.replace(".", ",") + "%"
-
-
 def _valor_resumo(estado: pd.DataFrame | None, variavel: str, ano: int) -> str:
     if estado is None:
         return ""
@@ -223,22 +205,6 @@ def _valor_resumo(estado: pd.DataFrame | None, variavel: str, ano: int) -> str:
     if len(br) == 1:
         return f"{_num(br['valor'].iloc[0])} (BR)"
     return f"{len(sel)} séries"
-
-
-def _tabela_html(colunas: list[str], linhas: list[list], numericas: set[int]) -> ui.Tag:
-    cab = ui.tags.tr(
-        *[ui.tags.th(c, class_="num" if k in numericas else None) for k, c in enumerate(colunas)]
-    )
-    corpo = [
-        ui.tags.tr(
-            *[ui.tags.td(v, class_="num" if k in numericas else None) for k, v in enumerate(lin)]
-        )
-        for lin in linhas
-    ]
-    return ui.div(
-        ui.tags.table(ui.tags.thead(cab), ui.tags.tbody(*corpo), class_="table table-sm"),
-        class_="nems-tabela",
-    )
 
 
 def _cor_calor(v: float, tol: float) -> tuple[str, str]:
@@ -439,12 +405,13 @@ aba_convergencia = ui.nav_panel(
 app_ui = ui.page_navbar(
     aba_brent,
     aba_rodar,
+    passo.ui_aba(),
     aba_passagens,
     aba_resultados,
     aba_convergencia,
     title="NEMS-BR · fase 4",
     id="abas",
-    header=ui.head_content(ui.tags.style(CSS), ui.tags.script(JS)),
+    header=ui.head_content(ui.tags.style(CSS + passo.CSS), ui.tags.script(JS)),
 )
 
 
@@ -465,6 +432,8 @@ def server(input, output, session):
                 "brent_existente": input.brent_existente(),
                 "r_brent": input.r_brent(),
                 "r_config": input.r_config(),
+                "s_brent": input.s_brent(),
+                "s_config": input.s_config(),
                 "res_rodadas": list(input.res_rodadas() or []),
                 "p_rodada": input.p_rodada(),
                 "p_config": input.p_config(),
@@ -491,6 +460,20 @@ def server(input, output, session):
             choices=configs,
             selected=manter(
                 atuais["r_config"], configs, CONFIG_PADRAO if CONFIG_PADRAO in configs else None
+            ),
+        )
+        ui.update_select(
+            "s_brent",
+            choices=cenarios,
+            selected=manter(
+                atuais["s_brent"], cenarios, "referencia" if "referencia" in cenarios else None
+            ),
+        )
+        ui.update_select(
+            "s_config",
+            choices=configs,
+            selected=manter(
+                atuais["s_config"], configs, CONFIG_PADRAO if CONFIG_PADRAO in configs else None
             ),
         )
         manter_rod = [r for r in atuais["res_rodadas"] if r in rodadas]
@@ -611,6 +594,15 @@ def server(input, output, session):
             return
         ui.notification_show(f"Cenário salvo em {caminho.relative_to(RAIZ)}", type="message")
         versao.set(versao() + 1)
+
+    # --- Passo a passo ---------------------------------------------------------
+    def _passo_terminou(pasta: Path) -> None:
+        nova_rodada.set(pasta.name)
+        versao.set(versao() + 1)
+
+    passo.servidor(
+        input, session, raiz=RAIZ, fluxo_config=_fluxo_config, ao_terminar=_passo_terminou
+    )
 
     # --- Rodar ---------------------------------------------------------------
     ultima = reactive.value(None)

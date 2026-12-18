@@ -4,7 +4,7 @@ from .barramento import Barramento
 from .contratos import Contrato, ErroContrato
 from .espelho import Espelho
 from .fluxo import Fluxo, Passagem
-from .integrador import ConfigConvergencia, Evento, Integrador, StatusAno
+from .integrador import ConfigConvergencia, Detalhe, Evento, Integrador, StatusAno
 from .modulo import Modulo, VisaoEstado
 from .registro import CHAVES, COLUNAS, Registro
 
@@ -14,6 +14,7 @@ __all__ = [
     "COLUNAS",
     "ConfigConvergencia",
     "Contrato",
+    "Detalhe",
     "ErroContrato",
     "Espelho",
     "Evento",

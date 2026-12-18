@@ -8,7 +8,7 @@ com o piso definido por variável no registro.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 from .barramento import Barramento
@@ -39,10 +39,30 @@ class StatusAno:
 
 
 @dataclass
+class Detalhe:
+    """O que um módulo fez num passo, para a execução passo a passo.
+
+    leituras: (variável, região, setor, ano, valor, iteração, módulo) de cada consulta,
+      com a iteração e o módulo da última gravação daquela chave (None se não havia valor);
+    bruto: linhas (variável, região, setor, ano, valor) que o módulo devolveu;
+    gravado: as mesmas linhas depois da relaxação, como foram para o barramento;
+    anterior: valor de cada chave gravada no fim da iteração anterior (vazio na primeira);
+    lambdas: λ da relaxação de cada chave relaxada.
+    """
+
+    leituras: list[tuple]
+    bruto: list[tuple]
+    gravado: list[tuple]
+    anterior: dict
+    lambdas: dict
+
+
+@dataclass
 class Evento:
     """O que o integrador acabou de fazer, para quem acompanha a rodada.
 
     tipo "modulo": o módulo `modulo` (posição `indice` de `total`) rodou e gravou;
+      `detalhe` traz o que ele leu e gravou, quando o integrador foi pedido a detalhar;
     tipo "iteracao": a iteração terminou, com a maior `variacao` (None na primeira);
     tipo "ano": o ano terminou; `status` traz o resultado.
     """
@@ -56,17 +76,32 @@ class Evento:
     variacao: float | None = None
     variavel_mais_lenta: str | None = None
     status: StatusAno | None = None
+    detalhe: Detalhe | None = None
 
 
 class ErroConvergencia(RuntimeError):
     pass
 
 
+Detalhar = bool | Callable[[int, int, str], bool]
+
+
 class Integrador:
-    def __init__(self, barramento: Barramento, modulos: list[Modulo], config: ConfigConvergencia):
+    """`detalhar`: False (padrão), True, ou uma função (ano, iteração, módulo) -> bool que
+    diz em quais passos o evento do módulo deve trazer o `Detalhe`. Os resultados não
+    mudam; só o custo de anotar as leituras."""
+
+    def __init__(
+        self,
+        barramento: Barramento,
+        modulos: list[Modulo],
+        config: ConfigConvergencia,
+        detalhar: Detalhar = False,
+    ):
         self.bar = barramento
         self.modulos = modulos
         self.cfg = config
+        self.detalhar = detalhar
         for var, lam in config.relaxacao.items():
             barramento.registro.variavel(var)
             if not 0 < lam <= 1:
@@ -99,15 +134,29 @@ class Integrador:
         for it in range(1, self.cfg.max_iteracoes + 1):
             bruto: dict = {}
             for k, modulo in enumerate(self.modulos):
-                visao = VisaoEstado(self.bar, modulo.contrato, ano)
+                det = self._quer_detalhe(ano, it, modulo.nome)
+                leituras = [] if det else None
+                visao = VisaoEstado(self.bar, modulo.contrato, ano, leituras)
                 saida = modulo.rodar(visao, ano)
                 linhas = modulo.contrato.validar_linhas(saida, ano, self.bar.registro)
+                saida_bruta = linhas
                 for v, r, s, a, x in linhas:
                     bruto[(v, r, s, a)] = x
+                lambdas: dict | None = {} if det else None
                 if anterior is not None:
-                    linhas = self._relaxar(linhas, anterior)
+                    linhas = self._relaxar(linhas, anterior, lambdas)
                 self.bar.gravar_linhas(linhas, iteracao=it, modulo=modulo.nome)
-                yield Evento("modulo", ano, it, modulo.nome, k, total)
+                detalhe = None
+                if det:
+                    chaves = [(v, r, s, a) for v, r, s, a, _ in saida_bruta]
+                    detalhe = Detalhe(
+                        leituras,
+                        list(saida_bruta),
+                        list(linhas),
+                        {c: anterior[c] for c in chaves if c in anterior} if anterior else {},
+                        lambdas,
+                    )
+                yield Evento("modulo", ano, it, modulo.nome, k, total, detalhe=detalhe)
             if anterior is not None:
                 variacao, lenta = self._variacao(anterior, bruto)
                 yield Evento("iteracao", ano, it, variacao=variacao, variavel_mais_lenta=lenta)
@@ -121,7 +170,13 @@ class Integrador:
         st = StatusAno(ano, self.cfg.max_iteracoes, False, variacao, lenta)
         yield Evento("ano", ano, self.cfg.max_iteracoes, variacao=variacao, status=st)
 
-    def _relaxar(self, linhas: list[tuple], anterior: dict) -> list[tuple]:
+    def _quer_detalhe(self, ano: int, iteracao: int, modulo: str) -> bool:
+        d = self.detalhar
+        return bool(d(ano, iteracao, modulo)) if callable(d) else bool(d)
+
+    def _relaxar(
+        self, linhas: list[tuple], anterior: dict, lambdas: dict | None = None
+    ) -> list[tuple]:
         if not self.cfg.relaxacao:
             return linhas
         out = []
@@ -132,6 +187,8 @@ class Integrador:
                 x = anterior[chave]  # valor usado nesta iteração
                 if self.cfg.aceleracao == "secante":
                     lam = self._lambda_secante(chave, x, g - x, lam)
+                if lambdas is not None:
+                    lambdas[chave] = lam
                 g = lam * g + (1 - lam) * x
             out.append((v, r, s, a, g))
         return out

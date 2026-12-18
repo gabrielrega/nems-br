@@ -24,7 +24,7 @@ import yaml
 
 from .barramento import Barramento
 from .contratos import Contrato
-from .integrador import ConfigConvergencia, Evento, Integrador, StatusAno
+from .integrador import ConfigConvergencia, Detalhar, Evento, Integrador, StatusAno
 from .modulo import Modulo
 from .registro import Registro
 
@@ -105,14 +105,20 @@ class Rodada:
             pass
         return self.pasta
 
-    def passos(self, pasta_saida: str | Path | None = None) -> Iterator[Evento]:
+    def passos(
+        self, pasta_saida: str | Path | None = None, detalhar: Detalhar = False
+    ) -> Iterator[Evento]:
         """Executa a rodada devolvendo os eventos do integrador (para acompanhar ao vivo).
 
-        Ao terminar, grava a pasta da rodada e a deixa em `self.pasta`.
+        `detalhar` vai para o integrador (execução passo a passo). Durante a rodada, o
+        barramento fica em `self.barramento`. Ao terminar, grava a pasta da rodada e a
+        deixa em `self.pasta`.
         """
         bar = Barramento(self.registro)
+        self.barramento = bar
         status: list[StatusAno] = []
-        for ev in Integrador(bar, self.modulos, self.cfg_conv).passos(self.anos):
+        integ = Integrador(bar, self.modulos, self.cfg_conv, detalhar)
+        for ev in integ.passos(self.anos):
             if ev.status is not None:
                 status.append(ev.status)
             yield ev
