@@ -175,3 +175,9 @@ epe_atlas_2024:
   sha256: 9ac019e24152f19865095c4a8611d05db63fae421523e6c1a45f86252c465afc
   baixado_em: '2026-12-22'
   uso: área construída comercial, 2006–2023 (figura 24, lida do gráfico)
+# Entradas dos edifícios: scripts/montar_base_edificios.py.
+ibge_pnad_coccao:
+  url: https://apisidra.ibge.gov.br/values/t/6739/n1/all/v/10250/p/all/c828/46299
+  sha256: 33b4ad6ab86acd1412b517d2f69fcec8d01849ad8b030b4b375d4b519841b044
+  baixado_em: '2026-12-22'
+  uso: SIDRA 6739, domicílios que usam lenha ou carvão para cozinhar (%)

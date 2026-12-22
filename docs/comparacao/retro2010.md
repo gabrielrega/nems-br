@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md
 
 Demandas setoriais e transporte rodoviário recalibrados no BEN de 2010 e rodados até 2025 com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), 2011–2025. MAPE: erro absoluto médio; viés: erro médio com sinal.
 
-Rodadas: sem tendência `20261222-163234-444831_retro2010`; tendência pré-amostra `20261222-163235-207951_retro2010`; sem tendência, vendas pela equação `20261222-163235-950067_retro2010`.
+Rodadas: sem tendência `20261222-164244-203822_retro2010`; tendência pré-amostra `20261222-164244-933496_retro2010`; sem tendência, vendas pela equação `20261222-164245-662141_retro2010`.
 
 ## Portão
 
@@ -14,24 +14,24 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 |---|---:|---:|---:|---|
 | sem tendência | 2 de 6 | 12 de 24 | 3e-05 | não cumprido |
 | tendência pré-amostra | 2 de 6 | 10 de 24 | 3e-05 | não cumprido |
-| sem tendência, vendas pela equação | 1 de 6 | 12 de 24 | 3e-05 | não cumprido |
+| sem tendência, vendas pela equação | 2 de 6 | 12 de 24 | 3e-05 | não cumprido |
 
 ## Agregados nacionais (consumo coberto pelo modelo)
 
 | série | MAPE (sem tendência) | viés | 2025 | MAPE (tendência pré-amostra) | viés | 2025 | MAPE (sem tendência, vendas pela equação) | viés | 2025 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Biomassa | 5,5% | +5,5% | +5,0% | 8,7% | +8,7% | +12,1% | 5,0% | +5,0% | +4,7% |
+| Biomassa | 3,6% | +3,6% | +0,8% | 11,8% | +11,8% | +16,6% | 3,1% | +3,1% | +0,6% |
 | Carvão e outros | 6,2% | -6,2% | -10,8% | 1,7% | -1,5% | +0,0% | 6,2% | -6,2% | -10,8% |
-| Derivados de petróleo | 2,8% | +2,8% | +3,5% | 5,8% | -5,8% | -11,5% | 3,1% | +3,0% | +4,4% |
+| Derivados de petróleo | 2,1% | +2,0% | +2,1% | 5,9% | -5,9% | -11,6% | 2,4% | +2,3% | +3,0% |
 | Eletricidade | 5,7% | -5,7% | -9,6% | 3,9% | -3,9% | -6,4% | 5,8% | -5,8% | -9,6% |
 | Gás natural | 5,5% | +1,6% | +17,0% | 32,1% | +32,1% | +91,9% | 5,5% | +1,6% | +17,0% |
-| Consumo coberto (total) | 1,0% | +1,0% | +0,6% | 1,3% | +1,2% | +2,6% | 0,9% | +0,9% | +0,9% |
+| Consumo coberto (total) | 1,0% | +0,1% | -1,1% | 2,0% | +2,0% | +3,9% | 0,9% | +0,1% | -0,8% |
 
 ## Setores
 
 | série | MAPE (sem tendência) | viés | 2025 | MAPE (tendência pré-amostra) | viés | 2025 | MAPE (sem tendência, vendas pela equação) | viés | 2025 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Residencial | 9,7% | +9,7% | +12,1% | 3,2% | -0,9% | -6,3% | 9,7% | +9,7% | +12,1% |
+| Residencial | 3,1% | +2,1% | -3,3% | 7,0% | +7,0% | +5,1% | 3,1% | +2,1% | -3,3% |
 | Comercial | 3,3% | -2,1% | -3,1% | 9,6% | -9,6% | -15,7% | 3,3% | -2,1% | -3,1% |
 | Público | 5,3% | -5,1% | -4,5% | 3,9% | +2,1% | +10,8% | 5,3% | -5,1% | -4,5% |
 | Agropecuário | 4,3% | +4,1% | +12,5% | 2,7% | +2,1% | +9,1% | 4,3% | +4,1% | +12,5% |
@@ -102,8 +102,8 @@ Contra a frota estimada pela Anfavea (2016–2025). Com as vendas realizadas, a 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Residencial: eletricidade | 2,5% | +0,0% | -7,2% | 3,4% | -3,1% | -12,6% | 2,5% | +0,0% | -7,2% |
 | Residencial: gas_natural | 20,9% | -20,9% | -31,7% | 19,6% | +18,8% | +45,2% | 20,9% | -20,9% | -31,7% |
-| Residencial: glp | 13,5% | +13,5% | +25,0% | 6,7% | -6,7% | -13,2% | 13,5% | +13,5% | +25,0% |
-| Residencial: lenha | 31,1% | +31,1% | +59,7% | 8,5% | +8,4% | +12,1% | 31,1% | +31,1% | +59,7% |
+| Residencial: glp | 1,5% | +1,4% | +2,3% | 7,8% | -7,8% | -14,5% | 1,5% | +1,4% | +2,3% |
+| Residencial: lenha | 12,2% | +12,2% | +11,1% | 39,7% | +39,7% | +65,6% | 12,2% | +12,2% | +11,1% |
 | Residencial: outros | 41,1% | -41,1% | -61,1% | 11,4% | -11,0% | -10,1% | 41,1% | -41,1% | -61,1% |
 | Comercial: eletricidade | 3,1% | -1,5% | -0,1% | 6,2% | -6,2% | -8,8% | 3,1% | -1,5% | -0,1% |
 | Comercial: gas_natural | 72,4% | +72,4% | +101,2% | 46,9% | +46,9% | +51,5% | 72,4% | +72,4% | +101,2% |

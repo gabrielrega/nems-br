@@ -28,7 +28,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |
 |---|---|---|---|---|---|
 | DEM-1 | PIB(t) = PIB de referência(t) · (1 + δ)^(t − 2025), com δ a entrada `pib_delta` | variáveis do módulo macro (MAM) | nativa (nota a) | `Atividade` | `test_pib_maior_aumenta_demandas_e_carga` |
-| DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria: A_g(t) = Σ_s w[s,g] · A_s(t), com A_s a produção do segmento s do BEN e w[s,g] a parcela dele no consumo do grupo de fontes g em 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
+| DEM-2 | Atividade: PIB per capita; população; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria: A_g(t) = Σ_s w[s,g] · A_s(t), com A_s a produção do segmento s do BEN e w[s,g] a parcela dele no consumo do grupo de fontes g em 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
 | DEM-3 | D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · E(t)^θ[s,g] · exp(τ[s,g,t]), com E só na eletricidade residencial (DEM-11) e na comercial (DEM-12) | UEC × produção no IDM; consumo por domicílio e por área no RDM e no CDM | adaptada (nota c) | `DemandaSetorial` | `test_ano_base_reproduz_o_ben` |
 | DEM-4 | τ calibrada: com a atividade de referência, D segue o PDE 2035 (total do setor da figura 2-2, composição pela razão de participação das figuras 2-4, 2-7, 2-9, 2-13 e 2-15); depois de 2035, inclinação de 2030–2035 | TPC (ind.f:9563, ind.f:12581) e calibração ao STEO | adaptada (nota d) | `calibrar_demandas.py` | `test_portao_demandas_seguem_o_pde_2035` |
 | DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol de cana), com ε = 1 (óleo diesel: 0) e τ = 0; etanol de cana = demanda de etanol · ρ(t) | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_bagaco_segue_o_etanol_de_cana` |
@@ -66,14 +66,16 @@ por quinquênio nos segmentos pequenos; a taxa do têxtil é a menos segura.
 
 **(c) Elasticidades.** Ver `docs/estimacao/demandas_br.md`. Eletricidade residencial: 0,539
 à renda per capita (Schmidt e Lima, 2004); comercial e pública: estimadas no BEN contra o VA
-de serviços; demais grupos residenciais: 0 (seguem os domicílios); indústria, agropecuária,
+de serviços; lenha das casas: −1,49 à
+renda per capita (nota k); demais grupos residenciais: 0 (seguem os domicílios; o GLP, a
+população); indústria, agropecuária,
 não energético e complemento do transporte: 1 (consumo por unidade de produto, como o IDM).
 
 **(d) Tendência.** Só importa quando a atividade se afasta da referência: com o PIB do PDE,
 o consumo de cada setor reproduz a figura 2-2 do PDE em 2030 e 2035 (portão: 0,5%). A
 agropecuária usa a composição da figura 2-15, mas o total da figura 2-2 (as duas não batem).
 Depois de 2035, a tendência continua na inclinação de 2030–2035, o que, em 2050, leva a
-eletricidade a 69% do consumo residencial e a lenha a 8%. Na indústria, a tendência é por grupo
+eletricidade a 69% do consumo residencial e a lenha a 7%. Na indústria, a tendência é por grupo
 de fontes, não por segmento. A troca do índice único pelos segmentos não muda a referência até
 2035 e muda o consumo industrial de 2050 em 0,1% (até 0,3% por fonte).
 
@@ -156,3 +158,12 @@ anos, então a referência não muda, nem depois de 2035. O estoque age nos cen�
 crescendo 1 ponto a mais por ano, a eletricidade residencial fica 8,3% maior em 2035 e 26,9% em 2050
 (só pela renda seriam cerca de 5,5% e 14%). A elasticidade das vendas é pouco precisa (erro-padrão
 de 1,0) e o estoque não satura: a resposta de longo prazo é a parte menos segura.
+
+**(k) Cocção nas casas.** Em DEM-3, a escala do GLP e a da lenha são a população; a dos outros grupos
+residenciais, os domicílios. A lenha por habitante cai com a renda. Escolha em
+`docs/estimacao/coccao_residencial.md`. O BEN não mede a lenha: a EPE a estima supondo estável a energia
+útil para cozinhar por habitante. Na referência nada muda até 2035; depois, a lenha cai mais (−4,5% em
+2050), porque a renda cresce em outro ritmo. Com o PIB crescendo 1 ponto a mais por ano, a lenha fica
+13,7% menor em 2035 e 30,9% em 2050; antes não respondia. O GLP não absorve essa lenha: o modelo não
+fecha a energia útil para cozinhar. O gás natural segue os domicílios, sem motor próprio para a
+expansão da rede.

@@ -1,4 +1,4 @@
-"""Monta a base dos estoques que movem a eletricidade dos edifícios.
+"""Monta a base dos edifícios: estoques que movem a eletricidade e uso de lenha nas casas.
 
 - Vendas de móveis e eletrodomésticos: PMC/IBGE, tabela 8882, índice de volume (2022 = 100), média
   anual desde 2000.
@@ -7,6 +7,8 @@
   conferida pela outra série do mesmo gráfico, o consumo de eletricidade do comércio, que tem de
   reproduzir o BEN (erro máximo aceito: 0,3%). A área é uma estimativa do modelo da EPE
   (MD.Comercial), não uma medição.
+- Domicílios que cozinham com lenha ou carvão: PNAD Contínua/IBGE, tabela 6739, % dos domicílios,
+  2016–2025 (sem 2020 e 2021). Só confere a lenha do BEN; não move o modelo.
 
 Precisa do PyMuPDF (`pip install -e .[dev]`). Grava dados/base/edificios/ e registra as fontes em
 dados/base/fontes.yaml.
@@ -32,6 +34,11 @@ FONTES = {
         "url": "https://apisidra.ibge.gov.br/values/t/8882/n1/all/v/7169/p/all/c11046/56734/c85/2759",
         "arquivo": "ibge_pmc_eletrodomesticos.json",
         "uso": "SIDRA 8882, volume de vendas de móveis e eletrodomésticos, mensal (2022 = 100)",
+    },
+    "ibge_pnad_coccao": {
+        "url": "https://apisidra.ibge.gov.br/values/t/6739/n1/all/v/10250/p/all/c828/46299",
+        "arquivo": "ibge_pnad_coccao.json",
+        "uso": "SIDRA 6739, domicílios que usam lenha ou carvão para cozinhar (%)",
     },
     "epe_atlas_2024": {
         "url": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/"
@@ -72,6 +79,12 @@ def ler_pmc(caminho: Path) -> pd.DataFrame:
     g = v.groupby("ano")["indice"]
     m = g.mean()[(g.count() == 12)]
     return m[m.index <= ANO_FIM].round(4).reset_index()
+
+
+def ler_pnad(caminho: Path) -> pd.DataFrame:
+    dados = json.loads(caminho.read_text("utf-8"))[1:]
+    v = [(int(r["D3C"]), float(r["V"])) for r in dados if r["V"] not in ("-", "..", "...", "X")]
+    return pd.DataFrame(v, columns=["ano", "domicilios_pct"]).sort_values("ano")
 
 
 def _marcadores(desenhos: list, cor: tuple, eixo: tuple) -> pd.Series:
@@ -135,6 +148,8 @@ def main() -> int:
         raise SystemExit(f"a leitura do gráfico não confere com o BEN: erro de {erro:.2%}")
     PASTA.mkdir(parents=True, exist_ok=True)
     vendas.to_parquet(PASTA / "vendas_eletrodomesticos.parquet", index=False)
+    lenha = ler_pnad(arq["ibge_pnad_coccao"][0])
+    lenha.to_parquet(PASTA / "domicilios_lenha.parquet", index=False)
     a = area.round(0).rename_axis("ano").reset_index(name="milhoes_m2")
     a.to_parquet(PASTA / "area_comercial.parquet", index=False)
     registrar({k: s for k, (_, s) in arq.items()})

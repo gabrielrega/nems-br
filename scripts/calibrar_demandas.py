@@ -260,7 +260,7 @@ ELASTICIDADES_PRECO = {
     ("nao_energetico", "gas_natural"): {"gas_industrial": -0.20},
     ("transportes_complemento", "gas_natural"): {"gnv": -0.30},
 }
-DEFASAGEM_PRECO = [0.5, 0.35, 0.15]
+DEFASAGEM_PRECO = ed.DEFASAGEM_PRECO
 
 # Elasticidade-renda da eletricidade residencial: Schmidt e Lima (2004), longo prazo, 0,539.
 ELASTICIDADE_LITERATURA = {("residencial", "eletricidade"): 0.539}
@@ -270,6 +270,11 @@ ESTOQUES = {
     ("residencial", "eletricidade"): ("eletrodomesticos", "pib_per_capita", 2002),
     ("comercial", "eletricidade"): ("area_comercial", "servicos", 2006),
 }
+# Cocção nas casas: GLP e lenha seguem a população, e a lenha cai com a renda (elasticidade
+# estimada com a do preço do GLP fixa). Escolha em scripts/avaliar_coccao.py
+# (docs/estimacao/coccao_residencial.md).
+ESCALA_GRUPO = {("residencial", "glp"): "populacao", ("residencial", "lenha"): "populacao"}
+INICIO_COCCAO = 2002
 T_MINIMO = 1.7  # |t| para aceitar a estimativa própria (cerca de 10%)
 
 
@@ -374,7 +379,9 @@ def _elasticidade(setor: str, grupo: str, estimadas: dict) -> tuple[float, str]:
     senão literatura; senão 0 (residencial, a não ser a eletricidade: o consumo segue o número
     de domicílios) ou 1 (consumo proporcional à atividade, como no IDM)."""
     if setor == "residencial" and grupo == "lenha":
-        return 0.0, "regra: lenha não responde à renda (a queda está na tendência)"
+        return round(estimadas[(setor, grupo)]["eps"], 3), "estimada em níveis, por habitante"
+    if setor == "residencial" and grupo == "glp":
+        return 0.0, "regra: segue a população"
     est = estimadas.get((setor, grupo))
     if est and abs(est["t"]) >= T_MINIMO and 0 <= est["eps"] <= 2:
         return round(est["eps"], 3), "estimada"
@@ -383,6 +390,15 @@ def _elasticidade(setor: str, grupo: str, estimadas: dict) -> tuple[float, str]:
     if setor == "residencial":
         return 0.0, "regra: segue o número de domicílios"
     return 1.0, "regra: proporcional à atividade (IDM)"
+
+
+def _estimar_lenha(painel: pd.DataFrame) -> dict:
+    """Elasticidade-renda da lenha por habitante, em níveis, descontado o preço do GLP."""
+    ln = np.log(painel)
+    eta = ELASTICIDADES_PRECO[("residencial", "lenha")]["glp"]
+    y = ln["lenha"] - eta * ln["preco_glp"]
+    e = ed.estimar(y, ln["pib_per_capita"], INICIO_COCCAO, ANO_BASE)
+    return {"setor": "residencial", "grupo": "lenha", "eps": e["coef"], **e}
 
 
 def _estimar_estoques(painel: pd.DataFrame, estimadas: dict) -> tuple[dict, dict]:
@@ -532,6 +548,8 @@ def main() -> int:  # noqa: PLR0915
 
     # --- estoques dos edifícios --------------------------------------------------------------
     painel = ed.painel(RAIZ, ben_g, ANO_BASE)
+    lenha = _estimar_lenha(painel)
+    est_d[("residencial", "lenha")] = lenha
     theta, el_vendas = _estimar_estoques(painel, est_d)
     serv = painel["servicos"] / painel["servicos"].loc[ANO_BASE]
     area = ed.prolongar_area(ed.ler_area(RAIZ), serv, ANO_BASE)
@@ -587,6 +605,11 @@ def main() -> int:  # noqa: PLR0915
             tot = total_pde[s] / total_pde[s].loc[ANO_BASE]
             alvo[s] = {g: tot for g in base.index}
 
+    def _escala(s: str, g: str) -> pd.Series:
+        if (s, g) in ESCALA_GRUPO:
+            return pop_i
+        return dom if s == "residencial" else pd.Series(1.0, index=ANOS)
+
     # --- tendências --------------------------------------------------------------------------
     setores_cal: dict[str, dict] = {}
     fontes_elast = []
@@ -607,7 +630,7 @@ def main() -> int:  # noqa: PLR0915
             fontes_elast.append((s, g, eps, origem))
             ativ = sg.pesos(cons_seg[g]) if s == "industrial" else ATIVIDADE[s]
             a = sg.atividade_do_grupo(ativ, ativ_ref.__getitem__)
-            escala = dom if s == "residencial" else pd.Series(1.0, index=ANOS)
+            escala = _escala(s, g)
             tau = (
                 np.log(alvo[s][g])
                 - np.log(escala.reindex(anos_pde))
@@ -633,6 +656,8 @@ def main() -> int:  # noqa: PLR0915
                 "elasticidade": eps,
                 "tendencia": [round(x, 6) for x in serie],
             }
+            if (s, g) in ESCALA_GRUPO:
+                grupos[g]["escala"] = ESCALA_GRUPO[(s, g)]
             if estoque:
                 grupos[g]["estoque"] = estoque
             if (s, g) in ELASTICIDADES_PRECO:
@@ -661,7 +686,7 @@ def main() -> int:  # noqa: PLR0915
                 )
             else:
                 a = sg.atividade_do_grupo(gcal["atividade"], ativ_ref.__getitem__)
-                escala = dom if s == "residencial" else 1.0
+                escala = _escala(s, grupo)
                 serie = (
                     escala
                     * a ** gcal["elasticidade"]
@@ -747,6 +772,8 @@ def main() -> int:  # noqa: PLR0915
             "Edifícios: a eletricidade residencial segue também o estoque de eletrodomésticos por "
             "domicílio e a comercial, a área construída; na projeção, as vendas seguem a renda e a "
             "obra nova, o valor adicionado dos serviços.",
+            "Cocção: o GLP e a lenha das casas seguem a população, não os domicílios, e a lenha "
+            "cai com o PIB per capita.",
             "Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, "
             "etanol de cana), com elasticidade 1 (óleo diesel: 0) e sem tendência.",
             "Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do "
@@ -820,6 +847,7 @@ def main() -> int:  # noqa: PLR0915
         "pib": "PIB",
         "pib_per_capita": "PIB per capita",
         "domicilios": "Domicílios",
+        "populacao": "População",
         "agropecuaria": "Agropecuária (VA)",
         "servicos": "Serviços (VA)",
         "transformacao": "Indústria de transformação (VA)",
@@ -831,6 +859,7 @@ def main() -> int:  # noqa: PLR0915
         "pib",
         "pib_per_capita",
         "domicilios",
+        "populacao",
         "agropecuaria",
         "servicos",
         "transformacao",
@@ -937,8 +966,8 @@ def main() -> int:  # noqa: PLR0915
         f"Regra: a estimativa própria vale se |t| ≥ {T_MINIMO} e 0 ≤ ε ≤ 2. Senão, a "
         "literatura (eletricidade residencial: 0,539, longo prazo, Schmidt e Lima, 2004, "
         "*Revista Brasileira de Economia* 58(1)). Senão, 0 no residencial (o consumo segue "
-        "os domicílios) e 1 nos demais (consumo proporcional à atividade, como o IDM, que "
-        "multiplica a produção pelo consumo por unidade).",
+        "os domicílios; o GLP, a população) e 1 nos demais (consumo proporcional à "
+        "atividade, como o IDM, que multiplica a produção pelo consumo por unidade).",
         "",
         "| setor | grupo | ε | origem |",
         "|---|---|---:|---|",
@@ -946,6 +975,11 @@ def main() -> int:  # noqa: PLR0915
     for s, g, eps, origem in fontes_elast:
         t.append(f"| {s} | {g} | {eps:.3f} | {origem} |")
     t += [
+        "",
+        "Lenha das casas: `ln(lenha por habitante) − 0,20·ln(preço do GLP) ~ ln(PIB per capita) + "
+        f"covid`, em níveis, {INICIO_COCCAO}–{ANO_BASE}: {lenha['coef']:.2f} (erro-padrão "
+        f"Newey-West {lenha['ep']:.2f}, n = {lenha['n']}). A regra acima não vale para ela porque "
+        "a elasticidade é negativa. Escolha e ressalvas em `coccao_residencial.md`.",
         "",
         "## 3. Estoques dos edifícios",
         "",

@@ -61,12 +61,13 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 
 O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
 rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
-dos flex, a indústria por segmento, os motores do setor energético e os estoques dos edifícios
-(seções seguintes); a evolução está no histórico do repositório.
+dos flex, a indústria por segmento, os motores do setor energético, os estoques dos edifícios e a
+cocção nas casas (seções seguintes); a evolução está no histórico do repositório.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 1,0% (+0,6%) | 1,3% (+2,6%) | 0,9% (+0,9%) |
+| consumo coberto total | 1,0% (−1,1%) | 2,0% (+3,9%) | 0,9% (−0,8%) |
+| residencial | 3,1% (−3,3%) | 7,0% (+5,1%) | 3,1% (−3,3%) |
 | eletricidade | 5,7% (−9,6%) | 3,9% (−6,4%) | 5,8% (−9,6%) |
 | rodoviário total | 3,2% (−8,2%) | 9,9% (−21,1%) | 3,1% (−7,2%) |
 | gasolina A | 5,8% (−3,9%) | 5,8% (−3,9%) | 5,9% (−0,1%) |
@@ -75,7 +76,7 @@ dos flex, a indústria por segmento, os motores do setor energético e os estoqu
 | industrial | 1,1% (+0,2%) | 7,2% (+16,8%) | 1,1% (+0,2%) |
 
 O consumo total fica dentro de 3%, em parte por compensação entre blocos: a eletricidade sai 10%
-abaixo em 2025 e a biomassa, 5% acima. O que falta:
+abaixo em 2025 e o gás natural, 17% acima. O que falta:
 
 1. **Rodoviário: a divisão regional e o diesel.** O total nacional da gasolina A erra 5,8% e o do
    etanol, 4,3%, mas o hidratado do Sul sai 34% acima na média e o do Nordeste, 17% fora. O diesel
@@ -89,10 +90,9 @@ abaixo em 2025 e a biomassa, 5% acima. O que falta:
    2025 e a eletricidade, 14% abaixo: a troca de fontes não está na produção. O segmento
    "outros" fica 42% abaixo.
 4. **Edifícios: fora a eletricidade.** Com os estoques (seção abaixo), a eletricidade residencial
-   erra 2,5% e a comercial, 3,1%; a dos prédios públicos segue 10,5% baixa. A lenha residencial, que
-   caiu, sai 60% acima porque a saída da lenha está toda na tendência, e o residencial total piora
-   (9,7%), porque a falta de eletricidade compensava esse excesso. A tendência pré-amostra corrige
-   o residencial (MAPE de 3,2%), mas exagera onde
+   erra 2,5% e a comercial, 3,1%; a dos prédios públicos segue 10,5% baixa. O GLP das casas erra 1,5%
+   e a lenha, 12,2% (seção "Cocção nas casas"). O gás encanado das casas fica 32% abaixo em 2025,
+   porque a rede cresceu. A tendência pré-amostra exagera onde
    a década de 2000 foi atípica: em 2025 o GNV sai 500% acima do realizado e o gás não
    energético, 446% acima (este já erra 357% sem tendência, com o fechamento de fábricas de
    fertilizantes).
@@ -259,6 +259,33 @@ O que o teste de origem móvel diz (`docs/estimacao/eletricidade_edificios.md`):
 A tendência pré-amostra desde 2012 piora no residencial (de 2,7% para 4,6%). Na projeção a referência
 não muda; muda a resposta a cenários de renda.
 
+## Cocção nas casas: GLP e lenha
+
+O GLP e a lenha seguiam o número de domicílios. Mas as famílias encolheram 18% de 2010 a 2025, e
+cozinha-se para pessoas. Agora os dois seguem a população, e a lenha por habitante cai com a renda
+(DEM-3, nota k em `docs/rastreabilidade/demandas.md`).
+
+| erro médio, sem tendência (erro em 2025) | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| GLP das casas | 13,5% (+25,0%) | 1,5% (+2,3%) | 10,7% (+20,2%) | 0,9% (+1,0%) |
+| lenha das casas | 31,1% (+59,7%) | 12,2% (+11,1%) | 16,5% (+39,1%) | 8,0% (+5,9%) |
+| residencial, todas as fontes | 9,7% (+12,1%) | 3,1% (−3,3%) | 4,5% (+6,2%) | 2,1% (−5,1%) |
+| consumo coberto total | 1,0% (+0,6%) | 1,0% (−1,1%) | 0,8% (0,0%) | 1,0% (−1,3%) |
+
+O que o teste de origem móvel diz (`docs/estimacao/coccao_residencial.md`):
+
+- **GLP:** só a escala mudou, sem coeficiente novo. O erro médio cai de 7,3% para 1,3% e a versão
+  bate o passeio aleatório em um, cinco e oito anos (p ≤ 0,03).
+- **Lenha:** o erro cai de 12,1% para 6,3% com a elasticidade estimada só até o ano de partida, e uma
+  tendência no tempo erra mais (11,6%). Contra o passeio aleatório (8,6%) o ganho não é
+  significativo a 5% (p = 0,06 a oito anos).
+- **A lenha do BEN é estimada, não medida.** A EPE a obtém a partir do GLP, do gás e de dados do IBGE.
+  A parcela de domicílios que usa lenha na PNAD Contínua sobe e desce junto (correlação de 0,91 em
+  oito anos), mas a EPE pode usar a própria PNAD.
+
+**A tendência pré-amostra piora muito a lenha** (desde 2010, de 8,5% para 39,7%): de 2001 a 2010 a lenha
+caiu menos do que a renda faria esperar, e a regra extrapola essa diferença.
+
 ## Limites
 
 - As elasticidades da projeção foram estimadas com dados até 2025, então o teste é dentro da
@@ -285,5 +312,5 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 3. ~~Rever os motores do setor energético~~ (feito, acima). Falta explicar a queda do gás e dos
    derivados no refino, que pede dados por refinaria; tendência extrapolada não resolve.
 4. ~~Trocar a tendência da eletricidade das casas e do comércio por estoques~~ (feito, acima).
-   Faltam uma regra para a saída da lenha e o GLP no residencial, um motor para os prédios públicos
-   e para a agropecuária e o efeito da temperatura.
+   ~~Uma regra para a lenha e o GLP das casas~~ (feito, acima). Faltam um motor para os prédios
+   públicos e para a agropecuária, a expansão da rede de gás e o efeito da temperatura.

@@ -165,6 +165,7 @@ def main() -> int:  # noqa: PLR0915
             "pib": pib_i,
             "pib_per_capita": pib_i / pop_i,
             "domicilios": pop_i * hab.loc[ab] / hab,
+            "populacao": pop_i,
             "agropecuaria": va_i["agropecuaria"],
             "servicos": va_i["servicos"],
             "transformacao": va_i["transformacao"],
@@ -312,7 +313,8 @@ def main() -> int:  # noqa: PLR0915
         d = ben_g[s][g] if g in ben_g[s] else pd.Series(dtype=float)
         if s == "setor_energetico" or d.reindex(anos_pre).le(0).any():
             return [0.0] * len(anos)
-        escala = ativ["domicilios"] if cfg.get("escala") else 1.0
+        nome = cfg["grupos"][g].get("escala", cfg.get("escala"))
+        escala = ativ[nome] if nome else 1.0
         a = sg.atividade_do_grupo(atividade(s, g, cfg["grupos"][g]["atividade"]), ativ.__getitem__)
         with np.errstate(divide="ignore"):
             y = np.log(d) - np.log(escala) - cfg["grupos"][g]["elasticidade"] * np.log(a)

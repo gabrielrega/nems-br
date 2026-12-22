@@ -15,6 +15,7 @@ setores:
   pib: PIB
   pib_per_capita: PIB per capita
   domicilios: Domicílios
+  populacao: População
   agropecuaria: Agropecuária (VA)
   servicos: Serviços (VA)
   transformacao: Indústria de transformação (VA)

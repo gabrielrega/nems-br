@@ -19,14 +19,14 @@ Em primeiras diferenças, a estimativa capta a resposta de curto e médio prazo;
 
 ## 2. Elasticidades usadas
 
-Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a literatura (eletricidade residencial: 0,539, longo prazo, Schmidt e Lima, 2004, *Revista Brasileira de Economia* 58(1)). Senão, 0 no residencial (o consumo segue os domicílios) e 1 nos demais (consumo proporcional à atividade, como o IDM, que multiplica a produção pelo consumo por unidade).
+Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a literatura (eletricidade residencial: 0,539, longo prazo, Schmidt e Lima, 2004, *Revista Brasileira de Economia* 58(1)). Senão, 0 no residencial (o consumo segue os domicílios; o GLP, a população) e 1 nos demais (consumo proporcional à atividade, como o IDM, que multiplica a produção pelo consumo por unidade).
 
 | setor | grupo | ε | origem |
 |---|---|---:|---|
 | residencial | eletricidade | 0.539 | literatura (Schmidt e Lima, 2004) |
 | residencial | gas_natural | 0.000 | regra: segue o número de domicílios |
-| residencial | glp | 0.000 | regra: segue o número de domicílios |
-| residencial | lenha | 0.000 | regra: lenha não responde à renda (a queda está na tendência) |
+| residencial | glp | 0.000 | regra: segue a população |
+| residencial | lenha | -1.485 | estimada em níveis, por habitante |
 | residencial | outros | 0.000 | regra: segue o número de domicílios |
 | comercial | eletricidade | 1.126 | estimada |
 | comercial | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
@@ -54,6 +54,8 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | nao_energetico | outros | 1.000 | regra: proporcional à atividade (IDM) |
 | transportes_complemento | eletricidade | 1.000 | regra: proporcional à atividade (IDM) |
 | transportes_complemento | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
+
+Lenha das casas: `ln(lenha por habitante) − 0,20·ln(preço do GLP) ~ ln(PIB per capita) + covid`, em níveis, 2002–2025: -1.49 (erro-padrão Newey-West 0.11, n = 24). A regra acima não vale para ela porque a elasticidade é negativa. Escolha e ressalvas em `coccao_residencial.md`.
 
 ## 3. Estoques dos edifícios
 

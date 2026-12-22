@@ -65,6 +65,7 @@ setores:
       glp:
         atividade: pib_per_capita
         elasticidade: 0.0
+        escala: populacao
         precos:
           glp: -0.15
           gas_residencial: 0.05
@@ -89,7 +90,8 @@ setores:
         - 0.0
       lenha:
         atividade: pib_per_capita
-        elasticidade: 0.0
+        elasticidade: -1.485
+        escala: populacao
         precos:
           glp: 0.2
         base: 7785.0

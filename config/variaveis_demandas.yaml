@@ -49,6 +49,7 @@ variaveis:
     - pib
     - pib_per_capita
     - domicilios
+    - populacao
     - agropecuaria
     - servicos
     - transformacao

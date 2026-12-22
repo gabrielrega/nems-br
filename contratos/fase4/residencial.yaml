@@ -2,7 +2,7 @@ modulo: residencial
 tipo: real
 descricao: >
   RDM-BR: consumo residencial por grupo de fontes (eletricidade, GLP, lenha, gás natural,
-  outras), proporcional ao número de domicílios, com elasticidade à renda per capita (na
+  outras), proporcional ao número de domicílios (GLP e lenha: à população), com elasticidade à renda per capita (na
   eletricidade, também ao estoque de eletrodomésticos) e
   tendência autônoma calibrada no PDE 2035. Equações DEM-3 e DEM-4 em
   docs/rastreabilidade/demandas.md.

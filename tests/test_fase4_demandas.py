@@ -138,9 +138,22 @@ def test_pib_maior_aumenta_demandas_e_carga(raiz, referencia):
     assert area > 1
     esperado = fator_pib ** cfg["elasticidade"] * area ** cfg["estoque"]["elasticidade"]
     assert razao == pytest.approx(esperado * math.exp(preco), rel=1e-6)
-    # a lenha residencial não responde à renda: só domicílios (iguais nos dois casos)
+    # na cocção a população é igual nos dois casos: a lenha cai com a renda e o GLP não responde a
+    # ela; os dois seguem o preço do GLP
+    glp = sum(
+        w
+        * math.log(
+            _v(alto, "preco_energia", "glp", ano=2035 - i)
+            / _v(referencia, "preco_energia", "glp", ano=2035 - i)
+        )
+        for i, w in enumerate(CAL["defasagem_preco"])
+    )
+    casas = CAL["setores"]["residencial"]["grupos"]
+    assert casas["lenha"]["elasticidade"] < 0 and casas["glp"]["elasticidade"] == 0
+    c = casas["lenha"]
+    lenha = fator_pib ** c["elasticidade"] * math.exp(c["precos"]["glp"] * glp)
     assert _v(alto, "demanda_residencial", "lenha", ano=2035) == pytest.approx(
-        _v(referencia, "demanda_residencial", "lenha", ano=2035), rel=1e-9
+        _v(referencia, "demanda_residencial", "lenha", ano=2035) * lenha, rel=1e-6
     )
     for var in ["eletricidade_indice_carga", "gas_indice_demanda", "demanda_industrial"]:
         assert _v(alto, var, ano=2035) > _v(referencia, var, ano=2035), var

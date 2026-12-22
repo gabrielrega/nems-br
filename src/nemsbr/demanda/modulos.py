@@ -8,7 +8,8 @@ Três módulos:
 
       D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) · Π_k R_k^η[s,g,k]
 
-  com escala = domicílios no residencial (como o RDM, que parte do número de domicílios) e
+  com escala = domicílios no residencial (como o RDM, que parte do número de domicílios; GLP e
+  lenha, que cozinham, seguem a população) e
   A_s o índice da atividade do setor; τ é a tendência autônoma calibrada no PDE 2035, o papel
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
   (refino, E&P, etanol de cana), lida no barramento. Na indústria, A é a média dos índices de
@@ -68,6 +69,7 @@ class Atividade(Modulo):
             "pib": pib,
             "pib_per_capita": pib / pop,
             "domicilios": pop * a["habitantes_por_domicilio_ano_base"] / hab,
+            "populacao": pop,
         }
         for s in ATIVIDADES_SETORIAIS + INDICES:
             ind[s] = pib * estado.valor("atividade_relativa", "BR", s)
@@ -142,12 +144,11 @@ class DemandaSetorial(Modulo):
         cache: dict[str, float] = {}
         for s in self.setores:
             cfg = self.cal["setores"][s]
-            escala = 1.0
-            if cfg.get("escala"):
-                escala = estado.valor("atividade_indice", "BR", cfg["escala"])
             total = 0.0
             por_segmento: dict[str, float] = {}
             for g, c in cfg["grupos"].items():
+                nome = c.get("escala", cfg.get("escala"))  # a do grupo, se houver, ou a do setor
+                escala = estado.valor("atividade_indice", "BR", nome) if nome else 1.0
                 if s == "setor_energetico":
                     a = self._oferta(estado, c["atividade"])
                 else:

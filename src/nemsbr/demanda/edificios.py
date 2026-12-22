@@ -23,6 +23,7 @@ CRESCIMENTO_ANTERIOR = 0.03  # vendas antes de 2000 (início da PMC), ao ano; hi
 ANOS_ANTERIORES = 40
 DEMOLICAO = 0.015  # parcela da área que sai de uso por ano; hipótese
 JANELA_OBRA = range(2019, 2024)  # anos que dão a obra nova por unidade de valor adicionado
+DEFASAGEM_PRECO = [0.5, 0.35, 0.15]  # a do RDM (DEM-9)
 INDICES = ["eletrodomesticos", "area_comercial"]
 ROTULOS = {
     "eletrodomesticos": "Estoque de eletrodomésticos por domicílio",
@@ -116,9 +117,25 @@ class Projecao:
         }
 
 
+def _preco_glp(base: Path, fim: int) -> pd.Series:
+    """Preço real do GLP (ANP, desde julho de 2001), média geométrica com os pesos da DEM-9. Os anos
+    anteriores à pesquisa repetem o primeiro preço."""
+    from nemsbr.retro import historico as h
+
+    p = h.precos_glp_gnv_reais(
+        pd.read_parquet(base / "anp/precos_glp_gnv_mensal.parquet"),
+        pd.read_parquet(base / "ibge/ipca_mensal.parquet"),
+        fim,
+    )["glp"]
+    ln = p.map(math.log).reindex(range(2001 - len(DEFASAGEM_PRECO) + 1, fim + 1)).bfill()
+    media = sum(w * ln.shift(i) for i, w in enumerate(DEFASAGEM_PRECO))
+    return media.loc[2001:].map(math.exp)
+
+
 def painel(raiz: Path, ben_g: dict[str, pd.DataFrame], fim: int = 2025) -> pd.DataFrame:
     """Série anual (2000–`fim`) para estimar e avaliar: consumo de eletricidade (10³ tep; o
-    residencial por domicílio), PIB per capita, valor adicionado dos serviços e os dois índices."""
+    residencial por domicílio), PIB per capita, valor adicionado dos serviços e os dois índices;
+    para a cocção, GLP e lenha das casas por habitante e o preço do GLP com a defasagem da DEM-9."""
     from nemsbr.retro import historico as h
     from nemsbr.tdm.estimacao import populacao_historica
 
@@ -141,6 +158,10 @@ def painel(raiz: Path, ben_g: dict[str, pd.DataFrame], fim: int = 2025) -> pd.Da
             "pib_per_capita": va["pib"] / pop,
             "servicos": va["servicos"],
             "domicilios": dom,
+            "populacao": pop,
+            "glp": ben_g["residencial"]["glp"] / pop,
+            "lenha": ben_g["residencial"]["lenha"] / pop,
+            "preco_glp": _preco_glp(base, fim),
         }
     ).loc[2000:fim]
     return d.join(indices_historicos(raiz, dom, va["servicos"], fim, fim))

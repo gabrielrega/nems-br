@@ -14,13 +14,14 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
 divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
-públicos e da agropecuária erram mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
+públicos e da agropecuária ainda erram mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
 (emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
 sai da frota, e não mais da referência do PDE. A indústria segue a produção física dos 11
 segmentos do BEN, como no IDM, e o bagaço do setor energético, o etanol de cana. Na média desde
 2010, o rodoviário total erra 3%, a indústria 1,1%, o setor energético 4% e o consumo coberto
 1,0%. A eletricidade das casas passou a seguir também o estoque de eletrodomésticos, e a do
-comércio, a área construída: o erro caiu de 10% para 2,5% e de 15% para 3%. A escolha dos flex passou a pesar a frota pela quilometragem por idade, a separar os carros
+comércio, a área construída: o erro caiu de 10% para 2,5% e de 15% para 3%. O GLP e a
+lenha das casas passaram a seguir a população, e a lenha, também a renda: o residencial erra 3%. A escolha dos flex passou a pesar a frota pela quilometragem por idade, a separar os carros
 só a etanol e a ter inércia: o erro do etanol caiu de 40% para 4%, com coeficientes que ainda
 usam os anos do teste. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
@@ -346,6 +347,7 @@ python scripts/avaliar_flex.py        # escolha da equação dos flex (origem m�
 python scripts/avaliar_energetico.py  # escolha dos motores do setor energético (origem móvel)
 python scripts/montar_base_edificios.py  # vendas de eletrodomésticos (PMC) e área comercial (EPE)
 python scripts/avaliar_edificios.py   # escolha dos motores da eletricidade dos edifícios
+python scripts/avaliar_coccao.py      # escolha da escala e da renda no GLP e na lenha das casas
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do

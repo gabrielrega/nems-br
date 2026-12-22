@@ -88,31 +88,32 @@ setores:
         elasticidade: 0.0
         tendencia:
         - 0.0
-        - -0.008375
-        - -0.007835
-        - -0.015106
-        - -0.022538
-        - -0.031612
-        - -0.03783
-        - -0.042991
-        - -0.048098
-        - -0.053164
-        - -0.057334
-        - -0.062478
-        - -0.067623
-        - -0.072767
-        - -0.077911
-        - -0.083056
-        - -0.0882
-        - -0.093345
-        - -0.098489
-        - -0.103633
-        - -0.108778
-        - -0.113922
-        - -0.119066
-        - -0.124211
-        - -0.129355
-        - -0.1345
+        - 0.001272
+        - 0.011373
+        - 0.013576
+        - 0.015531
+        - 0.015757
+        - 0.018752
+        - 0.022718
+        - 0.026651
+        - 0.030538
+        - 0.035235
+        - 0.039131
+        - 0.043026
+        - 0.046922
+        - 0.050817
+        - 0.054713
+        - 0.058609
+        - 0.062504
+        - 0.0664
+        - 0.070295
+        - 0.074191
+        - 0.078087
+        - 0.081982
+        - 0.085878
+        - 0.089774
+        - 0.093669
+        escala: populacao
         precos:
           glp: -0.15
           gas_residencial: 0.05
@@ -120,34 +121,35 @@ setores:
       lenha:
         base: 6784.879
         atividade: pib_per_capita
-        elasticidade: 0.0
+        elasticidade: -1.485
         tendencia:
         - 0.0
-        - -0.035875
-        - -0.062835
-        - -0.097606
-        - -0.132539
-        - -0.169113
-        - -0.203438
-        - -0.236707
-        - -0.269922
-        - -0.303096
-        - -0.335374
-        - -0.368626
-        - -0.401878
-        - -0.43513
-        - -0.468382
-        - -0.501634
-        - -0.534886
-        - -0.568139
-        - -0.601391
-        - -0.634643
-        - -0.667895
-        - -0.701147
-        - -0.734399
-        - -0.767651
-        - -0.800904
-        - -0.834156
+        - 0.005974
+        - 0.021083
+        - 0.028577
+        - 0.036086
+        - 0.042154
+        - 0.056526
+        - 0.072259
+        - 0.088339
+        - 0.104747
+        - 0.122337
+        - 0.138374
+        - 0.154411
+        - 0.170448
+        - 0.186484
+        - 0.202521
+        - 0.218558
+        - 0.234594
+        - 0.250631
+        - 0.266668
+        - 0.282705
+        - 0.298741
+        - 0.314778
+        - 0.330815
+        - 0.346851
+        - 0.362888
+        escala: populacao
         precos:
           glp: 0.2
       outros:
@@ -1491,6 +1493,8 @@ notas:
 - 'Edifícios: a eletricidade residencial segue também o estoque de eletrodomésticos por domicílio e a
   comercial, a área construída; na projeção, as vendas seguem a renda e a obra nova, o valor adicionado
   dos serviços.'
+- 'Cocção: o GLP e a lenha das casas seguem a população, não os domicílios, e a lenha cai com o PIB per
+  capita.'
 - 'Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, etanol de cana), com elasticidade
   1 (óleo diesel: 0) e sem tendência.'
 - 'Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do PDE (geração distribuída,
