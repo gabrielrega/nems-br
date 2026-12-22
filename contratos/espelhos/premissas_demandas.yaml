@@ -4,8 +4,9 @@ descricao: >
   Premissas das demandas setoriais: valor adicionado de cada setor e produção de cada segmento
   industrial, relativos ao PIB, e habitantes por domicílio, do PDE 2035 (capítulos 1, 2, 8 e
   9). Depois de 2035, todos seguem a taxa de 2030–2035; a dos segmentos, fora o açúcar, é a
-  mesma em toda a década.
+  mesma em toda a década. Traz ainda o etanol de cana produzido por unidade de demanda de
+  etanol (o resto é milho e comércio exterior), que move o bagaço do setor energético.
 classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/premissas_demandas.parquet
 le: []
-grava: [atividade_relativa, habitantes_por_domicilio]
+grava: [atividade_relativa, habitantes_por_domicilio, etanol_cana_razao]

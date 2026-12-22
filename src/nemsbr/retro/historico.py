@@ -170,6 +170,19 @@ def carga_refino(proc: pd.DataFrame, refinarias: list[str], anos: list[int]) -> 
     return c.reindex(index=anos, columns=refinarias).fillna(0.0) / 1e3 * BBL_POR_M3 / 365
 
 
+def cana_destilada_ben(ben: pd.DataFrame) -> pd.Series:
+    """Produtos da cana que entram nas destilarias, 10³ tep: a medida do etanol de cana. O BEN
+    separa o milho desde 2021; antes, o etanol de milho (pouco) está junto."""
+    x = ben[(ben.conta == "DESTILARIAS") & (ben.fonte_id == "produtos_da_cana")]
+    return -x.set_index("ano")["valor"].astype(float)
+
+
+def etanol_consumo_ben(ben: pd.DataFrame) -> pd.Series:
+    """Consumo final de etanol, 10³ tep."""
+    x = ben[(ben.conta == "CONSUMO FINAL") & (ben.fonte == "ÁLCOOL ETÍLICO ANIDRO E HIDRATADO")]
+    return x.set_index("ano")["valor"].astype(float)
+
+
 def producao_petroleo(ep: pd.DataFrame, anos: list[int]) -> pd.Series:
     """Produção nacional de petróleo, mil b/d (mesma soma de scripts/calibrar_refino.py)."""
     p = ep[ep.variavel == "petroleo_m3"].groupby("ano").valor.sum()

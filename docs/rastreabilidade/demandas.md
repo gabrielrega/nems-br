@@ -31,7 +31,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria: A_g(t) = Σ_s w[s,g] · A_s(t), com A_s a produção do segmento s do BEN e w[s,g] a parcela dele no consumo do grupo de fontes g em 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
 | DEM-3 | D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) | UEC × produção no IDM; consumo por domicílio e por área no RDM e no CDM | adaptada (nota c) | `DemandaSetorial` | `test_ano_base_reproduz_o_ben` |
 | DEM-4 | τ calibrada: com a atividade de referência, D segue o PDE 2035 (total do setor da figura 2-2, composição pela razão de participação das figuras 2-4, 2-7, 2-9, 2-13 e 2-15); depois de 2035, inclinação de 2030–2035 | TPC (ind.f:9563, ind.f:12581) e calibração ao STEO | adaptada (nota d) | `calibrar_demandas.py` | `test_portao_demandas_seguem_o_pde_2035` |
-| DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol), com ε = 1 e τ = 0 | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_ligacoes_com_a_oferta_perto_do_pde` |
+| DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol de cana), com ε = 1 (óleo diesel: 0) e τ = 0; etanol de cana = demanda de etanol · ρ(t) | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_bagaco_segue_o_etanol_de_cana` |
 | DEM-6 | Consumo por grupo de fontes = soma dos setores (fora do TDM-BR) | totais nacionais (`NATTOTAL`, ind.f:8741) | adaptada | `Consolidacao` | idem |
 | DEM-7 | Índice da carga do SIN = consumo de eletricidade / o de 2025 · razão carga/consumo do PDE | demanda de eletricidade passada ao EMM | adaptada (nota f) | `Consolidacao` | idem |
 | DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica de 2025 · (geração a gás do EMM-BR / a de 2025); GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM; consumo de combustível das usinas no EMM | adaptada (nota g) | `Consolidacao` | `test_gas_termico_segue_o_despacho` |
@@ -75,14 +75,20 @@ eletricidade a 69% do consumo residencial e a lenha a 8%. Na indústria, a tend�
 de fontes, não por segmento. A troca do índice único pelos segmentos não muda a referência até
 2035 e muda o consumo industrial de 2050 em 0,1% (até 0,3% por fonte).
 
-**(e) Setor energético.** O bagaço das destilarias acompanha o etanol; o gás natural e os
-derivados, a carga das refinarias; o diesel, a produção de petróleo; a eletricidade, uma
-média das três. Em 2035, o consumo fica 2% abaixo do PDE.
+**(e) Setor energético.** O bagaço das destilarias acompanha o etanol de cana; o gás natural e os
+derivados, a carga das refinarias; a eletricidade, a média simples de refino, produção de petróleo
+e etanol de cana; o diesel fica constante. A escolha está em `docs/estimacao/setor_energetico.md`.
+ρ é o etanol de cana produzido por unidade de demanda (o resto é milho e comércio exterior): na
+projeção, figuras 8-7 e 8-9 do PDE (cai 10% até 2035); no teste retroativo, o BEN. O consumo
+cresce 18,6% de 2025 a 2035, contra 24,4% no PDE (figura 2-2), e o nível relativo fica 4,6%
+abaixo. A tabela 12-11 do PDE dá o consumo por fonte em 2035, mas não serve de alvo: o gás ali é
+8,6 milhões de tep, contra 3,6 milhões no BEN de 2025, e parece incluir o consumo próprio do E&P,
+que o BEN de 2025 não cobre por inteiro (a ANP registra 6,4 bilhões de m³).
 
 **(f) Carga do SIN.** A carga do SIN não é o consumo final: exclui a autoprodução e a geração
 distribuída e inclui perdas. A razão carga/consumo do PDE (2035: 1,03 em relação a 2025)
 carrega essas diferenças; depois de 2035 fica fixa. Em 2035, a carga fica a 0,2% do PDE; em
-2050, 4% abaixo da extrapolação usada na etapa 1.
+2050, 5% abaixo da extrapolação usada na etapa 1.
 
 **(g) Gás e GLP.** O consumo final de gás do BEN (41,5 milhões m³/d em 2025) não inclui a
 cogeração e a autoprodução, que o BEN conta como transformação e o PDE põe na demanda não

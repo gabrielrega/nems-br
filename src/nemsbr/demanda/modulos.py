@@ -10,7 +10,7 @@ Três módulos:
   com escala = domicílios no residencial (como o RDM, que parte do número de domicílios) e
   A_s o índice da atividade do setor; τ é a tendência autônoma calibrada no PDE 2035, o papel
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
-  (refino, E&P, etanol), lida no barramento. Na indústria, A é a média dos índices de
+  (refino, E&P, etanol de cana), lida no barramento. Na indústria, A é a média dos índices de
   produção dos segmentos, pesada pelo consumo de cada um no grupo de fontes no ano base, e o
   consumo por segmento também sai (DEM-10). R_k é a razão entre o preço do energético k e o
   da rodada de referência, com defasagem distribuída (DEM-9, etapa 3).
@@ -103,9 +103,10 @@ class DemandaSetorial(Modulo):
         if nome == "ep":
             base = e["producao_petroleo_ano_base"]
             return self._recente(estado, "producao_petroleo", "total", base) / base
-        if nome == "etanol":
+        if nome == "etanol_cana":  # demanda de etanol × etanol de cana por unidade de demanda
             base = e["etanol_ano_base"]
-            return self._recente(estado, "etanol_demanda", "total", base) / base
+            demanda = self._recente(estado, "etanol_demanda", "total", base) / base
+            return demanda * estado.valor("etanol_cana_razao", "BR")
         if nome == "energetico_composto":
             return sum(p * self._oferta(estado, k) for k, p in e["pesos_composto"].items())
         return estado.valor("atividade_indice", "BR", nome)

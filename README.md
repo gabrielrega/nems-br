@@ -17,9 +17,9 @@ etanol e a gasolina (escolha dos flex), o setor energético e a eletricidade do 
 mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
 (emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
 sai da frota, e não mais da referência do PDE. A indústria segue a produção física dos 11
-segmentos do BEN, como no IDM. Na média desde 2010, o rodoviário total erra 3%, a indústria 1,1%
-(eram 9,8%) e o consumo coberto 3,7%: era 1,5%, com o erro da indústria compensando o do setor
-energético. Desenho, resultado e próximos passos em
+segmentos do BEN, como no IDM, e o bagaço do setor energético, o etanol de cana. Na média desde
+2010, o rodoviário total erra 3%, a indústria 1,1%, o setor energético 25% e o consumo coberto
+2,2%; desde 2012, o setor energético erra 4% e o consumo coberto 0,9%. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md`.
 
@@ -337,6 +337,7 @@ elasticidade e a defasagem.
 ```bash
 python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
 python scripts/comparar_retro.py   # roda as variantes de tendência e compara com o BEN
+python scripts/avaliar_energetico.py  # escolha dos motores do setor energético (origem móvel)
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do

@@ -2,11 +2,11 @@ modulo: energetico
 tipo: nativo
 descricao: >
   Consumo do setor energético, que acompanha a oferta que o usa (carga das refinarias,
-  produção de petróleo, etanol), e o complemento do transporte que o TDM-BR não modela (gás
+  produção de petróleo, etanol de cana), e o complemento do transporte que o TDM-BR não modela (gás
   natural veicular e eletricidade). Equações DEM-3 e DEM-5 em docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:DemandaSetorial
-le: [atividade_indice, refino_carga, producao_petroleo, etanol_demanda, preco_energia,
-     preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
+le: [atividade_indice, refino_carga, producao_petroleo, etanol_demanda, etanol_cana_razao,
+     preco_energia, preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
 grava: [demanda_setor_energetico, demanda_transportes_complemento]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml

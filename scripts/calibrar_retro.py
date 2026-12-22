@@ -16,7 +16,8 @@ Os motores realizados (espelho) são: PIB e valor adicionado em volume (IBGE), p
 dos segmentos industriais (scripts/montar_base_industria.py), população,
 habitantes por domicílio, preços ao consumidor da ANP (gasolina C, etanol hidratado e diesel B
 por macrorregião; GLP e GNV no Brasil), teores de anidro (legislação) e de biodiesel (BEN),
-carga das refinarias e produção de petróleo (ANP) e etanol para outros usos (BEN). A frota de
+carga das refinarias e produção de petróleo (ANP), etanol para outros usos e etanol de cana por
+unidade de demanda (BEN). A frota de
 leves sai do módulo de frota, com as vendas da Anfavea (realizadas) ou a equação de vendas.
 Ficam sem preço realizado, e por isso sem efeito de preço nesta etapa: tarifas de
 eletricidade, gás canalizado e óleo combustível.
@@ -320,14 +321,6 @@ def main() -> int:  # noqa: PLR0915
                 destino = "somado a 'outros'" if "outros" in grupos else "fora do modelo"
                 notas_grupos.append(f"{s}: {sobra} (10³ tep) no ano base, {destino}")
             setores[s] = {"escala": cfg.get("escala"), "grupos": grupos}
-        se = setores["setor_energetico"]["grupos"]
-        pesos = {
-            "refino": se.get("gas_natural", {}).get("base", 0)
-            + se.get("derivados_petroleo", {}).get("base", 0),
-            "ep": se.get("oleo_diesel", {}).get("base", 0),
-            "etanol": se.get("cana", {}).get("base", 0),
-        }
-        soma = sum(pesos.values())
         por_fonte: dict[str, float] = {}
         for cfg in setores.values():
             for g, c in cfg["grupos"].items():
@@ -353,7 +346,7 @@ def main() -> int:  # noqa: PLR0915
                 },
                 "producao_petroleo_ano_base": round(float(prod_pet.loc[ab]), 3),
                 "etanol_ano_base": round(demanda_etanol_ab, 3),
-                "pesos_composto": {k: round(v / soma, 6) for k, v in pesos.items()},
+                "pesos_composto": cal25["energetico"]["pesos_composto"],
             },
             "ligacoes": {  # índices para a oferta; não usados na demanda condicionada
                 "eletricidade_consumo_ano_base": round(por_fonte.get("eletricidade", 0.0), 3),
@@ -420,6 +413,8 @@ def main() -> int:  # noqa: PLR0915
             add("refino_carga", "BR", r, carga[r])
         add("refino_carga", "BR", "total", carga.sum(axis=1))
         add("producao_petroleo", "BR", "total", prod_pet)
+        cana = h.cana_destilada_ben(ben) / h.etanol_consumo_ben(ben)
+        add("etanol_cana_razao", "BR", "total", cana / cana.loc[ab])
         df = pd.DataFrame(linhas, columns=["variavel", "regiao", "setor", "ano", "valor"])
         if df.valor.isna().any():
             raise SystemExit(f"motores com lacunas:\n{df[df.valor.isna()]}")

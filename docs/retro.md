@@ -38,6 +38,7 @@ registra a troca e o hash dos arquivos no manifesto), sem duplicar contratos.
 | teor de biodiesel | implícito no consumo rodoviário do BEN |
 | fração flex da frota do ciclo Otto | Sindipeças, série aproximada (`dados/base/retro/historico_motores.yaml`) |
 | carga das refinarias e produção de petróleo | ANP |
+| etanol de cana por unidade de demanda de etanol | BEN (cana nas destilarias, consumo final de etanol) |
 
 Tudo em R$ de 2025 (IPCA). Na projeção, o PIB de referência do transporte é o do PDE; aqui é o
 do ano base, para que o desvio de renda do TDM-BR seja o crescimento realizado.
@@ -58,19 +59,20 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 
 O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
 rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
-dos flex e a indústria por segmento (seções seguintes); a evolução está no histórico do repositório.
+dos flex, a indústria por segmento e os motores do setor energético (seções seguintes); a evolução
+está no histórico do repositório.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 3,7% (+5,5%) | 4,5% (+8,6%) | 3,6% (+5,7%) |
+| consumo coberto total | 2,2% (+1,2%) | 3,0% (+4,4%) | 2,1% (+1,5%) |
 | rodoviário total | 3,0% (−7,6%) | 9,5% (−20,5%) | 2,9% (−6,7%) |
 | gasolina A | 18,1% (−31,4%) | 18,1% (−31,4%) | 16,5% (−27,2%) |
 | etanol | 40,4% (+35,2%) | 40,4% (+35,2%) | 38,3% (+33,9%) |
-| setor energético | 41,0% (+84,3%) | 41,0% (+84,3%) | 39,5% (+83,0%) |
+| setor energético | 24,7% (+31,9%) | 24,7% (+31,9%) | 23,6% (+31,2%) |
 | industrial | 1,1% (+0,2%) | 7,2% (+16,8%) | 1,1% (+0,2%) |
 
-O consumo total voltou a passar de 3% quando a indústria foi corrigida: antes, a indústria 18%
-baixa em 2025 escondia o excesso do setor energético e do etanol. Por ordem de peso, o que falta:
+O consumo total fica dentro de 3%, em parte por compensação entre blocos. Por ordem de peso, o que
+falta:
 
 1. **Rodoviário: a quebra de 2011 na escolha dos flex.** Com a frota de veículos, o total do
    rodoviário erra 3% na média; a divisão entre etanol e gasolina é que falha a partir de 2010.
@@ -78,11 +80,11 @@ baixa em 2025 escondia o excesso do setor energético e do etanol. Por ordem de 
    caído para 0,29, mais do que os preços explicam (crise de oferta do etanol de 2011). O
    modelo calibrado em 2010 carrega essa preferência para a frente. Com ano base 2012
    (`docs/comparacao/retro2012.md`), a gasolina A erra 6,1% e o etanol 7,3% na média.
-2. **Setor energético: elasticidade 1 com a oferta.** O bagaço do setor energético segue a
-   demanda de etanol, que sai alta pelo item 1, e ficou estável na realidade com mais etanol.
-   O diesel do E&P caiu dois terços (troca por gás nas plataformas) enquanto a produção de
-   petróleo cresceu 83%. Os derivados consumidos no refino caíram um quarto, com a carga 12%
-   maior.
+2. **Setor energético: o etanol do item 1 e a queda do consumo no refino.** O bagaço ainda sai 35%
+   acima em 2025 porque herda o erro da demanda de etanol; desde 2012, sem a quebra de 2011, fica
+   a −1%. Os derivados consumidos no refino caíram um quarto com a carga 12% maior, e o gás caiu
+   14%: em 2025 o modelo fica 48% e 30% acima. O diesel caiu dois terços, a maior parte
+   só em 2025.
 3. **Indústria: o total fecha, as fontes e alguns segmentos não.** Com a produção por segmento
    (seção abaixo), o total erra 1,1%. Sem tendência, os derivados de petróleo saem 63% acima em
    2025 e a eletricidade, 14% abaixo: a troca de fontes não está na produção. O segmento
@@ -126,6 +128,37 @@ cada um no ano base (DEM-2 em `docs/rastreabilidade/demandas.md`; base em
   (22,6%), mineração (17,0%) e têxtil (11,1%); aço, papel, alimentos, cimento e ferroligas ficam
   abaixo de 5%.
 
+## Setor energético
+
+Antes, o bagaço seguia a demanda de etanol e o diesel, a produção de petróleo, com elasticidade 1.
+Os motores foram escolhidos num teste de origem móvel contra o passeio aleatório e o AR(1)
+(`scripts/avaliar_energetico.py`, resultados em `docs/estimacao/setor_energetico.md`):
+
+- **Bagaço: etanol de cana.** O consumo fica entre 0,83 e 0,87 da cana destilada desde 2010. A
+  demanda de etanol cresceu 58% de 2010 a 2025, mas o milho já é 29% da matéria-prima das
+  destilarias, e a exportação caiu. O erro médio cai de 14,4% para 2,3% (partidas de 2010 a 2024). A relação é tão estável
+  que o BEN pode estimar o bagaço a partir da cana (não conferido); nesse caso o ajuste não é
+  evidência independente.
+- **Óleo diesel: constante.** Seguir a produção de petróleo erra mais que não mexer (48,9% contra
+  31,4%). Ainda é a pior das fontes, mas pesa 1% do setor.
+- **Eletricidade: média simples** de refino, petróleo e etanol de cana, no lugar da média pesada
+  pelo consumo de combustível, que era quase só etanol. A melhora sobre o passeio aleatório não é
+  significativa (p = 0,20).
+- **Gás e derivados: sem mudança.** Elasticidade 0,5 ou 1 com o refino dá quase o mesmo erro, e
+  nenhuma bate o passeio aleatório de forma significativa. Extrapolar a tendência não ajuda. Uma elasticidade menor não
+  explicaria a queda dos derivados, porque a carga quase não mudou.
+
+| setor energético, erro médio (erro em 2025) | antes | agora |
+|---|---:|---:|
+| desde 2010, sem tendência | 41,0% (+84,3%) | 24,7% (+31,9%) |
+| desde 2012, sem tendência | 17,4% (+47,8%) | 4,3% (+8,8%) |
+| consumo coberto total, desde 2010 | 3,7% (+5,5%) | 2,2% (+1,2%) |
+| consumo coberto total, desde 2012 | 1,6% (+2,7%) | 0,9% (−0,5%) |
+
+A escolha usou os mesmos anos do teste retroativo; os dois não são evidências independentes. A
+eletricidade total piora um pouco (de 9,1% para 9,9% desde 2010), porque o excesso do setor
+energético compensava a falta nos edifícios e na indústria.
+
 ## Frota de veículos leves (motorização)
 
 Na primeira rodada do teste, a energia do ciclo Otto ficou 20% abaixo do realizado em 2025: ela
@@ -150,7 +183,7 @@ combustível, como o TDM (FRT-1 a FRT-3 em `docs/rastreabilidade/tdm.md`):
 No teste desde 2010, o rodoviário total passou de 11,9% para 3,0% de erro médio, e o consumo
 coberto total de 4,5% para 1,5%. Com as vendas pela equação, em vez das realizadas, a frota
 fica a 0,5% da Anfavea e os resultados quase não mudam. (Medido antes da indústria por
-segmento.)
+segmento e do setor energético.)
 
 Na projeção (PIB do PDE), a frota de leves vai de 47 milhões em 2025 a 54 milhões em 2035 e 58
 milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 10% acima da
@@ -199,8 +232,8 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
    preferência pelo etanol e a eficiência por safra dos veículos novos.
 2. ~~Mover a indústria por segmento do BEN com produção física, como o IDM~~ (feito, acima).
    Faltam um motor melhor para "outros" e um índice próprio para a pelotização.
-3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência. É
-   hoje o maior erro do teste (41% desde 2010) e o que mais pesa no total.
+3. ~~Rever os motores do setor energético~~ (feito, acima). Falta explicar a queda do gás e dos
+   derivados no refino, que pede dados por refinaria; tendência extrapolada não resolve.
 4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de
    equipamentos no residencial), porque nem τ = 0 nem a extrapolação da década anterior
    funcionam como regra geral.

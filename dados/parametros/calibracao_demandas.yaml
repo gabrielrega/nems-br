@@ -1051,7 +1051,7 @@ setores:
     grupos:
       cana:
         base: 12380.21
-        atividade: etanol
+        atividade: etanol_cana
         elasticidade: 1.0
         tendencia:
         - 0.0
@@ -1207,7 +1207,7 @@ setores:
       oleo_diesel:
         base: 293.258
         atividade: ep
-        elasticidade: 1.0
+        elasticidade: 0.0
         tendencia:
         - 0.0
         - 0.0
@@ -1338,9 +1338,9 @@ energetico:
   producao_petroleo_ano_base: 3770.043
   etanol_ano_base: 35392.538
   pesos_composto:
-    refino: 0.348908
-    ep: 0.015066
-    etanol: 0.636026
+    refino: 0.3333333333333333
+    ep: 0.3333333333333333
+    etanol_cana: 0.3333333333333333
 ligacoes:
   eletricidade_consumo_ano_base: 57434.452
   razao_carga_consumo:
@@ -1411,8 +1411,8 @@ notas:
 - 'Indústria: a atividade de cada grupo de fontes é a média dos índices de produção dos segmentos do BEN,
   pesada pelo consumo de cada um em 2025. A produção de referência sai do consumo por segmento do PDE
   e do consumo específico (figuras 2-3, 8-5 e 9-6).'
-- 'Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, etanol), com elasticidade
-  1 e sem tendência.'
+- 'Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, etanol de cana), com elasticidade
+  1 (óleo diesel: 0) e sem tendência.'
 - 'Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do PDE (geração distribuída,
   perdas e autoprodução), fixa depois de 2035.'
 - 'Gás: a parte térmica parte da do PDE em 2025 (figura 7-6) e acompanha a geração a gás do despacho do

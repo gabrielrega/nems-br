@@ -142,9 +142,10 @@ ATIVIDADE = {
     "nao_energetico": "transformacao",
     "transportes_complemento": "pib",
 }
-# Setor energético: cada grupo segue a atividade da oferta que o consome.
+# Setor energético: cada grupo segue a atividade da oferta que o consome. Motores e elasticidades
+# escolhidos em scripts/avaliar_energetico.py (docs/estimacao/setor_energetico.md).
 ATIVIDADE_ENERGETICO = {
-    "cana": "etanol",
+    "cana": "etanol_cana",
     "gas_natural": "refino",
     "derivados_petroleo": "refino",
     "oleo_diesel": "ep",
@@ -152,6 +153,8 @@ ATIVIDADE_ENERGETICO = {
     "eletricidade": "energetico_composto",
     "outros": "energetico_composto",
 }
+ELASTICIDADE_ENERGETICO = {"oleo_diesel": 0.0}  # as demais, 1
+OFERTAS_COMPOSTO = ["refino", "ep", "etanol_cana"]  # média simples
 
 # Colunas do PDE (participações ou níveis) que dão a trajetória de cada grupo.
 PDE_GRUPO = {
@@ -547,7 +550,7 @@ def main() -> int:  # noqa: PLR0915
                 grupos[g] = {
                     "base": round(float(b), 3),
                     "atividade": ATIVIDADE_ENERGETICO.get(g, "energetico_composto"),
-                    "elasticidade": 1.0,
+                    "elasticidade": ELASTICIDADE_ENERGETICO.get(g, 1.0),
                     "tendencia": [0.0] * len(ANOS),
                 }
                 continue
@@ -581,15 +584,7 @@ def main() -> int:  # noqa: PLR0915
     f2 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
     cg = yaml.safe_load((RAIZ / "dados/parametros/calibracao_gas.yaml").read_text("utf-8"))
     carga_refino = sum(float(r["carga"]) for r in ref["refinarias"].values())
-    se = setores_cal["setor_energetico"]["grupos"]
-    pesos_composto = {
-        "refino": se.get("gas_natural", {}).get("base", 0)
-        + se.get("derivados_petroleo", {}).get("base", 0),
-        "ep": se.get("oleo_diesel", {}).get("base", 0),
-        "etanol": se.get("cana", {}).get("base", 0),
-    }
-    soma = sum(pesos_composto.values())
-    pesos_composto = {k: round(v / soma, 6) for k, v in pesos_composto.items()}
+    pesos_composto = {k: 1 / len(OFERTAS_COMPOSTO) for k in OFERTAS_COMPOSTO}
 
     # eletricidade: consumo de referência e razão para a carga do SIN (PDE, figura 2-25)
     def consumo_ref(grupo: str) -> pd.Series:
@@ -686,7 +681,7 @@ def main() -> int:  # noqa: PLR0915
             "segmentos do BEN, pesada pelo consumo de cada um em 2025. A produção de referência "
             "sai do consumo por segmento do PDE e do consumo específico (figuras 2-3, 8-5 e 9-6).",
             "Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, "
-            "etanol), com elasticidade 1 e sem tendência.",
+            "etanol de cana), com elasticidade 1 (óleo diesel: 0) e sem tendência.",
             "Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do "
             "PDE (geração distribuída, perdas e autoprodução), fixa depois de 2035.",
             "Gás: a parte térmica parte da do PDE em 2025 (figura 7-6) e acompanha a geração "
@@ -720,6 +715,22 @@ def main() -> int:  # noqa: PLR0915
                 "setor": "total",
                 "ano": t,
                 "valor": float(hab.loc[t]),
+            }
+        )
+    # etanol de cana por unidade de demanda de etanol (PDE, figuras 8-7 e 8-9)
+    cana_razao = _coluna(_figura(bio, "Figura 8-7"), "E1G cana") / _coluna(
+        _figura(bio, "Figura 8-9"), "Demanda total"
+    )
+    cana_razao = cana_razao / cana_razao.loc[ANO_BASE]
+    taxa_cana = float(cana_razao.loc[2035] / cana_razao.loc[2030]) ** (1 / 5)
+    for t in ANOS:
+        linhas.append(
+            {
+                "variavel": "etanol_cana_razao",
+                "regiao": "BR",
+                "setor": "total",
+                "ano": t,
+                "valor": float(cana_razao.loc[min(t, 2035)]) * taxa_cana ** max(t - 2035, 0),
             }
         )
     pd.DataFrame(linhas).to_parquet(RAIZ / "dados/espelhos/premissas_demandas.parquet", index=False)
@@ -779,6 +790,13 @@ def main() -> int:  # noqa: PLR0915
         "habitantes_por_domicilio": {
             "descricao": "Habitantes por domicílio (PDE 2035)",
             "unidade": "pessoas",
+            "regioes": ["BR"],
+            "setores": ["total"],
+            "piso": 0.01,
+        },
+        "etanol_cana_razao": {
+            "descricao": "Etanol de cana produzido por unidade de demanda de etanol",
+            "unidade": "índice (ano base = 1)",
             "regioes": ["BR"],
             "setores": ["total"],
             "piso": 0.01,

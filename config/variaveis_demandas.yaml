@@ -32,6 +32,14 @@ variaveis:
     setores:
     - total
     piso: 0.01
+  etanol_cana_razao:
+    descricao: Etanol de cana produzido por unidade de demanda de etanol
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.01
   atividade_indice:
     descricao: Índice da atividade que move as demandas
     unidade: índice (ano base = 1)

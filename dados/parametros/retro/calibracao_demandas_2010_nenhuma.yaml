@@ -758,7 +758,7 @@ setores:
     escala: null
     grupos:
       cana:
-        atividade: etanol
+        atividade: etanol_cana
         elasticidade: 1.0
         base: 12776.863
         tendencia:
@@ -864,7 +864,7 @@ setores:
         - 0.0
       oleo_diesel:
         atividade: ep
-        elasticidade: 1.0
+        elasticidade: 0.0
         base: 907.948
         tendencia:
         - 0.0
@@ -966,9 +966,9 @@ energetico:
   producao_petroleo_ano_base: 2054.664
   etanol_ano_base: 23274.998
   pesos_composto:
-    refino: 0.379892
-    ep: 0.041142
-    etanol: 0.578965
+    refino: 0.3333333333333333
+    ep: 0.3333333333333333
+    etanol_cana: 0.3333333333333333
 ligacoes:
   eletricidade_consumo_ano_base: 39965.237
   razao_carga_consumo:
