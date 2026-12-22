@@ -13,11 +13,13 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 **Situação do NEMS-BR: fase 5 em andamento (etapa 1: teste retroativo da demanda).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: o
-rodoviário (escolha dos flex e motorização), a indústria (atividade) e o setor energético
-erram mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
+etanol e a gasolina (escolha dos flex), o setor energético e a eletricidade do comércio erram
+mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
 (emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
-sai da frota, e não mais da referência do PDE. Com isso o rodoviário total erra 3% e o
-consumo coberto 1,5% na média desde 2010. Desenho, resultado e próximos passos em
+sai da frota, e não mais da referência do PDE. A indústria segue a produção física dos 11
+segmentos do BEN, como no IDM. Na média desde 2010, o rodoviário total erra 3%, a indústria 1,1%
+(eram 9,8%) e o consumo coberto 3,7%: era 1,5%, com o erro da indústria compensando o do setor
+energético. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md`.
 
@@ -177,8 +179,10 @@ gerados.
 
 `python scripts/montar_base_industria.py` monta a produção física dos 11 segmentos industriais do
 BEN, 2002 a 2025 (toneladas do BEN e da Conab, PIM-PF do IBGE nos demais), em
-`dados/base/industria/`. Fontes, escolhas e limites em `docs/estimacao/producao_segmentos.md`. As
-demandas ainda não usam essa base.
+`dados/base/industria/`. Fontes, escolhas e limites em `docs/estimacao/producao_segmentos.md`. Ela
+move a demanda industrial no teste retroativo. Na projeção, a produção de cada segmento sai do
+PDE 2035: `python scripts/extrair_pde_industria.py` lê o consumo por segmento no gráfico do caderno
+de demanda, e `scripts/calibrar_demandas.py` o divide pelo consumo específico.
 
 `dados/base/fontes.yaml` registra URL, edição, data e SHA-256 de cada arquivo baixado. Os
 arquivos `config/dimensoes_base.yaml` e `config/variaveis_base.yaml` são gerados pelo script.
@@ -337,7 +341,7 @@ python scripts/comparar_retro.py   # roda as variantes de tendência e compara c
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
 ano base 2010 (`dados/parametros/retro/`) e põe no lugar da atividade e das premissas do PDE um
-espelho com os motores realizados (`contratos/retro/motores.yaml`): PIB e valor adicionado,
+espelho com os motores realizados (`contratos/retro/motores.yaml`): PIB e valor adicionado, produção dos segmentos industriais,
 população, domicílios, preços da ANP, teores de anidro e biodiesel, frota flex, carga das
 refinarias e produção de petróleo. A entrada `tendencia` escolhe entre `nenhuma` (τ = 0) e
 `pre_amostra` (tendência de 2001–2010). Tarifas de eletricidade e preços do gás ainda não têm

@@ -28,7 +28,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |
 |---|---|---|---|---|---|
 | DEM-1 | PIB(t) = PIB de referência(t) · (1 + δ)^(t − 2025), com δ a entrada `pib_delta` | variáveis do módulo macro (MAM) | nativa (nota a) | `Atividade` | `test_pib_maior_aumenta_demandas_e_carga` |
-| DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria = média de transformação e extrativa, pesada pelo consumo de 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
+| DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria: A_g(t) = Σ_s w[s,g] · A_s(t), com A_s a produção do segmento s do BEN e w[s,g] a parcela dele no consumo do grupo de fontes g em 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
 | DEM-3 | D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) | UEC × produção no IDM; consumo por domicílio e por área no RDM e no CDM | adaptada (nota c) | `DemandaSetorial` | `test_ano_base_reproduz_o_ben` |
 | DEM-4 | τ calibrada: com a atividade de referência, D segue o PDE 2035 (total do setor da figura 2-2, composição pela razão de participação das figuras 2-4, 2-7, 2-9, 2-13 e 2-15); depois de 2035, inclinação de 2030–2035 | TPC (ind.f:9563, ind.f:12581) e calibração ao STEO | adaptada (nota d) | `calibrar_demandas.py` | `test_portao_demandas_seguem_o_pde_2035` |
 | DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol), com ε = 1 e τ = 0 | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_ligacoes_com_a_oferta_perto_do_pde` |
@@ -36,6 +36,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-7 | Índice da carga do SIN = consumo de eletricidade / o de 2025 · razão carga/consumo do PDE | demanda de eletricidade passada ao EMM | adaptada (nota f) | `Consolidacao` | idem |
 | DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica de 2025 · (geração a gás do EMM-BR / a de 2025); GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM; consumo de combustível das usinas no EMM | adaptada (nota g) | `Consolidacao` | `test_gas_termico_segue_o_despacho` |
 | DEM-9 | Resposta ao preço: D · Π_k R_k^η[s,g,k], com ln R_k = Σ_i w_i · ln(P_k(t−i) / P_k,ref(t−i)), w = 0,5; 0,35; 0,15; P_ref = preços da rodada de referência | elasticidade-preço com defasagem distribuída do RDM (resd.f:4272) | adaptada (nota h) | `DemandaSetorial._ln_razao_preco` | `test_resposta_ao_preco_segue_a_elasticidade_com_defasagem` |
+| DEM-10 | Consumo industrial por segmento: D[s,t] = Σ_g D[g,t] · w[s,g] · A_s(t) / A_g(t) | consumo por indústria do IDM (`ind.f`) | adaptada (nota i) | `DemandaSetorial` | `test_consumo_por_segmento_soma_a_industria` |
 
 ## Notas
 
@@ -47,6 +48,20 @@ percentuais ao ano, como entrada da rodada (`pib_delta`). O TDM-BR também lê e
 referência (PDE 2035, figuras 1-9 e 1-10; depois de 2035, a diferença de taxas de 2030–2035).
 Um PIB maior aumenta todos os setores na mesma proporção.
 
+Na indústria, são 12 índices de produção: os 11 segmentos do BEN, com alimentos e bebidas em dois
+(os derivados da cana seguem o açúcar; as outras fontes, o resto dos alimentos). Com ε = 1, a
+média pesada por grupo de fontes é idêntica a somar produção × consumo por unidade nos segmentos.
+O PDE publica o consumo de energia por segmento, só em gráfico, e não a produção. A produção de
+referência é o consumo dividido pelo consumo específico: o da figura 9-6 (cimento, aço,
+ferroligas, papel e açúcar) e, nos demais, uma queda comum de 1,5% ao ano, a que reproduz o
+efeito intensidade da figura 2-3. Essa queda comum é hipótese. A média dá 2,7% ao ano, contra
+2,6% do valor adicionado da transformação. Onde o PDE diz a produção em texto, a comparação é:
+alumínio primário 1,5% e alumina 3,0% ao ano, contra 2,8% nos não ferrosos; pelotas +70% na
+década, contra +40% na mineração e pelotização (que inclui a lavra). A tabela está em
+`docs/estimacao/demandas_br.md`; o gráfico é lido por `scripts/extrair_pde_industria.py`. A taxa
+é uma só na década, porque a leitura do gráfico (passo de 0,1 milhão de tep) não sustenta taxas
+por quinquênio nos segmentos pequenos; a taxa do têxtil é a menos segura.
+
 **(c) Elasticidades.** Ver `docs/estimacao/demandas_br.md`. Eletricidade residencial: 0,539
 à renda per capita (Schmidt e Lima, 2004); comercial e pública: estimadas no BEN contra o VA
 de serviços; demais grupos residenciais: 0 (seguem os domicílios); indústria, agropecuária,
@@ -56,7 +71,9 @@ não energético e complemento do transporte: 1 (consumo por unidade de produto,
 o consumo de cada setor reproduz a figura 2-2 do PDE em 2030 e 2035 (portão: 0,5%). A
 agropecuária usa a composição da figura 2-15, mas o total da figura 2-2 (as duas não batem).
 Depois de 2035, a tendência continua na inclinação de 2030–2035, o que, em 2050, leva a
-eletricidade a 69% do consumo residencial e a lenha a 8%.
+eletricidade a 69% do consumo residencial e a lenha a 8%. Na indústria, a tendência é por grupo
+de fontes, não por segmento. A troca do índice único pelos segmentos não muda a referência até
+2035 e muda o consumo industrial de 2050 em 0,1% (até 0,3% por fonte).
 
 **(e) Setor energético.** O bagaço das destilarias acompanha o etanol; o gás natural e os
 derivados, a carga das refinarias; o diesel, a produção de petróleo; a eletricidade, uma
@@ -110,6 +127,11 @@ para combustíveis, do GNV e as cruzadas são hipóteses do NEMS-BR, a reestimar
 histórico na fase 5. A tarifa de eletricidade vem do EFP-BR (docs/rastreabilidade/precos.md). Com o Brent 50% acima da
 referência, em 2035: gás industrial −1,1% (o óleo sobe mais e o gás ganha participação),
 derivados na indústria −4,9%, GLP residencial −1,5%, lenha residencial +3,2%, GNV −7,7%.
+
+**(i) Consumo por segmento.** A tendência e o efeito de preço de um grupo de fontes valem igual
+para todos os segmentos. Por isso o total da indústria e cada fonte seguem o PDE em 2035, mas os
+segmentos não exatamente: o crescimento de 2025 a 2035 fica até 10% distante do PDE (ferroligas
+abaixo, química acima). No IDM, cada indústria tem a própria tendência.
 
 ## O que fica para depois
 

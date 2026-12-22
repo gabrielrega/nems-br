@@ -1,8 +1,9 @@
 # Produção física por segmento do BEN
 
-Base para mover a demanda industrial por segmento, como o IDM do NEMS (produção física ×
-consumo por unidade), no lugar do índice único de valor adicionado. Só a base está pronta: o
-módulo de demanda ainda usa o índice único.
+Base que move a demanda industrial por segmento, como o IDM do NEMS (produção física × consumo
+por unidade), no lugar do índice único de valor adicionado usado até a etapa anterior. No teste
+retroativo entra a produção realizada; na projeção, a implícita no PDE 2035 (DEM-2 e nota b em
+`docs/rastreabilidade/demandas.md`).
 
 ```bash
 python scripts/montar_base_industria.py   # baixa, confere e grava dados/base/industria/
@@ -49,8 +50,8 @@ seja igual ao de `ben_consolidado.parquet`.
 ## Leitura
 
 Com o consumo por unidade de 2010 fixo, só a produção por segmento já leva o erro médio do
-consumo industrial de 9,8% (índice único, o mesmo do teste retroativo) para 1,1%, e o erro de
-2025 de −17,9% para +0,1%. O ganho vem da composição: papel e celulose cresceu 71%, o açúcar
+consumo industrial de 9,8% (índice único) para 1,1%, e o erro de 2025 de −17,9% para +0,1%. O
+teste retroativo do modelo completo dá o mesmo (1,1% e +0,2%). O ganho vem da composição: papel e celulose cresceu 71%, o açúcar
 16%, e os setores que puxam o valor adicionado para baixo gastam pouca energia.
 
 Três ressalvas:
@@ -70,5 +71,5 @@ Três ressalvas:
   consumo do segmento cai 18% de 2010 a 2025 com a produção estável.
 - A tonelagem de papel e celulose soma produtos com consumo por tonelada diferente.
 - A PIM-PF na CNAE 2.0 começa em 2002; a tendência pré-amostra do teste retroativo usa
-  2001–2010 e terá de começar em 2002.
+  2001–2010 nos outros setores e 2002–2010 na indústria.
 - A Conab marca as safras da série como previsão, e a de 2025/26 ainda pode ser revista.

@@ -19,4 +19,15 @@ setores:
   servicos: Serviços (VA)
   transformacao: Indústria de transformação (VA)
   extrativa: Indústria extrativa (VA)
-  industria_composta: Indústria (VA de transformação e extrativa)
+  ind_cimento: 'Indústria: cimento'
+  ind_aco: 'Indústria: ferro-gusa e aço'
+  ind_ferroligas: 'Indústria: ferroligas'
+  ind_mineracao: 'Indústria: mineração e pelotização'
+  ind_nao_ferrosos: 'Indústria: não ferrosos'
+  ind_quimica: 'Indústria: química'
+  ind_acucar: 'Indústria: açúcar (derivados da cana)'
+  ind_alimentos: 'Indústria: alimentos e bebidas, exceto derivados da cana'
+  ind_textil: 'Indústria: têxtil'
+  ind_papel: 'Indústria: papel e celulose'
+  ind_ceramica: 'Indústria: cerâmica'
+  ind_outros: 'Indústria: outros'

@@ -110,7 +110,7 @@ def _erros_segmento(cons: pd.DataFrame, idx: pd.DataFrame, base: int) -> pd.Data
 
 def _intensidade_fixa(cons: pd.DataFrame, idx: pd.DataFrame, va: pd.DataFrame, base: int):
     """Erro relativo do consumo industrial com o consumo por unidade de `base` mantido, pela
-    produção de cada segmento e pelo índice único de valor adicionado que o modelo usa hoje."""
+    produção de cada segmento e pelo índice único de valor adicionado que o modelo usava antes."""
     anos = list(range(base + 1, pr.ANO_FIM + 1))
     w = cons.loc[base, "mineracao_e_pelotizacao"] / cons.loc[base].sum()
     v = va.loc[anos] / va.loc[base]
@@ -149,7 +149,7 @@ def _documento(seg: pd.DataFrame, cons: pd.DataFrame, va: pd.DataFrame, pesos: d
         "",
         "Erro do consumo industrial total se cada segmento mantivesse o consumo por unidade do ano",
         "base e só a produção mudasse, sem elasticidade, preço nem tendência. O índice único é a",
-        "média de transformação e extrativa (valor adicionado) que o modelo usa hoje.",
+        "média de transformação e extrativa (valor adicionado) que o modelo usava antes.",
         "",
         "| ano base | motor | erro médio absoluto | viés | erro em 2025 |",
         "|---|---|---:|---:|---:|",

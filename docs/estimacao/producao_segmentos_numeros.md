@@ -24,7 +24,7 @@ Intensidade: consumo de energia por unidade de produção. O consumo é o do BEN
 
 Erro do consumo industrial total se cada segmento mantivesse o consumo por unidade do ano
 base e só a produção mudasse, sem elasticidade, preço nem tendência. O índice único é a
-média de transformação e extrativa (valor adicionado) que o modelo usa hoje.
+média de transformação e extrativa (valor adicionado) que o modelo usava antes.
 
 | ano base | motor | erro médio absoluto | viés | erro em 2025 |
 |---|---|---:|---:|---:|

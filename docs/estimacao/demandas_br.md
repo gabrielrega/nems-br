@@ -55,8 +55,28 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | transportes_complemento | eletricidade | 1.000 | regra: proporcional à atividade (IDM) |
 | transportes_complemento | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 
-## 3. Ano base e ligações
+## 3. Produção dos segmentos industriais na referência
 
-Peso da indústria extrativa (mineração e pelotização) no consumo industrial de 2025: 0.0284.
+O PDE 2035 publica o consumo de energia por segmento, não a produção. A produção é o consumo dividido pelo consumo específico: o da figura 9-6 onde existe; nos demais, uma variação comum, a que faz a soma reproduzir o efeito intensidade da figura 2-3. O açúcar é o da figura 8-5. Taxas médias de 2025–2035, % ao ano; depois de 2035 continuam (açúcar: a de 2030–2035).
+
+| segmento | consumo no PDE | consumo por unidade | produção | origem do consumo por unidade | consumo de 2025 no BEN (10³ tep) |
+|---|---:|---:|---:|---|---:|
+| cimento | +2,0% | -0,9% | +2,9% | figura 9-6 | 4,835 |
+| ferro-gusa e aço | +2,3% | -0,3% | +2,7% | figura 9-6 | 16,043 |
+| ferroligas | +2,4% | -0,5% | +2,9% | figura 9-6 | 1,876 |
+| mineração e pelotização | +1,8% | -1,5% | +3,4% | resíduo | 2,621 |
+| não ferrosos | +1,2% | -1,5% | +2,8% | resíduo | 5,744 |
+| química | +1,9% | -1,5% | +3,5% | resíduo | 4,854 |
+| açúcar (derivados da cana) | +0,3% | -0,4% | +0,8% | figura 9-6 | 19,050 |
+| alimentos e bebidas, exceto derivados da cana | +2,4% | -1,5% | +4,0% | resíduo | 7,151 |
+| têxtil | +2,2% | -1,5% | +3,8% | resíduo | 758 |
+| papel e celulose | +2,6% | -0,4% | +3,0% | figura 9-6 | 16,367 |
+| cerâmica | +1,3% | -1,5% | +2,8% | resíduo | 3,899 |
+| outros | +2,0% | -1,5% | +3,6% | resíduo | 8,993 |
+
+Média pesada pelo consumo de 2025: +2,7% ao ano, contra +2,6% do valor adicionado da transformação.
+
+## 4. Ano base e ligações
+
 Consumo de eletricidade fora do TDM em 2025: 57,434 mil tep. Razão carga/consumo do PDE em 2035 (2025 = 1): 1.0311.
 Gás natural em 2025, milhões m³/d: consumo final do BEN 41.50; demanda de mercado 65.73, dos quais térmica 12.00 (PDE, figura 7-6) e não térmica 53.73 (inclui cogeração e autoprodução, que o BEN conta como transformação).

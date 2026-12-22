@@ -147,6 +147,12 @@ def main() -> int:
 
     tabela("agregado", "Agregados nacionais (consumo coberto pelo modelo)")
     tabela("setor", "Setores")
+    tabela(
+        "segmento",
+        "Indústria por segmento do BEN",
+        "O modelo calcula o consumo por grupo de fontes e o reparte pelos segmentos (DEM-10): a "
+        "tendência e o efeito de preço são os do grupo de fontes, iguais em todos os segmentos.",
+    )
     tabela("rodoviario", "Transporte rodoviário por combustível (BEN)")
     tabela(
         "frota",

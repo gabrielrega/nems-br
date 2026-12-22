@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from nemsbr.demanda.segmentos import ROTULOS, SEGMENTO_INDICE
+
 SETORES = [
     "residencial",
     "comercial",
@@ -86,8 +88,9 @@ def series(
     """Modelo e realizado lado a lado. Colunas: nivel, serie, rotulo, ano, modelo, observado.
 
     nivel: "agregado" (consumo coberto e famílias de energéticos), "setor", "grupo",
-    "rodoviario" (BEN), "regiao" (vendas da ANP por macrorregião, mil m³) ou "frota" (frota de
-    leves contra a estimativa da Anfavea, quando dada)."""
+    "segmento" (indústria por segmento do BEN), "rodoviario" (BEN), "regiao" (vendas da ANP por
+    macrorregião, mil m³) ou "frota" (frota de leves contra a estimativa da Anfavea, quando
+    dada)."""
     anos = sorted(estado.ano.unique())
     linhas = []
 
@@ -114,6 +117,16 @@ def series(
             tot_m = tot_m + mod.reindex(anos).fillna(0)
             tot_o = tot_o + obs.reindex(anos).fillna(0)
         add("setor", s, NOME_SETOR[s], tot_m, tot_o)
+
+    seg = ben[ben.conta_id.isin(SEGMENTO_INDICE) & (ben.fonte_id == "total")]
+    seg = seg.pivot_table(index="ano", columns="conta_id", values="valor")
+    for conta, k in SEGMENTO_INDICE.items():
+        mod = _serie(estado, "demanda_industrial_segmento", k)
+        rotulo = ROTULOS[k]
+        if k == "ind_alimentos":  # o BEN não separa o açúcar
+            mod = mod + _serie(estado, "demanda_industrial_segmento", "ind_acucar")
+            rotulo = "Indústria: alimentos e bebidas"
+        add("segmento", f"industrial:{conta}", rotulo, mod, seg[conta])
 
     rod = ben[ben.conta == "RODOVIÁRIO"].pivot_table(index="ano", columns="fonte", values="valor")
     rod_m, rod_o = 0, 0

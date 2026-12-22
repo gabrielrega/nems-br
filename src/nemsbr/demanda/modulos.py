@@ -10,7 +10,9 @@ Três módulos:
   com escala = domicílios no residencial (como o RDM, que parte do número de domicílios) e
   A_s o índice da atividade do setor; τ é a tendência autônoma calibrada no PDE 2035, o papel
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
-  (refino, E&P, etanol), lida no barramento. R_k é a razão entre o preço do energético k e o
+  (refino, E&P, etanol), lida no barramento. Na indústria, A é a média dos índices de
+  produção dos segmentos, pesada pelo consumo de cada um no grupo de fontes no ano base, e o
+  consumo por segmento também sai (DEM-10). R_k é a razão entre o preço do energético k e o
   da rodada de referência, com defasagem distribuída (DEM-9, etapa 3).
 - `Consolidacao` (DEM-6 a DEM-8): soma por fonte e liga as demandas à oferta: índice da
   carga do SIN (EMM-BR), índice da demanda de gás (NGMM-BR) e índice do GLP (LFMM-BR).
@@ -25,6 +27,7 @@ import math
 import pandas as pd
 import yaml
 
+from nemsbr.demanda.segmentos import INDICES, atividade_do_grupo
 from nucleo.modulo import Modulo, VisaoEstado
 
 ATIVIDADES_SETORIAIS = ["agropecuaria", "servicos", "transformacao", "extrativa"]
@@ -61,10 +64,8 @@ class Atividade(Modulo):
             "pib_per_capita": pib / pop,
             "domicilios": pop * a["habitantes_por_domicilio_ano_base"] / hab,
         }
-        for s in ATIVIDADES_SETORIAIS:
+        for s in ATIVIDADES_SETORIAIS + INDICES:
             ind[s] = pib * estado.valor("atividade_relativa", "BR", s)
-        w = a["peso_extrativa_na_industria"]
-        ind["industria_composta"] = w * ind["extrativa"] + (1 - w) * ind["transformacao"]
         linhas = [self.linha("pib_indice", "BR", pib)]
         linhas += [self.linha("atividade_indice", "BR", v, s) for s, v in ind.items()]
         return pd.DataFrame(linhas)
@@ -138,11 +139,14 @@ class DemandaSetorial(Modulo):
             if cfg.get("escala"):
                 escala = estado.valor("atividade_indice", "BR", cfg["escala"])
             total = 0.0
+            por_segmento: dict[str, float] = {}
             for g, c in cfg["grupos"].items():
                 if s == "setor_energetico":
                     a = self._oferta(estado, c["atividade"])
                 else:
-                    a = estado.valor("atividade_indice", "BR", c["atividade"])
+                    a = atividade_do_grupo(
+                        c["atividade"], lambda k: estado.valor("atividade_indice", "BR", k)
+                    )
                 tau = _por_ano(c["tendencia"], self.ano_base, ano)
                 preco = 0.0
                 for k, eta in (c.get("precos") or {}).items():
@@ -152,7 +156,14 @@ class DemandaSetorial(Modulo):
                 d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau + preco)
                 linhas.append(self.linha(f"demanda_{s}", "BR", d, g))
                 total += d
+                if isinstance(c["atividade"], dict):  # DEM-10: reparte pelo peso × produção
+                    for k, w in c["atividade"].items():
+                        parte = d * w * estado.valor("atividade_indice", "BR", k) / a
+                        por_segmento[k] = por_segmento.get(k, 0.0) + parte
             linhas.append(self.linha(f"demanda_{s}", "BR", total, "total"))
+            linhas += [
+                self.linha(f"demanda_{s}_segmento", "BR", v, k) for k, v in por_segmento.items()
+            ]
         return pd.DataFrame(linhas)
 
 

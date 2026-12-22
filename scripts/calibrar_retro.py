@@ -12,7 +12,8 @@ PDE 2035. Duas variantes de tendência:
   base (o que sobra do consumo depois de tirar a atividade com a elasticidade do modelo),
   extrapolada em linha reta. É o análogo, sem olhar o futuro, da tendência calibrada no PDE.
 
-Os motores realizados (espelho) são: PIB e valor adicionado em volume (IBGE), população,
+Os motores realizados (espelho) são: PIB e valor adicionado em volume (IBGE), produção física
+dos segmentos industriais (scripts/montar_base_industria.py), população,
 habitantes por domicílio, preços ao consumidor da ANP (gasolina C, etanol hidratado e diesel B
 por macrorregião; GLP e GNV no Brasil), teores de anidro (legislação) e de biodiesel (BEN),
 carga das refinarias e produção de petróleo (ANP) e etanol para outros usos (BEN). A frota de
@@ -44,9 +45,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from calibrar_demandas import _ben_grupos  # noqa: E402
+from calibrar_demandas import GRUPOS, _ben_grupos  # noqa: E402
 
 from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.demanda import segmentos as sg  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
 from nemsbr.tdm.constantes import TEP_M3, tep_por_m3_gasolina_c  # noqa: E402
@@ -156,16 +158,6 @@ def main() -> int:  # noqa: PLR0915
     pib_i = pib / pib.loc[ab]
     pop_i = pop / pop.loc[ab]
     hab = h.habitantes_por_domicilio(comp, sorted(set(anos_pre) | set(anos)))
-    w_ext = float(
-        ben[
-            (ben.ano == ab)
-            & (ben.conta_id == "mineracao_e_pelotizacao")
-            & (ben.fonte_id == "total")
-        ].valor.iloc[0]
-        / ben[
-            (ben.ano == ab) & (ben.conta_id == "industrial_total") & (ben.fonte_id == "total")
-        ].valor.iloc[0]
-    )
     va_i = va / va.loc[ab]
     ativ = pd.DataFrame(
         {
@@ -178,7 +170,9 @@ def main() -> int:  # noqa: PLR0915
             "extrativa": va_i["extrativa"],
         }
     )
-    ativ["industria_composta"] = w_ext * ativ["extrativa"] + (1 - w_ext) * ativ["transformacao"]
+    # segmentos industriais: produção realizada, desde 2002 (na pre_amostra, a janela encurta)
+    ativ = ativ.join(sg.indices_historicos(_ler("industria/producao_segmentos.parquet"), ab))
+    cons_seg = sg.consumo_por_indice(ben, ab, GRUPOS["industrial_total"])
 
     m_an = h.mistura_anidro_anual(anos)
     m_bio = h.mistura_biodiesel_ben(ben, f2_25["fatores_ben"], anos)
@@ -282,12 +276,22 @@ def main() -> int:  # noqa: PLR0915
     ben_g = _ben_grupos(ben)
     notas_grupos = []
 
+    def atividade(s: str, g: str, padrao: str | dict) -> str | dict:
+        """A da projeção; na indústria, com os pesos dos segmentos no ano base do teste."""
+        if s != "industrial":
+            return padrao
+        grupos = [g] if g in cons_seg else []
+        if g == "outros":  # recebe os grupos que a projeção não tem
+            grupos += [x for x in cons_seg if x not in cal25["setores"][s]["grupos"]]
+        c = cons_seg[grupos].sum(axis=1)
+        return sg.pesos(c) if c.sum() > 0 else padrao
+
     def tendencia_pre(s: str, g: str, cfg: dict) -> list[float]:
         d = ben_g[s][g] if g in ben_g[s] else pd.Series(dtype=float)
         if s == "setor_energetico" or d.reindex(anos_pre).le(0).any():
             return [0.0] * len(anos)
         escala = ativ["domicilios"] if cfg.get("escala") else 1.0
-        a = ativ[cfg["grupos"][g]["atividade"]]
+        a = sg.atividade_do_grupo(atividade(s, g, cfg["grupos"][g]["atividade"]), ativ.__getitem__)
         with np.errstate(divide="ignore"):
             y = np.log(d) - np.log(escala) - cfg["grupos"][g]["elasticidade"] * np.log(a)
         incl = _inclinacao(y.reindex(anos_pre))
@@ -300,6 +304,7 @@ def main() -> int:  # noqa: PLR0915
             grupos = {}
             for g, c in cfg["grupos"].items():
                 novo = {k: v for k, v in c.items() if k not in ("base", "tendencia")}
+                novo["atividade"] = atividade(s, g, c["atividade"])
                 novo["base"] = round(float(grupos_ab.get(g, 0.0)), 3)
                 novo["tendencia"] = (
                     tendencia_pre(s, g, cfg) if variante == "pre_amostra" else [0.0] * len(anos)
@@ -337,7 +342,6 @@ def main() -> int:  # noqa: PLR0915
             "defasagem_preco": cal25["defasagem_preco"],
             "setores": setores,
             "atividade": {
-                "peso_extrativa_na_industria": round(w_ext, 6),
                 "habitantes_por_domicilio_ano_base": round(float(hab.loc[ab]), 6),
                 "populacao_ano_base": round(pop_ab, 6),
             },
@@ -365,10 +369,12 @@ def main() -> int:  # noqa: PLR0915
             },
             "notas": [
                 f"Teste retroativo (fase 5): ano base {ab} (BEN), variante de tendência "
-                f"'{variante}'. Elasticidades, atividades e elasticidades-preço da projeção.",
+                f"'{variante}'. Elasticidades, atividades e elasticidades-preço da projeção; na "
+                "indústria, os pesos dos segmentos são os do ano base.",
                 "nenhuma: τ = 0. pre_amostra: τ = inclinação, em "
                 f"{anos_pre[0]}–{anos_pre[-1]}, de ln(consumo) − ln(escala) − ε·ln(atividade), "
-                "extrapolada a partir do ano base. Setor energético sem tendência nas duas.",
+                "extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF). "
+                "Setor energético sem tendência nas duas.",
                 "Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.",
                 *notas_grupos,
             ],

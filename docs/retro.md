@@ -29,6 +29,7 @@ registra a troca e o hash dos arquivos no manifesto), sem duplicar contratos.
 | motor | fonte |
 |---|---|
 | PIB e valor adicionado em volume | IBGE (tabela 1620) |
+| produção física dos segmentos industriais | BEN, Conab e IBGE (`docs/estimacao/producao_segmentos.md`) |
 | população | IBGE até 2009 e PDE 2035 (base IBGE) desde 2010; regiões pelo Censo 2010 e pelo PDE |
 | habitantes por domicílio | Censos 2010 e 2022, PDE em 2025 |
 | preços de gasolina C, etanol e diesel B por macrorregião | ANP, ponderados pelas vendas de cada UF |
@@ -47,7 +48,8 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 - `nenhuma`: τ = 0 e referências = 1. Mede quanto os motores e as elasticidades explicam
   sozinhos.
 - `pre_amostra`: τ e referências seguem a inclinação de 2001–2010 do que sobra do consumo
-  depois de tirar a atividade com a elasticidade do modelo. É a regra mais simples que não
+  depois de tirar a atividade com a elasticidade do modelo (na indústria, de 2002–2010, porque a
+  PIM-PF começa em 2002). É a regra mais simples que não
   olha o futuro.
 
 **Portão do plano:** agregados nacionais até 3% de erro médio; setores e regiões até 10%.
@@ -55,20 +57,20 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 ## Resultado
 
 O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
-rodadas convergem. Os números abaixo já incluem a frota de veículos e a reestimação da escolha
-dos flex (seções seguintes); a evolução está no histórico do repositório.
+rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
+dos flex e a indústria por segmento (seções seguintes); a evolução está no histórico do repositório.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 1,5% (−0,4%) | 1,6% (+2,2%) | 1,4% (−0,2%) |
+| consumo coberto total | 3,7% (+5,5%) | 4,5% (+8,6%) | 3,6% (+5,7%) |
 | rodoviário total | 3,0% (−7,6%) | 9,5% (−20,5%) | 2,9% (−6,7%) |
 | gasolina A | 18,1% (−31,4%) | 18,1% (−31,4%) | 16,5% (−27,2%) |
 | etanol | 40,4% (+35,2%) | 40,4% (+35,2%) | 38,3% (+33,9%) |
 | setor energético | 41,0% (+84,3%) | 41,0% (+84,3%) | 39,5% (+83,0%) |
-| industrial | 9,8% (−17,9%) | 3,5% (−3,1%) | 9,8% (−17,9%) |
+| industrial | 1,1% (+0,2%) | 7,2% (+16,8%) | 1,1% (+0,2%) |
 
-O total já fica dentro de 3%, mas por compensação entre blocos. Por ordem de peso, o que
-falta:
+O consumo total voltou a passar de 3% quando a indústria foi corrigida: antes, a indústria 18%
+baixa em 2025 escondia o excesso do setor energético e do etanol. Por ordem de peso, o que falta:
 
 1. **Rodoviário: a quebra de 2011 na escolha dos flex.** Com a frota de veículos, o total do
    rodoviário erra 3% na média; a divisão entre etanol e gasolina é que falha a partir de 2010.
@@ -81,11 +83,10 @@ falta:
    O diesel do E&P caiu dois terços (troca por gás nas plataformas) enquanto a produção de
    petróleo cresceu 83%. Os derivados consumidos no refino caíram um quarto, com a carga 12%
    maior.
-3. **Indústria: atividade errada.** O consumo industrial cresceu 10%, mas o índice que move a
-   indústria (valor adicionado da transformação, com a extrativa) caiu 9%. Cresceram
-   setores intensivos em energia (papel e celulose, açúcar, cimento) e encolheram outros. Sem
-   tendência, o modelo fica 18% abaixo em 2025. O IDM usa a produção física de cada
-   segmento; o BEN tem 11 segmentos industriais.
+3. **Indústria: o total fecha, as fontes e alguns segmentos não.** Com a produção por segmento
+   (seção abaixo), o total erra 1,1%. Sem tendência, os derivados de petróleo saem 63% acima em
+   2025 e a eletricidade, 14% abaixo: a troca de fontes não está na produção. O segmento
+   "outros" fica 42% abaixo.
 4. **Edifícios.** Sem tendência, a eletricidade residencial e a comercial ficam uns 20% abaixo
    em 2025: o PIB por habitante cresceu só 12% e a posse de equipamentos subiu mais que isso.
    A lenha residencial, que caiu, sai 60% acima porque a saída da lenha está toda na
@@ -99,6 +100,31 @@ ficaram sem série realizada; nessas, o efeito de preço é zero. Incluir as tar
 a diferença da eletricidade: as tarifas subiram (o reajuste extraordinário de 2015, por
 exemplo), o que reduziria um consumo que o modelo já subestima. A série de tarifas por classe
 está nos dados abertos da ANEEL (dadosabertos.aneel.gov.br), que este ambiente não alcança.
+
+## Indústria por segmento
+
+Até aqui um índice único movia a indústria: o valor adicionado da transformação, com a
+extrativa. De 2010 a 2025 ele caiu 9%, e o consumo de energia subiu 10%, porque cresceram
+segmentos que gastam muita energia (papel e celulose, açúcar) e encolheram outros. Agora, como no
+IDM, cada grupo de fontes segue a produção física dos segmentos que o consomem, com o peso de
+cada um no ano base (DEM-2 em `docs/rastreabilidade/demandas.md`; base em
+`docs/estimacao/producao_segmentos.md`).
+
+| consumo industrial, erro médio (erro em 2025) | índice único | segmentos |
+|---|---:|---:|
+| desde 2010, sem tendência | 9,8% (−17,9%) | 1,1% (+0,2%) |
+| desde 2010, tendência pré-amostra | 3,5% (−3,1%) | 7,2% (+16,8%) |
+| desde 2012, sem tendência | 7,9% (−14,8%) | 1,4% (+2,0%) |
+| desde 2012, tendência pré-amostra | 3,5% (−3,1%) | 5,8% (+11,1%) |
+
+- **A tendência pré-amostra piora.** Com o índice único ela compensava a atividade errada. Com os
+  segmentos, extrapolar o aumento do consumo por unidade de 2002–2010 só acrescenta erro.
+- **O consumo total piora no teste desde 2010**, de 1,5% para 3,7%, porque o erro da indústria
+  cancelava o do setor energético. Desde 2012, melhora de 2,0% para 1,6%. O número de agregados e
+  setores dentro do portão não muda.
+- **Por segmento, o acerto é menor que no total.** Desde 2010 os maiores erros médios são "outros"
+  (22,6%), mineração (17,0%) e têxtil (11,1%); aço, papel, alimentos, cimento e ferroligas ficam
+  abaixo de 5%.
 
 ## Frota de veículos leves (motorização)
 
@@ -123,7 +149,8 @@ combustível, como o TDM (FRT-1 a FRT-3 em `docs/rastreabilidade/tdm.md`):
 
 No teste desde 2010, o rodoviário total passou de 11,9% para 3,0% de erro médio, e o consumo
 coberto total de 4,5% para 1,5%. Com as vendas pela equação, em vez das realizadas, a frota
-fica a 0,5% da Anfavea e os resultados quase não mudam.
+fica a 0,5% da Anfavea e os resultados quase não mudam. (Medido antes da indústria por
+segmento.)
 
 Na projeção (PIB do PDE), a frota de leves vai de 47 milhões em 2025 a 54 milhões em 2035 e 58
 milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 10% acima da
@@ -170,11 +197,10 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
    ~~pôr a motorização numa frota explícita~~ (feito, acima). Falta tratar a quebra de 2011 na
    preferência pelo etanol e a eficiência por safra dos veículos novos.
-2. Mover a indústria por segmento do BEN com produção física, como o IDM. A base está pronta
-   (`docs/estimacao/producao_segmentos.md`): com o consumo por unidade de 2010 fixo, a produção
-   por segmento erra o consumo industrial em 1,1% na média, contra 9,8% do índice único. Falta
-   levá-la às demandas e à projeção.
-3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência.
+2. ~~Mover a indústria por segmento do BEN com produção física, como o IDM~~ (feito, acima).
+   Faltam um motor melhor para "outros" e um índice próprio para a pelotização.
+3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência. É
+   hoje o maior erro do teste (41% desde 2010) e o que mais pesa no total.
 4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de
    equipamentos no residencial), porque nem τ = 0 nem a extrapolação da década anterior
    funcionam como regra geral.

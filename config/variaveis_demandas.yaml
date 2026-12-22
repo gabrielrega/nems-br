@@ -1,7 +1,8 @@
 # Gerado por scripts/calibrar_demandas.py. Não edite à mão.
 variaveis:
   atividade_relativa:
-    descricao: Valor adicionado do setor relativo ao PIB (PDE 2035, referência)
+    descricao: Valor adicionado do setor ou produção do segmento industrial, relativos
+      ao PIB (PDE 2035, referência)
     unidade: índice (ano base = 1)
     regioes:
     - BR
@@ -10,6 +11,18 @@ variaveis:
     - servicos
     - transformacao
     - extrativa
+    - ind_cimento
+    - ind_aco
+    - ind_ferroligas
+    - ind_mineracao
+    - ind_nao_ferrosos
+    - ind_quimica
+    - ind_acucar
+    - ind_alimentos
+    - ind_textil
+    - ind_papel
+    - ind_ceramica
+    - ind_outros
     piso: 0.01
   habitantes_por_domicilio:
     descricao: Habitantes por domicílio (PDE 2035)
@@ -32,7 +45,18 @@ variaveis:
     - servicos
     - transformacao
     - extrativa
-    - industria_composta
+    - ind_cimento
+    - ind_aco
+    - ind_ferroligas
+    - ind_mineracao
+    - ind_nao_ferrosos
+    - ind_quimica
+    - ind_acucar
+    - ind_alimentos
+    - ind_textil
+    - ind_papel
+    - ind_ceramica
+    - ind_outros
     piso: 0.01
   demanda_final_fonte:
     descricao: Consumo final por grupo de fontes, fora do TDM-BR (soma dos setores)
@@ -153,4 +177,23 @@ variaveis:
     - eletricidade
     - gas_natural
     - total
+    piso: 1.0
+  demanda_industrial_segmento:
+    descricao: Consumo de energia da indústria por segmento
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - ind_cimento
+    - ind_aco
+    - ind_ferroligas
+    - ind_mineracao
+    - ind_nao_ferrosos
+    - ind_quimica
+    - ind_acucar
+    - ind_alimentos
+    - ind_textil
+    - ind_papel
+    - ind_ceramica
+    - ind_outros
     piso: 1.0

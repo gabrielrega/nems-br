@@ -377,7 +377,9 @@ setores:
     escala: null
     grupos:
       cana:
-        atividade: industria_composta
+        atividade:
+          ind_acucar: 0.99864123
+          ind_papel: 0.00135877
         elasticidade: 1.0
         base: 17868.152
         tendencia:
@@ -396,7 +398,17 @@ setores:
         - 0.0
         - 0.0
       carvao:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.01410673
+          ind_aco: 0.82676487
+          ind_ferroligas: 0.00722324
+          ind_mineracao: 0.03478945
+          ind_nao_ferrosos: 0.07966018
+          ind_quimica: 0.01265122
+          ind_alimentos: 0.00528271
+          ind_papel: 0.009556
+          ind_ceramica: 0.00269849
+          ind_outros: 0.00726711
         elasticidade: 1.0
         base: 12924.115
         tendencia:
@@ -415,7 +427,18 @@ setores:
         - 0.0
         - 0.0
       derivados_petroleo:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.34383259
+          ind_aco: 0.010891
+          ind_ferroligas: 0.0208837
+          ind_mineracao: 0.10891112
+          ind_nao_ferrosos: 0.19334671
+          ind_quimica: 0.09200964
+          ind_alimentos: 0.05768874
+          ind_textil: 0.00543202
+          ind_papel: 0.04599024
+          ind_ceramica: 0.0427099
+          ind_outros: 0.07830435
         elasticidade: 1.0
         precos:
           oleo_combustivel: -0.2
@@ -437,7 +460,18 @@ setores:
         - 0.0
         - 0.0
       eletricidade:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.03663823
+          ind_aco: 0.09405837
+          ind_ferroligas: 0.03692942
+          ind_mineracao: 0.05606837
+          ind_nao_ferrosos: 0.18053712
+          ind_quimica: 0.11221468
+          ind_alimentos: 0.13441746
+          ind_textil: 0.03576105
+          ind_papel: 0.09074924
+          ind_ceramica: 0.01990312
+          ind_outros: 0.20272293
         elasticidade: 1.0
         precos:
           eletricidade_industrial: -0.545
@@ -459,7 +493,18 @@ setores:
         - 0.0
         - 0.0
       gas_natural:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.00570736
+          ind_aco: 0.12544332
+          ind_ferroligas: 0.00027178
+          ind_mineracao: 0.06931517
+          ind_nao_ferrosos: 0.08817842
+          ind_quimica: 0.22829029
+          ind_alimentos: 0.07412564
+          ind_textil: 0.03263891
+          ind_papel: 0.07913304
+          ind_ceramica: 0.13527738
+          ind_outros: 0.16161868
         elasticidade: 1.0
         precos:
           gas_industrial: -0.3
@@ -482,7 +527,18 @@ setores:
         - 0.0
         - 0.0
       glp:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.00992529
+          ind_aco: 0.02137103
+          ind_ferroligas: 0.02238897
+          ind_mineracao: 0.03407214
+          ind_nao_ferrosos: 0.03461179
+          ind_quimica: 0.20528484
+          ind_alimentos: 0.18093292
+          ind_textil: 0.03070456
+          ind_papel: 0.05438993
+          ind_ceramica: 0.17369686
+          ind_outros: 0.23262167
         elasticidade: 1.0
         precos:
           glp: -0.2
@@ -504,7 +560,17 @@ setores:
         - 0.0
         - 0.0
       lenha:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.01945257
+          ind_aco: 0.29021773
+          ind_ferroligas: 0.05039576
+          ind_nao_ferrosos: 0.00089202
+          ind_quimica: 0.00579607
+          ind_alimentos: 0.20162893
+          ind_textil: 0.00630864
+          ind_papel: 0.13314961
+          ind_ceramica: 0.21373635
+          ind_outros: 0.07842232
         elasticidade: 1.0
         base: 11502.451
         tendencia:
@@ -523,7 +589,18 @@ setores:
         - 0.0
         - 0.0
       outros:
-        atividade: industria_composta
+        atividade:
+          ind_cimento: 0.0599361
+          ind_aco: 0.00029593
+          ind_ferroligas: 6.292e-05
+          ind_mineracao: 0.00299551
+          ind_nao_ferrosos: 9.242e-05
+          ind_quimica: 0.01515441
+          ind_alimentos: 0.00355843
+          ind_textil: 6.054e-05
+          ind_papel: 0.90473722
+          ind_ceramica: 0.01047734
+          ind_outros: 0.00262918
         elasticidade: 1.0
         base: 5993.863
         tendencia:
@@ -783,7 +860,6 @@ setores:
         - 0.0
         - 0.0
 atividade:
-  peso_extrativa_na_industria: 0.037377
   habitantes_por_domicilio_ano_base: 3.223333
   populacao_ano_base: 198.448661
 energetico:
@@ -863,8 +939,9 @@ ligacoes:
   glp_consumo_ano_base: 8011.316
 notas:
 - 'Teste retroativo (fase 5): ano base 2012 (BEN), variante de tendência ''nenhuma''. Elasticidades, atividades
-  e elasticidades-preço da projeção.'
+  e elasticidades-preço da projeção; na indústria, os pesos dos segmentos são os do ano base.'
 - 'nenhuma: τ = 0. pre_amostra: τ = inclinação, em 2003–2012, de ln(consumo) − ln(escala) − ε·ln(atividade),
-  extrapolada a partir do ano base. Setor energético sem tendência nas duas.'
+  extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF). Setor energético sem tendência
+  nas duas.'
 - Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.
 - 'setor_energetico: {''outros'': 0.3} (10³ tep) no ano base, fora do modelo'

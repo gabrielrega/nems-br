@@ -158,3 +158,9 @@ ibge_pia_extrativa_uf:
   sha256: 96beac7c2cefd7c3e24a3aa2cb8c7a4aa403a5d0a2d0d5051b8f941da84105a0
   baixado_em: '2026-12-22'
   uso: SIDRA 1849, valor da transformação da extrativa em MG e PA (pesos)
+# Entrada pde_demanda_eficiencia: scripts/extrair_pde_industria.py.
+pde_demanda_eficiencia:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-894/PDE%202035_Caderno_Demanda%20de%20Energia%20e%20Efici%C3%AAncia%20Energ%C3%A9tica%20(1).pdf
+  sha256: d544c1aa36629404f6ef0932925330c14cf5b090f246c052671802b77acdabda
+  baixado_em: '2026-12-22'
+  uso: consumo por segmento industrial, 2025–2035 (gráfico da página 11)
