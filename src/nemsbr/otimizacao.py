@@ -15,7 +15,7 @@ _HIGHS = None
 
 def _instancia():
     """Uma instância do HiGHS reaproveitada entre resoluções: criar uma nova a cada problema
-    custa caro (o construtor do highspy liga callbacks), sobretudo no navegador."""
+    custa caro (o construtor do highspy liga callbacks)."""
     global _HIGHS
     import highspy
 
@@ -28,9 +28,8 @@ def _instancia():
 def resolver_highs(m) -> tuple[dict[str, float], dict[str, float]]:
     """Resolve um modelo Pyomo com o HiGHS (highspy) via arquivo MPS.
 
-    A interface direta do Pyomo com o HiGHS captura a saída do solver com threads, que não
-    existem no navegador (Pyodide). Escrever o MPS e chamar o highspy funciona nos dois
-    ambientes e dá o mesmo resultado. Devolve valores das variáveis e duais das restrições,
+    Escrever o MPS e chamar o highspy permite reaproveitar a instância do solver e dá o mesmo
+    resultado da interface direta do Pyomo. Devolve valores das variáveis e duais das restrições,
     pelos nomes do Pyomo (sinal do dual: variação do objetivo por unidade a mais no lado
     direito, como no Pyomo).
     """

@@ -4,6 +4,7 @@ Cada rodada grava uma pasta em rodadas/<id>/ com:
   estado.parquet     valores finais do barramento
   historico.parquet  todas as iterações de todos os módulos
   convergencia.parquet  status por ano
+  trilha/            o que cada módulo leu e gravou em cada passo (nucleo/trilha.py)
   manifesto.yaml     configuração, entradas, hashes de arquivos e versão do código
 """
 
@@ -24,9 +25,10 @@ import yaml
 
 from .barramento import Barramento
 from .contratos import Contrato
-from .integrador import ConfigConvergencia, Detalhar, Evento, Integrador, StatusAno
+from .integrador import ConfigConvergencia, Evento, Integrador, StatusAno
 from .modulo import Modulo
 from .registro import Registro
+from .trilha import GravadorTrilha
 
 
 def _importar(caminho: str) -> type[Modulo]:
@@ -45,6 +47,10 @@ def _commit(raiz: Path) -> str | None:
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
+
+
+def novo_id(nome: str) -> str:
+    return datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "_" + nome
 
 
 class Rodada:
@@ -100,32 +106,42 @@ class Rodada:
         except KeyError as e:
             raise ValueError(f"parâmetro '{valor}' usa {e}, que não está nas entradas") from None
 
-    def executar(self, pasta_saida: str | Path | None = None) -> Path:
-        for _ in self.passos(pasta_saida):
+    @property
+    def manifesto_config(self) -> str | None:
+        return self._relativo(self.arquivo_config)
+
+    def executar(self, pasta_saida: str | Path | None = None, trilha: bool = True) -> Path:
+        for _ in self.passos(pasta_saida, trilha):
             pass
         return self.pasta
 
     def passos(
-        self, pasta_saida: str | Path | None = None, detalhar: Detalhar = False
+        self, pasta_saida: str | Path | None = None, trilha: bool = True
     ) -> Iterator[Evento]:
-        """Executa a rodada devolvendo os eventos do integrador (para acompanhar ao vivo).
+        """Executa a rodada devolvendo os eventos do integrador (para acompanhar).
 
-        `detalhar` vai para o integrador (execução passo a passo). Durante a rodada, o
-        barramento fica em `self.barramento`. Ao terminar, grava a pasta da rodada e a
-        deixa em `self.pasta`.
+        Com `trilha`, anota o que cada módulo leu e gravou e grava em `<rodada>/trilha/`,
+        para a interface percorrer a rodada depois; os resultados não mudam. Ao terminar,
+        grava a pasta da rodada e a deixa em `self.pasta`. O manifesto é o último arquivo:
+        uma pasta sem manifesto é uma rodada incompleta.
         """
+        rid = novo_id(self.config["nome"])
+        pasta = Path(pasta_saida) if pasta_saida else self.raiz / "rodadas" / rid
+        if pasta.parent == self.raiz / "rodadas":
+            rid = pasta.name
         bar = Barramento(self.registro)
-        self.barramento = bar
+        gravador = GravadorTrilha() if trilha else None
         status: list[StatusAno] = []
-        integ = Integrador(bar, self.modulos, self.cfg_conv, detalhar)
-        for ev in integ.passos(self.anos):
+        for ev in Integrador(bar, self.modulos, self.cfg_conv, trilha).passos(self.anos):
             if ev.status is not None:
                 status.append(ev.status)
+            if gravador is not None:
+                gravador.anotar(ev)
             yield ev
 
-        rid = datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "_" + self.config["nome"]
-        pasta = Path(pasta_saida) if pasta_saida else self.raiz / "rodadas" / rid
         bar.salvar(pasta)
+        if gravador is not None:
+            gravador.salvar(pasta)
         pd.DataFrame([asdict(s) for s in status]).to_parquet(
             pasta / "convergencia.parquet", index=False
         )

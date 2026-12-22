@@ -67,20 +67,19 @@ população do PDE 2035, com o desvio `pib_delta`). As refinarias têm
 rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
 o FOB implícito da ANP.
 
-## Versão on-line
-
-A interface roda no navegador, sem instalar nada: https://gabrielrega.github.io/nems-br/
-
-Ela usa o Shinylive (Shiny for Python sobre Pyodide), então o modelo roda no próprio
-navegador. A primeira carga demora alguns segundos. Cenários salvos e rodadas ficam só na
-aba aberta e somem ao recarregar. O site é atualizado a cada push no `main`
-(`.github/workflows/pages.yml`); para montar localmente:
+## Interface
 
 ```bash
-pip install shinylive
-python scripts/montar_pages.py
-python -m http.server -d site 8008
+nems interface      # abre em http://127.0.0.1:8000
 ```
+
+A interface roda no seu computador e só visualiza. O botão **Rodar** abre `nems rodar` num
+processo separado do Python, o mesmo comando do terminal, e a tela lê o andamento dele. Fechar
+a página ou a interface não interrompe a rodada, que também pode ser cancelada pela tela. Roda
+uma de cada vez. As rodadas feitas no terminal aparecem na interface sozinhas.
+
+A aba **Passo a passo** percorre uma rodada pronta, para a frente e para trás, por módulo,
+iteração ou ano. A versão que rodava no navegador (Shinylive, no GitHub Pages) foi retirada.
 
 ## Como usar
 
@@ -133,25 +132,28 @@ rodadas/                saída de cada rodada (fora do git)
   variável relaxada vem da inclinação estimada nas duas últimas iterações (método da secante
   no resíduo), em vez de fixo: no laço do etanol das fases 2 a 4, que oscila, as iterações
   por ano caem de 12 para 6–7. A validação das saídas e a gravação no barramento são feitas
-  em Python puro, sem pandas por linha; a rodada da fase 4 leva uns 10 s fora do navegador
+  em Python puro, sem pandas por linha; a rodada da fase 4 leva uns 10 s
   (antes, 56 s).
 - **Passagens** (`nucleo/fluxo.py`): dos contratos e da ordem da rodada sai o mapa de quem
   passa o quê para quem. Uma passagem é *adiante* quando quem grava roda antes de quem lê
   (valor desta iteração) e de *retorno* quando roda depois (valor da iteração anterior); os
   retornos formam o laço que itera a cada ano. Na interface, a aba Passagens mostra esse mapa
   (diagrama de arcos ou matriz), o que cada módulo recebe e entrega com os valores da rodada,
-  e como uma mudança atravessa os módulos de uma iteração para a outra; a aba Rodar acompanha
-  a rodada módulo a módulo (`Integrador.passos` e `Rodada.passos` emitem os eventos).
-- **Passo a passo** (`interface/passo.py`): a rodada em câmera lenta. Ela para em cada módulo
-  e mostra o que ele leu do barramento, com a origem de cada valor (adiante, retorno da
-  iteração anterior, ano anterior ou sem valor), o que devolveu, o que foi gravado depois da
-  relaxação (com o λ), a variação contra a iteração anterior e como ficou o barramento. No
-  fim de cada iteração, mostra a conta da convergência módulo a módulo. Dá para avançar um
-  passo, até o fim da iteração ou do ano, pular para um ano, reproduzir com pausa e parar só
-  em alguns módulos. O detalhe vem do integrador (`detalhar=True` ou uma função que escolhe os
-  passos), que anota as leituras de cada módulo pela `VisaoEstado`; os resultados não mudam.
+  e como uma mudança atravessa os módulos de uma iteração para a outra.
+- **Trilha** (`nucleo/trilha.py`): durante a rodada, o núcleo anota o que cada módulo leu, com
+  a origem de cada valor (adiante, retorno da iteração anterior, ano anterior ou sem valor), a
+  saída bruta, o que foi gravado depois da relaxação, o λ e o valor anterior. Na fase 4 são
+  cerca de 1,3 MB por rodada, sem mudança perceptível no tempo; os resultados não mudam. A
+  opção `--sem-trilha` desliga.
+- **Passo a passo** (`interface/passo.py`): lê a trilha e reproduz a rodada parada por parada.
+  Em cada módulo mostra o que entrou, o que saiu, o que foi gravado, a variação contra a
+  iteração anterior e como ficou o barramento; no fim de cada iteração, a conta da
+  convergência módulo a módulo. Rodadas sem trilha abrem só nas outras abas.
+- **Execução** (`nucleo/execucao.py`): `nems rodar` mantém `andamento.json` na pasta da rodada
+  (situação, ano, iteração, erro), que a interface lê; a saída do processo disparado pela
+  interface vai para `log.txt`.
 - **Rodada** (`nucleo/rodada.py`): cada rodada grava `estado.parquet`, `historico.parquet`,
-  `convergencia.parquet` e `manifesto.yaml` (configuração, entradas, hashes dos arquivos e
+  `convergencia.parquet`, `trilha/` e `manifesto.yaml` (configuração, entradas, hashes dos arquivos e
   commit do código).
 
 ## Brent
@@ -260,8 +262,8 @@ refinarias fica dentro de 3% do BEN por derivado (gasolina, diesel, óleo combus
 nafta e GLP) e de 1% no total; a carga de petróleo e os principais fluxos de comércio dentro
 de 3% da ANP; e o saldo externo dentro de 1%. A rodada até 2050 converge em todos os anos.
 
-No navegador, o Pyomo escreve o problema em MPS e o HiGHS (highspy) resolve, porque a
-interface direta do Pyomo com o HiGHS usa threads, que o Pyodide não tem.
+O Pyomo escreve o problema em MPS e o HiGHS (highspy) resolve, com a mesma instância do solver
+reaproveitada entre os problemas.
 
 ## E&P (fase 3, etapa 2)
 

@@ -32,6 +32,12 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("rodar", help="executa uma rodada")
     r.add_argument("config")
     r.add_argument("--entrada", action="append", help="chave=valor, sobrepõe as entradas")
+    r.add_argument("--id", help="nome da pasta em rodadas/ (padrão: data, hora e nome)")
+    r.add_argument(
+        "--sem-trilha",
+        action="store_true",
+        help="não grava a trilha (a rodada fica sem o passo a passo na interface)",
+    )
 
     b = sub.add_parser("brent", help="cenários de Brent")
     bsub = b.add_subparsers(dest="acao", required=True)
@@ -46,15 +52,25 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--semente", type=int, default=1)
     bsub.add_parser("listar", help="lista os cenários salvos")
 
-    sub.add_parser("interface", help="abre a interface Shiny")
+    sub.add_parser("interface", help="abre a interface em http://127.0.0.1:8000")
 
     a = ap.parse_args(argv)
     raiz = Path(a.raiz).resolve()
 
     if a.cmd == "rodar":
-        from .rodada import Rodada
+        from .execucao import executar_acompanhada, registrar_falha
+        from .rodada import Rodada, novo_id
 
-        pasta = Rodada(a.config, raiz, _entradas(a.entrada)).executar()
+        if a.id and Path(a.id).name != a.id:
+            raise SystemExit(f"id inválido: {a.id}")
+        try:
+            rodada = Rodada(a.config, raiz, _entradas(a.entrada))
+        except Exception as e:
+            if a.id:
+                registrar_falha(raiz / "rodadas" / a.id, e)
+            raise
+        pasta = raiz / "rodadas" / (a.id or novo_id(rodada.config["nome"]))
+        executar_acompanhada(rodada, pasta, trilha=not a.sem_trilha)
         conv = pd.read_parquet(pasta / "convergencia.parquet")
         print(f"rodada gravada em {pasta}")
         print(conv.to_string(index=False))
@@ -81,8 +97,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.cmd == "interface":
+        import os
+
         import uvicorn
 
+        if (raiz / "config").exists():
+            os.environ.setdefault("NEMS_RAIZ", str(raiz))
         sys.path.insert(0, str(raiz / "src"))
         uvicorn.run("interface.app:app", host="127.0.0.1", port=8000)
         return 0

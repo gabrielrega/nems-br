@@ -51,5 +51,5 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   consumo do restart pelo critério do WEPS (GPA > 3,5) em todas as regiões, e 97,8% das
   células ficam dentro de 0,5% (`docs/comparacao/weps_ponto_fixo.md`).
 - Matriz de rastreabilidade: `docs/rastreabilidade/weps_edificios.md`.
-- A trilha WEPS roda só localmente e na CI (job `weps`, com o pacote em cache); a versão
-  on-line não a inclui, porque não leva os dados da EIA.
+- Na CI, a trilha WEPS roda no job `weps`, com o pacote em cache. Na interface, as rodadas do
+  WEPS só aparecem com o pacote importado.

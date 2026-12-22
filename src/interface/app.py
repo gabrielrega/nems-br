@@ -1,26 +1,20 @@
 """Interface do NEMS-BR em Shiny for Python (fase 4: demandas, preços e eletricidade).
 
-Camada fina sobre o núcleo: lê e grava arquivos no repositório (cenários de Brent e
-pastas de rodada) e dispara rodadas pelo integrador. Não contém lógica de modelo.
+Roda no computador do usuário e não executa o modelo: a aba Rodar abre `nems rodar` num
+processo separado do Python (nucleo/execucao.py) e lê o andamento dele; as outras abas só leem
+as pastas de rodada. A aba Passo a passo percorre a trilha de uma rodada pronta, e a aba
+Passagens mostra o que cada módulo recebe e entrega (derivado dos contratos e da ordem da
+rodada).
 
-A aba Passagens mostra o que cada módulo recebe e entrega (derivado dos contratos e da
-ordem da rodada), a aba Rodar acompanha a rodada módulo a módulo e a aba Passo a passo
-executa a rodada em câmera lenta, parando em cada módulo.
-
-Rodar:  nems interface      (ou: shiny run src/interface/app.py)
+Abrir:  nems interface      (ou: shiny run src/interface/app.py)
 """
 
 from __future__ import annotations
 
-import asyncio
 import math
 import os
-import sys
 import textwrap
-import time
-import traceback
 from functools import lru_cache
-from html import escape
 from pathlib import Path
 
 import matplotlib
@@ -48,31 +42,22 @@ from interface.formato import num as _num  # noqa: E402
 from interface.formato import pct as _pct  # noqa: E402
 from interface.formato import tabela_html as _tabela_html  # noqa: E402
 from nemsbr.entradas import brent  # noqa: E402
+from nucleo import execucao  # noqa: E402
 from nucleo.contratos import Contrato  # noqa: E402
 from nucleo.fluxo import Fluxo, variacao_por_iteracao  # noqa: E402
 from nucleo.registro import Registro  # noqa: E402
-from nucleo.rodada import Rodada  # noqa: E402
-
-NO_NAVEGADOR = sys.platform == "emscripten"  # versão on-line (Shinylive / GitHub Pages)
 
 
 def _achar_raiz() -> Path:
     if "NEMS_RAIZ" in os.environ:
         return Path(os.environ["NEMS_RAIZ"])
-    aqui = Path(__file__).resolve().parent
-    if (aqui / "config").exists():  # pacote do Shinylive: tudo ao lado do app.py
-        return aqui
-    return aqui.parents[1]
+    return Path(__file__).resolve().parents[2]
 
 
 RAIZ = _achar_raiz()
 _MAPA_CALOR = colormaps["YlOrRd"]
 AVISO_SINTETICO = (
     "Cenários sintéticos, gerados por código para testar o sistema. Não são projeção de preço."
-)
-AVISO_ONLINE = (
-    "Versão on-line: o modelo roda no seu navegador. Cenários salvos e rodadas ficam só "
-    "nesta aba e somem ao recarregar a página."
 )
 
 
@@ -122,8 +107,7 @@ SETORES_PADRAO = {
 
 
 def _configs() -> list[str]:
-    """As rodadas do WEPS só aparecem com o pacote do IEO2023 importado (build/weps), que não
-    vai para a versão on-line."""
+    """As rodadas do WEPS só aparecem com o pacote do IEO2023 importado (build/weps)."""
     tem_weps = (RAIZ / "build" / "weps" / "barramento_ieo2023_r.parquet").exists()
     return sorted(
         str(p.relative_to(RAIZ))
@@ -138,12 +122,14 @@ def _rotulos() -> dict[str, str]:
 
 
 def _rotulo_rodada(rid: str) -> str:
-    """'20261215-140233-621830_mvp_fase1' -> '14:02:33 mvp_fase1'."""
+    """'20261215-140233-621830_mvp_fase1' -> '15/12 14:02:33 mvp_fase1'."""
     partes = rid.split("_", 1)
     carimbo = partes[0].split("-")
     if len(carimbo) >= 2 and len(carimbo[1]) == 6:
         h = carimbo[1]
-        return f"{h[:2]}:{h[2:4]}:{h[4:]} {partes[1] if len(partes) > 1 else ''}".strip()
+        d = carimbo[0]
+        quando = f"{d[6:8]}/{d[4:6]} {h[:2]}:{h[2:4]}:{h[4:]}"
+        return " ".join([quando, *partes[1:]])
     return rid
 
 
@@ -253,7 +239,6 @@ aba_brent = ui.nav_panel(
             ui.input_action_button("brent_salvar", "Salvar cenário", class_="btn-success"),
             width=300,
         ),
-        ui.div(AVISO_ONLINE, class_="alert alert-info") if NO_NAVEGADOR else None,
         ui.p(ui.em(AVISO_SINTETICO)),
         ui.output_text("brent_status"),
         ui.output_plot("brent_grafico", height="320px"),
@@ -283,31 +268,21 @@ aba_rodar = ui.nav_panel(
                 "r_pib_delta", "Crescimento do PIB além do PDE (p.p. ao ano, fase 4)", 0, step=0.5
             ),
             ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
+            ui.p(
+                "A rodada corre num processo separado do Python, com o mesmo comando do "
+                "terminal (nems rodar). Você pode fechar esta página: ela continua.",
+                class_="small text-muted",
+            ),
             width=300,
         ),
-        ui.layout_columns(
-            ui.card(
-                ui.card_header("Acompanhamento da rodada"),
-                ui.div(
-                    "Escolha a configuração e o cenário e clique em Rodar. Durante a rodada, o "
-                    "módulo que está rodando fica em amarelo e as passagens que ele recebe se "
-                    "movem.",
-                    id="r-status",
-                    class_="nems-status",
-                ),
-                ui.div(id="r-anos", class_="nems-anos"),
-                ui.div(ui.output_ui("r_diagrama"), class_="nems-rolagem"),
-                ui.p(
-                    ui.em("Clique num módulo para ver as passagens dele na aba Passagens."),
-                    class_="small text-muted",
-                ),
-            ),
-            ui.card(
-                ui.card_header("Resultado"),
-                ui.output_ui("r_resumo"),
-                ui.output_data_frame("r_convergencia"),
-            ),
-            col_widths=(7, 5),
+        ui.card(
+            ui.card_header("Andamento"),
+            ui.output_ui("r_andamento"),
+        ),
+        ui.output_ui("r_log"),
+        ui.card(
+            ui.card_header("Convergência por ano"),
+            ui.output_data_frame("r_convergencia"),
         ),
     ),
 )
@@ -432,8 +407,7 @@ def server(input, output, session):
                 "brent_existente": input.brent_existente(),
                 "r_brent": input.r_brent(),
                 "r_config": input.r_config(),
-                "s_brent": input.s_brent(),
-                "s_config": input.s_config(),
+                "s_rodada": input.s_rodada(),
                 "res_rodadas": list(input.res_rodadas() or []),
                 "p_rodada": input.p_rodada(),
                 "p_config": input.p_config(),
@@ -462,20 +436,6 @@ def server(input, output, session):
                 atuais["r_config"], configs, CONFIG_PADRAO if CONFIG_PADRAO in configs else None
             ),
         )
-        ui.update_select(
-            "s_brent",
-            choices=cenarios,
-            selected=manter(
-                atuais["s_brent"], cenarios, "referencia" if "referencia" in cenarios else None
-            ),
-        )
-        ui.update_select(
-            "s_config",
-            choices=configs,
-            selected=manter(
-                atuais["s_config"], configs, CONFIG_PADRAO if CONFIG_PADRAO in configs else None
-            ),
-        )
         manter_rod = [r for r in atuais["res_rodadas"] if r in rodadas]
         ui.update_selectize(
             "res_rodadas",
@@ -483,10 +443,17 @@ def server(input, output, session):
             selected=rodadas[:1] + [r for r in manter_rod if r not in rodadas[:1]],
         )
         ui.update_select("c_rodada", choices=rodadas, selected=rodadas[0] if rodadas else None)
-        p_sel = atuais["nova"] or atuais["p_rodada"]
+        nova = atuais["nova"] if atuais["nova"] in rodadas else None
+        if nova:
+            nova_rodada.set(None)
+        rotulos = {r: _rotulo_rodada(r) for r in rodadas}
+        ui.update_select(
+            "s_rodada", choices=rotulos, selected=nova or manter(atuais["s_rodada"], rodadas)
+        )
+        p_sel = nova or atuais["p_rodada"]
         ui.update_select(
             "p_rodada",
-            choices={"": "— só a estrutura —", **{r: _rotulo_rodada(r) for r in rodadas}},
+            choices={"": "— só a estrutura —", **rotulos},
             selected=p_sel if p_sel in rodadas else (rodadas[0] if rodadas else ""),
         )
         ui.update_select(
@@ -596,164 +563,177 @@ def server(input, output, session):
         versao.set(versao() + 1)
 
     # --- Passo a passo ---------------------------------------------------------
-    def _passo_terminou(pasta: Path) -> None:
-        nova_rodada.set(pasta.name)
-        versao.set(versao() + 1)
-
     passo.servidor(
-        input, session, raiz=RAIZ, fluxo_config=_fluxo_config, ao_terminar=_passo_terminou
+        input,
+        session,
+        raiz=RAIZ,
+        registro=_registro,
+        fluxo_rodada=_fluxo_rodada,
+        manifesto=_manifesto,
     )
 
     # --- Rodar ---------------------------------------------------------------
-    ultima = reactive.value(None)
+    # a rodada acompanhada: a que esta tela disparou ou a que já estava em andamento
+    acompanhada = reactive.value(execucao.em_curso(RAIZ))
+    estado = reactive.value(None)  # último andamento lido
+    prontas: dict = {"lista": _rodadas()}
 
-    @render.ui
-    def r_diagrama():
-        cfg = input.r_config()
-        if not cfg:
-            return None
-        try:
-            return ui.HTML(svg_arcos(_fluxo_config(cfg), "r"))
-        except Exception as e:  # contrato quebrado: mostra o erro em vez do desenho
-            return ui.div(f"Não deu para montar as passagens: {e}", class_="text-danger")
+    @reactive.effect
+    def _novas_rodadas():
+        """Percebe rodadas que terminaram fora daqui (terminal ou outra janela)."""
+        reactive.invalidate_later(3)
+        lista = _rodadas()
+        if lista != prontas["lista"]:
+            prontas["lista"] = lista
+            with reactive.isolate():
+                versao.set(versao() + 1)
+        with reactive.isolate():
+            atual = estado()
+            if atual is None or atual["situacao"] not in execucao.ATIVAS:
+                pasta = execucao.em_curso(RAIZ)
+                if pasta is not None:
+                    acompanhada.set(pasta)
+
+    @reactive.effect
+    def _acompanhar():
+        pasta = acompanhada()
+        if pasta is None:
+            return
+        dados = execucao.acompanhar(pasta)
+        with reactive.isolate():
+            anterior = estado()
+        estado.set(dados)
+        if dados is None:
+            return
+        if dados["situacao"] in execucao.ATIVAS:
+            reactive.invalidate_later(0.4)
+        elif dados["situacao"] == "concluida" and (anterior or {}).get("situacao") != "concluida":
+            nova_rodada.set(pasta.name)
+            with reactive.isolate():
+                versao.set(versao() + 1)
 
     @reactive.effect
     @reactive.event(input.r_rodar)
-    async def _rodar():
-        cfg, cen = input.r_config(), input.r_brent()
-        if not cfg or not cen:
-            ui.notification_show("Escolha a configuração e o cenário de Brent.", type="warning")
+    def _rodar():
+        cfg = input.r_config()
+        if not cfg:
+            ui.notification_show("Escolha a configuração.", type="warning")
             return
-        entradas = {
-            "cenario_brent": cen,
+        tela = {
+            "cenario_brent": input.r_brent(),
             "hidrologia": input.r_hidrologia(),
-            "pib_delta": float(input.r_pib_delta() or 0),
+            "pib_delta": input.r_pib_delta() or 0,
         }
-        inicio = time.monotonic()
-        try:
-            rodada = Rodada(cfg, RAIZ, entradas)
-            fluxo = _fluxo_config(cfg)
-        except Exception as e:
-            ui.notification_show(f"A rodada falhou: {e}", type="error", duration=None)
-            traceback.print_exc()
+        aceitas = yaml.safe_load((RAIZ / cfg).read_text(encoding="utf-8")).get("entradas") or {}
+        if "cenario_brent" in aceitas and not tela["cenario_brent"]:
+            ui.notification_show("Escolha o cenário de Brent.", type="warning")
             return
-        recebe = {}
-        for m in fluxo.modulos:
-            de = {}
-            for p in fluxo.entradas(m):
-                de.setdefault(p.de, p.tipo)
-            recebe[m] = ", ".join(f"{k}{' ↻' if t == 'retorno' else ''}" for k, t in de.items())
-
-        enviar = session.send_custom_message
-        await enviar("nems_inicio", {"prefixo": "r", "anos": rodada.anos})
-        n_anos, feitos, ultimo, var_ant = len(rodada.anos), 0, 0.0, None
-        status = []
         try:
-            with ui.Progress(min=0, max=n_anos) as prog:
-                prog.set(0, message="Rodando o modelo…", detail=f"0 de {n_anos} anos")
-                for ev in rodada.passos():
-                    if ev.tipo == "modulo":
-                        agora = time.monotonic()
-                        if agora - ultimo < 0.06:  # não inunda o navegador de mensagens
-                            continue
-                        ultimo = agora
-                        await enviar(
-                            "nems_passo",
-                            {
-                                "prefixo": "r",
-                                "ano": ev.ano,
-                                "iteracao": ev.iteracao,
-                                "modulo": ev.modulo,
-                                "indice": ev.indice,
-                                "total": ev.total,
-                                "recebe": recebe.get(ev.modulo, ""),
-                                "variacao": _pct(var_ant) if var_ant is not None else None,
-                            },
-                        )
-                        await asyncio.sleep(0)
-                    elif ev.tipo == "iteracao":
-                        var_ant = ev.variacao
-                    elif ev.tipo == "ano":
-                        feitos, var_ant = feitos + 1, None
-                        status.append(ev.status)
-                        await enviar(
-                            "nems_ano",
-                            {
-                                "prefixo": "r",
-                                "ano": ev.ano,
-                                "iteracoes": ev.iteracao,
-                                "convergiu": bool(ev.status.convergiu),
-                            },
-                        )
-                        prog.set(feitos, detail=f"{feitos} de {n_anos} anos")
-                        await asyncio.sleep(0)
-            pasta = rodada.pasta
-        except Exception as e:  # mostra o erro do núcleo na interface
-            await enviar(
-                "nems_fim",
-                {
-                    "prefixo": "r",
-                    "texto": f'<b style="color:#d1242f">A rodada falhou</b>: {escape(str(e))}',
-                },
-            )
-            ui.notification_show(f"A rodada falhou: {e}", type="error", duration=None)
-            traceback.print_exc()
+            pasta = execucao.disparar(cfg, RAIZ, {k: v for k, v in tela.items() if k in aceitas})
+        except (execucao.RodadaEmCurso, OSError) as e:
+            ui.notification_show(f"Não deu para iniciar: {e}", type="error")
             return
-        nao = [s.ano for s in status if not s.convergiu]
-        media = sum(s.iteracoes for s in status) / max(len(status), 1)
-        texto = (
-            f"<b>Concluída</b> em {time.monotonic() - inicio:.0f} s: {n_anos} anos, "
-            f"{media:.1f} iterações por ano em média · "
-            + (
-                "todos os anos convergiram."
-                if not nao
-                else f'<b style="color:#d1242f">não convergiram: {", ".join(map(str, nao))}</b>'
-            )
-        )
-        await enviar("nems_fim", {"prefixo": "r", "texto": texto})
-        ultima.set(pasta)
-        nova_rodada.set(pasta.name)
-        versao.set(versao() + 1)
+        estado.set(None)
+        acompanhada.set(pasta)
 
     @reactive.effect
-    @reactive.event(input.r_ver_passagens)
-    def _ver_passagens():
-        pasta = ultima()
+    @reactive.event(input.r_cancelar)
+    def _cancelar():
+        pasta = acompanhada()
         if pasta is not None:
-            ui.update_select("p_rodada", selected=pasta.name)
-        ui.update_navset("abas", selected="Passagens")
+            estado.set(execucao.cancelar(pasta))
+
+    @reactive.calc
+    def _r_ativa() -> bool:
+        dados = estado()
+        return dados is not None and dados["situacao"] in execucao.ATIVAS
 
     @reactive.effect
-    @reactive.event(input.r_clique)
-    def _clique_rodar():
-        if input.r_config() and input.r_config() != input.p_config():
-            ui.update_select("p_config", selected=input.r_config())
-        ui.update_select("p_modulo", selected=input.r_clique())
-        ui.update_navset("abas", selected="Passagens")
+    def _trava_rodar():
+        ui.update_action_button("r_rodar", disabled=_r_ativa())
 
     @render.ui
-    def r_resumo():
-        pasta = ultima()
-        if pasta is None:
+    def r_andamento():
+        dados = estado()
+        if dados is None:
             return ui.p("Escolha a configuração e o cenário e clique em Rodar.")
-        man = yaml.safe_load((pasta / "manifesto.yaml").read_text(encoding="utf-8"))
-        ok = man["convergencia"]["todos_os_anos_convergiram"]
-        return ui.div(
-            ui.h5("Convergiu em todos os anos" if ok else "Algum ano NÃO convergiu"),
-            ui.p(
-                f"Rodada {man['id']} · anos {man['anos'][0]}–{man['anos'][1]} · "
-                f"Brent: {man['entradas'].get('cenario_brent')}"
-            ),
-            ui.input_action_button(
-                "r_ver_passagens", "Ver as passagens desta rodada", class_="btn-outline-primary"
-            ),
-        )
+        feitos = {a: (n, ok) for a, n, ok in dados["feitos"]}
+        anos, sit = dados["anos"], dados["situacao"]
+        tira = []
+        for a in anos:
+            if a in feitos:
+                n, ok = feitos[a]
+                cl, txt = ("ok" if ok else "falhou"), f"{a} ·{n}"
+            elif a == dados.get("ano") and sit == "rodando":
+                cl, txt = "atual", f"{a} ·{dados['iteracao']}"
+            else:
+                cl, txt = None, str(a)
+            tira.append(ui.span(txt, class_=cl))
+        entradas = " · ".join(f"{k}: {v}" for k, v in dados["entradas"].items())
+        nao = [str(a) for a, (_, ok) in feitos.items() if not ok]
+        tempo = f"{dados['segundos']:.0f} s" if dados.get("segundos") is not None else ""
+        frase = {
+            "iniciando": "Abrindo o Python…",
+            "rodando": f"Rodando: {len(feitos)} de {len(anos)} anos"
+            + (f" (em {dados['ano']}, iteração {dados['iteracao']})" if dados.get("ano") else ""),
+            "concluida": f"Concluída em {tempo}. "
+            + (f"Não convergiram: {', '.join(nao)}." if nao else "Todos os anos convergiram."),
+            "falhou": "A rodada falhou.",
+            "cancelada": "Rodada cancelada.",
+        }[sit]
+        cor = {"falhou": "text-danger", "cancelada": "text-warning"}.get(sit, "")
+        partes = [
+            ui.h5(frase, class_=cor),
+            ui.p(f"{dados['id']} · {entradas}", class_="small text-muted"),
+            ui.div(*tira, class_="nems-anos"),
+        ]
+        if dados.get("erro"):
+            partes.append(ui.p(dados["erro"], class_="text-danger"))
+        if sit in execucao.ATIVAS:
+            partes.append(ui.input_action_button("r_cancelar", "Cancelar", class_="btn-danger"))
+        if sit == "concluida":
+            partes.append(
+                ui.div(
+                    ui.input_action_button("r_ver_passos", "Percorrer passo a passo"),
+                    ui.input_action_button("r_ver_resultados", "Ver resultados"),
+                    ui.input_action_button("r_ver_passagens", "Ver passagens"),
+                    class_="d-flex flex-wrap gap-2",
+                )
+            )
+        return ui.div(*partes)
+
+    @render.ui
+    def r_log():
+        dados = estado()
+        if dados is None or dados["situacao"] != "falhou":
+            return None
+        log = execucao.ler_log(RAIZ / "rodadas" / dados["id"])
+        if not log:
+            return None
+        return ui.card(ui.card_header("Log"), ui.tags.pre(log, class_="small"))
+
+    def _ver(botao: str, aba: str) -> None:
+        @reactive.effect
+        @reactive.event(input[botao])
+        def _abrir_aba():
+            dados = estado()
+            if dados is not None:
+                rid = dados["id"]
+                ui.update_select("s_rodada", selected=rid)
+                ui.update_select("p_rodada", selected=rid)
+                ui.update_selectize("res_rodadas", selected=[rid])
+            ui.update_navset("abas", selected=aba)
+
+    _ver("r_ver_passos", "Passo a passo")
+    _ver("r_ver_resultados", "Resultados")
+    _ver("r_ver_passagens", "Passagens")
 
     @render.data_frame
     def r_convergencia():
-        pasta = ultima()
-        if pasta is None:
+        dados = estado()
+        if dados is None or dados["situacao"] != "concluida":
             return None
+        pasta = RAIZ / "rodadas" / dados["id"]
         return render.DataGrid(
             _tabela_convergencia(pd.read_parquet(pasta / "convergencia.parquet"))
         )

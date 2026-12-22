@@ -16,6 +16,7 @@ dependencies = [
     "highspy>=1.7",
     "shiny>=1.0",
     "matplotlib>=3.8",
+    "psutil>=5.9",
 ]
 
 [project.optional-dependencies]

@@ -1,21 +1,19 @@
-"""Execução passo a passo (câmera lenta) da rodada, para a interface.
+"""Passo a passo: percorre uma rodada já feita, módulo por módulo, para a frente e para trás.
 
-`Execucao` guarda a rodada em andamento (o gerador de eventos do integrador) e anda até
-o próximo ponto de parada: o próximo módulo, o fim da iteração, o fim do ano ou um ano
-escolhido. Em cada parada num módulo, o evento traz o `Detalhe` do integrador: o que o
-módulo leu (com a origem de cada valor), o que devolveu, o que foi para o barramento
-depois da relaxação e o valor da iteração anterior.
+A `Reproducao` lê a trilha gravada pela rodada (nucleo/trilha.py) e se move entre pontos de
+parada: um módulo, o fim de uma iteração ou o fim de um ano. Nada é executado: em cada parada
+num módulo, a trilha traz o `Detalhe` que o integrador anotou, com o que o módulo leu (e a
+origem de cada valor), o que devolveu, o que foi para o barramento depois da relaxação e o
+valor da iteração anterior.
 
-As funções `ui_aba` e `servidor` montam a aba "Passo a passo" do Shiny; o resto do
-arquivo não depende do Shiny e é testado em tests/test_passo.py.
+As funções `ui_aba` e `servidor` montam a aba "Passo a passo" do Shiny; o resto do arquivo não
+depende do Shiny e é testado em tests/test_passo.py.
 """
 
 from __future__ import annotations
 
-import asyncio
-import time
-import traceback
-from collections.abc import Callable, Iterator
+from bisect import bisect_left
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
@@ -27,9 +25,9 @@ from interface.formato import num, pct, tabela_html
 from nucleo.fluxo import Fluxo
 from nucleo.integrador import Detalhe, Evento
 from nucleo.registro import Registro
-from nucleo.rodada import Rodada
+from nucleo.trilha import Trilha
 
-MODOS = ("proximo", "iteracao", "ano", "pular")
+MODOS = ("passo", "iteracao", "ano")
 
 # origem de um valor lido: classe CSS e rótulo
 ORIGENS = {
@@ -87,30 +85,54 @@ class VariacaoModulo:
 
 
 @dataclass
-class Execucao:
-    rodada: Rodada
+class Reproducao:
+    """Uma rodada pronta e a posição atual nela. `pos` vai de 0 ao número de passos da
+    trilha; o último valor é o fim da rodada."""
+
+    trilha: Trilha
     fluxo: Fluxo
+    registro: Registro
+    tolerancia: float
+    max_iteracoes: int
+    nome: str = ""
     filtro: set[str] = field(default_factory=set)  # vazio: para em todos
     pular_espelhos: bool = False
     parar_fim_iteracao: bool = True
 
     def __post_init__(self):
-        self.modo = "proximo"
-        self.alvo: int | None = None
-        self.parada: Parada | None = None
-        self.terminou = False
-        self.erro: str | None = None
-        self.pasta: Path | None = None
-        self.chamadas = 0  # módulos rodados desde o início
+        self._pisos: dict[str, float] = {}
+        self._medidas: dict[tuple[int, int], dict[str, VariacaoModulo]] = {}
         self.anos: dict[int, tuple[int, bool]] = {}  # ano -> (iterações, convergiu)
         self.iteracoes: dict[int, list[tuple[int, float | None, str | None]]] = {}
-        self.por_modulo: dict[tuple[int, int], dict[str, VariacaoModulo]] = {}
-        self._pisos: dict[str, float] = {}
-        self.tolerancia = self.rodada.cfg_conv.tolerancia
-        self.max_iteracoes = self.rodada.cfg_conv.max_iteracoes
-        self._eventos = self.rodada.passos(detalhar=self._quer_detalhe)
+        self._inicio: dict[tuple[int, int], int] = {}  # (ano, iteração) -> primeiro passo
+        self._fins: dict[str, list[int]] = {"iteracao": [], "ano": []}
+        self.total = len(self.trilha)
+        for k in range(self.total):
+            tipo, ano, it = self.trilha.tipos[k], self.trilha.anos[k], self.trilha.iteracoes[k]
+            self._inicio.setdefault((ano, it), k)
+            if tipo == "modulo":
+                continue
+            self._fins[tipo].append(k)
+            ev = self.trilha.evento(k)
+            if tipo == "iteracao":
+                self.iteracoes.setdefault(ano, []).append((it, ev.variacao, ev.variavel_mais_lenta))
+            else:
+                self.anos[ano] = (it, bool(ev.status.convergiu))
+        self._ir(self._proximo_passo(-1, 1))
 
-    # --- critérios --------------------------------------------------------------
+    @classmethod
+    def carregar(cls, pasta: Path, fluxo: Fluxo, registro: Registro, manifesto: dict) -> Reproducao:
+        conv = manifesto["convergencia"]
+        return cls(
+            Trilha.carregar(pasta),
+            fluxo,
+            registro,
+            float(conv["tolerancia"]),
+            int(conv["max_iteracoes"]),
+            Path(pasta).name,
+        )
+
+    # --- posições ---------------------------------------------------------------
     def _para_no_modulo(self, modulo: str) -> bool:
         if self.filtro:
             return modulo in self.filtro
@@ -118,64 +140,72 @@ class Execucao:
             return self.fluxo.tipos.get(modulo) != "espelho"
         return True
 
-    def _quer_detalhe(self, ano: int, iteracao: int, modulo: str) -> bool:
-        if self.modo == "pular":
-            return self.alvo is not None and ano >= self.alvo
-        # andando devagar, detalha todos os módulos para o resumo da iteração
-        return self.modo in ("proximo", "iteracao")
+    def _para(self, k: int) -> bool:
+        tipo = self.trilha.tipos[k]
+        if tipo == "modulo":
+            return self._para_no_modulo(self.trilha.modulos[k])
+        return tipo == "iteracao" and self.parar_fim_iteracao
 
-    def _para(self, ev: Evento) -> bool:
-        if self.modo == "proximo":
-            if ev.tipo == "modulo":
-                return self._para_no_modulo(ev.modulo)
-            return ev.tipo == "iteracao" and self.parar_fim_iteracao
-        if self.modo == "iteracao":
-            return ev.tipo == "iteracao"
-        if self.modo == "ano":
-            return ev.tipo == "ano"
-        return (
-            ev.tipo == "modulo"
-            and self.alvo is not None
-            and ev.ano >= self.alvo
-            and self._para_no_modulo(ev.modulo)
-        )
+    def _proximo_passo(self, k: int, sentido: int) -> int | None:
+        k += sentido
+        while 0 <= k < self.total:
+            if self._para(k):
+                return k
+            k += sentido
+        return self.total if sentido > 0 else None
 
-    # --- andar ------------------------------------------------------------------
-    def avancar(self, modo: str, alvo: int | None = None) -> Iterator[Evento]:
-        """Anda até a próxima parada do `modo`, devolvendo cada evento pelo caminho (para a
-        interface animar e não travar). No fim, `self.parada` diz onde parou."""
+    def _ir(self, k: int) -> None:
+        self.pos = k
+        self.parada = Parada("fim") if k >= self.total else self._parada(self.trilha.evento(k))
+
+    @property
+    def no_fim(self) -> bool:
+        return self.pos >= self.total
+
+    def andar(self, modo: str, sentido: int = 1) -> bool:
+        """Vai à parada seguinte (`sentido` 1) ou à anterior (-1): o próximo módulo, o fim de
+        uma iteração ou o fim de um ano. Devolve False se não há para onde ir."""
         if modo not in MODOS:
             raise ValueError(f"modo desconhecido: {modo}")
-        if self.terminou:
-            return
-        self.modo, self.alvo = modo, alvo
-        while True:
-            try:
-                ev = next(self._eventos)
-            except StopIteration:
-                self.terminou = True
-                self.pasta = getattr(self.rodada, "pasta", None)
-                self.parada = Parada("fim")
-                return
-            self._anotar(ev)
-            yield ev
-            if self._para(ev):
-                self.parada = self._parada(ev)
-                return
+        if sentido not in (1, -1):
+            raise ValueError("sentido precisa ser 1 ou -1")
+        if self.no_fim and sentido > 0:
+            return False
+        if modo == "passo":
+            k = self._proximo_passo(self.pos, sentido)
+        else:
+            fins = self._fins[modo]
+            i = bisect_left(fins, self.pos)
+            if sentido < 0:
+                k = fins[i - 1] if i > 0 else None
+            else:
+                i += i < len(fins) and fins[i] == self.pos
+                k = fins[i] if i < len(fins) else self.total
+        if k is None:
+            return False
+        self._ir(k)
+        return True
 
-    def _anotar(self, ev: Evento) -> None:
-        if ev.tipo == "modulo":
-            self.chamadas += 1
-            if ev.detalhe is not None:
-                self.por_modulo.setdefault((ev.ano, ev.iteracao), {})[ev.modulo] = (
-                    self._variacao_modulo(ev.detalhe)
-                )
-        elif ev.tipo == "iteracao":
-            self.iteracoes.setdefault(ev.ano, []).append(
-                (ev.iteracao, ev.variacao, ev.variavel_mais_lenta)
-            )
-        elif ev.tipo == "ano":
-            self.anos[ev.ano] = (ev.iteracao, bool(ev.status.convergiu))
+    def ir_para(self, ano: int, iteracao: int = 1, modulo: str | None = None) -> bool:
+        """Vai direto a um ano, iteração e módulo (sem módulo: a primeira parada da
+        iteração). A iteração é limitada às que o ano teve."""
+        if ano not in self.anos:
+            return False
+        iteracao = max(1, min(int(iteracao), self.anos[ano][0]))
+        k = self._inicio[(ano, iteracao)]
+        if modulo is not None:
+            if modulo not in self.fluxo.modulos:
+                return False
+            self._ir(k + self.fluxo.modulos.index(modulo))
+        else:
+            self._ir(self._proximo_passo(k - 1, 1))
+        return True
+
+    def ir_para_fim(self) -> None:
+        self._ir(self.total)
+
+    def ir_para_inicio(self) -> None:
+        self._ir(self._proximo_passo(-1, 1))
 
     def _parada(self, ev: Evento) -> Parada:
         conv = None
@@ -200,13 +230,13 @@ class Execucao:
     def piso(self, variavel: str) -> float:
         p = self._pisos.get(variavel)
         if p is None:
-            p = self._pisos[variavel] = self.rodada.registro.variavel(variavel).piso
+            p = self._pisos[variavel] = self.registro.variavel(variavel).piso
         return p
 
     def variacao(self, novo: float, anterior: float, variavel: str) -> float:
         return abs(novo - anterior) / max(abs(anterior), self.piso(variavel))
 
-    def _variacao_modulo(self, det: Detalhe) -> VariacaoModulo:
+    def variacao_modulo(self, det: Detalhe) -> VariacaoModulo:
         pior, var, chave = 0.0, None, None
         for v, r, s, a, x in det.bruto:
             ant = det.anterior.get((v, r, s, a))
@@ -216,6 +246,21 @@ class Execucao:
             if d > pior or var is None:
                 pior, var, chave = d, v, (r, s, a)
         return VariacaoModulo(pior if var else float("nan"), var, chave, len(det.bruto))
+
+    def medidas(self, ano: int, iteracao: int) -> dict[str, VariacaoModulo]:
+        """A maior variação de cada módulo numa iteração."""
+        chave = (ano, iteracao)
+        if chave not in self._medidas:
+            k = self._inicio[chave]
+            self._medidas[chave] = {
+                m: self.variacao_modulo(self.trilha.detalhe(k + i))
+                for i, m in enumerate(self.fluxo.modulos)
+            }
+        return self._medidas[chave]
+
+    def registro_do_ano(self, ano: int) -> list[tuple]:
+        """O barramento do ano na posição atual."""
+        return self.trilha.registro_do_ano(min(self.pos, self.total - 1), ano)
 
 
 # ------------------------------------------------------------------ apresentação
@@ -254,8 +299,8 @@ def _mais(n: int) -> str:
     return f" (+{n})" if n else ""
 
 
-def tabela_entrou(exe: Execucao, p: Parada, cada_chave: bool) -> ui.Tag:
-    det, reg = p.detalhe, exe.rodada.registro
+def tabela_entrou(exe: Reproducao, p: Parada, cada_chave: bool) -> ui.Tag:
+    det, reg = p.detalhe, exe.registro
     if not det.leituras:
         tipo = exe.fluxo.tipos.get(p.modulo)
         return ui.p(
@@ -300,8 +345,8 @@ def tabela_entrou(exe: Execucao, p: Parada, cada_chave: bool) -> ui.Tag:
     )
 
 
-def tabela_saiu(exe: Execucao, p: Parada, cada_chave: bool) -> ui.Tag:
-    det, reg = p.detalhe, exe.rodada.registro
+def tabela_saiu(exe: Reproducao, p: Parada, cada_chave: bool) -> ui.Tag:
+    det, reg = p.detalhe, exe.registro
     if not det.bruto:
         return ui.p("Não gravou nada.", class_="small text-muted")
     gravado = {(v, r, s, a): x for v, r, s, a, x in det.gravado}
@@ -369,8 +414,8 @@ def tabela_saiu(exe: Execucao, p: Parada, cada_chave: bool) -> ui.Tag:
     )
 
 
-def tabela_iteracao(exe: Execucao, p: Parada) -> ui.Tag:
-    medidas = exe.por_modulo.get((p.ano, p.iteracao), {})
+def tabela_iteracao(exe: Reproducao, p: Parada) -> ui.Tag:
+    medidas = exe.medidas(p.ano, p.iteracao)
     linhas, classes = [], []
     for k, m in enumerate(exe.fluxo.modulos):
         vm = medidas.get(m)
@@ -382,9 +427,7 @@ def tabela_iteracao(exe: Execucao, p: Parada) -> ui.Tag:
             acima = vm.variacao > exe.tolerancia
             cel = ui.span(pct(vm.variacao), class_="var-acima" if acima else "var-abaixo")
             r, s, a = vm.chave
-            onde = ui.span(
-                _var_tag(exe.rodada.registro, vm.variavel), " ", rotulo_chave(r, s, a, p.ano)
-            )
+            onde = ui.span(_var_tag(exe.registro, vm.variavel), " ", rotulo_chave(r, s, a, p.ano))
             n = str(vm.n_valores)
         linhas.append([f"{k + 1}. {m}", n, cel, onde])
         classes.append(
@@ -395,12 +438,11 @@ def tabela_iteracao(exe: Execucao, p: Parada) -> ui.Tag:
     )
 
 
-def tabela_barramento(exe: Execucao, p: Parada, so_tocadas: bool, cada_chave: bool) -> ui.Tag:
-    bar = getattr(exe.rodada, "barramento", None)
-    if bar is None or p.ano is None:
-        return ui.p("O barramento ainda está vazio.", class_="small text-muted")
-    reg = exe.rodada.registro
-    registro = bar.registro_do_ano(p.ano)
+def tabela_barramento(exe: Reproducao, p: Parada, so_tocadas: bool, cada_chave: bool) -> ui.Tag:
+    if p.ano is None:
+        return ui.p("A rodada terminou: os valores finais estão na aba Resultados.")
+    reg = exe.registro
+    registro = exe.registro_do_ano(p.ano)
     lidas = gravadas = set()
     if p.detalhe is not None:
         lidas = {lei[0] for lei in p.detalhe.leituras if lei[3] == p.ano}
@@ -474,17 +516,16 @@ def _plural(n: int, um: str, varios: str) -> str:
     return f"{num(n)} {um if n == 1 else varios}"
 
 
-def narrativa(exe: Execucao, p: Parada) -> list[str]:
+def narrativa(exe: Reproducao, p: Parada) -> list[str]:
     """Parágrafos (HTML) que explicam a parada."""
     if p.tipo == "fim":
-        nome = exe.pasta.name if exe.pasta else "?"
         return [
-            f"A rodada terminou e foi gravada em <code>rodadas/{escape(nome)}</code>. "
-            "Ela já aparece nas abas Passagens, Resultados e Convergência."
+            f"Fim da rodada <code>{escape(exe.nome)}</code>. Os resultados dela estão nas abas "
+            "Passagens, Resultados e Convergência."
         ]
     if p.tipo == "ano":
         n, ok = exe.anos[p.ano]
-        prox = p.ano + 1 if p.ano + 1 in exe.rodada.anos else None
+        prox = p.ano + 1 if p.ano + 1 in exe.anos else None
         return [
             f"<b>{p.ano}</b> terminou em {_plural(n, 'iteração', 'iterações')}"
             + (" e convergiu." if ok else ", <b>sem convergir</b>.")
@@ -507,24 +548,24 @@ def narrativa(exe: Execucao, p: Parada) -> list[str]:
             f"<code>{escape(p.variavel_mais_lenta or '?')}</code>; a tolerância é {tol}."
         )
         if p.convergiu:
-            prox = p.ano + 1 if p.ano + 1 in exe.rodada.anos else None
-            fim = f"a rodada passa para {prox}" if prox else "a rodada termina"
+            prox = p.ano + 1 if p.ano + 1 in exe.anos else None
+            fim = f"a rodada passou para {prox}" if prox else "a rodada terminou"
             txt += f" Como ficou abaixo, o ano convergiu e {fim}."
         elif p.iteracao >= exe.max_iteracoes:
             txt += f" Chegou ao limite de {exe.max_iteracoes} iterações sem convergir."
         else:
-            txt += " Como ficou acima, o integrador roda mais uma iteração."
+            txt += " Como ficou acima, o integrador rodou mais uma iteração."
         return [txt]
 
     det = p.detalhe
     tipo = exe.fluxo.tipos.get(p.modulo, "")
     partes = [
         f"<b>{escape(p.modulo)}</b> ({escape(ROTULO_TIPO.get(tipo, tipo))}) é o módulo "
-        f"{p.indice + 1} de {p.total} e acabou de rodar para <b>{p.ano}</b>, iteração "
+        f"{p.indice + 1} de {p.total} e rodou para <b>{p.ano}</b>, iteração "
         f"{p.iteracao}."
     ]
     if det is None:
-        return partes + ["(Este passo rodou sem o detalhe das leituras.)"]
+        return partes
     vistas = {lei[:4]: lei for lei in reversed(det.leituras)}
     if vistas:
         cont: dict[str, int] = {}
@@ -550,7 +591,7 @@ def narrativa(exe: Execucao, p: Parada) -> list[str]:
             "Não leu nada do barramento"
             + (": é um espelho, que grava uma trajetória pronta." if tipo == "espelho" else ".")
         )
-    vm = exe._variacao_modulo(det)
+    vm = exe.variacao_modulo(det)
     n_vars = len({lin[0] for lin in det.bruto})
     txt = (
         f"Gravou {_plural(len(det.bruto), 'valor', 'valores')} em "
@@ -607,49 +648,27 @@ CSS = """
 .var-acima { color: #a40e26; font-weight: 600; }
 .var-abaixo { color: #1a7f37; }
 .lambda { font-size: .7rem; color: #6e40c9; margin-left: 4px; }
-.nems-controles .btn { width: 100%; margin-bottom: 6px; text-align: left; }
+.nems-controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nems-controles .btn { padding: 4px 10px; }
+.nems-controles .btn-primary { min-width: 118px; }
+#s-anos span { cursor: pointer; }
+#s-anos span:hover { outline: 1px solid #57606a; }
 """
 
 
 def ui_aba() -> ui.NavPanel:
+    botao = ui.input_action_button
     return ui.nav_panel(
         "Passo a passo",
         ui.layout_sidebar(
             ui.sidebar(
-                ui.input_select("s_config", "Configuração", choices=[]),
-                ui.input_select("s_brent", "Cenário de Brent", choices=[]),
-                ui.accordion(
-                    ui.accordion_panel(
-                        "Outras entradas (fase 4)",
-                        ui.input_select(
-                            "s_hidrologia",
-                            "Hidrologia",
-                            choices={
-                                "mlt": "MLT",
-                                "2025": "Observada em 2025",
-                                "0.8": "Seca: 80% da MLT",
-                                "1.2": "Úmida: 120% da MLT",
-                            },
-                        ),
-                        ui.input_numeric("s_pib_delta", "PIB além do PDE (p.p./ano)", 0, step=0.5),
-                    ),
-                    open=False,
-                ),
-                ui.input_action_button("s_iniciar", "Iniciar / reiniciar", class_="btn-primary"),
+                ui.input_select("s_rodada", "Rodada", choices=[]),
                 ui.hr(),
-                ui.div(
-                    ui.input_action_button("s_proximo", "▶  Próximo passo"),
-                    ui.input_action_button("s_iteracao", "⏭  Até o fim da iteração"),
-                    ui.input_action_button("s_ano", "⏭  Até o fim do ano"),
-                    ui.input_action_button("s_tocar", "▶▶  Reproduzir"),
-                    class_="nems-controles",
-                ),
-                ui.input_slider("s_velocidade", "Segundos por passo", 0.2, 5, 1.5, step=0.1),
-                ui.layout_columns(
-                    ui.input_numeric("s_alvo", "Pular para o ano", 2030),
-                    ui.input_action_button("s_pular", "Pular", style="margin-top:32px"),
-                    col_widths=(7, 5),
-                ),
+                ui.h6("Ir para"),
+                ui.input_select("s_ano", "Ano", choices=[]),
+                ui.input_select("s_iter", "Iteração", choices=[]),
+                ui.input_select("s_modulo", "Módulo", choices=[]),
+                botao("s_ir", "Ir", class_="btn-outline-primary"),
                 ui.hr(),
                 ui.h6("Onde parar"),
                 ui.input_selectize(
@@ -658,11 +677,24 @@ def ui_aba() -> ui.NavPanel:
                 ui.input_checkbox("s_pular_espelhos", "Não parar nos espelhos", False),
                 ui.input_checkbox("s_fim_iter", "Parar no fim de cada iteração", True),
                 ui.hr(),
+                ui.input_slider("s_velocidade", "Segundos por passo", 0.2, 5, 1.5, step=0.1),
                 ui.input_checkbox("s_chaves", "Mostrar cada região e setor", False),
                 width=300,
             ),
             ui.card(
-                ui.div(id="s-anos", class_="nems-anos"),
+                ui.div(
+                    botao("s_ini", "⏮", title="Início da rodada"),
+                    botao("s_ano_ant", "« Ano", title="Fim do ano anterior"),
+                    botao("s_iter_ant", "‹ Iteração", title="Fim da iteração anterior"),
+                    botao("s_ant", "◀ Passo", title="Passo anterior"),
+                    botao("s_prox", "Passo ▶", class_="btn-primary", title="Próximo passo"),
+                    botao("s_iter_prox", "Iteração ›", title="Fim da iteração"),
+                    botao("s_ano_prox", "Ano »", title="Fim do ano"),
+                    botao("s_fim", "⏭", title="Fim da rodada"),
+                    botao("s_tocar", "▶▶ Reproduzir"),
+                    class_="nems-controles",
+                ),
+                ui.div(id="s-anos", class_="nems-anos", title="Clique num ano para ir até ele"),
                 ui.output_ui("s_cabecalho"),
             ),
             ui.layout_columns(
@@ -672,7 +704,8 @@ def ui_aba() -> ui.NavPanel:
                     ui.p(
                         ui.em(
                             "Amarelo: o módulo deste passo. Arcos que chegam nele: o que ele "
-                            "recebeu (azul, adiante; laranja, retorno da iteração anterior)."
+                            "recebeu (azul, adiante; laranja, retorno da iteração anterior). "
+                            "Clique num módulo para ir ao passo dele nesta iteração."
                         ),
                         class_="small text-muted",
                     ),
@@ -702,247 +735,158 @@ def servidor(
     session,
     *,
     raiz: Path,
-    fluxo_config: Callable[[str], Fluxo],
-    ao_terminar: Callable[[Path], None],
+    registro: Callable[[], Registro],
+    fluxo_rodada: Callable[[str], Fluxo],
+    manifesto: Callable[[str], dict],
 ) -> None:
     """Registra as saídas e reações da aba Passo a passo na sessão corrente."""
-    atual: dict = {"exe": None, "ocupado": False}
-    versao = reactive.value(0)
+    versao = reactive.value(0)  # muda a cada movimento
     tocando = reactive.value(False)
-    enviar = session.send_custom_message
+
+    @reactive.calc
+    def _carregada() -> tuple[Reproducao | None, str]:
+        """A rodada escolhida, ou o motivo de não dar para percorrê-la."""
+        rid = input.s_rodada()
+        if not rid:
+            return None, "Nenhuma rodada pronta ainda. Faça uma na aba Rodar."
+        pasta = raiz / "rodadas" / rid
+        if not Trilha.existe(pasta):
+            return None, (
+                "Esta rodada não tem a trilha dos passos (é antiga ou foi feita com "
+                "--sem-trilha). As outras abas mostram os resultados dela; para o passo a "
+                "passo, rode de novo."
+            )
+        try:
+            return Reproducao.carregar(pasta, fluxo_rodada(rid), registro(), manifesto(rid)), ""
+        except Exception as e:
+            return None, f"Não deu para ler a trilha: {type(e).__name__}: {e}"
+
+    def _exe() -> Reproducao | None:
+        versao()
+        return _carregada()[0]
 
     @reactive.effect
-    def _opcoes_filtro():
-        cfg = input.s_config()
-        if not cfg:
-            return
-        try:
-            fluxo = fluxo_config(cfg)
-        except Exception:
-            return
-        ui.update_selectize(
-            "s_filtro",
-            choices={m: f"{k + 1}. {m}" for k, m in enumerate(fluxo.modulos)},
-            selected=[],
+    async def _ao_carregar():
+        exe, _ = _carregada()
+        tocando.set(False)
+        mods = {} if exe is None else {m: f"{k + 1}. {m}" for k, m in enumerate(exe.fluxo.modulos)}
+        anos = [] if exe is None else [str(a) for a in exe.anos]
+        ui.update_selectize("s_filtro", choices=mods, selected=[])
+        ui.update_select("s_modulo", choices={"": "(primeiro)", **mods}, selected="")
+        ui.update_select("s_ano", choices=anos, selected=anos[0] if anos else None)
+        await session.send_custom_message(
+            "nems_inicio", {"prefixo": "s", "anos": [int(a) for a in anos]}
         )
+        with reactive.isolate():
+            versao.set(versao() + 1)
 
-    @render.ui
-    def s_diagrama():
-        cfg = input.s_config()
-        if not cfg:
-            return None
-        try:
-            return ui.HTML(svg_arcos(fluxo_config(cfg), "s"))
-        except Exception as e:
-            return ui.div(f"Não deu para montar as passagens: {e}", class_="text-danger")
+    @reactive.effect
+    def _iteracoes_do_ano():
+        exe, _ = _carregada()
+        if exe is None or not input.s_ano() or int(input.s_ano()) not in exe.anos:
+            return
+        n = exe.anos[int(input.s_ano())][0]
+        ui.update_select("s_iter", choices=[str(i) for i in range(1, n + 1)], selected="1")
 
-    def _configurar(exe: Execucao) -> None:
+    @reactive.effect
+    def _onde_parar():
+        exe, _ = _carregada()
+        if exe is None:
+            return
         exe.filtro = set(input.s_filtro() or [])
         exe.pular_espelhos = bool(input.s_pular_espelhos())
         exe.parar_fim_iteracao = bool(input.s_fim_iter())
 
-    async def _destacar(exe: Execucao) -> None:
-        p = exe.parada
-        if p is None or p.tipo not in ("modulo", "iteracao"):
+    @reactive.effect
+    async def _destacar():
+        exe = _exe()
+        if exe is None:
             return
-        total = len(exe.fluxo.modulos)
-        await enviar(
-            "nems_passo",
+        p = exe.parada
+        await session.send_custom_message(
+            "nems_quadro",
             {
                 "prefixo": "s",
                 "ano": p.ano,
                 "iteracao": p.iteracao,
                 "modulo": p.modulo or "",
-                "indice": p.indice if p.tipo == "modulo" else total,
-                "total": total,
+                "indice": p.indice if p.tipo == "modulo" else len(exe.fluxo.modulos),
+                "fim_do_ano": p.tipo == "ano",
+                "anos": [[a, n, ok] for a, (n, ok) in exe.anos.items()],
             },
         )
 
-    async def _avancar(modo: str, alvo: int | None = None) -> None:
-        exe: Execucao | None = atual["exe"]
-        if exe is None:
-            ui.notification_show("Clique em Iniciar primeiro.", type="warning")
+    # --- movimentos -------------------------------------------------------------
+    def _mover(movimento: Callable[[Reproducao], bool | None]) -> bool:
+        with reactive.isolate():
+            exe = _carregada()[0]
+            if exe is None:
+                return False
+            andou = movimento(exe) is not False
+            if andou:
+                versao.set(versao() + 1)
+            return andou
+
+    def _botao(nome: str, movimento: Callable[[Reproducao], bool | None]) -> None:
+        @reactive.effect
+        @reactive.event(input[nome])
+        def _clique():
             tocando.set(False)
-            return
-        if exe.terminou or exe.erro:
-            tocando.set(False)
-            return
-        if atual["ocupado"]:
-            return
-        atual["ocupado"] = True
-        _configurar(exe)
-        inicio = ultimo = time.monotonic()
-        aviso = False
-        try:
-            for ev in exe.avancar(modo, alvo):
-                if ev.tipo == "ano":
-                    await enviar(
-                        "nems_ano",
-                        {
-                            "prefixo": "s",
-                            "ano": ev.ano,
-                            "iteracoes": ev.iteracao,
-                            "convergiu": bool(ev.status.convergiu),
-                        },
-                    )
-                agora = time.monotonic()
-                if agora - ultimo > 0.08:  # anda depressa: anima e deixa o navegador respirar
-                    ultimo = agora
-                    if ev.tipo == "modulo":
-                        await enviar(
-                            "nems_passo",
-                            {
-                                "prefixo": "s",
-                                "ano": ev.ano,
-                                "iteracao": ev.iteracao,
-                                "modulo": ev.modulo,
-                                "indice": ev.indice,
-                                "total": ev.total,
-                            },
-                        )
-                    if agora - inicio > 0.6:
-                        aviso = True
-                        ui.notification_show(
-                            f"Avançando… {ev.ano}, iteração {ev.iteracao}",
-                            id="s_andando",
-                            duration=None,
-                            close_button=False,
-                        )
-                    await asyncio.sleep(0)
-        except Exception as e:  # erro de um módulo: mostra e encerra a execução
-            exe.erro = f"{type(e).__name__}: {e}"
-            traceback.print_exc()
-        finally:
-            atual["ocupado"] = False
-            if aviso:
-                ui.notification_remove("s_andando")
-        if exe.erro or exe.terminou:
-            tocando.set(False)
-            texto = (
-                f'<b style="color:#d1242f">A rodada falhou</b>: {escape(exe.erro)}'
-                if exe.erro
-                else "<b>Rodada concluída.</b>"
-            )
-            await enviar("nems_fim", {"prefixo": "s", "texto": texto})
-            if exe.terminou and exe.pasta is not None:
-                ao_terminar(exe.pasta)
-        else:
-            await _destacar(exe)
-        versao.set(versao() + 1)
+            _mover(movimento)
 
-    @reactive.effect
-    @reactive.event(input.s_iniciar)
-    async def _iniciar():
-        cfg, cen = input.s_config(), input.s_brent()
-        if not cfg or not cen:
-            ui.notification_show("Escolha a configuração e o cenário de Brent.", type="warning")
-            return
-        tocando.set(False)
-        entradas = {
-            "cenario_brent": cen,
-            "hidrologia": input.s_hidrologia(),
-            "pib_delta": float(input.s_pib_delta() or 0),
-        }
-        ui.notification_show("Preparando os módulos…", id="s_preparando", duration=None)
-        try:
-            rodada = Rodada(cfg, raiz, entradas)
-            exe = Execucao(rodada, fluxo_config(cfg))
-        except Exception as e:
-            ui.notification_remove("s_preparando")
-            ui.notification_show(f"Não deu para iniciar: {e}", type="error", duration=None)
-            traceback.print_exc()
-            return
-        atual["exe"] = exe
-        await enviar("nems_inicio", {"prefixo": "s", "anos": rodada.anos})
-        try:
-            await _avancar("proximo")
-        finally:
-            ui.notification_remove("s_preparando")
+    _botao("s_ini", lambda e: e.ir_para_inicio())
+    _botao("s_fim", lambda e: e.ir_para_fim())
+    _botao("s_prox", lambda e: e.andar("passo"))
+    _botao("s_ant", lambda e: e.andar("passo", -1))
+    _botao("s_iter_prox", lambda e: e.andar("iteracao"))
+    _botao("s_iter_ant", lambda e: e.andar("iteracao", -1))
+    _botao("s_ano_prox", lambda e: e.andar("ano"))
+    _botao("s_ano_ant", lambda e: e.andar("ano", -1))
+    _botao(
+        "s_ir",
+        lambda e: e.ir_para(
+            int(input.s_ano() or 0), int(input.s_iter() or 1), input.s_modulo() or None
+        ),
+    )
+    _botao("s_clique_ano", lambda e: e.ir_para(int(input.s_clique_ano())))
 
-    @reactive.effect
-    @reactive.event(input.s_proximo)
-    async def _proximo():
-        tocando.set(False)
-        await _avancar("proximo")
+    def _ao_modulo(e: Reproducao) -> bool:
+        p = e.parada
+        if p.ano is None:
+            return False
+        return e.ir_para(p.ano, p.iteracao, input.s_clique())
 
-    @reactive.effect
-    @reactive.event(input.s_iteracao)
-    async def _ate_iteracao():
-        tocando.set(False)
-        await _avancar("iteracao")
-
-    @reactive.effect
-    @reactive.event(input.s_ano)
-    async def _ate_ano():
-        tocando.set(False)
-        await _avancar("ano")
-
-    @reactive.effect
-    @reactive.event(input.s_pular)
-    async def _pular():
-        tocando.set(False)
-        try:
-            alvo = int(input.s_alvo())
-        except (TypeError, ValueError):
-            return
-        exe = atual["exe"]
-        if exe is not None and exe.parada is not None and exe.parada.ano is not None:
-            if alvo <= exe.parada.ano:
-                ui.notification_show(
-                    f"A execução já está em {exe.parada.ano}; para voltar, reinicie.",
-                    type="warning",
-                )
-                return
-        await _avancar("pular", alvo)
+    _botao("s_clique", _ao_modulo)
 
     @reactive.effect
     @reactive.event(input.s_tocar)
     def _alternar():
-        tocando.set(not tocando())
+        tocando.set(not tocando() and _carregada()[0] is not None)
 
     @reactive.effect
     def _rotulo_tocar():
-        ui.update_action_button("s_tocar", label="⏸  Pausar" if tocando() else "▶▶  Reproduzir")
+        ui.update_action_button("s_tocar", label="⏸ Pausar" if tocando() else "▶▶ Reproduzir")
 
     @reactive.effect
-    async def _tocar():
+    def _tocar():
         if not tocando():
             return
         reactive.invalidate_later(float(input.s_velocidade() or 1.5))
-        with reactive.isolate():
-            await _avancar("proximo")
+        if not _mover(lambda e: e.andar("passo")):
+            tocando.set(False)
 
-    def _exe() -> Execucao | None:
-        versao()
-        return atual["exe"]
+    # --- tela -------------------------------------------------------------------
+    @render.ui
+    def s_diagrama():
+        exe, _ = _carregada()
+        return None if exe is None else ui.HTML(svg_arcos(exe.fluxo, "s"))
 
     @render.ui
     def s_cabecalho():
         exe = _exe()
         if exe is None:
-            return ui.div(
-                ui.p(
-                    "A rodada anda um módulo por vez e para. Em cada parada você vê o que o "
-                    "módulo leu do barramento (e de quem veio cada valor), o que ele "
-                    "devolveu, o que foi gravado depois da relaxação e como ficou o "
-                    "barramento. No fim de cada iteração, o integrador mostra a conta da "
-                    "convergência."
-                ),
-                ui.p("Escolha a configuração e o cenário e clique em Iniciar."),
-                class_="nems-narrativa",
-            )
-        if exe.erro:
-            return ui.div(
-                ui.p(
-                    ui.HTML(
-                        f'<b style="color:#d1242f">A rodada parou com erro</b>: {escape(exe.erro)}'
-                    )
-                ),
-                class_="nems-narrativa",
-            )
+            return ui.div(ui.p(_carregada()[1]), class_="nems-narrativa")
         p = exe.parada
-        if p is None:
-            return ui.p("Preparando…")
         if p.tipo == "modulo":
             topo = f"{p.ano} · iteração {p.iteracao} · módulo {p.indice + 1} de {p.total}: "
             nome = ui.tags.b(p.modulo)
@@ -956,7 +900,10 @@ def servidor(
             ui.div(
                 topo,
                 nome,
-                ui.span(f"{num(exe.chamadas)} módulos rodados desde o início", class_="contador"),
+                ui.span(
+                    f"passo {num(min(exe.pos + 1, exe.total))} de {num(exe.total)}",
+                    class_="contador",
+                ),
                 class_="nems-passo-topo",
             ),
             ui.div(*[ui.p(ui.HTML(t)) for t in narrativa(exe, p)], class_="nems-narrativa"),
@@ -966,10 +913,10 @@ def servidor(
     def s_corpo():
         exe = _exe()
         cada = bool(input.s_chaves())
-        if exe is None or exe.parada is None or exe.erro:
-            return ui.p("Nada ainda.", class_="text-muted")
+        if exe is None:
+            return ui.p("—", class_="text-muted")
         p = exe.parada
-        if p.tipo == "modulo" and p.detalhe is not None:
+        if p.tipo == "modulo":
             preench, borda = CORES_TIPO.get(exe.fluxo.tipos.get(p.modulo, ""), ("#fff", "#999"))
             return ui.div(
                 ui.h5(
@@ -1013,17 +960,15 @@ def servidor(
                 ui.h5(f"{p.ano}"),
                 tabela_html(["Iteração", "Maior variação", "Variável mais lenta"], linhas, {1}),
             )
-        if p.tipo == "fim":
-            linhas = [
-                [str(a), str(n), "sim" if ok else "NÃO"] for a, (n, ok) in sorted(exe.anos.items())
-            ]
-            return tabela_html(["Ano", "Iterações", "Convergiu"], linhas, {1}, alta=True)
-        return ui.p("Este passo rodou sem detalhe.", class_="text-muted")
+        linhas = [
+            [str(a), str(n), "sim" if ok else "NÃO"] for a, (n, ok) in sorted(exe.anos.items())
+        ]
+        return tabela_html(["Ano", "Iterações", "Convergiu"], linhas, {1}, alta=True)
 
     @render.ui
     def s_registro():
         exe = _exe()
-        if exe is None or exe.parada is None or exe.parada.tipo == "fim":
+        if exe is None or exe.parada.tipo == "fim":
             return ui.p("—", class_="text-muted")
         so_tocadas = input.s_reg() == "tocadas" and exe.parada.tipo == "modulo"
         return tabela_barramento(exe, exe.parada, so_tocadas, bool(input.s_chaves()))

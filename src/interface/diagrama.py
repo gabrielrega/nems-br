@@ -6,7 +6,7 @@
 - `svg_matriz`: matriz de estrutura, linhas = quem grava, colunas = quem lê.
 
 Os elementos levam atributos `data-*` que o JavaScript da interface usa para destacar um
-módulo ao passar o mouse, ao clicar e durante a rodada ao vivo.
+módulo ao passar o mouse, ao clicar e em cada passo da rodada percorrida.
 """
 
 from __future__ import annotations
@@ -211,7 +211,6 @@ CSS = f"""
 .nems-fluxo text, .nems-matriz text {{ font-family: system-ui, -apple-system, sans-serif; }}
 .nems-fluxo .no {{ cursor: pointer; }}
 .nems-fluxo, .nems-matriz {{ max-width: 100%; height: auto; }}
-#r-svg {{ max-height: 74vh; width: auto; }}
 .nems-fluxo .arco {{ opacity: .55; transition: opacity .15s; }}
 .nems-fluxo.focado .arco {{ opacity: .08; }}
 .nems-fluxo.focado .arco.ativo {{ opacity: .95; }}
@@ -220,8 +219,8 @@ CSS = f"""
 .nems-fluxo .no.selecionado .caixa {{ stroke-width: 2.4; }}
 .nems-fluxo .no.rodando .caixa {{ fill: #fff3b0; stroke: #bf8700; stroke-width: 2.6; }}
 .nems-fluxo .no.feito .caixa {{ fill-opacity: .55; }}
-.nems-fluxo.ao-vivo .arco {{ opacity: .15; }}
-.nems-fluxo.ao-vivo .arco.chegando {{ opacity: 1; stroke-dasharray: 6 4;
+.nems-fluxo.em-passo .arco {{ opacity: .15; }}
+.nems-fluxo.em-passo .arco.chegando {{ opacity: 1; stroke-dasharray: 6 4;
   animation: nems-fluxo-anda .6s linear infinite; }}
 @keyframes nems-fluxo-anda {{ to {{ stroke-dashoffset: -20; }} }}
 .nems-matriz .rot {{ cursor: pointer; }}
@@ -280,104 +279,86 @@ JS = """
     var no = e.target.closest && e.target.closest('.nems-fluxo .no');
     if (!no) return;
     var svg = no.closest('svg');
-    if (svg.classList.contains('ao-vivo')) return;
+    if (svg.classList.contains('em-passo')) return;
     focar(svg, no.dataset.mod);
   });
   document.addEventListener('mouseout', function (e) {
     var no = e.target.closest && e.target.closest('.nems-fluxo .no');
     if (!no) return;
     var svg = no.closest('svg');
-    if (svg.classList.contains('ao-vivo')) return;
+    if (svg.classList.contains('em-passo')) return;
     focar(svg, selecionado(svg));
   });
   document.addEventListener('click', function (e) {
     var alvo = e.target.closest && e.target.closest('.nems-fluxo .no, .nems-matriz .rot');
     if (!alvo || !window.Shiny) return;
     var svg = alvo.closest('svg');
-    if (svg.classList.contains('ao-vivo')) return;
     Shiny.setInputValue(svg.dataset.prefixo + '_clique', alvo.dataset.mod, {priority: 'event'});
+  });
+
+  // tira de anos do passo a passo: clicar leva ao ano
+  document.addEventListener('click', function (e) {
+    var ano = e.target.closest && e.target.closest('#s-anos span');
+    if (!ano || !window.Shiny) return;
+    Shiny.setInputValue('s_clique_ano', +ano.dataset.ano, {priority: 'event'});
   });
 
   // quando o Shiny redesenha um diagrama, reaplica o foco do módulo selecionado
   document.addEventListener('shiny:value', function () {
     setTimeout(function () {
-      document.querySelectorAll('svg.nems-fluxo:not(.ao-vivo)').forEach(function (svg) {
+      document.querySelectorAll('svg.nems-fluxo:not(.em-passo)').forEach(function (svg) {
         focar(svg, selecionado(svg));
       });
+      Object.keys(quadros).forEach(function (p) { desenhar(quadros[p]); });
     }, 0);
   });
 
-  // --- rodada ao vivo -------------------------------------------------------
+  // --- passo a passo --------------------------------------------------------
+  var quadros = {};  // último quadro de cada diagrama, para reaplicar se ele for redesenhado
+
+  function desenhar(m) {
+    var svg = svgDe(m.prefixo);
+    if (svg) {
+      svg.classList.toggle('em-passo', !!m.modulo);
+      svg.classList.remove('focado');
+      svg.querySelectorAll('.no').forEach(function (n) {
+        var k = +n.dataset.idx;
+        n.classList.toggle('rodando', k === m.indice);
+        n.classList.toggle('feito', !!m.modulo && k < m.indice);
+      });
+      svg.querySelectorAll('.arco').forEach(function (a) {
+        a.classList.toggle('chegando', !!m.modulo && a.dataset.para === m.modulo);
+      });
+    }
+    var anos = document.getElementById(m.prefixo + '-anos');
+    if (!anos) return;
+    m.anos.forEach(function (x) {
+      var s = anos.querySelector('span[data-ano="' + x[0] + '"]');
+      if (!s) return;
+      var passou = m.ano === null || x[0] < m.ano || (x[0] === m.ano && m.fim_do_ano);
+      s.className = passou ? (x[2] ? 'ok' : 'falhou') : (x[0] === m.ano ? 'atual' : '');
+      s.textContent = x[0] === m.ano && !passou ? x[0] + ' ·' + m.iteracao + '/' + x[1]
+        : x[0] + ' ·' + x[1];
+      s.title = x[0] + ': ' + x[1] + ' iterações' + (x[2] ? '' : ' (não convergiu)');
+    });
+  }
+
   function registrar() {
     if (!window.Shiny || !Shiny.addCustomMessageHandler) { return setTimeout(registrar, 100); }
 
     Shiny.addCustomMessageHandler('nems_inicio', function (m) {
-      var svg = svgDe(m.prefixo);
-      if (svg) {
-        svg.classList.add('ao-vivo');
-        svg.querySelectorAll('.no').forEach(function (n) {
-          n.classList.remove('rodando', 'feito');
-        });
-      }
+      delete quadros[m.prefixo];
       var anos = document.getElementById(m.prefixo + '-anos');
       if (anos) {
         anos.innerHTML = m.anos.map(function (a) {
-          return '<span data-ano="' + a + '" title="' + a + '">' + a + '</span>';
+          return '<span data-ano="' + a + '">' + a + '</span>';
         }).join('');
       }
-      var st = document.getElementById(m.prefixo + '-status');
-      if (st) st.textContent = 'Preparando os módulos…';
     });
 
-    Shiny.addCustomMessageHandler('nems_passo', function (m) {
-      var svg = svgDe(m.prefixo);
-      if (svg) {
-        svg.querySelectorAll('.no').forEach(function (n) {
-          var k = +n.dataset.idx;
-          n.classList.toggle('rodando', k === m.indice);
-          n.classList.toggle('feito', k < m.indice);
-        });
-        svg.querySelectorAll('.arco').forEach(function (a) {
-          a.classList.toggle('chegando', a.dataset.para === m.modulo);
-        });
-      }
-      var anos = document.getElementById(m.prefixo + '-anos');
-      if (anos) {
-        anos.querySelectorAll('span.atual').forEach(function (s) { s.classList.remove('atual'); });
-        var s = anos.querySelector('span[data-ano="' + m.ano + '"]');
-        if (s) { s.classList.add('atual'); s.textContent = m.ano + ' ·' + m.iteracao; }
-      }
-      var st = document.getElementById(m.prefixo + '-status');
-      if (st) {
-        st.innerHTML = '<b>' + m.ano + '</b> · iteração ' + m.iteracao + ' · módulo ' +
-          (m.indice + 1) + '/' + m.total + ': <b>' + m.modulo + '</b>' +
-          (m.recebe ? ' <span style="color:#57606a">— recebe ' + m.recebe + '</span>' : '') +
-          (m.variacao ? ' · variação na iteração anterior: ' + m.variacao : '');
-      }
-    });
-
-    Shiny.addCustomMessageHandler('nems_ano', function (m) {
-      var anos = document.getElementById(m.prefixo + '-anos');
-      if (!anos) return;
-      var s = anos.querySelector('span[data-ano="' + m.ano + '"]');
-      if (!s) return;
-      s.classList.remove('atual');
-      s.classList.add(m.convergiu ? 'ok' : 'falhou');
-      s.textContent = m.ano + ' ·' + m.iteracoes;
-      s.title = m.ano + ': ' + m.iteracoes + ' iterações' + (m.convergiu ? '' : ' (não convergiu)');
-    });
-
-    Shiny.addCustomMessageHandler('nems_fim', function (m) {
-      var svg = svgDe(m.prefixo);
-      if (svg) {
-        svg.classList.remove('ao-vivo');
-        svg.querySelectorAll('.no').forEach(function (n) {
-          n.classList.remove('rodando', 'feito');
-        });
-        svg.querySelectorAll('.arco').forEach(function (a) { a.classList.remove('chegando'); });
-      }
-      var st = document.getElementById(m.prefixo + '-status');
-      if (st) st.innerHTML = m.texto;
+    Shiny.addCustomMessageHandler('nems_quadro', function (m) {
+      quadros[m.prefixo] = m;
+      desenhar(m);
     });
   }
   registrar();
