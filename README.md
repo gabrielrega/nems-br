@@ -175,6 +175,11 @@ gerados.
   2025, em mil bbl/d, com preço implícito em US$/bbl.
 - **Brent histórico (EIA):** média anual do spot, 1987 a 2025.
 
+`python scripts/montar_base_industria.py` monta a produção física dos 11 segmentos industriais do
+BEN, 2002 a 2025 (toneladas do BEN e da Conab, PIM-PF do IBGE nos demais), em
+`dados/base/industria/`. Fontes, escolhas e limites em `docs/estimacao/producao_segmentos.md`. As
+demandas ainda não usam essa base.
+
 `dados/base/fontes.yaml` registra URL, edição, data e SHA-256 de cada arquivo baixado. Os
 arquivos `config/dimensoes_base.yaml` e `config/variaveis_base.yaml` são gerados pelo script.
 

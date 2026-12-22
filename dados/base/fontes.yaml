@@ -122,3 +122,39 @@ anfavea_anuario_2026:
   sha256: f7c7103d1944ef0c8124024269103d7eef9f15e9af2271c9d262ca90fa959d64
   baixado_em: '2026-12-16'
   uso: tabelas 2.2.8 (emplacamentos 2016–2025) e 1.11 (frota estimada 2016–2025)
+# Entradas da indústria acrescentadas por scripts/montar_base_industria.py.
+ben_capitulo_7:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-145/topico-515/Cap%C3%ADtulo%207%20(Energia%20e%20Socioeconomia)%20-%201970%20a%202025.xlsx
+  sha256: 6477b5303ad00d394f4ae5951eb3b5451883e3bc816a6fafd2ac6546ba2a5bdc
+  baixado_em: '2026-12-22'
+  uso: tabela 7.8, produção física e consumo específico, 1970–2025 (10³ t)
+conab_cana:
+  url: https://portaldeinformacoes.conab.gov.br/downloads/arquivos/SerieHistoricaCana.txt
+  sha256: 471b99a441cfc7f348311b458882bac2c561780ce4e31611713f0efc7f85a930
+  baixado_em: '2026-12-22'
+  uso: produção de açúcar por safra e UF, desde 2005/06 (mil t)
+ibge_pim_atividades:
+  url: https://apisidra.ibge.gov.br/values/t/8888/n1/all/v/12606/p/200201-202512/c544/all
+  sha256: ca3b639e956cf7606d9574417e227cbb68b0808aa3a3d1777b55686ed2e998d5
+  baixado_em: '2026-12-22'
+  uso: SIDRA 8888, PIM-PF por atividade, índice mensal (2022 = 100)
+ibge_pim_grupos:
+  url: https://apisidra.ibge.gov.br/values/t/8885/n1/all/v/12606/p/200201-202512/c542/all
+  sha256: a90b0ee2a3fbebb94655e3c8c69b637e095c37454b8458a76327ee95fd544c1c
+  baixado_em: '2026-12-22'
+  uso: SIDRA 8885, PIM-PF por grupo e classe, índice mensal (2022 = 100)
+ibge_pim_extrativa_uf:
+  url: https://apisidra.ibge.gov.br/values/t/8888/n3/15,31/v/12606/p/200201-202512/c544/129315
+  sha256: 158f8fb39ae0faadf04e0ee1d950022bd6b4f082164135869b49b1c29c983031
+  baixado_em: '2026-12-22'
+  uso: SIDRA 8888, PIM-PF da indústria extrativa em MG e PA
+ibge_pia_energia:
+  url: https://apisidra.ibge.gov.br/values/t/1842/n1/all/v/831/p/2022,2023/c12762/all
+  sha256: 3a3e7b0a8f3ec128f05295f5f267bce40d74020d87ebc5786a199484ec2fb1b1
+  baixado_em: '2026-12-22'
+  uso: SIDRA 1842, compras de energia e combustíveis por atividade (pesos)
+ibge_pia_extrativa_uf:
+  url: https://apisidra.ibge.gov.br/values/t/1849/n3/15,31/v/811/p/2022/c12762/116880
+  sha256: 96beac7c2cefd7c3e24a3aa2cb8c7a4aa403a5d0a2d0d5051b8f941da84105a0
+  baixado_em: '2026-12-22'
+  uso: SIDRA 1849, valor da transformação da extrativa em MG e PA (pesos)

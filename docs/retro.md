@@ -83,7 +83,7 @@ falta:
    maior.
 3. **Indústria: atividade errada.** O consumo industrial cresceu 10%, mas o índice que move a
    indústria (valor adicionado da transformação, com a extrativa) caiu 9%. Cresceram
-   setores intensivos em energia (celulose, mineração, alimentos) e encolheram outros. Sem
+   setores intensivos em energia (papel e celulose, açúcar, cimento) e encolheram outros. Sem
    tendência, o modelo fica 18% abaixo em 2025. O IDM usa a produção física de cada
    segmento; o BEN tem 11 segmentos industriais.
 4. **Edifícios.** Sem tendência, a eletricidade residencial e a comercial ficam uns 20% abaixo
@@ -170,7 +170,10 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
    ~~pôr a motorização numa frota explícita~~ (feito, acima). Falta tratar a quebra de 2011 na
    preferência pelo etanol e a eficiência por safra dos veículos novos.
-2. Mover a indústria por segmento do BEN com produção física, como o IDM.
+2. Mover a indústria por segmento do BEN com produção física, como o IDM. A base está pronta
+   (`docs/estimacao/producao_segmentos.md`): com o consumo por unidade de 2010 fixo, a produção
+   por segmento erra o consumo industrial em 1,1% na média, contra 9,8% do índice único. Falta
+   levá-la às demandas e à projeção.
 3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência.
 4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de
    equipamentos no residencial), porque nem τ = 0 nem a extrapolação da década anterior
