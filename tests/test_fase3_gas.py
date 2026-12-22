@@ -87,3 +87,11 @@ def test_mais_gas_nacional_reduz_o_gnl(raiz):
     alto = _rodar(raiz, (2026, 2035), "alto", "a")
     assert _v(alto, "producao_gas_liquida", ano=2035) > _v(ref, "producao_gas_liquida", ano=2035)
     assert _v(alto, "gas_oferta", "gnl", 2035) < _v(ref, "gas_oferta", "gnl", 2035)
+    # o balanço de cada derivado fecha, com o GLP das plantas de gás acompanhando as UPGNs
+    m3 = 365 / 6.289811  # mil b/d -> mil m³/ano
+    for p in ("glp", "gasolina_a", "oleo_diesel"):
+        comercio = _v(ref, "comercio_volume", f"{p}_importacao", 2035) - _v(
+            ref, "comercio_volume", f"{p}_exportacao", 2035
+        )
+        oferta = _v(ref, "refino_producao", p, 2035) + comercio * m3
+        assert oferta == pytest.approx(_v(ref, "derivados_demanda", p, 2035), rel=1e-6), p

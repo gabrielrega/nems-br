@@ -36,7 +36,7 @@ mas não deixa as refinarias mudarem o perfil de produção (ver a comparação 
 | REF-5 | Balanço de cada derivado: produção + outros produtores + importação − exportação = demanda; o dual é o valor marginal | `StreamBalance` (692), `RecipeEndBal` (885), `RecipeDemands` (890) | adaptada (rendimentos fixos) | idem | `test_lp_exporta_o_excedente_e_valoriza_pela_exportacao` |
 | REF-6 | Exportação mínima igual à do ano base (comércio cruzado) | curvas de importação e exportação, `ProdImpSupCurve` (543) e `ProdExpSupCurve` (553) | adaptada (nota c) | idem | `test_portao_refino_saldo_externo_do_ano_base` |
 | REF-7 | Demanda: gasolina A e diesel A do transporte (mais um resíduo fixo do ano base); demais derivados pelo consumo aparente de 2025 × índice de demanda do PDE 2035 | demandas dos módulos de consumo | adaptada; espelho até a fase 4 | `Refino._demanda` | `test_fase3_converge_e_a_capacidade_nova_entra` |
-| REF-9 | GLP das plantas de gás acompanha o gás absorvido nas UPGNs (do NGMM-BR) | produção de LGN no processamento | adaptada | `Refino._outros` | `test_portao_gas_ano_base` |
+| REF-9 | GLP das plantas de gás acompanha o gás absorvido nas UPGNs (do NGMM-BR) | produção de LGN no processamento | adaptada | `Refino._outros` | `test_portao_gas_ano_base`, `test_mais_gas_nacional_reduz_o_gnl` |
 | REF-8 | Comércio de petróleo: exportação = produção − petróleo nacional refinado − resíduo; importação = petróleo importado refinado + resíduo (resíduos do ano base: estoques, perdas, formuladoras) | `CrudeSupCurveForeign`, linha 431 | adaptada | `Refino.rodar` | `test_portao_refino_carga_e_comercio_contra_a_anp` |
 
 ## Notas
@@ -87,7 +87,11 @@ de 5% do PDE. As diferenças maiores vêm de dois pontos:
    fica uns 5% acima da do PDE porque a escolha da frota flex responde aos preços do cenário
    de Brent.
 3. **GLP.** Com o balanço de gás (etapa 3), o GLP das plantas de gás acompanha o gás
-   absorvido nas UPGNs, e a produção de GLP fica a menos de 4% do PDE.
+   absorvido nas UPGNs, e a produção de GLP fica a menos de 4% do PDE. Até dezembro de 2026 esse
+   GLP entrava na produção informada, mas não no balanço do problema linear (REF-5), e o modelo
+   importava o que já tinha: em 2030 sumiam 5,2 milhões de m³, 36% da demanda. Com a correção, a
+   importação de GLP em 2030 passa de 50 mil b/d para zero e surge uma exportação de 39 mil b/d. O
+   PDE também prevê excedente a partir de 2029. Teste: `test_mais_gas_nacional_reduz_o_gnl`.
 4. **Produção de petróleo e gás.** O E&P está na escala da ANP de 2025: o petróleo fica cerca de
    2% abaixo do PDE (que inclui LGN) e o gás líquido cerca de 8% abaixo (o PDE mede a produção
    líquida em base própria; o modelo usa o gás disponível da ANP).

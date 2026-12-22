@@ -173,7 +173,7 @@ class Refino(Modulo):
             refs,
             self.produtos,
             demanda,
-            self.cal["producao_outros"],
+            outros,
             {p: v / bbl_d for p, v in self.cal["exportacao_cruzada_minima"].items()},
             {p: preco[(p, "importacao")] for p in self.produtos},
             {p: preco[(p, "exportacao")] for p in self.produtos},
