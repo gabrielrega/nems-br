@@ -9,13 +9,16 @@ leitura.
 python scripts/calibrar_retro.py     # calibração em 2010 e espelho dos motores realizados
 python scripts/comparar_retro.py     # roda as duas variantes e grava a comparação
 nems rodar config/rodadas/retro2010.yaml --entrada tendencia=pre_amostra
+python scripts/montar_base_precos.py # preços dos produtores (ANP) e oferta de etanol
+python scripts/comparar_precos.py    # etapa 5.2: preços endógenos contra os realizados
+python scripts/avaliar_precos.py     # equações de preço por origem móvel
 ```
 
 ## Desenho
 
 **Camadas.** O teste cresce como o modelo: primeiro a demanda condicionada aos preços
-realizados (etapa 5.1, esta), depois os preços endógenos (IEM-BR, preços ao consumidor e
-mercado de etanol) e por fim a oferta (refino, E&P, gás e despacho) com as capacidades
+realizados (etapa 5.1, as seções até a cocção), depois os preços endógenos (etapa 5.2, seção
+"Preços endógenos") e por fim a oferta (refino, E&P, gás e despacho) com as capacidades
 realizadas.
 
 **Recalibração.** As equações e as elasticidades são as da projeção. O que muda é o ano base:
@@ -286,6 +289,66 @@ O que o teste de origem móvel diz (`docs/estimacao/coccao_residencial.md`):
 **A tendência pré-amostra piora muito a lenha** (desde 2010, de 8,5% para 39,7%): de 2001 a 2010 a lenha
 caiu menos do que a renda faria esperar, e a regra extrapola essa diferença.
 
+## Preços endógenos (etapa 5.2)
+
+Nesta etapa os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV deixam de ser os da ANP e
+saem dos módulos da projeção (`config/rodadas/retro2010_precos.yaml`), sem mudar nenhuma equação.
+Entram realizados só o que vem de fora desses módulos:
+
+| motor | como entra |
+|---|---|
+| Brent e câmbio | Brent corrente (EIA) e R$ de 2025 por US$ corrente (BCB e IPCA) |
+| preço de importação dos derivados | IEM-14: Brent vezes a razão de importação do ano base |
+| oferta de etanol (`S_ref` da ETN-1) | ATR da safra (Conab) com a divisão entre açúcar e etanol do ano base, mais o etanol de milho, menos a exportação líquida (BEN) |
+
+Os componentes fixos (tributos, margens, frete) são os do ano base. O preço do gás por origem não tem série
+de 2010: é o de 2025 levado pelo Brent, como na PRE-1, e só afeta o GNV. A eletricidade, o gás canalizado
+e o óleo combustível continuam sem efeito de preço.
+
+**O consumo total resiste; os preços, não.**
+
+| erro médio, sem tendência | desde 2010: preços realizados | endógenos | desde 2012: preços realizados | endógenos |
+|---|---:|---:|---:|---:|
+| consumo coberto total | 1,0% | 0,9% | 1,0% | 1,0% |
+| rodoviário total | 3,2% | 4,0% | 3,0% | 3,4% |
+| gasolina A | 5,8% | 11,1% | 7,7% | 18,2% |
+| etanol | 4,3% | 9,8% | 4,2% | 12,5% |
+| setor energético | 4,2% | 8,8% | 3,7% | 8,7% |
+
+O erro de preço troca gasolina por etanol sem mudar muito a soma, e o setor energético segue o etanol,
+pelo bagaço. O diesel não muda porque a elasticidade-preço dele no modelo é zero.
+
+| preço: erro médio (erro em 2025) | desde 2010: modelo | preço de 2010 mantido | desde 2012: modelo | preço de 2012 mantido |
+|---|---:|---:|---:|---:|
+| gasolina C | 9,6% (+5,2%) | 5,9% (−3,0%) | 11,5% (−13,8%) | 6,7% (−8,3%) |
+| etanol hidratado | 8,4% (+1,0%) | 8,9% (−11,3%) | 6,7% (−11,0%) | 6,4% (−6,6%) |
+| diesel B | 13,6% (−20,9%) | 10,9% (−23,0%) | 29,4% (−40,8%) | 17,1% (−28,5%) |
+| GLP | 11,7% (−12,0%) | 12,3% (−17,6%) | 22,0% (−29,9%) | 15,7% (−24,3%) |
+| GNV | 12,7% (−9,1%) | 13,6% (−17,8%) | 26,3% (−33,4%) | 15,2% (−23,2%) |
+
+Partir de 2012 é pior porque naquele ano a refinaria vendia o diesel abaixo da paridade, e o modelo leva
+essa diferença adiante como se fosse permanente.
+
+O que o teste de origem móvel diz (`docs/estimacao/precos_consumidor.md`):
+
+- **Nenhuma equação de preço bate o passeio aleatório de forma significativa.** Na média das partidas,
+  o modelo erra um pouco menos na gasolina (7,1% contra 7,9%), no diesel (12,6% contra 14,5%) e no GLP
+  (10,0% contra 13,1%).
+- **O etanol é pior que o passeio aleatório** (14,6% contra 9,9%; a cinco anos, p = 0,01), mesmo com a
+  demanda realizada. Com oferta mais elástica o erro cai até empatar. O preço do etanol acompanha o da
+  gasolina: a razão fixa entre os dois erra 4,9%, mas usa o preço realizado da gasolina.
+- **O repasse mudou de regime.** De 2003 a 2016 o preço na refinaria quase não respondeu à paridade. De
+  2017 a 2025 o repasse de longo prazo foi de 0,91 no diesel e 0,62 na gasolina, com nove anos de
+  dados e tributos federais no meio. Um ajuste parcial estimado só com o passado não ajuda. Por isso o
+  repasse integral fica na projeção, como hipótese, e não como resultado.
+- **A PRC-3 esquece o biodiesel.** Quando a mistura sobe, ela tira a paridade do diesel A substituído e não
+  soma o custo do biodiesel. A mistura foi de 5% a 14%. Com o biodiesel ao preço de 2025, o erro médio
+  cai de 12,6% para 10,7% e o de 2025, partindo de 2010, de −20,9% para −12,0%. O ganho não é
+  significativo (p = 0,10 a oito anos), mas é uma conta que falta, não um coeficiente. **Ainda não foi
+  incluído.**
+- O resto do preço da gasolina (ICMS e margens) ficou parado em torno de R$ 2,30/l. O do diesel subiu de R$
+  1,68 para R$ 2,86/l, e o biodiesel explica perto da metade.
+
 ## Limites
 
 - As elasticidades da projeção foram estimadas com dados até 2025, então o teste é dentro da
@@ -301,7 +364,7 @@ caiu menos do que a renda faria esperar, e a regra extrapola essa diferença.
 
 ## O que fazer com isso
 
-Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
+Pendências da demanda, deixadas para depois das camadas de preços e de oferta:
 
 1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
    ~~pôr a motorização numa frota explícita~~ (feito, acima). A quebra de 2011 na
@@ -314,3 +377,11 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 4. ~~Trocar a tendência da eletricidade das casas e do comércio por estoques~~ (feito, acima).
    ~~Uma regra para a lenha e o GLP das casas~~ (feito, acima). Faltam um motor para os prédios
    públicos e para a agropecuária, a expansão da rede de gás e o efeito da temperatura.
+
+Pendências dos preços (etapa 5.2):
+
+1. Somar o custo do biodiesel à PRC-3. Muda pouco a projeção, em que a mistura fica em 15%.
+2. Separar os tributos federais (Cide e PIS/Cofins) do preço na refinaria, para estimar o repasse sem eles.
+3. Rever a elasticidade da oferta de etanol, que é da literatura e se refere ao preço ao produtor.
+
+Depois vem a oferta (refino, E&P, gás e despacho) com as capacidades realizadas.

@@ -132,6 +132,26 @@ def ler_acucar(caminho: Path) -> pd.DataFrame:
     return out[out.ano <= ANO_FIM].reset_index(drop=True)
 
 
+def ler_cana(caminho: Path) -> pd.DataFrame:
+    """ATR total da cana (mil t) e etanol de cana (mil m³) por safra, soma das UFs. A safra t/t+1
+    conta no ano t, como em `ler_acucar`. Índice: ano. Colunas: atr, etanol_cana, anidro_cana."""
+    d = pd.read_csv(caminho, sep=";", encoding="latin1", dtype=str)
+    d = d.rename(columns=str.strip).apply(lambda c: c.str.strip())
+
+    def num(c: str) -> pd.Series:
+        return pd.to_numeric(d[c].str.replace(",", "."), errors="coerce").fillna(0.0)
+
+    x = pd.DataFrame(
+        {
+            "ano": d["ano_agricola"].str[:4].astype(int),
+            "atr": num("producao_mil_t") * num("produtcao_atr_kg_t") / 1e3,
+            "etanol_cana": num("producao_etanol_total_mil_l") / 1e3,
+            "anidro_cana": num("producao_etanol_anidro_mil_l") / 1e3,
+        }
+    )
+    return x.groupby("ano").sum()
+
+
 def _codigo_cnae(nome: str) -> str:
     """'3.10 Fabricação de...' (tabela 8888) -> '10'; '10.7 Fabricação...' (8885, PIA) -> '10.7'."""
     return nome.split(" ")[0]

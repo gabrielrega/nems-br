@@ -10,7 +10,7 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 5 em andamento (etapa 1: teste retroativo da demanda).** As
+**Situação do NEMS-BR: fase 5 em andamento (etapa 2: teste retroativo com preços endógenos).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
 divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
@@ -23,9 +23,12 @@ segmentos do BEN, como no IDM, e o bagaço do setor energético, o etanol de can
 comércio, a área construída: o erro caiu de 10% para 2,5% e de 15% para 3%. O GLP e a
 lenha das casas passaram a seguir a população, e a lenha, também a renda: o residencial erra 3%. A escolha dos flex passou a pesar a frota pela quilometragem por idade, a separar os carros
 só a etanol e a ter inércia: o erro do etanol caiu de 40% para 4%, com coeficientes que ainda
-usam os anos do teste. Desenho, resultado e próximos passos em
+usam os anos do teste. Com os preços calculados pelo modelo no lugar dos realizados, o consumo
+coberto erra o mesmo (0,9%), mas gasolina e etanol erram perto do dobro ou mais, e as equações de preço não
+batem o passeio aleatório de forma significativa. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
-`docs/comparacao/retro2012.md`.
+`docs/comparacao/retro2012.md` (com preços endógenos: `retro2010_precos.md` e
+`retro2012_precos.md`, na mesma pasta).
 
 **Fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
 por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
@@ -338,7 +341,7 @@ geração a gás aumenta a demanda e a oferta de gás; a tarifa de 2025 é a do 
 Tarifário do MME; com o Brent alto, a tarifa sobe e o consumo de eletricidade cai, com a
 elasticidade e a defasagem.
 
-## Teste retroativo (fase 5, etapa 1)
+## Teste retroativo (fase 5, etapas 1 e 2)
 
 ```bash
 python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
@@ -348,6 +351,9 @@ python scripts/avaliar_energetico.py  # escolha dos motores do setor energético
 python scripts/montar_base_edificios.py  # vendas de eletrodomésticos (PMC) e área comercial (EPE)
 python scripts/avaliar_edificios.py   # escolha dos motores da eletricidade dos edifícios
 python scripts/avaliar_coccao.py      # escolha da escala e da renda no GLP e na lenha das casas
+python scripts/montar_base_precos.py  # preços dos produtores (ANP) e oferta de etanol (Conab, BEN)
+python scripts/comparar_precos.py     # etapa 2: preços do modelo contra os realizados
+python scripts/avaliar_precos.py      # equações de preço contra passeio aleatório e AR(1)
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
@@ -357,6 +363,10 @@ população, domicílios, estoques dos edifícios, preços da ANP, teores de ani
 refinarias e produção de petróleo. A entrada `tendencia` escolhe entre `nenhuma` (τ = 0) e
 `pre_amostra` (tendência de 2001–2010). Tarifas de eletricidade e preços do gás ainda não têm
 série realizada.
+
+Na etapa 2 (`config/rodadas/retro2010_precos.yaml`), os preços da gasolina, do etanol, do diesel, do
+GLP e do GNV saem dos módulos da projeção, movidos pelo Brent, pelo câmbio e pela oferta de etanol
+realizados (`contratos/retro/motores_precos.yaml`).
 
 Uma rodada pode trocar parâmetros de um módulo sem duplicar o contrato: na lista `modulos`, o
 item aceita `parametros` (e `fonte`, nos espelhos), com campos das entradas como

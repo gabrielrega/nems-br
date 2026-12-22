@@ -1,4 +1,4 @@
-"""Calibra o teste retroativo (fase 5, etapa 1: demanda condicionada).
+"""Calibra o teste retroativo (fase 5, etapas 1 e 2).
 
 Recalibra as demandas setoriais (DEM) e o transporte rodoviário (TDM-BR) num ano base do
 passado (padrão: 2010) e monta o espelho dos motores realizados até o último ano do BEN. A
@@ -22,9 +22,14 @@ leves sai do módulo de frota, com as vendas da Anfavea (realizadas) ou a equaç
 Ficam sem preço realizado, e por isso sem efeito de preço nesta etapa: tarifas de
 eletricidade, gás canalizado e óleo combustível.
 
+Na etapa 2 (config/rodadas/retro2010_precos.yaml) os preços saem dos módulos da projeção; o mesmo
+espelho traz o Brent, o câmbio, os preços de importação (IEM-14 com a razão do ano base) e a oferta
+de etanol ao preço do ano base.
+
 Gera, para cada variante:
   dados/parametros/retro/calibracao_demandas_<ano>_<variante>.yaml
   dados/parametros/retro/calibracao_fase2_<ano>.yaml
+  dados/parametros/retro/calibracao_precos_<ano>.yaml (etapa 2: preços endógenos)
   dados/espelhos/retro/motores_<ano>_<variante>.parquet
   dados/base/anp/precos_glp_gnv_mensal.parquet (dos arquivos de preços da ANP em build/fontes)
 
@@ -50,15 +55,18 @@ from calibrar_demandas import GRUPOS, _ben_grupos  # noqa: E402
 from nemsbr.dados import mercado  # noqa: E402
 from nemsbr.demanda import edificios as ed  # noqa: E402
 from nemsbr.demanda import segmentos as sg  # noqa: E402
+from nemsbr.precos.modulos import GJ_POR_MMBTU  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
-from nemsbr.tdm.constantes import TEP_M3, tep_por_m3_gasolina_c  # noqa: E402
+from nemsbr.tdm.constantes import LITROS_POR_BARRIL, TEP_M3, tep_por_m3_gasolina_c  # noqa: E402
 from nemsbr.tdm.frota import estoque, otto_efetiva  # noqa: E402
 
 ANO_FIM = 2025  # último ano do BEN e ano dos preços (R$ de 2025)
 JANELA_TENDENCIA = 10  # anos antes do ano base usados na variante pre_amostra
 VARIANTES = ("nenhuma", "pre_amostra")
 REGIOES = h.REGIOES
+COMBUSTIVEIS = ("gasolina_c", "etanol_hidratado", "diesel_b")
+PRODUTOS_IEM = ("gasolina_a", "oleo_diesel", "glp", "oleo_combustivel")
 AVISO = "# Gerado por scripts/calibrar_retro.py. Não edite à mão.\n"
 
 
@@ -114,6 +122,44 @@ def _frota_ano_base(cal25, emplac, n_ab, otto_ab, ab, pop, pib, ano_fim) -> dict
             float(ult[ult.combustivel == "eletrificado"].unidades.sum() / ult.unidades.sum()), 6
         ),
         "otto_efetiva_ano_base": round(float(otto_ab), 1),
+    }
+
+
+def _precos_ano_base(ab: int, brent, cambio, paridade: dict, glp_gnv) -> dict:
+    """Calibração de PrecosEnergia no ano base do teste. Só o GLP e o GNV entram nas demandas. Não
+    há preço do gás por origem em 2010: usa o de 2025 levado pelo Brent, que é a própria PRE-1."""
+    c = yaml.safe_load((RAIZ / "dados/parametros/calibracao_precos.yaml").read_text("utf-8"))
+    g, fx = c["gas"], float(cambio[ab])
+    fator = float(brent[ab]) / c["brent_ano_base"]
+    seg = {s: round(float(v) * fator, 4) for s, v in g["segmento_ano_base"].items()}
+    seg["gnv"] = round(float(glp_gnv["gnv"]) * GJ_POR_MMBTU / fx, 6)
+    derivados = {}
+    for p, d in c["derivados"].items():
+        preco = float(glp_gnv["glp"]) if p == "glp" else paridade[p] / d["gj_por_bbl"]
+        derivados[p] = {
+            **d,
+            "preco_ano_base": round(preco, 4),
+            "paridade_ano_base": round(paridade[p], 4),
+        }
+    return {
+        "ano_base": ab,
+        "brent_ano_base": round(float(brent[ab]), 4),
+        "cambio_ano_base": round(fx, 6),
+        "gas": {
+            "preco_origem_ano_base": {
+                o: round(float(v) * fator, 4) for o, v in g["preco_origem_ano_base"].items()
+            },
+            "oferta_ano_base": g["oferta_ano_base"],
+            "suprimento_ano_base": round(g["suprimento_ano_base"] * fator, 4),
+            "segmento_ano_base": seg,
+            "repasse": g["repasse"],
+        },
+        "derivados": derivados,
+        "notas": [
+            f"Teste retroativo (fase 5, etapa 2): ano base {ab}. GLP e GNV: preço da ANP.",
+            "Gás por origem e demais segmentos: os de 2025 levados pelo Brent (não observados; só "
+            "o suprimento entra no teste, pelo preço do GNV). Carteira de oferta de 2025.",
+        ],
     }
 
 
@@ -258,8 +304,29 @@ def main() -> int:  # noqa: PLR0915
     demanda_etanol_ab = float(
         tot["etanol_hidratado"] + tot["gasolina_c"] * m0 + outros_usos.loc[ab]
     )
-    cambio = _ler("bcb/cambio_mensal.parquet")
+    # preços endógenos (etapa 2): Brent corrente e câmbio em R$ de 2025 por US$ corrente
     brent = _ler("eia/brent_historico.parquet").set_index("ano")["valor"]
+    cambio = h.cambio_real(_ler("bcb/cambio_mensal.parquet"), ipca, ANO_FIM)
+    comercio = _ler("anp/comercio_exterior_anual.parquet")
+    k_iem = {p: h.razao_importacao(comercio, brent, p, ab) for p in PRODUTOS_IEM}
+    paridade = {p: k * float(brent[ab]) * float(cambio[ab]) for p, k in k_iem.items()}  # R$/bbl
+    p_eth = float(pc_ab.loc["BR", "etanol_hidratado"])
+    for r in REGIOES:  # componentes fixos, como em scripts/calibrar_fase2.py
+        gas, eth, die = (float(pc_ab.loc[r, k]) for k in COMBUSTIVEIS)
+        par_gas = paridade["gasolina_a"] / LITROS_POR_BARRIL
+        par_die = paridade["oleo_diesel"] / LITROS_POR_BARRIL
+        regioes[r] |= {
+            "fixo_gasolina_c": round(gas - (1 - m0) * par_gas - m0 * p_eth, 6),
+            "diferencial_etanol": round(eth - p_eth, 6),
+            "fixo_diesel_b": round(die - (1 - b0) * par_die, 6),
+        }
+    oferta_etanol = h.indice_oferta_etanol(
+        _ler("precos/oferta_etanol.parquet").set_index("ano"), ab
+    )
+    _yaml(
+        RAIZ / f"dados/parametros/retro/calibracao_precos_{ab}.yaml",
+        _precos_ano_base(ab, brent, cambio, paridade, glp_gnv.loc[ab]),
+    )
     _yaml(
         RAIZ / f"dados/parametros/retro/calibracao_fase2_{ab}.yaml",
         {
@@ -273,9 +340,9 @@ def main() -> int:  # noqa: PLR0915
             "mistura_biodiesel_ano_base": round(b0, 6),
             "fracao_flex_ano_base": round(f0, 10),
             "fracao_etanol_dedicado_ano_base": round(fd0, 10),
-            "cambio_ano_base": round(float(cambio.loc[cambio.ano == ab, "cambio"].mean()), 6),
+            "cambio_ano_base": round(float(cambio[ab]), 6),
             "brent_ano_base": round(float(brent.loc[ab]), 4),
-            "preco_etanol_ano_base": round(float(pc_ab.loc["BR", "etanol_hidratado"]), 6),
+            "preco_etanol_ano_base": round(p_eth, 6),
             "etanol_outros_usos_ano_base": round(float(outros_usos.loc[ab]), 3),
             "demanda_etanol_ano_base": round(demanda_etanol_ab, 3),
             "populacao_ano_base": {
@@ -287,8 +354,10 @@ def main() -> int:  # noqa: PLR0915
             "regioes": regioes,
             "frota": _frota_ano_base(cal_frota25, emplac, n_ab, otto_ab, ab, pop, pib, ANO_FIM),
             "notas": [
-                f"Teste retroativo (fase 5): ano base {ab}. Só as chaves que o transporte (TDM-BR) "
-                "usa; preços ao consumidor e mercado de etanol entram realizados, pelo espelho.",
+                f"Teste retroativo (fase 5): ano base {ab}. Só as chaves que o transporte, os "
+                "preços ao consumidor e o mercado de etanol usam. Na etapa 1 os preços entram "
+                "realizados, pelo espelho.",
+                "Câmbio em R$ de 2025 por US$ corrente, para usar com o Brent corrente.",
                 "Frota Otto efetiva e parcelas dos flex e dos carros a etanol no uso: módulo de "
                 "frota (vendas da Anfavea).",
             ],
@@ -428,7 +497,11 @@ def main() -> int:  # noqa: PLR0915
         pre = variante == "pre_amostra"
         add("referencia_transporte", "BR", "otto", 1.0)  # o Otto segue a frota
         add("referencia_transporte", "BR", "diesel", np.exp(g_diesel * t) if pre else 1.0)
-        add("referencia_transporte", "BR", "etanol", 1.0)
+        add("referencia_transporte", "BR", "etanol", oferta_etanol)  # S_ref da ETN-1
+        add("brent", "MUNDO", "total", brent)
+        add("cambio", "BR", "total", cambio)
+        for p, k in k_iem.items():  # IEM-14 com a razão do ano base
+            add("iem_preco_derivado", "BR", f"{p}_importacao", k * brent)
         add("etanol_outros_usos", "BR", "total", outros_usos)
         for (reg, prod), g in pc[pc.ano.isin(anos)].groupby(["regiao", "produto"]):
             add("preco_consumidor", reg, prod, g.set_index("ano")["preco"])

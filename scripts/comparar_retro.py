@@ -40,9 +40,12 @@ VARIANTES = {
 }
 
 
-def rodar(ano_base: int, variante: str) -> tuple[Path, pd.DataFrame, dict]:
+CONFIG = "config/rodadas/retro2010.yaml"
+
+
+def rodar(ano_base: int, variante: str, config: str = CONFIG) -> tuple[Path, pd.DataFrame, dict]:
     entradas = {"retro_ano_base": ano_base, **VARIANTES[variante][1]}
-    rodada = Rodada("config/rodadas/retro2010.yaml", RAIZ, entradas)
+    rodada = Rodada(config, RAIZ, entradas)
     rodada.anos = list(range(ano_base, 2026))
     pasta = rodada.executar()
     conv = pd.read_parquet(pasta / "convergencia.parquet")

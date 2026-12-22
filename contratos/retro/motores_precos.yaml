@@ -1,0 +1,16 @@
+modulo: motores_realizados
+tipo: espelho
+descricao: >
+  Motores realizados do teste retroativo com preços endógenos (fase 5, etapa 2). Lê o mesmo arquivo
+  de contratos/retro/motores.yaml, mas não grava os preços ao consumidor, que passam a sair dos
+  módulos da projeção. No lugar deles entram o Brent, o câmbio (R$ de 2025 por US$ corrente), os
+  preços de importação dos derivados (IEM-14: Brent vezes a razão do ano base) e, em
+  referencia_transporte, a oferta de etanol ao preço do ano base (ATR da safra, milho e exportação
+  líquida). Gerado por scripts/calibrar_retro.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/motores_{retro_ano_base}_{tendencia}.parquet
+le: []
+grava: [pib_referencia, pib_indice, atividade_indice, populacao, mistura_anidro,
+        mistura_biodiesel, referencia_transporte, etanol_outros_usos,
+        preco_energia_referencia, refino_carga, producao_petroleo, etanol_cana_razao,
+        brent, cambio, iem_preco_derivado]

@@ -198,3 +198,51 @@ def portao(m: pd.DataFrame, tol_agregado: float = 3.0, tol_detalhe: float = 10.0
         "detalhe_total": len(det),
         "cumprido": bool((agreg.mape <= tol_agregado).all() and (det.mape <= tol_detalhe).all()),
     }
+
+
+PRECOS = {
+    "gasolina_c": "Gasolina C",
+    "etanol_hidratado": "Etanol hidratado",
+    "diesel_b": "Diesel B",
+    "glp": "GLP (botijão)",
+    "gnv": "GNV",
+}
+
+
+def precos(estado: pd.DataFrame, realizado: pd.DataFrame, volumes: dict) -> pd.DataFrame:
+    """Preços ao consumidor do modelo e realizados (o espelho dos motores), R$ de 2025. Os
+    combustíveis são a média das macrorregiões com os volumes do ano base (`volumes`: região ->
+    calibração), dos dois lados, para que a composição não entre no erro. Colunas: serie, rotulo,
+    ano, modelo, observado."""
+
+    def media(d: pd.DataFrame, p: str) -> pd.Series:
+        if p in ("glp", "gnv"):
+            return _serie(d, "preco_energia", p)
+        w = {r: v[f"volume_{p}"] for r, v in volumes.items()}
+        return sum(_serie(d, "preco_consumidor", p, r) * x for r, x in w.items()) / sum(w.values())
+
+    partes = []
+    for p, nome in PRECOS.items():
+        x = pd.DataFrame({"modelo": media(estado, p), "observado": media(realizado, p)})
+        partes.append(x.rename_axis("ano").reset_index().assign(serie=p, rotulo=nome))
+    return pd.concat(partes, ignore_index=True)
+
+
+def erros_precos(p: pd.DataFrame, ano_base: int) -> pd.DataFrame:
+    """Por produto: MAPE, viés e erro no último ano do modelo, e MAPE do passeio aleatório (o preço
+    do ano base mantido). Índice: serie."""
+    linhas = {}
+    for s, g in p.groupby("serie", sort=False):
+        g = g.set_index("ano").sort_index()
+        d = g.loc[ano_base + 1 :]
+        e = d.modelo / d.observado - 1
+        rw = g.observado[ano_base] / d.observado - 1
+        linhas[s] = {
+            "rotulo": g.rotulo.iloc[0],
+            "mape": 100 * e.abs().mean(),
+            "vies": 100 * e.mean(),
+            "erro_ultimo": 100 * e.iloc[-1],
+            "mape_rw": 100 * rw.abs().mean(),
+            "rw_ultimo": 100 * rw.iloc[-1],
+        }
+    return pd.DataFrame(linhas).T

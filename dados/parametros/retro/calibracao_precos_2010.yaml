@@ -1,0 +1,35 @@
+# Gerado por scripts/calibrar_retro.py. Não edite à mão.
+ano_base: 2010
+brent_ano_base: 79.61
+cambio_ano_base: 4.126003
+gas:
+  preco_origem_ano_base:
+    nacional: 12.3998
+    gasoduto: 7.3922
+    gnl: 15.5328
+  oferta_ano_base:
+    nacional: 48.7955
+    gasoduto: 13.0
+    gnl: 3.9396
+  suprimento_ano_base: 11.5972
+  segmento_ano_base:
+    industrial: 21.4166
+    comercial: 33.7676
+    residencial: 44.8802
+    gnv: 24.751858
+  repasse: 1.27
+derivados:
+  glp:
+    preco_ano_base: 149.4428
+    paridade_ano_base: 236.9963
+    gj_por_bbl: 4.078245
+    repasse: 1.0
+  oleo_combustivel:
+    preco_ano_base: 45.2621
+    paridade_ano_base: 288.9231
+    gj_por_bbl: 6.383328
+    repasse: 1.0
+notas:
+- 'Teste retroativo (fase 5, etapa 2): ano base 2010. GLP e GNV: preço da ANP.'
+- 'Gás por origem e demais segmentos: os de 2025 levados pelo Brent (não observados; só o suprimento entra
+  no teste, pelo preço do GNV). Carteira de oferta de 2025.'

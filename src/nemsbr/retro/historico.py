@@ -187,3 +187,81 @@ def producao_petroleo(ep: pd.DataFrame, anos: list[int]) -> pd.Series:
     """Produção nacional de petróleo, mil b/d (mesma soma de scripts/calibrar_refino.py)."""
     p = ep[ep.variavel == "petroleo_m3"].groupby("ano").valor.sum()
     return (p.reindex(anos) / 1e3 * BBL_POR_M3 / 365).astype(float)
+
+
+# --- preços endógenos (etapa 2) -----------------------------------------------------------
+PRODUTOS_PRODUTOR = {
+    "gasolina a": "gasolina_a",
+    "gasolina a comum": "gasolina_a",
+    "oleo diesel": "oleo_diesel",
+    "biodiesel b-": "biodiesel",
+}
+INICIO_ETANOL_MILHO = 2017  # antes, a diferença entre BEN e Conab é ano civil contra safra
+
+
+def ler_precos_produtor(caminhos: list[Path]) -> pd.DataFrame:
+    """Preço dos produtores e importadores (ANP, semanal, Brasil), média do ano em R$ correntes por
+    litro, com tributos federais e sem ICMS. Só gasolina A comum, óleo diesel automotivo (todos os
+    tipos) e biodiesel (só desde 2022). Colunas: ano, produto, preco, semanas."""
+    partes = []
+    for caminho in caminhos:
+        x = pd.read_excel(caminho, header=None).iloc[:, [0, 1, 8]]
+        x.columns = ["nome", "inicio", "preco"]
+        nome = x["nome"].astype(str).str.split("(").str[0].map(_sem_acento)
+        nome = nome.str.lower().str.replace(r"[^a-z -]", "", regex=True).str.strip()
+        x["produto"] = nome.map(PRODUTOS_PRODUTOR)
+        x["inicio"] = pd.to_datetime(x["inicio"], errors="coerce", format="mixed", dayfirst=True)
+        x["preco"] = pd.to_numeric(x["preco"], errors="coerce")
+        partes.append(x.dropna(subset=["produto", "inicio", "preco"]))
+    d = pd.concat(partes)
+    d["ano"] = (d["inicio"] + pd.Timedelta(days=3)).dt.year  # o meio da semana decide o ano
+    return d.groupby(["ano", "produto"])["preco"].agg(preco="mean", semanas="size").reset_index()
+
+
+def oferta_etanol(cana: pd.DataFrame, ben: pd.DataFrame, ano_fim: int) -> pd.DataFrame:
+    """Oferta de etanol, mil m³ (ATR em mil t). Milho: produção do BEN menos o etanol de cana da
+    Conab, desde 2017. Exportação líquida do BEN. O BEN mede em tep; o volume usa a proporção de
+    anidro e hidratado da safra. Índice: ano."""
+    c = cana.loc[:ano_fim]
+    x = ben[ben.fonte == "ÁLCOOL ETÍLICO ANIDRO E HIDRATADO"].pivot_table(
+        index="ano", columns="conta", values="valor"
+    )
+    anidro = c["anidro_cana"] / c["etanol_cana"]
+    tep = anidro * TEP_M3["etanol_anidro"] + (1 - anidro) * TEP_M3["etanol_hidratado"]
+    milho = (x["TOTAL TRANSFORMAÇÃO"] / tep - c["etanol_cana"]).clip(lower=0.0).loc[c.index]
+    return pd.DataFrame(
+        {
+            "atr": c["atr"],
+            "etanol_cana": c["etanol_cana"],
+            "etanol_milho": milho.where(c.index >= INICIO_ETANOL_MILHO, 0.0),
+            "exportacao_liquida": -(x["EXPORTAÇÃO"] + x["IMPORTAÇÃO"]) / tep,
+        }
+    ).loc[c.index]
+
+
+def indice_oferta_etanol(oferta: pd.DataFrame, ano_base: int) -> pd.Series:
+    """Oferta interna de etanol ao preço do ano base (ano base = 1), a `S_ref` da ETN-1: o ATR da
+    safra com a divisão entre açúcar e etanol do ano base, mais o milho, menos a exportação líquida.
+    A divisão realizada fica de fora: ela responde ao preço, e a elasticidade a representa."""
+    por_atr = oferta["etanol_cana"] / oferta["atr"]
+    cana = oferta["atr"] * por_atr[ano_base]
+    s = cana + oferta["etanol_milho"] - oferta["exportacao_liquida"]
+    return s / s[ano_base]
+
+
+def razao_importacao(comercio: pd.DataFrame, brent: pd.Series, produto: str, ano: int) -> float:
+    """`k` da IEM-14 no ano: preço implícito de importação da ANP sobre o Brent."""
+    x = comercio[
+        (comercio.produto_id == produto)
+        & (comercio.operacao == "importacao")
+        & (comercio.ano == ano)
+        & (comercio.volume_m3 > 0)
+    ]
+    if len(x) != 1:
+        raise ValueError(f"sem importação de {produto} em {ano}")
+    return float(x["usd_por_bbl"].iloc[0]) / float(brent.loc[ano])
+
+
+def cambio_real(cambio: pd.DataFrame, ipca: pd.DataFrame, ano_precos: int) -> pd.Series:
+    """R$ de `ano_precos` por US$ corrente: com o Brent corrente, dá preços em R$ constantes."""
+    return cambio.groupby("ano")["cambio"].mean() * deflator(ipca, ano_precos)

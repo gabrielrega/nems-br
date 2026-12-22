@@ -83,6 +83,9 @@ câmbio real de 2025; não inclui frete nem custos de internação. Os component
 repasse da paridade é integral, o que é uma hipótese de longo prazo: a política de preços da
 gasolina e do diesel no Brasil não acompanha a paridade no curto prazo. O etanol anidro
 entra no preço da gasolina C ao preço nacional do hidratado ao consumidor, como aproximação.
+A PRC-3 não soma o custo do biodiesel, o que pesa quando a mistura muda. O teste retroativo dos
+preços está em `docs/retro.md` ("Preços endógenos") e `docs/estimacao/precos_consumidor.md`: de
+2003 a 2016 a refinaria quase não seguiu a paridade, e de 2017 em diante seguiu a maior parte.
 
 **(g) Estoque.** Vendas: emplacamento de automóveis e comerciais leves novos por
 combustível (gasolina, etanol, flex, eletrificado, diesel), 1957–2025 (Anfavea, Anuário 2025,

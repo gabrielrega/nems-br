@@ -8,7 +8,7 @@ mistura_anidro_ano_base: 0.2375
 mistura_biodiesel_ano_base: 0.048885
 fracao_flex_ano_base: 0.4802474499
 fracao_etanol_dedicado_ano_base: 0.0351200341
-cambio_ano_base: 1.760133
+cambio_ano_base: 4.126003
 brent_ano_base: 79.61
 preco_etanol_ano_base: 3.809129
 etanol_outros_usos_ano_base: 1112.827
@@ -44,6 +44,9 @@ regioes:
     participacao_flex_ano_anterior: 0.238893
     intensidade_etanol_dedicado: 0.28594
     constante_logit: -1.303114
+    fixo_gasolina_c: 3.768394
+    diferencial_etanol: 0.942333
+    fixo_diesel_b: 2.786494
   NE:
     volume_gasolina_c: 5212.949
     volume_etanol_hidratado: 1360.029
@@ -55,6 +58,9 @@ regioes:
     participacao_flex_ano_anterior: 0.500915
     intensidade_etanol_dedicado: 0.420133
     constante_logit: -0.846904
+    fixo_gasolina_c: 3.477906
+    diferencial_etanol: 0.597102
+    fixo_diesel_b: 2.375887
   CO:
     volume_gasolina_c: 2828.152
     volume_etanol_hidratado: 1569.795
@@ -66,6 +72,9 @@ regioes:
     participacao_flex_ano_anterior: 0.711834
     intensidade_etanol_dedicado: 0.865597
     constante_logit: -0.763049
+    fixo_gasolina_c: 3.53721
+    diferencial_etanol: 0.104221
+    fixo_diesel_b: 2.656987
   SE:
     volume_gasolina_c: 13619.626
     volume_etanol_hidratado: 10044.634
@@ -77,6 +86,9 @@ regioes:
     participacao_flex_ano_anterior: 0.907384
     intensidade_etanol_dedicado: 0.796004
     constante_logit: -0.670561
+    fixo_gasolina_c: 3.216139
+    diferencial_etanol: -0.151411
+    fixo_diesel_b: 2.373428
   S:
     volume_gasolina_c: 6255.753
     volume_etanol_hidratado: 1878.487
@@ -88,6 +100,9 @@ regioes:
     participacao_flex_ano_anterior: 0.47376
     intensidade_etanol_dedicado: 0.723515
     constante_logit: -1.103431
+    fixo_gasolina_c: 3.35482
+    diferencial_etanol: 0.179183
+    fixo_diesel_b: 2.445591
 frota:
   sucateamento:
     automoveis:
@@ -123,6 +138,7 @@ frota:
   eletrificados_alvo: 0.111867
   otto_efetiva_ano_base: 30394838.7
 notas:
-- 'Teste retroativo (fase 5): ano base 2010. Só as chaves que o transporte (TDM-BR) usa; preços ao consumidor
-  e mercado de etanol entram realizados, pelo espelho.'
+- 'Teste retroativo (fase 5): ano base 2010. Só as chaves que o transporte, os preços ao consumidor e
+  o mercado de etanol usam. Na etapa 1 os preços entram realizados, pelo espelho.'
+- Câmbio em R$ de 2025 por US$ corrente, para usar com o Brent corrente.
 - 'Frota Otto efetiva e parcelas dos flex e dos carros a etanol no uso: módulo de frota (vendas da Anfavea).'

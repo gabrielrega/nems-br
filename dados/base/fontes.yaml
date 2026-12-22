@@ -181,3 +181,14 @@ ibge_pnad_coccao:
   sha256: 33b4ad6ab86acd1412b517d2f69fcec8d01849ad8b030b4b375d4b519841b044
   baixado_em: '2026-12-22'
   uso: SIDRA 6739, domicílios que usam lenha ou carvão para cozinhar (%)
+# Entradas dos preços: scripts/montar_base_precos.py.
+anp_precos_produtor_2002_2012:
+  url: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/ppidp/precos-ponderados-semanais-2002-2012.xls
+  sha256: 347ec06d50dd5bf25b933be22b596a0245f0c24e00ae18ca43dc8193a42ed4e4
+  baixado_em: '2026-12-22'
+  uso: preço dos produtores e importadores, semanal, sem ICMS (R$/l)
+anp_precos_produtor_2013:
+  url: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/ppidp/precos-medios-ponderados-semanais-2013.xls
+  sha256: 2e2e959682f409fd81c931be2eade52ceb16b92ce28e5c2cb890d92de3654bb7
+  baixado_em: '2026-12-22'
+  uso: preço dos produtores e importadores, semanal, sem ICMS (R$/l), desde 2013
