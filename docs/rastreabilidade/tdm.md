@@ -31,13 +31,14 @@ do PDE 2035. O diesel B ainda segue a referência do PDE, com desvios de renda.
 | Nº | Equação no NEMS-BR | Origem no TDM | Status | Implementação | Teste |
 |---|---|---|---|---|---|
 | FRT-1 | Sobrevivência: `S(t) = 1 − exp(−exp(a + b·t))`, por categoria; `a` do inventário do MMA (2011), `b` recalibrado na frota estimada pela Anfavea | sobrevivência por idade do estoque de leves (`TSMOD`) | adaptada (nota g) | `sobrevivencia` | `test_estoque_reproduz_a_frota_da_anfavea` |
-| FRT-2 | Estoque: `N(t) = Σ_v V(v) · S(t − v)`, por categoria e combustível; frota Otto efetiva = gasolina + etanol + flex + 0,5 · eletrificados; `f = flex / Otto efetiva` | estoque por idade e tecnologia (`TSMOD`) | adaptada (nota g) | `estoque`, `Frota.rodar` | `test_estoque_reproduz_a_frota_da_anfavea`, `test_fracao_flex_do_estoque_confere_com_o_sindipecas` |
+| FRT-2 | Estoque: `N(t) = Σ_v V(v) · S(t − v)`, por categoria e combustível; frota Otto efetiva = gasolina + etanol + flex + 0,5 · eletrificados | estoque por idade e tecnologia (`TSMOD`) | adaptada (nota g) | `estoque`, `Frota.rodar` | `test_estoque_reproduz_a_frota_da_anfavea`, `test_fracao_flex_do_estoque_confere_com_o_sindipecas` |
+| FRT-4 | Parcelas no uso: `f = Σ_v V_flex(v)·S·q / Σ_v V_otto(v)·S·q`, e o mesmo para os carros só a etanol (`e`), com `q(t − v)` = quilometragem anual por idade | VMT por idade do estoque de leves | adaptada (nota i) | `parcelas_uso` | `test_parcelas_do_uso_pesam_mais_os_carros_novos` |
 | FRT-3 | Vendas por habitante: `ln v = a + λ ln v₋₁ + c·(k·exp(β(Y−1)) − ln p₋₁)`, repartidas por categoria e combustível (eletrificados numa trajetória até o alvo) | vendas de veículos novos (`TSALES`) | adaptada (nota h) | `ModeloFrota.projetar_ano` | `test_vendas_pela_equacao_seguem_a_frota_e_saturam` |
 | TDM-1 | Otto regional: `E_otto(r,t) = E_BR(ano base) · [N_otto(t)/N_otto(ano base)] · w(r,t)/Σw · exp(d)`, com `w = E(r,ano base) · [pop(r,t)/pop(r,ano base)] / [pop(BR,t)/pop(BR,ano base)]` | estoque e VMT por veículo (`TSMOD`, `VMTLD`) | adaptada | `Transporte.rodar` | `test_portao_fase2_vendas_por_regiao_contra_a_anp` |
-| TDM-2 | Logit flex: `s = 1/(1+exp(−(α_r + γ·x)))`, `x = P_gC − P_hid · tep_gC/tep_hid` (R$ por litro de gasolina C equivalente) | `FLEXSHR`, `tran.f` 8652–8661 | adaptada (nota a) | `logit_flex` | `test_logit_sobe_quando_o_etanol_fica_mais_barato`, `test_resposta_brent_alto` |
-| TDM-3 | Custo do mix Otto por tep: média dos preços por energia, ponderada pela participação do etanol `f·s` | `COSTMI`, `tran.f` 7734–7758 | adaptada (por tep, não por milha) | `custo_otto` | `test_custo_otto_e_a_media_por_energia` |
+| TDM-2 | Logit flex: `logit s(t) = α_r + γ·x + λ_f·logit s(t−1)`, `x = P_gC − P_hid · tep_gC/tep_hid` (R$ por litro de gasolina C equivalente) | `FLEXSHR`, `tran.f` 8652–8661 | adaptada (nota a) | `logit_flex` | `test_logit_sobe_quando_o_etanol_fica_mais_barato`, `test_resposta_brent_alto` |
+| TDM-3 | Custo do mix Otto por tep: média dos preços por energia, ponderada pela participação do etanol `ω_r·e + f·s` | `COSTMI`, `tran.f` 7734–7758 | adaptada (por tep, não por milha) | `custo_otto` | `test_custo_otto_e_a_media_por_energia` |
 | TDM-4 | Intensidade de uso: `d(t) = λ·d(t−1) + b_y·ln(y_t/y_base) + b_c·ln(c/c_base)`, `y` = PIB per capita | `VMTLD`, `tran.f` 7768 | adaptada (nota b) | `Transporte.rodar` | `test_resposta_tem_ordem_de_grandeza_plausivel` |
-| TDM-5 | Partição Otto: `E_hid = f·s·E_otto`; o resto é gasolina C | `TQLDV`, `tran.f` 8510–8523 | igual | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
+| TDM-5 | Partição Otto: `E_hid = (ω_r·e + f·s)·E_otto`; o resto é gasolina C | `TQLDV`, `tran.f` 8510–8523 | igual | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
 | TDM-6 | Diesel B: `d(t) = λ_d·d(t−1) + b_pib·ln(PIB/PIB_ref) + b_p·ln(P_dB/P_dB,2025)`, sobre a referência do PDE | atividade dos caminhões pela produção, `tranfrt.f` 3726–3732 | adaptada (nota c) | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
 | TDM-7 | Demanda de etanol: hidratado + anidro (`m · gasolina C`) + outros usos | ligação com a oferta de biocombustíveis no LFMM | nativa | `Transporte.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-1 | Gasolina C: `P = F_r + (1−m)·paridade_gA + m·P_etanol` | preços ao consumidor do LFMM | nativa, até a fase 3 | `PrecosConsumidor.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
@@ -54,8 +55,9 @@ disponibilidade de postos; o resultado nunca fica abaixo de um piso por combust�
 NEMS-BR o coeficiente dos dois preços é o mesmo (o logit fica na diferença de preço, que é o
 que os dados identificam), as constantes são por macrorregião (calibradas em 2025) e não há
 termo de disponibilidade, porque o etanol hidratado está em praticamente todos os postos.
-A fração flex `f` vem do estoque de veículos (FRT-2). O coeficiente γ é estimado no painel
-mensal de 2010 a 2025.
+As parcelas `f` (flex) e `e` (carros só a etanol) são do uso da frota (FRT-4). A inércia λ_f = 0,31
+e γ = 0,81 (longo prazo: 1,18) são estimados juntos num painel anual das 27 UFs, de 2010 a 2025, com
+constante por UF. A constante de cada região reproduz o ano base dado o ano anterior.
 
 **(b) Demanda Otto.** A equação do TDM é para VMT por motorista, com veículos por motorista
 e emprego. Aqui ela é estimada para energia Otto por veículo da frota Otto efetiva, com
@@ -102,6 +104,16 @@ Gompertz, a elasticidade-renda de longo prazo das vendas sai 5,4 e a frota passa
 milhões em 2050. A participação dos eletrificados nas vendas vai em linha reta até um alvo
 (entrada `eletrificados_alvo`), calibrado para a frota eletrificada chegar à participação do
 PDE 2035 (8,0%).
+
+**(i) Parcelas no uso.** `q` é a intensidade de uso de referência de automóveis e comerciais leves
+do ciclo Otto: 10.000 km no ano da venda, 19.400 km no primeiro ano, 600 km a menos por ano de
+idade, até 2.000 km (Inventário Nacional de Emissões por Veículos Automotores Rodoviários, MMA,
+2013, tabela 34; a edição de 2025, tabela B.1, traz os mesmos valores). ω_r reparte os carros só a
+etanol: a parcela do hidratado na energia Otto da região em 2001–2002, antes dos flex, sobre a
+nacional da FRT-4 nesses anos (Norte 0,3, Nordeste 0,4, Centro-Oeste 0,9). A parcela da FRT-4 fica
+acima da observada naqueles anos (15% e 14%, contra 10% e 11%), e ω_r corrige também o nível. O
+total do Otto (TDM-1) continua na frota sem a quilometragem: com ela, o erro em origem móvel sobe
+de 4,3% para 6,1% e o efeito do custo sai positivo.
 
 **(f) Elasticidade da oferta de etanol.** 0,75, de Costa, Burnquist, Valdes e Souza (2015),
 *Economia Aplicada* 19(4), estimada para o preço ao produtor; aqui aplicada ao preço ao

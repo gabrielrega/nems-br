@@ -12,14 +12,16 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 
 **Situação do NEMS-BR: fase 5 em andamento (etapa 1: teste retroativo da demanda).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
-realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: o
-etanol e a gasolina (escolha dos flex), o setor energético e a eletricidade do comércio erram
+realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
+eletricidade total e a do comércio, a divisão regional do etanol hidratado e a do diesel erram
 mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
 (emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
 sai da frota, e não mais da referência do PDE. A indústria segue a produção física dos 11
 segmentos do BEN, como no IDM, e o bagaço do setor energético, o etanol de cana. Na média desde
-2010, o rodoviário total erra 3%, a indústria 1,1%, o setor energético 25% e o consumo coberto
-2,2%; desde 2012, o setor energético erra 4% e o consumo coberto 0,9%. Desenho, resultado e próximos passos em
+2010, o rodoviário total erra 3%, a indústria 1,1%, o setor energético 4% e o consumo coberto
+0,9%. A escolha dos flex passou a pesar a frota pela quilometragem por idade, a separar os carros
+só a etanol e a ter inércia: o erro do etanol caiu de 40% para 4%, com coeficientes que ainda
+usam os anos do teste. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md`.
 
@@ -230,8 +232,9 @@ O primeiro grava `dados/base/{anp,ibge,bcb,pde2035}` e acrescenta os arquivos a
 
 Estimação, com dados públicos: intensidade de uso do Otto por veículo com elasticidade-renda
 de longo prazo 0,35 e elasticidade-custo −0,25 (2002–2025); diesel B com elasticidade-PIB de
-longo prazo 1,34 (preço sem efeito significativo, zerado); logit da frota flex com 1,07 por R$
-de diferença por litro de gasolina C equivalente (painel mensal das 27 UFs, 2010–2025); vendas
+longo prazo 1,34 (preço sem efeito significativo, zerado); logit da frota flex com 0,81 por R$
+de diferença por litro de gasolina C equivalente no primeiro ano e 1,18 no longo prazo (painel
+anual das 27 UFs, 2010–2025); vendas
 de leves por habitante com posse desejada de Gompertz (2003–2025).
 
 ## Frota de veículos leves
@@ -245,7 +248,8 @@ leves por safra e combustível com os emplacamentos desde 1957 e a curva de sobr
 inventário do MMA, recalibrada na frota estimada pela Anfavea. Depois do ano base, as vendas
 saem da equação de posse; a participação dos eletrificados nas vendas é a entrada
 `eletrificados_alvo` (padrão: a que leva a frota eletrificada aos 8% do PDE em 2035). Ele dá a
-frota Otto efetiva, que move o Otto do TDM-BR, e a fração flex. No teste retroativo, a entrada
+frota Otto efetiva, que move o Otto do TDM-BR, e as parcelas dos flex e dos carros só a etanol no
+uso, com a quilometragem por idade do inventário do MMA. No teste retroativo, a entrada
 `vendas_leves=realizadas` usa as vendas da Anfavea até 2025. Testes em `tests/test_frota.py`.
 
 Portão da fase 2 (`tests/test_fase2.py`): a rodada converge em todos os anos (4 a 6
@@ -337,6 +341,7 @@ elasticidade e a defasagem.
 ```bash
 python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
 python scripts/comparar_retro.py   # roda as variantes de tendência e compara com o BEN
+python scripts/avaliar_flex.py        # escolha da equação dos flex (origem móvel)
 python scripts/avaliar_energetico.py  # escolha dos motores do setor energético (origem móvel)
 ```
 

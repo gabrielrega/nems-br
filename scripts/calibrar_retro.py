@@ -34,7 +34,6 @@ Gera, para cada variante:
 from __future__ import annotations
 
 import argparse
-import math
 import sys
 from pathlib import Path
 
@@ -209,15 +208,29 @@ def main() -> int:  # noqa: PLR0915
     outros_usos = _etanol_outros_usos(ben, fatores_ben["etanol"], anos)
 
     # --- calibração do TDM-BR no ano base -------------------------------------------------
-    gama = tdm["flex"]["gama"]
+    gama, inercia = tdm["flex"]["gama"], tdm["flex"]["lambda"]
+    parcelas = est.parcelas_historicas(
+        emplac, curvas, cal_frota25["peso_eletrificado"], (*est.ANOS_PRE_FLEX, ab - 1, ab)
+    )
+    v_reg = vendas.assign(regiao=vendas.uf.map(uf_regiao))
+    ded = est.intensidade_etanol_dedicado(v_reg, parcelas, "regiao").round(6)
+    ant = est.base_flex(
+        v_reg,
+        precos,
+        ipca,
+        parcelas,
+        (ab - 1, ab - 1),
+        "regiao",
+    ).set_index("regiao")
     tep_gc = tep_por_m3_gasolina_c(m0)
-    f0 = float(n_ab["flex"] / otto_ab)
+    f0, fd0 = float(parcelas.flex[ab]), float(parcelas.etanol[ab])
     pc_ab = pc[pc.ano == ab].pivot_table(index="regiao", columns="produto", values="preco")
     regioes = {}
     for r in REGIOES:
         e_gc_r = v_ab.loc[r, "gasolina_c"] * tep_gc
         e_hid_r = v_ab.loc[r, "etanol_hidratado"] * TEP_M3["etanol_hidratado"]
-        s = e_hid_r / (e_gc_r + e_hid_r) / f0
+        s = est.participacao_flex(e_hid_r / (e_gc_r + e_hid_r), f0, fd0 * ded[r])
+        s_ant = float(ant.loc[r, "s"])
         if not 0 < s < 1:
             raise SystemExit(f"participação do etanol entre os flex fora de (0, 1) em {r}: {s:.3f}")
         x = (
@@ -232,7 +245,9 @@ def main() -> int:  # noqa: PLR0915
             "preco_etanol_hidratado": round(float(pc_ab.loc[r, "etanol_hidratado"]), 6),
             "preco_diesel_b": round(float(pc_ab.loc[r, "diesel_b"]), 6),
             "participacao_flex": round(float(s), 6),
-            "constante_logit": round(float(math.log(s / (1 - s)) - gama * x), 6),
+            "participacao_flex_ano_anterior": round(s_ant, 6),
+            "intensidade_etanol_dedicado": float(ded[r]),
+            "constante_logit": round(est.constante_flex(s, s_ant, x, gama, inercia), 6),
         }
     pop_ab = float(pop.loc[ab])
     demanda_etanol_ab = float(
@@ -252,6 +267,7 @@ def main() -> int:  # noqa: PLR0915
             "mistura_anidro_ano_base": round(m0, 6),
             "mistura_biodiesel_ano_base": round(b0, 6),
             "fracao_flex_ano_base": round(f0, 10),
+            "fracao_etanol_dedicado_ano_base": round(fd0, 10),
             "cambio_ano_base": round(float(cambio.loc[cambio.ano == ab, "cambio"].mean()), 6),
             "brent_ano_base": round(float(brent.loc[ab]), 4),
             "preco_etanol_ano_base": round(float(pc_ab.loc["BR", "etanol_hidratado"]), 6),
@@ -268,7 +284,8 @@ def main() -> int:  # noqa: PLR0915
             "notas": [
                 f"Teste retroativo (fase 5): ano base {ab}. Só as chaves que o transporte (TDM-BR) "
                 "usa; preços ao consumidor e mercado de etanol entram realizados, pelo espelho.",
-                "Fração flex e frota Otto efetiva: módulo de frota (vendas da Anfavea).",
+                "Frota Otto efetiva e parcelas dos flex e dos carros a etanol no uso: módulo de "
+                "frota (vendas da Anfavea).",
             ],
         },
     )

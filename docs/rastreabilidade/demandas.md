@@ -80,7 +80,7 @@ derivados, a carga das refinarias; a eletricidade, a média simples de refino, p
 e etanol de cana; o diesel fica constante. A escolha está em `docs/estimacao/setor_energetico.md`.
 ρ é o etanol de cana produzido por unidade de demanda (o resto é milho e comércio exterior): na
 projeção, figuras 8-7 e 8-9 do PDE (cai 10% até 2035); no teste retroativo, o BEN. O consumo
-cresce 18,6% de 2025 a 2035, contra 24,4% no PDE (figura 2-2), e o nível relativo fica 4,6%
+cresce 17,9% de 2025 a 2035, contra 24,4% no PDE (figura 2-2), e o nível relativo fica 5,2%
 abaixo. A tabela 12-11 do PDE dá o consumo por fonte em 2035, mas não serve de alvo: o gás ali é
 8,6 milhões de tep, contra 3,6 milhões no BEN de 2025, e parece incluir o consumo próprio do E&P,
 que o BEN de 2025 não cobre por inteiro (a ANP registra 6,4 bilhões de m³).

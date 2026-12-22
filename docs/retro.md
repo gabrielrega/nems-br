@@ -36,7 +36,7 @@ registra a troca e o hash dos arquivos no manifesto), sem duplicar contratos.
 | preços de GLP e GNV | ANP, ponderados pelos postos pesquisados |
 | teor de anidro | portarias do MAPA e Resolução CNPE nº 9/2025 |
 | teor de biodiesel | implícito no consumo rodoviário do BEN |
-| fração flex da frota do ciclo Otto | Sindipeças, série aproximada (`dados/base/retro/historico_motores.yaml`) |
+| fração flex e dos carros só a etanol | módulo de frota: emplacamentos da Anfavea e quilometragem por idade do MMA |
 | carga das refinarias e produção de petróleo | ANP |
 | etanol de cana por unidade de demanda de etanol | BEN (cana nas destilarias, consumo final de etanol) |
 
@@ -64,27 +64,23 @@ está no histórico do repositório.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 2,2% (+1,2%) | 3,0% (+4,4%) | 2,1% (+1,5%) |
-| rodoviário total | 3,0% (−7,6%) | 9,5% (−20,5%) | 2,9% (−6,7%) |
-| gasolina A | 18,1% (−31,4%) | 18,1% (−31,4%) | 16,5% (−27,2%) |
-| etanol | 40,4% (+35,2%) | 40,4% (+35,2%) | 38,3% (+33,9%) |
-| setor energético | 24,7% (+31,9%) | 24,7% (+31,9%) | 23,6% (+31,2%) |
+| consumo coberto total | 0,9% (−0,7%) | 1,1% (+2,4%) | 0,8% (−0,5%) |
+| rodoviário total | 3,2% (−8,2%) | 9,9% (−21,1%) | 3,1% (−7,2%) |
+| gasolina A | 5,8% (−3,9%) | 5,8% (−3,9%) | 5,9% (−0,1%) |
+| etanol | 4,3% (−3,8%) | 4,3% (−3,8%) | 3,8% (−4,5%) |
+| setor energético | 4,2% (+9,8%) | 4,2% (+9,8%) | 3,6% (+9,4%) |
 | industrial | 1,1% (+0,2%) | 7,2% (+16,8%) | 1,1% (+0,2%) |
 
-O consumo total fica dentro de 3%, em parte por compensação entre blocos. Por ordem de peso, o que
-falta:
+O consumo total fica dentro de 3%, em parte por compensação entre blocos: a eletricidade sai 16%
+abaixo em 2025 e a biomassa, 5% acima. O que falta:
 
-1. **Rodoviário: a quebra de 2011 na escolha dos flex.** Com a frota de veículos, o total do
-   rodoviário erra 3% na média; a divisão entre etanol e gasolina é que falha a partir de 2010.
-   Em 2010 o etanol compensava e a participação do etanol entre os flex era 0,62; em 2012 tinha
-   caído para 0,29, mais do que os preços explicam (crise de oferta do etanol de 2011). O
-   modelo calibrado em 2010 carrega essa preferência para a frente. Com ano base 2012
-   (`docs/comparacao/retro2012.md`), a gasolina A erra 6,1% e o etanol 7,3% na média.
-2. **Setor energético: o etanol do item 1 e a queda do consumo no refino.** O bagaço ainda sai 35%
-   acima em 2025 porque herda o erro da demanda de etanol; desde 2012, sem a quebra de 2011, fica
-   a −1%. Os derivados consumidos no refino caíram um quarto com a carga 12% maior, e o gás caiu
-   14%: em 2025 o modelo fica 48% e 30% acima. O diesel caiu dois terços, a maior parte
-   só em 2025.
+1. **Rodoviário: a divisão regional e o diesel.** O total nacional da gasolina A erra 5,8% e o do
+   etanol, 4,3%, mas o hidratado do Sul sai 34% acima na média e o do Nordeste, 17% fora. O diesel
+   fica 8,4% abaixo, com o Centro-Oeste 22% abaixo.
+2. **Setor energético: a queda do consumo no refino.** Os derivados consumidos no refino caíram um
+   quarto com a carga 12% maior, e o gás caiu 14%: em 2025 o modelo fica 48% e 30% acima. O diesel
+   caiu dois terços, a maior parte só em 2025. O total do setor erra 4,2%, em parte porque a
+   eletricidade, 14% baixa, compensa.
 3. **Indústria: o total fecha, as fontes e alguns segmentos não.** Com a produção por segmento
    (seção abaixo), o total erra 1,1%. Sem tendência, os derivados de petróleo saem 63% acima em
    2025 e a eletricidade, 14% abaixo: a troca de fontes não está na produção. O segmento
@@ -157,7 +153,8 @@ Os motores foram escolhidos num teste de origem móvel contra o passeio aleatór
 
 A escolha usou os mesmos anos do teste retroativo; os dois não são evidências independentes. A
 eletricidade total piora um pouco (de 9,1% para 9,9% desde 2010), porque o excesso do setor
-energético compensava a falta nos edifícios e na indústria.
+energético compensava a falta nos edifícios e na indústria. (Medido antes da mudança na escolha dos flex, que
+leva o erro do setor a 4,2% desde 2010 e a 3,7% desde 2012.)
 
 ## Frota de veículos leves (motorização)
 
@@ -189,28 +186,43 @@ Na projeção (PIB do PDE), a frota de leves vai de 47 milhões em 2025 a 54 mil
 milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 10% acima da
 do PDE em 2035: o modelo ainda não tem ganho de eficiência por safra, que o PDE embute.
 
-## Reestimação da escolha dos flex
+## Escolha dos flex: a quebra de 2011
 
-O logit da escolha dos flex (análogo ao FLEXSHR) foi reestimado no painel mensal das 27 UFs de
-2010 a 2025, com constante por UF e por mês, e a fração flex passou a ser uma série única: a
-do Sindipeças até 2025 e, depois, esse nível na proporção da frota do PDE 2035. O teor de anidro
-entra mês a mês pelas portarias (`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
+O modelo calibrado em 2010 dava etanol demais: 40% de erro médio. Parecia uma queda de preferência
+em 2011, porque a participação do etanol entre os flex saía 0,65 em 2010 e 0,29 em 2012. Parte da
+queda era erro de medida. A conta também dava 1,04 em 2008, o que é impossível. Três correções
+(TDM-2 e FRT-4 em `docs/rastreabilidade/tdm.md`):
 
-| amostra | coeficiente (por R$/l) | erro-padrão |
-|---|---:|---:|
-| 2020–2025, frota do PDE (antes) | 0,51 | 0,07 |
-| 2010–2025 (adotada) | 1,07 | 0,14 |
-| 2010–2025, com efeito de ano | 1,08 | 0,12 |
-| 2010–2025, com tendência por UF | 1,09 | 0,15 |
-| 2010–2019 | 1,78 | 0,33 |
+- **Uso por idade.** Um carro novo roda 19.400 km por ano e um de dez anos, 14.000 (inventário do
+  MMA). Em 2010 os flex eram os carros novos: 41% da frota, 48% do uso.
+- **Carros só a etanol à parte.** Eles entravam na conta dos flex. Agora a parcela deles sai do
+  estoque, distribuída entre as regiões pelo hidratado vendido em 2001–2002, quando só eles o usavam.
+- **Inércia.** A escolha se ajusta aos preços em mais de um ano: o logit do ano anterior pesa 0,31.
+  O coeficiente do preço é 0,81 por R$/l no primeiro ano e 1,18 no longo prazo.
 
-O coeficiente dobra com a amostra longa. Os efeitos de ano mostram uma queda de nível de 2010
-para 2011–2012 (crise de oferta do etanol de 2011) que os preços não explicam; de 2012 em
-diante eles ficam estáveis, o que indica que a série de frota do Sindipeças não distorce a
-estimação.
+| erro médio desde o ano base | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| etanol | 40,4% | 4,3% | 7,3% | 4,2% |
+| gasolina A | 18,1% | 5,8% | 6,1% | 7,7% |
+| setor energético | 24,7% | 4,2% | 4,3% | 3,7% |
+| eletricidade total | 9,9% | 10,5% | 6,2% | 6,4% |
+| consumo coberto total | 2,2% | 0,9% | 0,9% | 1,0% |
+| setores e regiões dentro do portão | 8 de 24 | 11 de 24 | 17 de 24 | 14 de 24 |
 
-Na primeira versão, com a fração flex do Sindipeças, a reestimação levou a gasolina A de −42%
-para −38,5% em 2025 no teste desde 2010. Hoje a fração flex sai do estoque de veículos (acima).
+O que a comparação com os benchmarks diz (`docs/estimacao/escolha_flex.md`):
+
+- As duas correções de medida levam o erro do hidratado a partir de 2010 de 70% para 45%; a inércia,
+  de 45% para 12%.
+- Com os coeficientes da amostra toda, a versão adotada bate o passeio aleatório a um ano (RMSE
+  relativo de 0,53, p = 0,03); a três e a cinco anos a diferença não é
+  significativa (p = 0,10 e 0,32).
+- **Com coeficientes estimados só até o ano de partida, ela não bate o passeio aleatório** (32% de
+  erro médio contra 19%). Melhora a versão anterior (58%), mas o ganho no teste depende de
+  coeficientes que já conhecem os anos previstos.
+- **Desde 2012, o hidratado piora no Norte, no Nordeste, no Centro-Oeste e no Sudeste** e melhora no
+  Sul (de 50% para 15%). Partindo do piso de 2012, a inércia puxa a participação para baixo.
+- Em 2024 os preços relativos eram os de 2010 e a participação do etanol foi 0,29, contra 0,50.
+  Uma parte da queda de 2011 continua sem explicação.
 
 ## Limites
 
@@ -220,6 +232,8 @@ para −38,5% em 2025 no teste desde 2010. Hoje a fração flex sai do estoque d
 - A saturação da posse de veículos é estimada com dados só do Brasil (2003–2025), longe da
   saturação; a curva de longo prazo é pouco precisa. Os eletrificados contam pela metade na
   frota Otto (hipótese).
+- A quilometragem por idade é uma curva de referência nacional, fixa no tempo; as motos não
+  entram na frota Otto, e o consumo delas é atribuído aos carros.
 - Em 2010 houve redução temporária do anidro para 20% (fevereiro a abril). O ano base usa a
   média do ano (23,75%).
 
@@ -228,8 +242,9 @@ para −38,5% em 2025 no teste desde 2010. Hoje a fração flex sai do estoque d
 Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 
 1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
-   ~~pôr a motorização numa frota explícita~~ (feito, acima). Falta tratar a quebra de 2011 na
-   preferência pelo etanol e a eficiência por safra dos veículos novos.
+   ~~pôr a motorização numa frota explícita~~ (feito, acima). A quebra de 2011 na
+   escolha do etanol foi em grande parte tratada (acima). Faltam a eficiência por safra dos
+   veículos novos e a divisão regional do hidratado.
 2. ~~Mover a indústria por segmento do BEN com produção física, como o IDM~~ (feito, acima).
    Faltam um motor melhor para "outros" e um índice próprio para a pelotização.
 3. ~~Rever os motores do setor energético~~ (feito, acima). Falta explicar a queda do gás e dos

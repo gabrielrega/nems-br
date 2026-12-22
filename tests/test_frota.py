@@ -7,7 +7,14 @@ import pytest
 import yaml
 
 from nemsbr.retro import historico as h
-from nemsbr.tdm.frota import ModeloFrota, estoque, otto_efetiva, sobrevivencia
+from nemsbr.tdm.frota import (
+    ModeloFrota,
+    estoque,
+    otto_efetiva,
+    parcelas_uso,
+    quilometragem,
+    sobrevivencia,
+)
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
@@ -38,10 +45,19 @@ def test_fracao_flex_do_estoque_confere_com_o_sindipecas():
         n = estoque(EMPLAC, ano, CURVAS)
         f = n["flex"] / otto_efetiva(n, FROTA["peso_eletrificado"])
         assert f == pytest.approx(comp["frota_flex"]["pontos"][ano]["valor"], abs=tol)
-    n25 = estoque(EMPLAC, 2025, CURVAS)
-    assert n25["flex"] / otto_efetiva(n25, FROTA["peso_eletrificado"]) == pytest.approx(
-        CAL["fracao_flex_ano_base"], abs=1e-4
-    )
+
+
+def test_parcelas_do_uso_pesam_mais_os_carros_novos():
+    f, e = parcelas_uso(EMPLAC, 2025, CURVAS, FROTA["peso_eletrificado"])
+    assert f == pytest.approx(CAL["fracao_flex_ano_base"], abs=1e-4)
+    assert e == pytest.approx(CAL["fracao_etanol_dedicado_ano_base"], abs=1e-4)
+    # quilometragem do inventário do MMA: metade no ano da venda, queda até 2.000 km
+    assert quilometragem([0, 1, 10, 30, 45]).tolist() == [10000, 19400, 14000, 2000, 2000]
+    n = estoque(EMPLAC, 2010, CURVAS)
+    f10, e10 = parcelas_uso(EMPLAC, 2010, CURVAS, FROTA["peso_eletrificado"])
+    otto = otto_efetiva(n, FROTA["peso_eletrificado"])
+    assert f10 > 1.1 * n["flex"] / otto  # os flex eram os carros novos
+    assert e10 < 0.7 * n["etanol"] / otto  # os carros a etanol, os velhos
 
 
 def _projetar(anos, pib, pop):

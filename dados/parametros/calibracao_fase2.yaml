@@ -6,7 +6,8 @@ unidades:
   energia: 10³ tep/ano
 mistura_anidro_ano_base: 0.2825
 mistura_biodiesel_ano_base: 0.144167
-fracao_flex_ano_base: 0.8210805016
+fracao_flex_ano_base: 0.8960193335
+fracao_etanol_dedicado_ano_base: 0.0023882343
 cambio_ano_base: 5.587892
 brent_ano_base: 69.14
 paridade_gasolina_a_ano_base: 2.546802
@@ -44,8 +45,10 @@ regioes:
     fixo_gasolina_c: 3.564627
     diferencial_etanol: 0.84383
     fixo_diesel_b: 3.814545
-    participacao_flex: 0.105673
-    constante_logit: -1.606977
+    participacao_flex: 0.096073
+    participacao_flex_ano_anterior: 0.09802
+    intensidade_etanol_dedicado: 0.28594
+    constante_logit: -1.150202
   NE:
     volume_gasolina_c: 10068.172132
     volume_etanol_hidratado: 1659.418296
@@ -56,8 +59,10 @@ regioes:
     fixo_gasolina_c: 3.19145
     diferencial_etanol: 0.451383
     fixo_diesel_b: 3.415082
-    participacao_flex: 0.129747
-    constante_logit: -1.556229
+    participacao_flex: 0.117776
+    participacao_flex_ano_anterior: 0.125774
+    intensidade_etanol_dedicado: 0.420133
+    constante_logit: -1.147348
   CO:
     volume_gasolina_c: 4023.335152
     volume_etanol_hidratado: 3405.45839
@@ -68,8 +73,10 @@ regioes:
     fixo_gasolina_c: 3.233329
     diferencial_etanol: 0.056528
     fixo_diesel_b: 3.478486
-    participacao_flex: 0.462538
-    constante_logit: -0.434141
+    participacao_flex: 0.421547
+    participacao_flex_ano_anterior: 0.455199
+    intensidade_etanol_dedicado: 0.865597
+    constante_logit: -0.475872
   SE:
     volume_gasolina_c: 18387.473869
     volume_etanol_hidratado: 13943.023332
@@ -80,8 +87,10 @@ regioes:
     fixo_gasolina_c: 3.060757
     diferencial_etanol: -0.126815
     fixo_diesel_b: 3.372608
-    participacao_flex: 0.431436
-    constante_logit: -0.646824
+    participacao_flex: 0.393232
+    participacao_flex_ano_anterior: 0.414058
+    intensidade_etanol_dedicado: 0.796004
+    constante_logit: -0.6069
   S:
     volume_gasolina_c: 10570.953608
     volume_etanol_hidratado: 1757.436177
@@ -92,8 +101,10 @@ regioes:
     fixo_gasolina_c: 3.309074
     diferencial_etanol: 0.243084
     fixo_diesel_b: 3.419325
-    participacao_flex: 0.130754
-    constante_logit: -1.982773
+    participacao_flex: 0.11789
+    participacao_flex_ano_anterior: 0.12352
+    intensidade_etanol_dedicado: 0.723515
+    constante_logit: -1.469986
 frota:
   ano_base: 2025
   sucateamento:
@@ -107,9 +118,9 @@ frota:
   vendas:
     a: -3.118928
     lambda: 0.529356
-    c: 0.79437
+    c: 0.794369
     k: -0.150097
-    beta: -7.54702
+    beta: -7.547021
   posse_ano_base: 0.221113
   vendas_por_habitante_ano_base: 0.01193641
   populacao_ano_base: 213.816494

@@ -8,10 +8,10 @@ Três equações, cada uma análoga a um bloco do TDM da EIA (source/tran.f, AEO
    e = energia Otto per capita (gasolina C + etanol hidratado), y = PIB per capita,
    c = custo médio por tep do mix Otto, em R$ de 2025.
 2. Demanda de diesel B (no lugar do bloco de carga, tranfrt.f): mesma forma, com o PIB.
-3. Escolha da frota flex (análoga à sub-rotina FLEXSHR): logit binomial entre etanol hidratado
-   e gasolina C, com constante por UF e coeficiente comum na diferença de preço por litro de
-   gasolina C equivalente em energia. Painel mensal 2010–2025, com a fração flex da série
-   única (Sindipeças até 2025, PDE 2035 depois).
+3. Escolha da frota flex (análoga à sub-rotina FLEXSHR): logit entre etanol hidratado e
+   gasolina C, com constante por UF, coeficiente comum na diferença de preço por litro de
+   gasolina C equivalente em energia e o logit do ano anterior (inércia). Painel anual por UF,
+   2010–2025, com as parcelas dos flex e dos carros a etanol no uso da frota (FRT-4).
 
 Tudo em R$ de 2025 (deflator: IPCA, média de 2025 = 1).
 """
@@ -135,10 +135,39 @@ def estimar_diesel(d: pd.DataFrame) -> Resultado:
     )
 
 
-def base_flex(vendas, precos, ipca, fracao_flex: pd.Series, anos=(2010, ANO_BASE)) -> pd.DataFrame:
-    """Painel mensal por UF para o logit da frota flex."""
+def participacao_flex(h, fracao_flex, fracao_etanol):
+    """Participação do etanol no consumo dos flex: tira da parcela `h` do hidratado na energia
+    Otto o que os carros só a etanol consomem e divide pela parcela dos flex."""
+    return (h - fracao_etanol) / fracao_flex
+
+
+ANOS_PRE_FLEX = [2001, 2002]
+
+
+def intensidade_etanol_dedicado(
+    vendas: pd.DataFrame, parcelas: pd.DataFrame, grupo: str = "uf"
+) -> pd.Series:
+    """Peso dos carros só a etanol em cada UF (ou outra coluna `grupo`), em relação à parcela
+    nacional da FRT-4: a parcela do hidratado na energia Otto em 2001–2002 sobre a da FRT-4 nos
+    mesmos anos. Antes dos flex (2003), só esses carros usavam hidratado. Anidro: 24% (o teor
+    variou de 20% a 25%; o efeito na energia da gasolina C é menor que 2%)."""
+    v = vendas[vendas["ano"].isin(ANOS_PRE_FLEX)]
+    q = v.groupby([grupo, "produto"])["m3"].sum().unstack()
+    e_hid = q["etanol_hidratado"] * TEP_M3["etanol_hidratado"]
+    h = e_hid / (e_hid + q["gasolina_c"] * tep_por_m3_gasolina_c(0.24))
+    return h / float(parcelas.loc[ANOS_PRE_FLEX, "etanol"].mean())
+
+
+def base_flex(
+    vendas, precos, ipca, parcelas: pd.DataFrame, anos=(2009, ANO_BASE), grupo: str = "uf"
+) -> pd.DataFrame:
+    """Painel anual por UF (ou outra coluna `grupo` de `vendas`) para o logit da frota flex.
+    `parcelas`: índice ano, colunas flex e etanol (FRT-4), com 2001–2002 para a distribuição dos
+    carros só a etanol (`intensidade_etanol_dedicado`). Preços: médias dos meses e UFs pesadas
+    pela energia. Colunas: grupo, ano, h, x, peso, s, logit, logit_ant."""
     p = _real(precos, ipca)
     v = vendas[vendas["ano"].between(*anos)]
+    grupos = v.drop_duplicates("uf").set_index("uf")[grupo] if grupo != "uf" else None
     q = v.pivot_table(index=["ano", "mes", "uf"], columns="produto", values="m3").reset_index()
     pr = p.pivot_table(
         index=["ano", "mes", "uf"], columns="produto", values="preco_real"
@@ -148,32 +177,42 @@ def base_flex(vendas, precos, ipca, fracao_flex: pd.Series, anos=(2010, ANO_BASE
     tep_gc = d["mistura"].map(tep_por_m3_gasolina_c)
     d["e_gasc"] = d["gasolina_c"] * tep_gc
     d["e_hid"] = d["etanol_hidratado"] * TEP_M3["etanol_hidratado"]
-    fracao = d["ano"] + (d["mes"] - 0.5) / 12
-    d["fracao_flex"] = np.interp(fracao, fracao_flex.index + 0.5, fracao_flex.to_numpy())
-    d["s"] = (d["e_hid"] / (d["e_hid"] + d["e_gasc"]) / d["fracao_flex"]).clip(1e-3, 0.999)
-    d["logit"] = np.log(d["s"] / (1 - d["s"]))
     # diferença de preço por litro de gasolina C equivalente em energia
     d["x"] = (
         d["gasolina_c_preco"] - d["etanol_hidratado_preco"] * tep_gc / TEP_M3["etanol_hidratado"]
     )
     d["peso"] = d["e_hid"] + d["e_gasc"]
-    return d.dropna(subset=["logit", "x", "peso"]).reset_index(drop=True)
+    d = d.dropna(subset=["x", "peso"])
+    if grupos is not None:
+        d[grupo] = d["uf"].map(grupos)
+    d["xp"] = d["x"] * d["peso"]
+    a = d.groupby([grupo, "ano"])[["e_hid", "xp", "peso"]].sum().reset_index()
+    w = intensidade_etanol_dedicado(vendas, parcelas, grupo)
+    a["h"], a["x"] = a["e_hid"] / a["peso"], a["xp"] / a["peso"]
+    s = participacao_flex(
+        a["h"], a["ano"].map(parcelas["flex"]), a["ano"].map(parcelas["etanol"]) * a[grupo].map(w)
+    )
+    a["s"] = s.clip(3e-3, 0.997)
+    a["logit"] = np.log(a["s"] / (1 - a["s"]))
+    a["logit_ant"] = a.groupby(grupo)["logit"].shift()
+    return a[[grupo, "ano", "h", "x", "peso", "s", "logit", "logit_ant"]]
 
 
 def estimar_flex(d: pd.DataFrame) -> Resultado:
     import statsmodels.formula.api as smf
 
-    f = "logit ~ x + C(uf) + C(mes)"
+    f = "logit ~ x + logit_ant + C(uf)"
+    d = d.dropna().reset_index(drop=True)
     r = smf.wls(f, data=d, weights=d["peso"]).fit(cov_type="cluster", cov_kwds={"groups": d["uf"]})
     ufs = {k.split("[T.")[1].rstrip("]"): v for k, v in r.params.items() if k.startswith("C(uf)")}
-    coef = {"x": float(r.params["x"]), "Intercept": float(r.params["Intercept"])}
+    coef = {k: float(r.params[k]) for k in ("x", "logit_ant", "Intercept")}
     return Resultado(
         "flex",
         f,
-        f"{int(d.ano.min())}–{int(d.ano.max())}, mensal, 27 UFs, ponderado pela energia",
+        f"{int(d.ano.min())}–{int(d.ano.max())}, anual, 27 UFs, ponderado pela energia",
         int(r.nobs),
         coef,
-        {"x": float(r.bse["x"])},
+        {k: float(r.bse[k]) for k in ("x", "logit_ant")},
         float(r.rsquared),
         [
             "Erros-padrão agrupados por UF.",
@@ -195,6 +234,22 @@ def estoque_historico(vendas: pd.DataFrame, curvas: dict, anos) -> pd.DataFrame:
     from .frota import estoque
 
     return pd.DataFrame({a: estoque(vendas, a, curvas) for a in anos}).T
+
+
+def parcelas_historicas(
+    vendas: pd.DataFrame, curvas: dict, peso_eletrificado: float, anos
+) -> pd.DataFrame:
+    """Parcelas dos flex e dos carros só a etanol no uso da frota Otto (FRT-4), por ano."""
+    from .frota import parcelas_uso
+
+    p = {a: parcelas_uso(vendas, a, curvas, peso_eletrificado) for a in anos}
+    return pd.DataFrame(p, index=["flex", "etanol"]).T
+
+
+def constante_flex(s: float, s_ant: float, x: float, gama: float, inercia: float) -> float:
+    """Constante do logit que reproduz `s` no ano base, dada a participação do ano anterior."""
+    k = math.log(s / (1 - s)) - inercia * math.log(s_ant / (1 - s_ant)) - gama * x
+    return float(k)
 
 
 def calibrar_sucateamento(

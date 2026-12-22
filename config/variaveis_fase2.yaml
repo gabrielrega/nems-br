@@ -39,7 +39,13 @@ variaveis:
     setores: [total]
     piso: 0.001
   fracao_flex:
-    descricao: Fração flex da frota Otto efetiva (módulo de frota)
+    descricao: Parcela dos flex no uso (veículos·km) da frota Otto efetiva (módulo de frota)
+    unidade: fração
+    regioes: [BR]
+    setores: [total]
+    piso: 0.001
+  fracao_etanol_dedicado:
+    descricao: Parcela dos carros só a etanol no uso (veículos·km) da frota Otto efetiva
     unidade: fração
     regioes: [BR]
     setores: [total]

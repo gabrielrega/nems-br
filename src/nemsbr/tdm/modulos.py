@@ -32,21 +32,34 @@ def _carregar(modulo: Modulo) -> None:
 
 
 def logit_flex(
-    alfa: float, gama: float, preco_gasolina_c: float, preco_etanol: float, mistura: float
+    alfa: float,
+    gama: float,
+    preco_gasolina_c: float,
+    preco_etanol: float,
+    mistura: float,
+    inercia: float = 0.0,
+    s_anterior: float = 0.5,
 ) -> float:
-    """TDM-2: participação do etanol hidratado no consumo dos flex."""
+    """TDM-2: participação do etanol hidratado no consumo dos flex, com ajuste parcial em
+    direção à escolha de longo prazo (`inercia` = peso do logit do ano anterior)."""
     x = (
         preco_gasolina_c
         - preco_etanol * tep_por_m3_gasolina_c(mistura) / TEP_M3["etanol_hidratado"]
     )
-    return 1 / (1 + math.exp(-(alfa + gama * x)))
+    ant = math.log(s_anterior / (1 - s_anterior))
+    return 1 / (1 + math.exp(-(alfa + gama * x + inercia * ant)))
 
 
 def custo_otto(
-    s_flex: float, fracao_flex: float, preco_gasolina_c: float, preco_etanol: float, mistura: float
+    s_flex: float,
+    fracao_flex: float,
+    preco_gasolina_c: float,
+    preco_etanol: float,
+    mistura: float,
+    fracao_etanol: float = 0.0,
 ) -> float:
     """TDM-3: custo médio do mix Otto por tep (R$ mil por tep)."""
-    fe = fracao_flex * s_flex
+    fe = fracao_etanol + fracao_flex * s_flex
     return (1 - fe) * preco_gasolina_c / tep_por_m3_gasolina_c(
         mistura
     ) + fe * preco_etanol / TEP_M3["etanol_hidratado"]
@@ -130,16 +143,19 @@ class Transporte(Modulo):
                 c["regioes"][r]["preco_gasolina_c"],
                 c["regioes"][r]["preco_etanol_hidratado"],
                 m25,
+                c["fracao_etanol_dedicado_ano_base"]
+                * c["regioes"][r]["intensidade_etanol_dedicado"],
             )
             for r in REGIOES
         }
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         po, pd_ = self.par["otto"], self.par["diesel"]
-        gama = self.par["flex"]["gama"]
+        gama, inercia = self.par["flex"]["gama"], self.par["flex"]["lambda"]
         m = estado.valor("mistura_anidro", "BR")
         b = estado.valor("mistura_biodiesel", "BR")
         f = estado.valor("fracao_flex", "BR")
+        fd_br = estado.valor("fracao_etanol_dedicado", "BR")
         ln_renda = math.log(estado.valor("pib_indice", "BR") / estado.valor("pib_referencia", "BR"))
         ref_diesel = estado.valor("referencia_transporte", "BR", "diesel")
         pop_br = estado.valor("populacao", "BR")
@@ -167,8 +183,15 @@ class Transporte(Modulo):
             pg = estado.valor("preco_consumidor", r, "gasolina_c")
             pe = estado.valor("preco_consumidor", r, "etanol_hidratado")
             pdb = estado.valor("preco_consumidor", r, "diesel_b")
-            s = logit_flex(c["constante_logit"], gama, pg, pe, m)  # TDM-2
-            custo = custo_otto(s, f, pg, pe, m)  # TDM-3
+            fd = fd_br * c["intensidade_etanol_dedicado"]
+            s_ant = estado.valor(
+                "participacao_etanol_flex",
+                r,
+                ano=ano - 1,
+                padrao=c["participacao_flex_ano_anterior"],
+            )
+            s = logit_flex(c["constante_logit"], gama, pg, pe, m, inercia, s_ant)  # TDM-2
+            custo = custo_otto(s, f, pg, pe, m, fd)  # TDM-3
             dev_otto_ant = estado.valor("transporte_desvio", r, "otto", ano=ano - 1, padrao=0.0)
             dev_otto = (
                 po["lambda"] * dev_otto_ant
@@ -176,7 +199,7 @@ class Transporte(Modulo):
                 + po["custo"] * math.log(custo / self.custo25[r])
             )  # TDM-4
             e_otto = e_br25 * ind_frota * pesos[r] / total_pesos * math.exp(dev_otto)
-            e_hid = f * s * e_otto  # TDM-5
+            e_hid = (fd + f * s) * e_otto  # TDM-5
             vol = {
                 "gasolina_c": (e_otto - e_hid) / tep_por_m3_gasolina_c(m),
                 "etanol_hidratado": e_hid / TEP_M3["etanol_hidratado"],
@@ -197,7 +220,7 @@ class Transporte(Modulo):
                 self.linha("transporte_desvio", r, dev_d, "diesel"),
             ]
             linhas += self._consumo(r, vol, m, b)
-            e_hid_br += e_hid
+            e_hid_br += f * s * e_otto
             e_flex_br += f * e_otto
         for setor, v in tot.items():
             linhas.append(self.linha("transporte_volume", "BR", v, setor))

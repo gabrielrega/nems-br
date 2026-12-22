@@ -43,15 +43,17 @@ estimado:
     - Erros-padrão robustos (HC1).
     - Vendas totais de diesel B (todos os usos), como aproximação do rodoviário.
   flex:
-    formula: logit ~ x + C(uf) + C(mes)
-    amostra: 2010–2025, mensal, 27 UFs, ponderado pela energia
-    n: 5141
+    formula: logit ~ x + logit_ant + C(uf)
+    amostra: 2010–2025, anual, 27 UFs, ponderado pela energia
+    n: 432
     coef:
-      x: 1.073671
-      Intercept: -1.861819
+      x: 0.8141
+      logit_ant: 0.311127
+      Intercept: -1.498483
     erro_padrao:
-      x: 0.143734
-    r2: 0.7701
+      x: 0.061461
+      logit_ant: 0.029309
+    r2: 0.9765
     notas:
     - Erros-padrão agrupados por UF.
     - 'Constantes por UF (relativas à primeira UF): 26 estimadas; o modelo recalibra
@@ -63,9 +65,9 @@ estimado:
     coef:
       a: -3.118928
       lambda: 0.529356
-      c: 0.79437
+      c: 0.794369
       k: -0.150097
-      beta: -7.54702
+      beta: -7.547021
       covid: -0.123761
     erro_padrao:
       a: 0.565192
@@ -92,7 +94,8 @@ adotado:
     pib: 0.597105
     preco: 0.0
   flex:
-    gama: 1.073671
+    gama: 0.8141
+    lambda: 0.311127
   etanol:
     elasticidade_oferta: 0.75
 fontes:

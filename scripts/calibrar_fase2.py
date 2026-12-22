@@ -171,13 +171,13 @@ def main() -> int:
     otto_ef = (
         estoque.gasolina + estoque.etanol + estoque.flex + PESO_ELETRIFICADO * estoque.eletrificado
     )
-    fracao_flex = estoque.flex / otto_ef
+    parcelas = est.parcelas_historicas(emplac, curvas, PESO_ELETRIFICADO, range(2001, ANO_BASE + 1))
 
     # --- Estimação ------------------------------------------------------------------------
     anual = est.base_anual(vendas, precos, ipca, pib, pop)
     r_otto = est.estimar_intensidade(anual.join(otto_ef.rename("frota_otto")))
     r_diesel = est.estimar_diesel(anual)
-    painel = est.base_flex(vendas, precos, ipca, fracao_flex)
+    painel = est.base_flex(vendas, precos, ipca, parcelas)
     r_flex = est.estimar_flex(painel)
     pib_s = pib.set_index("ano")["pib_volume"]
     ypc = pib_s / pop
@@ -198,7 +198,7 @@ def main() -> int:
         },
         # O coeficiente do preço do diesel saiu positivo e não significativo; o modelo usa zero.
         "diesel": {"lambda": r_diesel.coef["ld1"], "pib": r_diesel.coef["lpib"], "preco": 0.0},
-        "flex": {"gama": r_flex.coef["x"]},
+        "flex": {"gama": r_flex.coef["x"], "lambda": r_flex.coef["logit_ant"]},
         "etanol": {"elasticidade_oferta": ELASTICIDADE_OFERTA_ETANOL},
     }
     _yaml(
@@ -256,8 +256,13 @@ def main() -> int:
     }
     p_eth_br = float(pr_br["etanol_hidratado"])
     tep_gc = tep_por_m3_gasolina_c(m25)
-    f25 = float(fracao_flex.loc[ANO_BASE])
-    gama = adotado["flex"]["gama"]
+    f25, fd25 = float(parcelas.flex[ANO_BASE]), float(parcelas.etanol[ANO_BASE])
+    gama, inercia = adotado["flex"]["gama"], adotado["flex"]["lambda"]
+    v_reg = vendas.assign(regiao=vendas.uf.map(uf_ibge))
+    ant = est.base_flex(
+        v_reg, precos, ipca, parcelas, (ANO_BASE - 1, ANO_BASE - 1), "regiao"
+    ).set_index("regiao")
+    ded = est.intensidade_etanol_dedicado(v_reg, parcelas, "regiao").round(6)
 
     cal_frota = _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde)
 
@@ -265,7 +270,8 @@ def main() -> int:
     for r in REGIOES:
         e_gc = vol.loc[r, "gasolina_c"] * tep_gc
         e_hid = vol.loc[r, "etanol_hidratado"] * TEP_M3["etanol_hidratado"]
-        s = e_hid / (e_gc + e_hid) / f25
+        s = est.participacao_flex(e_hid / (e_gc + e_hid), f25, fd25 * ded[r])
+        s_ant = float(ant.loc[r, "s"])
         x = (
             pr.loc[r, "gasolina_c"]
             - pr.loc[r, "etanol_hidratado"] * tep_gc / TEP_M3["etanol_hidratado"]
@@ -284,7 +290,9 @@ def main() -> int:
             "diferencial_etanol": float(pr.loc[r, "etanol_hidratado"] - p_eth_br),
             "fixo_diesel_b": float(pr.loc[r, "diesel_b"] - (1 - b25) * paridade["oleo_diesel"]),
             "participacao_flex": float(s),
-            "constante_logit": float(np.log(s / (1 - s)) - gama * x),
+            "participacao_flex_ano_anterior": s_ant,
+            "intensidade_etanol_dedicado": float(ded[r]),
+            "constante_logit": est.constante_flex(s, s_ant, x, gama, inercia),
         }
 
     # Fatores que levam a energia das vendas da ANP ao consumo rodoviário do BEN.
@@ -323,6 +331,7 @@ def main() -> int:
             "mistura_anidro_ano_base": round(m25, 6),
             "mistura_biodiesel_ano_base": round(b25, 6),
             "fracao_flex_ano_base": round(f25, 10),
+            "fracao_etanol_dedicado_ano_base": round(fd25, 10),
             "cambio_ano_base": round(cambio25, 6),
             "brent_ano_base": brent25,
             "paridade_gasolina_a_ano_base": round(paridade["gasolina_a"], 6),
@@ -401,7 +410,7 @@ def main() -> int:
         adotado,
         regioes,
         fatores_ben,
-        f25,
+        parcelas.loc[ANO_BASE],
         m25,
         cambio25,
         paridade,
@@ -420,12 +429,16 @@ def _relatorio(  # noqa: PLR0913
     adotado,
     regioes,
     fatores_ben,
-    f25,
+    parcelas25,
     m25,
     cambio25,
     paridade,
     painel,
 ) -> None:
+    f25, fd25 = float(parcelas25.flex), float(parcelas25.etanol)
+    p25 = painel[painel.ano == ANO_BASE]
+    s25 = float(np.average(p25.s, weights=p25.peso))
+
     def tabela(r):
         linhas = ["| termo | coeficiente | erro-padrão |", "|---|---:|---:|"]
         for k, v in r.coef.items():
@@ -488,20 +501,23 @@ responde a preço nesta fase. Elasticidade-PIB de longo prazo: {ld["pib"] / (1 -
 `{r_flex.formula}` · {r_flex.amostra} · n = {r_flex.n}
 
 Coeficiente da diferença de preço (R$ por litro de gasolina C equivalente em energia):
-**{r_flex.coef["x"]:.4f}** (erro-padrão {r_flex.erro_padrao["x"]:.4f}).
-No ponto médio de 2025, R$ 0,10 a mais de vantagem do etanol por litro equivalente aumenta a
-participação do etanol entre os flex em cerca de {100 * 0.1 * r_flex.coef["x"] * 0.287 * 0.713:.1f}
-ponto percentual.
+**{r_flex.coef["x"]:.4f}** (erro-padrão {r_flex.erro_padrao["x"]:.4f}). Logit do ano anterior:
+**{r_flex.coef["logit_ant"]:.4f}** (erro-padrão {r_flex.erro_padrao["logit_ant"]:.4f}); no longo
+prazo, o efeito do preço é {r_flex.coef["x"] / (1 - r_flex.coef["logit_ant"]):.2f}. No ponto médio
+de 2025, R$ 0,10 a mais de vantagem do etanol por litro equivalente aumenta a participação do
+etanol entre os flex em cerca de {10 * r_flex.coef["x"] * s25 * (1 - s25):.1f} pontos percentuais
+no primeiro ano.
 
-A participação `s` é a energia do etanol hidratado dividida pela energia Otto vezes a fração
-flex da frota Otto efetiva ({f25:.3f} em 2025), que sai do estoque de veículos (seção 0). Teor
+A participação `s` é a parcela do hidratado na energia Otto, menos a dos carros só a etanol
+({fd25:.3f} em 2025), dividida pela parcela dos flex ({f25:.3f}). As parcelas são as do uso da
+frota (FRT-4): estoque por idade vezes a quilometragem de referência do inventário do MMA. A
+dos carros a etanol é distribuída entre as UFs como o hidratado de 2001–2002, quando só eles o
+usavam. Teor
 de anidro mês a mês pelas portarias (`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
 
-Com a amostra de 2020–2025 e a frota do PDE, o coeficiente era 0,505 (erro-padrão 0,070); o
-teste retroativo mostrou que ele respondia pouco ao preço relativo de 2011–2017
-(`docs/retro.md`). Na amostra 2010–2025 ele dobra e é robusto a efeitos de ano e a
-tendências por UF. Os efeitos de ano mostram uma quebra de nível entre 2010 e 2011–2012 (crise
-de oferta do etanol de 2011) que os preços não explicam; depois deles, ficam estáveis.
+Até aqui a fração flex era a do estoque, e os carros só a etanol entravam na conta dos flex: a
+participação do etanol saía 1,04 em 2008, o que é impossível, e 0,65 em 2010. A comparação das
+versões, com os benchmarks, está em `docs/estimacao/escolha_flex.md`.
 
 ## Ano base por macrorregião (2025)
 

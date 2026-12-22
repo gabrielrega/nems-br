@@ -65,23 +65,26 @@ responde a preço nesta fase. Elasticidade-PIB de longo prazo: 1.34.
 
 ## 3. Escolha da frota flex (análoga ao FLEXSHR)
 
-`logit ~ x + C(uf) + C(mes)` · 2010–2025, mensal, 27 UFs, ponderado pela energia · n = 5141
+`logit ~ x + logit_ant + C(uf)` · 2010–2025, anual, 27 UFs, ponderado pela energia · n = 432
 
 Coeficiente da diferença de preço (R$ por litro de gasolina C equivalente em energia):
-**1.0737** (erro-padrão 0.1437).
-No ponto médio de 2025, R$ 0,10 a mais de vantagem do etanol por litro equivalente aumenta a
-participação do etanol entre os flex em cerca de 2.2
-ponto percentual.
+**0.8141** (erro-padrão 0.0615). Logit do ano anterior:
+**0.3111** (erro-padrão 0.0293); no longo
+prazo, o efeito do preço é 1.18. No ponto médio
+de 2025, R$ 0,10 a mais de vantagem do etanol por litro equivalente aumenta a participação do
+etanol entre os flex em cerca de 1.6 pontos percentuais
+no primeiro ano.
 
-A participação `s` é a energia do etanol hidratado dividida pela energia Otto vezes a fração
-flex da frota Otto efetiva (0.821 em 2025), que sai do estoque de veículos (seção 0). Teor
+A participação `s` é a parcela do hidratado na energia Otto, menos a dos carros só a etanol
+(0.002 em 2025), dividida pela parcela dos flex (0.896). As parcelas são as do uso da
+frota (FRT-4): estoque por idade vezes a quilometragem de referência do inventário do MMA. A
+dos carros a etanol é distribuída entre as UFs como o hidratado de 2001–2002, quando só eles o
+usavam. Teor
 de anidro mês a mês pelas portarias (`VIGENCIA_ANIDRO` em `src/nemsbr/tdm/constantes.py`).
 
-Com a amostra de 2020–2025 e a frota do PDE, o coeficiente era 0,505 (erro-padrão 0,070); o
-teste retroativo mostrou que ele respondia pouco ao preço relativo de 2011–2017
-(`docs/retro.md`). Na amostra 2010–2025 ele dobra e é robusto a efeitos de ano e a
-tendências por UF. Os efeitos de ano mostram uma quebra de nível entre 2010 e 2011–2012 (crise
-de oferta do etanol de 2011) que os preços não explicam; depois deles, ficam estáveis.
+Até aqui a fração flex era a do estoque, e os carros só a etanol entravam na conta dos flex: a
+participação do etanol saía 1,04 em 2008, o que é impossível, e 0,65 em 2010. A comparação das
+versões, com os benchmarks, está em `docs/estimacao/escolha_flex.md`.
 
 ## Ano base por macrorregião (2025)
 
@@ -91,11 +94,11 @@ Teor médio de anidro em 2025: 0.2825.
 
 | região | gasolina C (mil m³) | etanol hidratado (mil m³) | diesel B (mil m³) | s flex | preço gasolina C | preço etanol |
 |---|---:|---:|---:|---:|---:|---:|
-| N | 3,604 | 473 | 6,925 | 0.106 | 6.604 | 5.134 |
-| NE | 10,068 | 1,659 | 11,191 | 0.130 | 6.231 | 4.741 |
-| CO | 4,023 | 3,405 | 10,441 | 0.463 | 6.273 | 4.346 |
-| SE | 18,387 | 13,943 | 26,929 | 0.431 | 6.100 | 4.163 |
-| S | 10,571 | 1,757 | 13,990 | 0.131 | 6.348 | 4.533 |
+| N | 3,604 | 473 | 6,925 | 0.096 | 6.604 | 5.134 |
+| NE | 10,068 | 1,659 | 11,191 | 0.118 | 6.231 | 4.741 |
+| CO | 4,023 | 3,405 | 10,441 | 0.422 | 6.273 | 4.346 |
+| SE | 18,387 | 13,943 | 26,929 | 0.393 | 6.100 | 4.163 |
+| S | 10,571 | 1,757 | 13,990 | 0.118 | 6.348 | 4.533 |
 
 ## Da ANP ao BEN
 

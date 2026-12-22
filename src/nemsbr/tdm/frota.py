@@ -16,8 +16,11 @@ idade, estoque). Três peças:
   se repartem por categoria e combustível em participações dadas (a dos eletrificados é uma
   trajetória da rodada).
 
+- FRT-4, parcelas do consumo Otto por tipo de veículo: o estoque pesado pela quilometragem anual
+  por idade do inventário do MMA (carro novo roda mais). Dá a fração flex e a do etanol dedicado.
+
 O que entra no Otto: gasolina, etanol, flex e uma fração `peso_eletrificado` dos eletrificados
-(híbridos consomem combustível, elétricos não). A fração flex é flex / frota Otto efetiva.
+(híbridos consomem combustível, elétricos não).
 Equações em docs/rastreabilidade/tdm.md.
 """
 
@@ -41,19 +44,40 @@ def sobrevivencia(t, a: float, b: float):
     return 1 - np.exp(-np.exp(a + b * np.asarray(t, dtype=float)))
 
 
-def estoque(vendas: pd.DataFrame, ano: int, curvas: dict[str, tuple[float, float]]) -> pd.Series:
-    """FRT-2: estoque no fim de `ano` por combustível. `vendas`: ano, categoria, combustivel,
-    unidades."""
+def quilometragem(t):
+    """Intensidade de uso de referência de automóveis e comerciais leves do ciclo Otto na idade
+    t, em km/ano (Inventário Nacional de Emissões por Veículos, MMA, 2013, tabela 34; mantida na
+    edição de 2025, tabela B.1). No ano da venda, metade do ano."""
+    t = np.asarray(t, dtype=float)
+    return np.where(t == 0, 10_000.0, np.maximum(20_000.0 - 600.0 * t, 2_000.0))
+
+
+def estoque(
+    vendas: pd.DataFrame, ano: int, curvas: dict[str, tuple[float, float]], uso: bool = False
+) -> pd.Series:
+    """FRT-2: estoque no fim de `ano` por combustível; com `uso`, pesado pela quilometragem da
+    idade (veículos·km). `vendas`: ano, categoria, combustivel, unidades."""
     v = vendas[vendas.ano <= ano]
     s = np.zeros(len(v))
     for c, (a, b) in curvas.items():
         m = (v.categoria == c).to_numpy()
         s[m] = sobrevivencia(ano - v.ano.to_numpy()[m], a, b)
+    if uso:
+        s *= quilometragem(ano - v.ano.to_numpy())
     return (v.unidades * s).groupby(v.combustivel).sum().reindex(COMBUSTIVEIS, fill_value=0.0)
 
 
 def otto_efetiva(n: pd.Series, peso_eletrificado: float) -> float:
     return float(n["gasolina"] + n["etanol"] + n["flex"] + peso_eletrificado * n["eletrificado"])
+
+
+def parcelas_uso(
+    vendas: pd.DataFrame, ano: int, curvas: dict[str, tuple[float, float]], peso_eletrificado: float
+) -> tuple[float, float]:
+    """FRT-4: parcelas dos flex e dos carros só a etanol no uso da frota Otto efetiva."""
+    k = estoque(vendas, ano, curvas, uso=True)
+    otto = otto_efetiva(k, peso_eletrificado)
+    return float(k["flex"]) / otto, float(k["etanol"]) / otto
 
 
 class ModeloFrota:
@@ -108,7 +132,7 @@ class ModeloFrota:
 
 
 class Frota(Modulo):
-    """Frota de veículos leves (FRT-1 a FRT-3), sobre `ModeloFrota`.
+    """Frota de veículos leves (FRT-1 a FRT-4), sobre `ModeloFrota`.
 
     Parâmetros: `calibracao` (YAML, bloco `frota`) e `vendas_historicas` (Parquet da Anfavea).
     Entradas: `vendas_leves` = `equacao` (padrão: vendas da Anfavea até o ano base da
@@ -147,11 +171,13 @@ class Frota(Modulo):
             )
         n, v_ano = m.estado(ano)
         otto = otto_efetiva(n, c["peso_eletrificado"])
+        f, e = parcelas_uso(m.vendas_ate(ano), ano, m.curvas, c["peso_eletrificado"])
         linhas = [self.linha("frota_leve", "BR", float(n[k]), k) for k in COMBUSTIVEIS]
         linhas += [
             self.linha("frota_leve", "BR", float(n.sum()), "total"),
             self.linha("frota_leve", "BR", otto, "otto_efetiva"),
-            self.linha("fracao_flex", "BR", float(n["flex"]) / otto),
+            self.linha("fracao_flex", "BR", f),
+            self.linha("fracao_etanol_dedicado", "BR", e),
         ]
         linhas += [self.linha("vendas_leves", "BR", float(v_ano[k]), k) for k in COMBUSTIVEIS]
         linhas.append(self.linha("vendas_leves", "BR", float(v_ano.sum()), "total"))
