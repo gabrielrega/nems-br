@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_precos.py`. Leitura em `docs/retro.md`.
 
 Os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV saem dos módulos da projeção, com o Brent, o câmbio e a oferta de etanol realizados e as equações calibradas em 2012. Os demais motores são os da etapa 1, sem tendência. Erros em 2013–2025.
 
-Rodadas: preços realizados `20261222-170309-434032_retro2010`; endógenos `20261222-170310-180776_retro2010_precos`.
+Rodadas: preços realizados `20261222-173413-502079_retro2010`; endógenos `20261222-173414-227450_retro2010_precos`.
 
 ## Preços ao consumidor
 
@@ -43,7 +43,7 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 | Agropecuário | 5,3% | +13,5% | 5,3% | +13,5% |
 | Industrial | 1,4% | +2,0% | 1,5% | +2,0% |
 | Não energético | 4,2% | +1,2% | 4,2% | +1,2% |
-| Setor energético | 3,7% | +2,9% | 8,7% | +1,1% |
+| Setor energético | 3,6% | +3,0% | 8,6% | +1,2% |
 | Transportes: gás natural e eletricidade | 11,6% | +31,9% | 12,8% | +45,7% |
 | Rodoviário: Gasolina A | 7,7% | -0,7% | 18,2% | +6,4% |
 | Rodoviário: Etanol (anidro e hidratado) | 4,2% | -9,9% | 12,5% | -13,0% |
@@ -54,8 +54,8 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 | Carvão e outros | 5,4% | -9,7% | 5,4% | -9,7% |
 | Derivados de petróleo | 1,9% | +1,5% | 4,4% | +3,6% |
 | Eletricidade | 3,0% | -6,5% | 3,2% | -6,6% |
-| Gás natural | 6,1% | +17,1% | 6,1% | +18,4% |
-| Consumo coberto (total) | 1,0% | -1,3% | 1,0% | -0,9% |
+| Gás natural | 6,1% | +17,2% | 6,1% | +18,4% |
+| Consumo coberto (total) | 1,0% | -1,2% | 1,0% | -0,9% |
 | Norte: gasolina C | 3,6% | -10,1% | 4,7% | -5,6% |
 | Norte: etanol hidratado | 22,8% | -41,3% | 38,9% | -56,4% |
 | Norte: diesel B | 6,2% | -5,1% | 6,2% | -5,1% |
@@ -74,5 +74,5 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 
 Portão (agregados até 3%, setores e regiões até 10%):
 
-- preços realizados: 3 de 6 agregados e 14 de 24 setores e regiões.
+- preços realizados: 4 de 6 agregados e 14 de 24 setores e regiões.
 - preços endógenos: 1 de 6 agregados e 13 de 24 setores e regiões.

@@ -17,6 +17,7 @@ import pandas as pd
 import yaml
 
 from nemsbr.dados.mercado import _sem_acento
+from nemsbr.lfmm.calibracao import dias
 from nemsbr.tdm.constantes import BBL_POR_M3, TEP_M3, media_anual, mistura_anidro_mensal
 
 REGIOES = ["N", "NE", "CO", "SE", "S"]
@@ -163,11 +164,12 @@ def volumes_regionais(vendas: pd.DataFrame, uf_regiao: dict[str, str]) -> pd.Dat
 
 
 def carga_refino(proc: pd.DataFrame, refinarias: list[str], anos: list[int]) -> pd.DataFrame:
-    """Carga processada (petróleo e outras cargas) por refinaria, mil b/d (linhas: anos).
-    Ano de 365 dias, como em scripts/calibrar_refino.py."""
+    """Carga processada (petróleo e outras cargas) por refinaria, mil b/d (linhas: anos),
+    com os dias de cada ano, como no LFMM-BR."""
     c = proc[proc.ano.isin(anos) & proc.refinaria.isin(refinarias)]
     c = c.pivot_table(index="ano", columns="refinaria", values="m3", aggfunc="sum")
-    return c.reindex(index=anos, columns=refinarias).fillna(0.0) / 1e3 * BBL_POR_M3 / 365
+    c = c.reindex(index=anos, columns=refinarias).fillna(0.0) / 1e3 * BBL_POR_M3
+    return c.div([dias(a) for a in anos], axis=0)
 
 
 def cana_destilada_ben(ben: pd.DataFrame) -> pd.Series:
@@ -184,9 +186,9 @@ def etanol_consumo_ben(ben: pd.DataFrame) -> pd.Series:
 
 
 def producao_petroleo(ep: pd.DataFrame, anos: list[int]) -> pd.Series:
-    """Produção nacional de petróleo, mil b/d (mesma soma de scripts/calibrar_refino.py)."""
+    """Produção nacional de petróleo, mil b/d (mesma soma da calibração do LFMM-BR)."""
     p = ep[ep.variavel == "petroleo_m3"].groupby("ano").valor.sum()
-    return (p.reindex(anos) / 1e3 * BBL_POR_M3 / 365).astype(float)
+    return (p.reindex(anos) / 1e3 * BBL_POR_M3 / [dias(a) for a in anos]).astype(float)
 
 
 # --- preços endógenos (etapa 2) -----------------------------------------------------------
@@ -265,3 +267,59 @@ def razao_importacao(comercio: pd.DataFrame, brent: pd.Series, produto: str, ano
 def cambio_real(cambio: pd.DataFrame, ipca: pd.DataFrame, ano_precos: int) -> pd.Series:
     """R$ de `ano_precos` por US$ corrente: com o Brent corrente, dá preços em R$ constantes."""
     return cambio.groupby("ano")["cambio"].mean() * deflator(ipca, ano_precos)
+
+
+# --- oferta (etapa 3) ---------------------------------------------------------------------
+# Nome na tabela da ANP (sem a UF e a nota de rodapé) -> refinaria do modelo.
+REFINARIAS_ANP = {
+    "riograndense": "riograndense",
+    "lubnor": "lubnor",
+    "manguinhos": "refit",
+    "recap": "recap",
+    "reduc": "reduc",
+    "refap": "refap",
+    "regap": "regap",
+    "reman": "ream",
+    "ream": "ream",
+    "repar": "repar",
+    "replan": "replan",
+    "revap": "revap",
+    "rlam": "refmat",
+    "refmat": "refmat",
+    "rpbc": "rpbc",
+    "rpcc": "potiguar",
+    "3r potiguar": "potiguar",
+    "rnest": "rnest",
+    "dax oil": "dax",
+    "ssoil": "ssoil",
+    # sem processamento separado na base, ou que não refinam petróleo
+    "univen": "univen",
+    "fasf": "fasf",
+    "six": "six",
+    "parana xisto": "six",
+}
+
+
+def ler_capacidade_refino(caminho: Path) -> pd.DataFrame:
+    """Capacidade nominal por refinaria (ano, refinaria, mil b/d), da tabela "Evolução da
+    capacidade de refino" do Anuário da ANP. Confere a soma com o total da tabela."""
+    x = pd.read_excel(caminho, header=None)
+    anos = {c: int(x.iloc[3, c]) for c in range(1, x.shape[1]) if pd.notna(x.iloc[3, c])}
+    linhas, totais = [], None
+    for _, r in x.iloc[4:].iterrows():
+        nome = _sem_acento(str(r[0])).strip().lower() if pd.notna(r[0]) else ""
+        if nome.startswith("total") and totais is None:
+            totais = r
+        elif nome.startswith("total"):  # total em barris por dia-calendário: fim das refinarias
+            break
+        elif nome:
+            chave = nome.split("(")[0].strip()
+            if chave not in REFINARIAS_ANP:
+                raise ValueError(f"{caminho.name}: refinaria desconhecida: {r[0]!r}")
+            linhas += [(a, REFINARIAS_ANP[chave], float(r[c]) / 1e3) for c, a in anos.items()]
+    d = pd.DataFrame(linhas, columns=["ano", "refinaria", "capacidade"])
+    soma = d.groupby("ano").capacidade.sum()
+    for c, a in anos.items():
+        if abs(soma[a] - float(totais[c]) / 1e3) > 0.01 * soma[a]:
+            raise ValueError(f"{caminho.name}: soma {soma[a]:.1f} difere do total em {a}")
+    return d

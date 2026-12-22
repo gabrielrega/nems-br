@@ -46,11 +46,10 @@ FONTES = {
 ANO_FIM = 2025
 
 
-def baixar() -> dict[str, Path]:
-    destino = RAIZ / "build/fontes/precos"
+def baixar(fontes: dict, destino: Path) -> dict[str, Path]:
     destino.mkdir(parents=True, exist_ok=True)
     out = {}
-    for k, f in FONTES.items():
+    for k, f in fontes.items():
         out[k] = destino / f["arquivo"]
         if not out[k].exists():
             req = urllib.request.Request(f["url"], headers={"User-Agent": "Mozilla/5.0"})
@@ -59,7 +58,7 @@ def baixar() -> dict[str, Path]:
     return out
 
 
-def registrar(arquivos: dict[str, Path]) -> None:
+def registrar(arquivos: dict[str, Path], fontes: dict, cabecalho: str) -> None:
     caminho = RAIZ / "dados/base/fontes.yaml"
     texto = caminho.read_text("utf-8")
     atuais = yaml.safe_load(texto)
@@ -68,21 +67,20 @@ def registrar(arquivos: dict[str, Path]) -> None:
         sha = hashlib.sha256(arq.read_bytes()).hexdigest()
         if k not in atuais:
             novos[k] = {
-                "url": FONTES[k]["url"],
+                "url": fontes[k]["url"],
                 "sha256": sha,
                 "baixado_em": date.today().isoformat(),
-                "uso": FONTES[k]["uso"],
+                "uso": fontes[k]["uso"],
             }
         elif atuais[k]["sha256"] != sha:
             print(f"aviso: {k} mudou na origem; atualize a entrada em fontes.yaml")
     if novos:
         bloco = yaml.safe_dump(novos, allow_unicode=True, sort_keys=False, width=1000)
-        cabecalho = "# Entradas dos preços: scripts/montar_base_precos.py.\n"
         caminho.write_text(texto.rstrip("\n") + "\n" + cabecalho + bloco, encoding="utf-8")
 
 
 def main() -> int:
-    arquivos = baixar()
+    arquivos = baixar(FONTES, RAIZ / "build/fontes/precos")
     produtor = h.ler_precos_produtor(list(arquivos.values()))
     produtor = produtor[produtor.ano <= ANO_FIM]
     semanas = produtor.pivot(index="ano", columns="produto", values="semanas")
@@ -96,7 +94,7 @@ def main() -> int:
     ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
     oferta = h.oferta_etanol(cana, ben, ANO_FIM)
     oferta.reset_index().to_parquet(PASTA / "oferta_etanol.parquet", index=False)
-    registrar(arquivos)
+    registrar(arquivos, FONTES, "# Entradas dos preços: scripts/montar_base_precos.py.\n")
     print(produtor.pivot(index="ano", columns="produto", values="preco").round(3).to_string())
     print(oferta.round(1).to_string())
     return 0

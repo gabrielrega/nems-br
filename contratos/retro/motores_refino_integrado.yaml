@@ -1,0 +1,14 @@
+modulo: motores_refino
+tipo: espelho
+descricao: >
+  O mesmo arquivo de contratos/retro/motores_refino.yaml para a rodada integrada: sem as vendas, as
+  misturas, a produção de petróleo e o índice do GLP, que vêm dos módulos de demanda e dos outros
+  motores.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/refino_{retro_ano_base}_{utilizacao}.parquet
+le: []
+grava: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max,
+        derivados_indice_demanda, gas_upgn, iem_preco_derivado, iem_preco_petroleo]
+parametros:
+  excluir_setores:
+    derivados_indice_demanda: [glp]

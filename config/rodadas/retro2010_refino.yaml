@@ -1,0 +1,21 @@
+nome: retro2010_refino
+descricao: >
+  Teste retroativo, etapa 3 (oferta), refino isolado: o LFMM-BR calibrado no ano base, com a
+  capacidade, o petróleo nacional e a demanda de derivados realizados. A entrada utilizacao escolhe
+  a do ano base (fixa) ou a observada (realizada). Comparação: scripts/comparar_refino.py.
+anos:
+  inicio: 2010
+  fim: 2025
+entradas:
+  retro_ano_base: 2010
+  utilizacao: fixa
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+modulos:
+- contrato: contratos/retro/motores_refino.yaml
+- contrato: contratos/fase3/refino.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_refino_{retro_ano_base}.yaml
+    calibracao_fase2: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+    calibracao_gas: dados/parametros/retro/calibracao_refino_{retro_ano_base}.yaml

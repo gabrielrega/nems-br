@@ -48,6 +48,7 @@ def resolver_refino(
     """Monta e resolve o problema de um ano. Quantidades em mil m³/ano; preços em US$/m³.
 
     `refinarias`: {id: {"limite": cap·u em mil m³/ano, "phi": φ, "rend": {produto: y}}}.
+    Com "sempre_opera": True, a carga fica no limite (só o teste retroativo usa).
     Devolve cargas, petróleo, comércio, produção e valores marginais (US$/m³).
     """
     import pyomo.environ as pyo
@@ -62,6 +63,9 @@ def resolver_refino(
     for p in P:
         m.X[p].setlb(export_min.get(p, 0.0))
     m.capacidade = pyo.Constraint(K, rule=lambda m, k: m.z[k] <= refinarias[k]["limite"])
+    for k in K:  # refinaria com balanço incompleto na ANP: a margem não decide se ela opera
+        if refinarias[k].get("sempre_opera"):
+            m.z[k].setlb(refinarias[k]["limite"])
     m.petroleo = pyo.Constraint(
         K, rule=lambda m, k: m.n[k] + m.i[k] == refinarias[k]["phi"] * m.z[k]
     )
@@ -161,6 +165,7 @@ class Refino(Modulo):
                 "limite": limite,
                 "phi": c["fracao_petroleo_na_carga"],
                 "rend": c["rendimentos"],
+                "sempre_opera": c.get("sempre_opera", False),
             }
         preco = {}
         for p in self.produtos:

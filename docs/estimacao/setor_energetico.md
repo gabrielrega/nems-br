@@ -47,8 +47,8 @@ Partidas no erro a 5 anos: 15.
 |---|---:|---:|---:|---:|
 | passeio aleatório | 35,2 | 31,4 | 1,00 | – |
 | AR(1) | 56,6 | 40,5 | 1,47 | 0,043 |
-| produção de petróleo, ε = 1 (antes) | 41,6 | 48,9 | 1,35 | 0,013 |
-| produção de petróleo, ε = 0,5 | 37,5 | 39,6 | 1,16 | 0,046 |
+| produção de petróleo, ε = 1 (antes) | 41,7 | 48,9 | 1,35 | 0,012 |
+| produção de petróleo, ε = 0,5 | 37,5 | 39,6 | 1,16 | 0,045 |
 | **constante, ε = 0 (adotado)** | 35,2 | 31,4 | 1,00 | – |
 | produção de petróleo, ε = 1, com tendência | 69,3 | 128,9 | 2,95 | 0,000 |
 
@@ -61,8 +61,8 @@ Partidas no erro a 5 anos: 15.
 | passeio aleatório | 23,1 | 13,1 | 1,00 | – |
 | AR(1) | 9,2 | 27,1 | 1,07 | 0,663 |
 | média pesada pelo consumo de combustível, ε = 1 (antes) | 7,8 | 11,1 | 0,53 | 0,354 |
-| **média simples de refino, petróleo e etanol de cana, ε = 1 (adotado)** | 4,4 | 9,8 | 0,47 | 0,200 |
-| média simples, ε = 0,5 | 13,2 | 10,0 | 0,68 | 0,104 |
-| média simples, ε = 1, com tendência | 6,7 | 34,0 | 1,27 | 0,636 |
+| **média simples de refino, petróleo e etanol de cana, ε = 1 (adotado)** | 4,4 | 9,8 | 0,47 | 0,199 |
+| média simples, ε = 0,5 | 13,2 | 10,0 | 0,68 | 0,103 |
+| média simples, ε = 1, com tendência | 6,7 | 34,0 | 1,27 | 0,634 |
 
 Partidas no erro a 5 anos: 15.

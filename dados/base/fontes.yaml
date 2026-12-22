@@ -192,3 +192,19 @@ anp_precos_produtor_2013:
   sha256: 2e2e959682f409fd81c931be2eade52ceb16b92ce28e5c2cb890d92de3654bb7
   baixado_em: '2026-12-22'
   uso: preço dos produtores e importadores, semanal, sem ICMS (R$/l), desde 2013
+# Entradas da capacidade de refino: scripts/montar_base_refino.py.
+anp_anuario2015_capacidade_refino:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2015/76564.xls
+  sha256: 78ed84f01b56c359b1223d15fd187dfb77c26eef03735ef61285af55dd6d885b
+  baixado_em: '2026-12-22'
+  uso: capacidade nominal de refino por refinaria, 2005–2014 (Anuário da ANP)
+anp_anuario2021_capacidade_refino:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2021/tabelas-e-quadros/industria-nacional-do-petroleo/t2-27.xls
+  sha256: d07453e74ce8d3ee6cca5a67050a64f74c591bb9e1e52c4953ab95eb7686ddd4
+  baixado_em: '2026-12-22'
+  uso: capacidade nominal de refino por refinaria, 2011–2020 (Anuário da ANP)
+anp_anuario2026_capacidade_refino:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2026/secao-2/t2-34.xls
+  sha256: 50e3314366cd4d6fe85bbd10d421c27e1107f6b95c44db36dfa8f0e2c23415ba
+  baixado_em: '2026-12-22'
+  uso: capacidade nominal de refino por refinaria, 2016–2025 (Anuário da ANP)

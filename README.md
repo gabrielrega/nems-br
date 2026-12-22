@@ -10,7 +10,8 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 5 em andamento (etapa 2: teste retroativo com preços endógenos).** As
+**Situação do NEMS-BR: fase 5 em andamento (etapa 3: teste retroativo da oferta, com o
+refino pronto).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
 divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
@@ -25,10 +26,12 @@ lenha das casas passaram a seguir a população, e a lenha, também a renda: o r
 só a etanol e a ter inércia: o erro do etanol caiu de 40% para 4%, com coeficientes que ainda
 usam os anos do teste. Com os preços calculados pelo modelo no lugar dos realizados, o consumo
 coberto erra o mesmo (0,9%), mas gasolina e etanol erram perto do dobro ou mais, e as equações de preço não
-batem o passeio aleatório de forma significativa. Desenho, resultado e próximos passos em
+batem o passeio aleatório de forma significativa. No refino, o diesel erra 2% quando a carga é a
+realizada, mas a utilização fixa erra a carga total mais do que o passeio aleatório (9% contra
+7%). Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
-`docs/comparacao/retro2012.md` (com preços endógenos: `retro2010_precos.md` e
-`retro2012_precos.md`, na mesma pasta).
+`docs/comparacao/retro2012.md` (com preços endógenos e com o refino:
+`retro<ano>_precos.md` e `retro<ano>_refino.md`, na mesma pasta).
 
 **Fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
 por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
@@ -341,7 +344,7 @@ geração a gás aumenta a demanda e a oferta de gás; a tarifa de 2025 é a do 
 Tarifário do MME; com o Brent alto, a tarifa sobe e o consumo de eletricidade cai, com a
 elasticidade e a defasagem.
 
-## Teste retroativo (fase 5, etapas 1 e 2)
+## Teste retroativo (fase 5, etapas 1 a 3)
 
 ```bash
 python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
@@ -354,6 +357,10 @@ python scripts/avaliar_coccao.py      # escolha da escala e da renda no GLP e na
 python scripts/montar_base_precos.py  # preços dos produtores (ANP) e oferta de etanol (Conab, BEN)
 python scripts/comparar_precos.py     # etapa 2: preços do modelo contra os realizados
 python scripts/avaliar_precos.py      # equações de preço contra passeio aleatório e AR(1)
+python scripts/montar_base_refino.py     # capacidade por refinaria, 2005–2025 (Anuário da ANP)
+python scripts/calibrar_retro_oferta.py  # etapa 3: refino calibrado em 2010 (depois de calibrar_retro)
+python scripts/comparar_refino.py     # refino isolado e integrado contra a ANP
+python scripts/avaliar_refino.py      # utilização das refinarias contra passeio aleatório e AR(1)
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
@@ -367,6 +374,10 @@ série realizada.
 Na etapa 2 (`config/rodadas/retro2010_precos.yaml`), os preços da gasolina, do etanol, do diesel, do
 GLP e do GNV saem dos módulos da projeção, movidos pelo Brent, pelo câmbio e pela oferta de etanol
 realizados (`contratos/retro/motores_precos.yaml`).
+
+Na etapa 3, o refino roda isolado, com a demanda realizada (`config/rodadas/retro2010_refino.yaml`,
+entrada `utilizacao`: `fixa` ou `realizada`), ou ligado às demandas e aos preços do modelo
+(`config/rodadas/retro2010_oferta.yaml`). E&P, gás e despacho ainda não entraram.
 
 Uma rodada pode trocar parâmetros de um módulo sem duplicar o contrato: na lista `modulos`, o
 item aceita `parametros` (e `fonte`, nos espelhos), com campos das entradas como

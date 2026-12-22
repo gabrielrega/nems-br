@@ -12,14 +12,18 @@ nems rodar config/rodadas/retro2010.yaml --entrada tendencia=pre_amostra
 python scripts/montar_base_precos.py # preços dos produtores (ANP) e oferta de etanol
 python scripts/comparar_precos.py    # etapa 5.2: preços endógenos contra os realizados
 python scripts/avaliar_precos.py     # equações de preço por origem móvel
+python scripts/montar_base_refino.py    # capacidade por refinaria (Anuário da ANP)
+python scripts/calibrar_retro_oferta.py # etapa 5.3: refino em 2010 e motores realizados
+python scripts/comparar_refino.py       # refino isolado e integrado contra a ANP
+python scripts/avaliar_refino.py        # utilização das refinarias por origem móvel
 ```
 
 ## Desenho
 
 **Camadas.** O teste cresce como o modelo: primeiro a demanda condicionada aos preços
 realizados (etapa 5.1, as seções até a cocção), depois os preços endógenos (etapa 5.2, seção
-"Preços endógenos") e por fim a oferta (refino, E&P, gás e despacho) com as capacidades
-realizadas.
+"Preços endógenos") e por fim a oferta com as capacidades realizadas (etapa 5.3). O refino está
+feito (seção "Refino"); faltam o E&P, o gás e o despacho.
 
 **Recalibração.** As equações e as elasticidades são as da projeção. O que muda é o ano base:
 os níveis do BEN, das vendas e dos preços da ANP em 2010, e as constantes do logit flex por
@@ -161,7 +165,7 @@ Os motores foram escolhidos num teste de origem móvel contra o passeio aleatór
 A escolha usou os mesmos anos do teste retroativo; os dois não são evidências independentes. A
 eletricidade total piora um pouco (de 9,1% para 9,9% desde 2010), porque o excesso do setor
 energético compensava a falta nos edifícios e na indústria. (Medido antes da mudança na escolha dos flex, que
-leva o erro do setor a 4,2% desde 2010 e a 3,7% desde 2012.)
+leva o erro do setor a 4,2% desde 2010 e a 3,6% desde 2012.)
 
 ## Frota de veículos leves (motorização)
 
@@ -211,7 +215,7 @@ queda era erro de medida. A conta também dava 1,04 em 2008, o que é impossíve
 |---|---:|---:|---:|---:|
 | etanol | 40,4% | 4,3% | 7,3% | 4,2% |
 | gasolina A | 18,1% | 5,8% | 6,1% | 7,7% |
-| setor energético | 24,7% | 4,2% | 4,3% | 3,7% |
+| setor energético | 24,7% | 4,2% | 4,3% | 3,6% |
 | eletricidade total | 9,9% | 10,5% | 6,2% | 6,4% |
 | consumo coberto total | 2,2% | 0,9% | 0,9% | 1,0% |
 | setores e regiões dentro do portão | 8 de 24 | 11 de 24 | 17 de 24 | 14 de 24 |
@@ -313,7 +317,7 @@ e o óleo combustível continuam sem efeito de preço.
 | rodoviário total | 3,2% | 4,0% | 3,0% | 3,4% |
 | gasolina A | 5,8% | 11,1% | 7,7% | 18,2% |
 | etanol | 4,3% | 9,8% | 4,2% | 12,5% |
-| setor energético | 4,2% | 8,8% | 3,7% | 8,7% |
+| setor energético | 4,2% | 8,8% | 3,6% | 8,6% |
 
 O erro de preço troca gasolina por etanol sem mudar muito a soma, e o setor energético segue o etanol,
 pelo bagaço. O diesel não muda porque a elasticidade-preço dele no modelo é zero.
@@ -348,6 +352,67 @@ O que o teste de origem móvel diz (`docs/estimacao/precos_consumidor.md`):
   incluído.**
 - O resto do preço da gasolina (ICMS e margens) ficou parado em torno de R$ 2,30/l. O do diesel subiu de R$
   1,68 para R$ 2,86/l, e o biodiesel explica perto da metade.
+
+## Refino (etapa 5.3)
+
+O LFMM-BR foi calibrado em 2010 e em 2012 (rendimentos, petróleo na carga, produção fora das
+refinarias e resíduos da ANP) e rodado até 2025, sem mudar nenhuma equação. Entram realizados a
+capacidade de cada refinaria, a fração de petróleo nacional, a produção de petróleo e o GLP das
+plantas de gás. São três rodadas:
+
+- **utilização do ano base:** a demanda de derivados é a realizada e cada refinaria mantém a
+  utilização de 2010 (`config/rodadas/retro2010_refino.yaml`);
+- **utilização observada:** a mesma, com a utilização de cada ano. Separa o erro da utilização do
+  erro dos rendimentos;
+- **integrada:** a demanda e os preços são os do modelo, e o setor energético segue a carga do modelo
+  (`config/rodadas/retro2010_oferta.yaml`).
+
+O modelo reproduz o ano base. Depois dele:
+
+| erro médio | desde 2010: utilização do ano base | utilização observada | passeio aleatório | desde 2012: utilização do ano base | utilização observada | passeio aleatório |
+|---|---:|---:|---:|---:|---:|---:|
+| carga total | 9,1% | 0,0% | 7,0% | 14,5% | 0,0% | 6,4% |
+| produção de diesel A | 9,6% | 2,1% | 9,1% | 15,7% | 2,6% | 6,5% |
+| produção de gasolina A | 13,8% | 16,4% | 19,2% | 7,5% | 8,3% | 8,1% |
+| produção de nafta | 71,4% | 55,1% | 46,0% | 59,8% | 40,7% | 32,7% |
+| importação líquida de diesel (mil b/d) | 80 | 25 | 62 | 168 | 71 | 79 |
+
+**A utilização é o maior erro.** O problema linear não tem custo operacional, então cada refinaria roda
+no máximo permitido. Com a utilização fixa, a carga acompanha a capacidade. Na prática a capacidade
+cresceu 15% entre 2010 e 2016 e a utilização caiu de 95% em 2014 para 73% em 2018. O modelo erra a carga
+total mais do que o passeio aleatório, e as importações líquidas de diesel de 2016 a 2020 saem entre 40% e
+60% do realizado. A Refmat responde por um quarto a metade do excesso de 2016 a 2025: a capacidade nominal dela
+passou de 280 para 377 mil b/d em 2013, e a carga não acompanhou. O PDE 2035, que a projeção usa,
+dá 289.
+
+**Os rendimentos fixos servem para o diesel e não para a nafta e a gasolina.** Com a carga certa, a
+produção de diesel erra 2% a 3%. A de gasolina erra 8% a 16% para menos e a de nafta, 41% a 55% para mais.
+O padrão é o de refinarias que passaram nafta para a gasolina quando a demanda dela subiu: somadas, as duas erram
+6% desde 2010 e 4% desde 2012.
+
+**Uma regra de utilização ajuda pouco** (`docs/estimacao/utilizacao_refino.md`). Com a demanda sobre a
+capacidade, o erro médio por origem móvel cai de 9,1% para 7,7% com coeficientes só do passado e para 6,6%
+com a amostra toda. O ganho sobre o passeio aleatório é significativo a cinco anos (RMSE relativo de
+0,84, com poucas previsões, que se sobrepõem), e não a um ano (0,90; p = 0,30). Mas o coeficiente só aparece depois de 2014: estimado
+até 2012 é 0,11, e com a amostra toda, 0,44. Quem estivesse em 2010 não teria visto a queda. O preço do
+diesel na refinaria sobre a importação acrescenta quase nada. A regra **não foi incluída** na
+projeção, que segue o fator de utilização do PDE.
+
+**Na rodada integrada**, a carga é a mesma, porque não depende da demanda, e os erros da demanda somam-se
+aos do refino: a importação líquida de diesel erra 123 mil b/d desde 2010 e 209 desde 2012. O consumo
+coberto continua em 1,0% desde 2010.
+
+Escolhas de medida:
+
+- **Combustível de bordo.** Até 2018 a ANP separa a exportação para navios e aeronaves
+  estrangeiros; aqui ela está somada ao óleo combustível e ao QAV, como a ANP publica desde 2019.
+- **Refinarias novas.** A Rnest entra com os rendimentos de 2016 e a Ssoil com os de 2025, que são dado
+  de projeto e não previsão. A capacidade da Rnest é limitada pela licença ambiental (70 mil b/d até 2015
+  e 100 depois), e não pelos 115 nominais.
+- **Potiguar.** Em 2010 a ANP registra derivados que somam só 41% da carga. O valor deles não paga o
+  petróleo e o modelo fecharia a refinaria; ela foi marcada para operar sempre.
+- **Dias do ano.** A carga e a produção de petróleo em mil b/d passaram a usar 366 dias nos anos
+  bissextos, o que mudou os resultados das etapas anteriores em no máximo 0,3 ponto percentual.
 
 ## Limites
 
@@ -384,4 +449,11 @@ Pendências dos preços (etapa 5.2):
 2. Separar os tributos federais (Cide e PIS/Cofins) do preço na refinaria, para estimar o repasse sem eles.
 3. Rever a elasticidade da oferta de etanol, que é da literatura e se refere ao preço ao produtor.
 
-Depois vem a oferta (refino, E&P, gás e despacho) com as capacidades realizadas.
+Pendências do refino (etapa 5.3):
+
+1. Deixar as refinarias passarem nafta para a gasolina, dentro de um limite observado. É o maior erro
+   que sobra com a carga certa.
+2. Um motivo para a refinaria rodar abaixo do máximo: custo operacional ou a regra da demanda sobre a
+   capacidade.
+
+Faltam na oferta o E&P, o gás e o despacho, com as capacidades realizadas.

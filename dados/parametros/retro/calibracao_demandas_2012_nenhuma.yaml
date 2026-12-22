@@ -871,7 +871,7 @@ atividade:
   habitantes_por_domicilio_ano_base: 3.223333
   populacao_ano_base: 198.448661
 energetico:
-  carga_refino_ano_base: 1866.8569
+  carga_refino_ano_base: 1861.7562
   refinarias:
   - lubnor
   - potiguar
@@ -887,20 +887,20 @@ energetico:
   - rpbc
   - ssoil
   carga_refino_por_refinaria:
-    lubnor: 7.8695
-    potiguar: 36.5579
-    recap: 53.4131
-    reduc: 227.9213
-    refap: 157.1571
-    refmat: 238.6275
-    regap: 147.501
-    repar: 199.9361
-    replan: 396.2404
-    revap: 244.4494
+    lubnor: 7.848
+    potiguar: 36.458
+    recap: 53.2672
+    reduc: 227.2986
+    refap: 156.7277
+    refmat: 237.9755
+    regap: 147.098
+    repar: 199.3898
+    replan: 395.1578
+    revap: 243.7815
     rnest: 0.0
-    rpbc: 157.1836
+    rpbc: 156.7541
     ssoil: 0.0
-  producao_petroleo_ano_base: 2066.869
+  producao_petroleo_ano_base: 2061.222
   etanol_ano_base: 18919.891
   pesos_composto:
     refino: 0.3333333333333333

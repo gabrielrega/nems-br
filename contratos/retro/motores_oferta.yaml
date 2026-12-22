@@ -1,0 +1,12 @@
+modulo: motores_realizados
+tipo: espelho
+descricao: >
+  Motores realizados do teste retroativo com preços endógenos e refino (fase 5, etapa 3). O mesmo
+  arquivo de contratos/retro/motores_precos.yaml, sem a carga das refinarias, que passa a sair do
+  LFMM-BR, e sem os preços de importação, que vêm de contratos/retro/motores_refino_integrado.yaml.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/motores_{retro_ano_base}_{tendencia}.parquet
+le: []
+grava: [pib_referencia, pib_indice, atividade_indice, populacao, mistura_anidro,
+        mistura_biodiesel, referencia_transporte, etanol_outros_usos,
+        preco_energia_referencia, producao_petroleo, etanol_cana_razao, brent, cambio]

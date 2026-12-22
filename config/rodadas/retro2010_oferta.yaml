@@ -1,0 +1,58 @@
+nome: retro2010_oferta
+descricao: >
+  Teste retroativo, etapa 3 (oferta), integrada: a rodada de retro2010_precos com o refino do
+  LFMM-BR no lugar da carga realizada das refinarias. A demanda de gasolina, diesel e GLP sai dos
+  módulos de demanda, e o consumo do setor energético segue a carga do modelo. Comparação:
+  scripts/comparar_refino.py.
+anos:
+  inicio: 2010
+  fim: 2025
+entradas:
+  retro_ano_base: 2010
+  tendencia: nenhuma
+  vendas_leves: realizadas
+  utilizacao: fixa
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+  aceleracao: secante
+relaxacao:
+  preco_etanol: 0.5
+modulos:
+- contrato: contratos/retro/motores_oferta.yaml
+- contrato: contratos/retro/motores_refino_integrado.yaml
+- contrato: contratos/fase2/precos_consumidor.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+- contrato: contratos/fase4/precos.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_precos_{retro_ano_base}.yaml
+- contrato: contratos/fase2/frota.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+- contrato: contratos/fase2/transporte.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+- contrato: contratos/fase2/mercado_etanol.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+- contrato: contratos/fase4/residencial.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/servicos.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/industria.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/energetico.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase4/consolidacao.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_demandas_{retro_ano_base}_{tendencia}.yaml
+- contrato: contratos/fase3/refino.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_refino_{retro_ano_base}.yaml
+    calibracao_fase2: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
+    calibracao_gas: dados/parametros/retro/calibracao_refino_{retro_ano_base}.yaml

@@ -1,0 +1,14 @@
+modulo: motores_refino
+tipo: espelho
+descricao: >
+  Motores realizados do refino no teste retroativo (fase 5, etapa 3), com a demanda também
+  realizada: capacidade por refinaria (Anuário da ANP), utilização (entrada utilizacao: fixa ou
+  realizada), fração de petróleo nacional, produção de petróleo, vendas de gasolina C e diesel B,
+  índices de demanda dos demais derivados, GLP das plantas de gás (gas_upgn, ano base = 1) e preços
+  do IEM-BR (razão do ano base vezes o Brent). Gerado por scripts/calibrar_retro_oferta.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/refino_{retro_ano_base}_{utilizacao}.parquet
+le: []
+grava: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max,
+        derivados_indice_demanda, producao_petroleo, mistura_anidro, mistura_biodiesel,
+        transporte_volume, gas_upgn, iem_preco_derivado, iem_preco_petroleo]

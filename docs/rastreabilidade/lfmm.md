@@ -98,3 +98,12 @@ de 5% do PDE. As diferenças maiores vêm de dois pontos:
 
 O próximo passo para o refino é dar a cada refinaria mais de um modo de operação (com e sem
 as unidades novas), o que aproxima o perfil do PDE sem chegar às dezenas de unidades do LFMM.
+
+## Teste retroativo
+
+O LFMM-BR calibrado em 2010 e em 2012 e rodado até 2025 está em `docs/retro.md` ("Refino") e em
+`docs/comparacao/retro2010_refino.md` e `retro2012_refino.md`. Dois resultados pesam sobre a
+projeção: a utilização fixa (nota e) erra mais a carga total do que o passeio aleatório, e os
+rendimentos fixos erram a divisão entre nafta e gasolina. O teste usa uma marca que a projeção não
+usa, `sempre_opera`: a Potiguar tinha, até 2013, só parte da produção registrada na ANP, e sem a
+marca a margem calculada fecharia a refinaria.

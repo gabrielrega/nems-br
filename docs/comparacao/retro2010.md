@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md
 
 Demandas setoriais e transporte rodoviário recalibrados no BEN de 2010 e rodados até 2025 com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), 2011–2025. MAPE: erro absoluto médio; viés: erro médio com sinal.
 
-Rodadas: sem tendência `20261222-164244-203822_retro2010`; tendência pré-amostra `20261222-164244-933496_retro2010`; sem tendência, vendas pela equação `20261222-164245-662141_retro2010`.
+Rodadas: sem tendência `20261222-173410-241770_retro2010`; tendência pré-amostra `20261222-173410-974953_retro2010`; sem tendência, vendas pela equação `20261222-173411-688874_retro2010`.
 
 ## Portão
 
@@ -37,7 +37,7 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 | Agropecuário | 4,3% | +4,1% | +12,5% | 2,7% | +2,1% | +9,1% | 4,3% | +4,1% | +12,5% |
 | Industrial | 1,1% | -0,6% | +0,2% | 7,2% | +7,0% | +16,8% | 1,1% | -0,6% | +0,2% |
 | Não energético | 6,7% | +6,2% | +6,2% | 14,5% | +14,5% | +25,8% | 6,7% | +6,2% | +6,2% |
-| Setor energético | 4,2% | +4,1% | +9,8% | 4,2% | +4,1% | +9,8% | 3,6% | +3,5% | +9,4% |
+| Setor energético | 4,2% | +4,1% | +9,8% | 4,2% | +4,1% | +9,8% | 3,6% | +3,4% | +9,4% |
 | Transportes: gás natural e eletricidade | 13,8% | +10,4% | +45,2% | 138,8% | +138,8% | +434,6% | 13,8% | +10,4% | +45,2% |
 | Rodoviário (TDM-BR) | 3,2% | -2,4% | -8,2% | 9,9% | -9,9% | -21,1% | 3,1% | -2,4% | -7,2% |
 
@@ -131,9 +131,9 @@ Contra a frota estimada pela Anfavea (2016–2025). Com as vendas realizadas, a 
 | Não energético: outros | 34,3% | -33,8% | -52,3% | 47,3% | -47,3% | -71,1% | 34,3% | -33,8% | -52,3% |
 | Setor energético: cana | 6,8% | +5,7% | -4,1% | 6,8% | +5,7% | -4,1% | 5,8% | +4,5% | -4,8% |
 | Setor energético: carvao | 12,7% | -12,5% | -17,0% | 12,7% | -12,5% | -17,0% | 12,7% | -12,5% | -17,0% |
-| Setor energético: derivados_petroleo | 25,5% | +25,5% | +48,0% | 25,5% | +25,5% | +48,0% | 25,5% | +25,5% | +48,0% |
-| Setor energético: eletricidade | 15,0% | -14,2% | -12,0% | 15,0% | -14,2% | -12,0% | 15,3% | -14,5% | -12,1% |
-| Setor energético: gas_natural | 15,7% | -5,9% | +29,6% | 15,7% | -5,9% | +29,6% | 15,7% | -5,9% | +29,6% |
+| Setor energético: derivados_petroleo | 25,4% | +25,4% | +48,0% | 25,4% | +25,4% | +48,0% | 25,4% | +25,4% | +48,0% |
+| Setor energético: eletricidade | 15,0% | -14,2% | -12,0% | 15,0% | -14,2% | -12,0% | 15,4% | -14,5% | -12,1% |
+| Setor energético: gas_natural | 15,7% | -6,0% | +29,6% | 15,7% | -6,0% | +29,6% | 15,7% | -6,0% | +29,6% |
 | Setor energético: oleo_diesel | 52,3% | +51,8% | +209,6% | 52,3% | +51,8% | +209,6% | 52,3% | +51,8% | +209,6% |
 | Transportes: gás natural e eletricidade: eletricidade | 10,4% | -9,0% | -15,7% | 13,2% | +12,4% | +24,4% | 10,4% | -9,0% | -15,7% |
 | Transportes: gás natural e eletricidade: gas_natural | 16,1% | +12,7% | +55,0% | 153,7% | +153,7% | +500,4% | 16,1% | +12,7% | +55,0% |

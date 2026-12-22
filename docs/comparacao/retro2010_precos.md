@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_precos.py`. Leitura em `docs/retro.md`.
 
 Os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV saem dos módulos da projeção, com o Brent, o câmbio e a oferta de etanol realizados e as equações calibradas em 2010. Os demais motores são os da etapa 1, sem tendência. Erros em 2011–2025.
 
-Rodadas: preços realizados `20261222-170309-484200_retro2010`; endógenos `20261222-170310-262142_retro2010_precos`.
+Rodadas: preços realizados `20261222-173413-601964_retro2010`; endógenos `20261222-173414-377665_retro2010_precos`.
 
 ## Preços ao consumidor
 
