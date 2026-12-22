@@ -7,14 +7,18 @@ contra o valor adicionado do IBGE (tabela 1620), com regras de reserva documenta
 
 Forma de cada demanda (setor s, grupo de fontes g, ano t), com 2025 = base:
 
-    D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t])
+    D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · E(t)^θ[s,g] · exp(τ[s,g,t])
 
+E é o estoque de eletrodomésticos por domicílio (eletricidade residencial) ou a área construída
+(eletricidade comercial), de nemsbr.demanda.edificios; nos demais, 1.
 escala_s é o número de domicílios (residencial) ou 1; A_s é o índice da atividade do setor; na
 indústria, a média dos índices de produção dos segmentos do BEN, pesada pelo consumo de cada um
 no grupo de fontes (nemsbr.demanda.segmentos), com a produção implícita no PDE até 2035. τ é a
 tendência autônoma (eficiência, troca de fontes), calibrada para que, com a atividade de
 referência do PDE, a demanda siga o PDE até 2035. Depois de 2035, τ segue a inclinação média
-de 2030–2035. É o mesmo papel do TPC (technology possibility curve) do IDM.
+de 2030–2035. Onde há estoque E, a inclinação que continua é a de τ + θ·ln E: a referência não
+depende do estoque, que só age quando um cenário se afasta dela. É o mesmo papel do TPC
+(technology possibility curve) do IDM.
 
 Gera:
   dados/base/ibge/va_setorial.parquet           índice de volume do valor adicionado, anual
@@ -47,6 +51,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
 from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.demanda import edificios as ed  # noqa: E402
 from nemsbr.demanda import segmentos as sg  # noqa: E402
 
 ANO_BASE = 2025
@@ -259,6 +264,12 @@ DEFASAGEM_PRECO = [0.5, 0.35, 0.15]
 
 # Elasticidade-renda da eletricidade residencial: Schmidt e Lima (2004), longo prazo, 0,539.
 ELASTICIDADE_LITERATURA = {("residencial", "eletricidade"): 0.539}
+# Estoque que move a eletricidade dos edifícios, atividade já descontada e início da amostra.
+# Escolha em scripts/avaliar_edificios.py (docs/estimacao/eletricidade_edificios.md).
+ESTOQUES = {
+    ("residencial", "eletricidade"): ("eletrodomesticos", "pib_per_capita", 2002),
+    ("comercial", "eletricidade"): ("area_comercial", "servicos", 2006),
+}
 T_MINIMO = 1.7  # |t| para aceitar a estimativa própria (cerca de 10%)
 
 
@@ -372,6 +383,19 @@ def _elasticidade(setor: str, grupo: str, estimadas: dict) -> tuple[float, str]:
     if setor == "residencial":
         return 0.0, "regra: segue o número de domicílios"
     return 1.0, "regra: proporcional à atividade (IDM)"
+
+
+def _estimar_estoques(painel: pd.DataFrame, estimadas: dict) -> tuple[dict, dict]:
+    """θ de cada estoque, com a elasticidade da atividade fixa na que o modelo usa, e a elasticidade
+    das vendas de eletrodomésticos por domicílio ao PIB per capita (primeiras diferenças)."""
+    ln = np.log(painel)
+    theta = {}
+    for (s, g), (indice, ativ, ini) in ESTOQUES.items():
+        eps, _ = _elasticidade(s, g, estimadas)
+        theta[(s, g)] = ed.estimar(ln[s] - eps * ln[ativ], ln[indice], ini, ANO_BASE)
+    vendas = pd.Series(ed.ler_vendas(RAIZ))
+    por_dom = np.log(vendas) - ln["domicilios"]
+    return theta, ed.estimar(por_dom, ln["pib_per_capita"], 2000, ANO_BASE, diferencas=True)
 
 
 def _efeito_intensidade(dem: bytes) -> float:
@@ -506,6 +530,31 @@ def main() -> int:  # noqa: PLR0915
     estim = _estimar(ben_g, va, pop_hist)
     est_d = {(e["setor"], e["grupo"]): e for e in estim}
 
+    # --- estoques dos edifícios --------------------------------------------------------------
+    painel = ed.painel(RAIZ, ben_g, ANO_BASE)
+    theta, el_vendas = _estimar_estoques(painel, est_d)
+    serv = painel["servicos"] / painel["servicos"].loc[ANO_BASE]
+    area = ed.prolongar_area(ed.ler_area(RAIZ), serv, ANO_BASE)
+    vendas = ed.completar_vendas(ed.ler_vendas(RAIZ))
+    cal_ed = {
+        "elasticidade_vendas": round(el_vendas["coef"], 3),
+        "obra_por_servicos": round(ed.obra_por_servicos(ed.ler_area(RAIZ), serv), 4),
+        "area_ano_base": round(float(area.loc[ANO_BASE]), 2),
+        "vendas": {a: round(v, 4) for a, v in vendas.items()},
+    }
+    proj = ed.Projecao(cal_ed, ANO_BASE)
+    est_ref = pd.DataFrame(
+        {
+            t: proj.rodar(
+                t,
+                float(dom.loc[t]),
+                float(ativ_ref["pib_per_capita"].loc[t]),
+                float(ativ_ref["servicos"].loc[t]),
+            )
+            for t in ANOS
+        }
+    ).T
+
     # --- trajetória do PDE por setor e grupo (2025–2035) ----------------------------------
     anos_pde = list(range(ANO_BASE, 2036))
     total_pde = {s: _coluna(f22, c).reindex(anos_pde) for s, c in TOTAL_PDE.items()}
@@ -564,17 +613,28 @@ def main() -> int:  # noqa: PLR0915
                 - np.log(escala.reindex(anos_pde))
                 - eps * np.log(a.reindex(anos_pde))
             )
+            estoque = None
+            if (s, g) in ESTOQUES:
+                estoque = {
+                    "indice": ESTOQUES[(s, g)][0],
+                    "elasticidade": round(theta[(s, g)]["coef"], 3),
+                }
             inclinacao = float(tau.loc[2035] - tau.loc[2030]) / 5
             serie = [
                 float(tau.loc[t]) if t <= 2035 else float(tau.loc[2035]) + inclinacao * (t - 2035)
                 for t in ANOS
             ]
+            if estoque:  # desconta o estoque de referência em todos os anos (nota c de DEM-3)
+                efeito = estoque["elasticidade"] * np.log(est_ref[estoque["indice"]])
+                serie = [x - float(efeito.loc[t]) for x, t in zip(serie, ANOS, strict=True)]
             grupos[g] = {
                 "base": round(float(b), 3),
                 "atividade": ativ,
                 "elasticidade": eps,
                 "tendencia": [round(x, 6) for x in serie],
             }
+            if estoque:
+                grupos[g]["estoque"] = estoque
             if (s, g) in ELASTICIDADES_PRECO:
                 grupos[g]["precos"] = ELASTICIDADES_PRECO[(s, g)]
         setores_cal[s] = {"escala": "domicilios" if s == "residencial" else None, "grupos": grupos}
@@ -607,6 +667,9 @@ def main() -> int:  # noqa: PLR0915
                     * a ** gcal["elasticidade"]
                     * np.exp(pd.Series(gcal["tendencia"], index=ANOS))
                 )
+                if "estoque" in gcal:
+                    e = gcal["estoque"]
+                    serie = serie * est_ref[e["indice"]] ** e["elasticidade"]
             tot = tot + gcal["base"] * serie
         return tot
 
@@ -651,6 +714,7 @@ def main() -> int:  # noqa: PLR0915
             "habitantes_por_domicilio_ano_base": float(hab.loc[ANO_BASE]),
             "populacao_ano_base": float(pop_ref.loc[ANO_BASE]),
         },
+        "edificios": cal_ed,
         "energetico": {
             "carga_refino_ano_base": round(carga_refino, 4),
             "refinarias": sorted(ref["refinarias"]),
@@ -680,6 +744,9 @@ def main() -> int:  # noqa: PLR0915
             "Indústria: a atividade de cada grupo de fontes é a média dos índices de produção dos "
             "segmentos do BEN, pesada pelo consumo de cada um em 2025. A produção de referência "
             "sai do consumo por segmento do PDE e do consumo específico (figuras 2-3, 8-5 e 9-6).",
+            "Edifícios: a eletricidade residencial segue também o estoque de eletrodomésticos por "
+            "domicílio e a comercial, a área construída; na projeção, as vendas seguem a renda e a "
+            "obra nova, o valor adicionado dos serviços.",
             "Setor energético: cada grupo acompanha a oferta que o consome (refino, E&P, "
             "etanol de cana), com elasticidade 1 (óleo diesel: 0) e sem tendência.",
             "Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do "
@@ -757,6 +824,7 @@ def main() -> int:  # noqa: PLR0915
         "servicos": "Serviços (VA)",
         "transformacao": "Indústria de transformação (VA)",
         "extrativa": "Indústria extrativa (VA)",
+        **ed.ROTULOS,
         **sg.ROTULOS,
     }
     setores_ativ = [
@@ -767,6 +835,7 @@ def main() -> int:  # noqa: PLR0915
         "servicos",
         "transformacao",
         "extrativa",
+        *ed.INDICES,
         *sg.INDICES,
     ]
     (RAIZ / "config/dimensoes_demandas.yaml").write_text(
@@ -878,7 +947,30 @@ def main() -> int:  # noqa: PLR0915
         t.append(f"| {s} | {g} | {eps:.3f} | {origem} |")
     t += [
         "",
-        "## 3. Produção dos segmentos industriais na referência",
+        "## 3. Estoques dos edifícios",
+        "",
+        "`ln(consumo) − ε·ln(atividade) ~ θ·ln(estoque) + covid`, em níveis, com ε fixo no valor "
+        "da seção 2; erro-padrão Newey-West. Escolha e ressalvas em `eletricidade_edificios.md`.",
+        "",
+        "| consumo | estoque | θ | erro-padrão | t | n |",
+        "|---|---|---:|---:|---:|---:|",
+        *(
+            f"| {s}, {g} | {ed.ROTULOS[ESTOQUES[(s, g)][0]].lower()} | {e['coef']:.3f} | "
+            f"{e['ep']:.3f} | {e['t']:.2f} | {e['n']} |"
+            for (s, g), e in theta.items()
+        ),
+        "",
+        "Na projeção, as vendas de eletrodomésticos por domicílio seguem o PIB per capita com "
+        f"elasticidade {el_vendas['coef']:.2f} (primeiras diferenças, erro-padrão "
+        f"{el_vendas['ep']:.2f}, n = {el_vendas['n']}). A área comercial perde "
+        f"{100 * ed.DEMOLICAO:.1f}% ao ano e recebe obra nova proporcional ao valor adicionado dos "
+        "serviços, com a razão de 2019–2023. Na referência, de 2025 a 2035, o estoque por "
+        f"domicílio cresce {_taxa(np.log(est_ref.eletrodomesticos.loc[2035]))} ao ano e a área, "
+        f"{_taxa(np.log(est_ref.area_comercial.loc[2035]))}. A tendência desconta o estoque de "
+        "referência em todos os anos: como ele não satura e a elasticidade das vendas é pouco "
+        "precisa, só age quando um cenário se afasta da referência.",
+        "",
+        "## 4. Produção dos segmentos industriais na referência",
         "",
         "O PDE 2035 publica o consumo de energia por segmento, não a produção. A produção é o "
         "consumo dividido pelo consumo específico: o da figura 9-6 onde existe; nos demais, uma "
@@ -904,7 +996,7 @@ def main() -> int:  # noqa: PLR0915
         f"{_taxa(np.log(ativ_ref['transformacao'].loc[2035]))} do valor adicionado da "
         "transformação.",
         "",
-        "## 4. Ano base e ligações",
+        "## 5. Ano base e ligações",
         "",
         f"Consumo de eletricidade fora do TDM em 2025: {c_el.loc[ANO_BASE]:,.0f} mil tep. "
         f"Razão carga/consumo do PDE em 2035 (2025 = 1): {razao.loc[2035]:.4f}.",

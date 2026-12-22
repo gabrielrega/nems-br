@@ -32,6 +32,8 @@ registra a troca e o hash dos arquivos no manifesto), sem duplicar contratos.
 | produção física dos segmentos industriais | BEN, Conab e IBGE (`docs/estimacao/producao_segmentos.md`) |
 | população | IBGE até 2009 e PDE 2035 (base IBGE) desde 2010; regiões pelo Censo 2010 e pelo PDE |
 | habitantes por domicílio | Censos 2010 e 2022, PDE em 2025 |
+| eletrodomésticos por domicílio | vendas da PMC/IBGE acumuladas, com sucateamento (`docs/estimacao/eletricidade_edificios.md`) |
+| área comercial | Atlas da EPE até 2023; 2024 e 2025 pela regra da projeção |
 | preços de gasolina C, etanol e diesel B por macrorregião | ANP, ponderados pelas vendas de cada UF |
 | preços de GLP e GNV | ANP, ponderados pelos postos pesquisados |
 | teor de anidro | portarias do MAPA e Resolução CNPE nº 9/2025 |
@@ -50,7 +52,7 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
   sozinhos.
 - `pre_amostra`: τ e referências seguem a inclinação de 2001–2010 do que sobra do consumo
   depois de tirar a atividade com a elasticidade do modelo (na indústria, de 2002–2010, porque a
-  PIM-PF começa em 2002). É a regra mais simples que não
+  PIM-PF começa em 2002; na eletricidade comercial, de 2006–2010, início da área construída). É a regra mais simples que não
   olha o futuro.
 
 **Portão do plano:** agregados nacionais até 3% de erro médio; setores e regiões até 10%.
@@ -59,19 +61,20 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 
 O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
 rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
-dos flex, a indústria por segmento e os motores do setor energético (seções seguintes); a evolução
-está no histórico do repositório.
+dos flex, a indústria por segmento, os motores do setor energético e os estoques dos edifícios
+(seções seguintes); a evolução está no histórico do repositório.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 0,9% (−0,7%) | 1,1% (+2,4%) | 0,8% (−0,5%) |
+| consumo coberto total | 1,0% (+0,6%) | 1,3% (+2,6%) | 0,9% (+0,9%) |
+| eletricidade | 5,7% (−9,6%) | 3,9% (−6,4%) | 5,8% (−9,6%) |
 | rodoviário total | 3,2% (−8,2%) | 9,9% (−21,1%) | 3,1% (−7,2%) |
 | gasolina A | 5,8% (−3,9%) | 5,8% (−3,9%) | 5,9% (−0,1%) |
 | etanol | 4,3% (−3,8%) | 4,3% (−3,8%) | 3,8% (−4,5%) |
 | setor energético | 4,2% (+9,8%) | 4,2% (+9,8%) | 3,6% (+9,4%) |
 | industrial | 1,1% (+0,2%) | 7,2% (+16,8%) | 1,1% (+0,2%) |
 
-O consumo total fica dentro de 3%, em parte por compensação entre blocos: a eletricidade sai 16%
+O consumo total fica dentro de 3%, em parte por compensação entre blocos: a eletricidade sai 10%
 abaixo em 2025 e a biomassa, 5% acima. O que falta:
 
 1. **Rodoviário: a divisão regional e o diesel.** O total nacional da gasolina A erra 5,8% e o do
@@ -85,10 +88,11 @@ abaixo em 2025 e a biomassa, 5% acima. O que falta:
    (seção abaixo), o total erra 1,1%. Sem tendência, os derivados de petróleo saem 63% acima em
    2025 e a eletricidade, 14% abaixo: a troca de fontes não está na produção. O segmento
    "outros" fica 42% abaixo.
-4. **Edifícios.** Sem tendência, a eletricidade residencial e a comercial ficam uns 20% abaixo
-   em 2025: o PIB por habitante cresceu só 12% e a posse de equipamentos subiu mais que isso.
-   A lenha residencial, que caiu, sai 60% acima porque a saída da lenha está toda na
-   tendência. A tendência pré-amostra corrige o residencial (MAPE de 3,6%), mas exagera onde
+4. **Edifícios: fora a eletricidade.** Com os estoques (seção abaixo), a eletricidade residencial
+   erra 2,5% e a comercial, 3,1%; a dos prédios públicos segue 10,5% baixa. A lenha residencial, que
+   caiu, sai 60% acima porque a saída da lenha está toda na tendência, e o residencial total piora
+   (9,7%), porque a falta de eletricidade compensava esse excesso. A tendência pré-amostra corrige
+   o residencial (MAPE de 3,2%), mas exagera onde
    a década de 2000 foi atípica: em 2025 o GNV sai 500% acima do realizado e o gás não
    energético, 446% acima (este já erra 357% sem tendência, com o fechamento de fábricas de
    fertilizantes).
@@ -224,6 +228,37 @@ O que a comparação com os benchmarks diz (`docs/estimacao/escolha_flex.md`):
 - Em 2024 os preços relativos eram os de 2010 e a participação do etanol foi 0,29, contra 0,50.
   Uma parte da queda de 2011 continua sem explicação.
 
+## Eletricidade dos edifícios
+
+A eletricidade das casas seguia só a renda e a do comércio, só o valor adicionado dos serviços. De
+2010 a 2025 o PIB por habitante cresceu 12% e o consumo por domicílio, 31%. Agora entram dois
+estoques, como no RDM e no CDM (DEM-11 e DEM-12 em `docs/rastreabilidade/demandas.md`): os
+eletrodomésticos por domicílio e a área comercial.
+
+| erro médio, sem tendência (erro em 2025) | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| residencial, eletricidade | 9,8% (−19,2%) | 2,5% (−7,2%) | 8,6% (−16,9%) | 2,6% (−8,7%) |
+| comercial, eletricidade | 14,6% (−19,7%) | 3,1% (−0,1%) | 10,6% (−14,4%) | 3,0% (+1,2%) |
+| eletricidade total | 10,5% (−16,3%) | 5,7% (−9,6%) | 6,4% (−11,5%) | 3,0% (−6,5%) |
+| residencial, todas as fontes | 5,1% (+5,9%) | 9,7% (+12,1%) | 1,4% (+1,9%) | 4,5% (+6,2%) |
+| consumo coberto total | 0,9% (−0,7%) | 1,0% (+0,6%) | 1,0% (−1,0%) | 0,8% (0,0%) |
+
+O que o teste de origem móvel diz (`docs/estimacao/eletricidade_edificios.md`):
+
+- **Comércio:** com o coeficiente estimado só até o ano de partida, o erro médio cai de 5,8% para
+  4,7%. A área bate o passeio aleatório e o AR(1) a oito anos (p < 0,01) e erra menos que uma simples
+  tendência no tempo (6,8%).
+- **Residencial:** o erro cai de 5,9% para 4,0%, e a oito anos bate o passeio aleatório (p = 0,03) e
+  o AR(1) (p = 0,02). **Mas uma tendência no tempo erra ainda menos (3,3%).** Os dados não separam o
+  estoque de uma reta; a razão para usá-lo é física, e ele responde à renda nos cenários.
+- **Prédios públicos: sem mudança.** A área comercial ajudaria pouco (4,4% para 4,1%) e não mede esses
+  prédios.
+- O salto de 2023 a 2025 continua sem explicação completa (−7% nas casas em 2025). Foram anos quentes, e
+  a temperatura não está no modelo.
+
+A tendência pré-amostra desde 2012 piora no residencial (de 2,7% para 4,6%). Na projeção a referência
+não muda; muda a resposta a cenários de renda.
+
 ## Limites
 
 - As elasticidades da projeção foram estimadas com dados até 2025, então o teste é dentro da
@@ -249,6 +284,6 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
    Faltam um motor melhor para "outros" e um índice próprio para a pelotização.
 3. ~~Rever os motores do setor energético~~ (feito, acima). Falta explicar a queda do gás e dos
    derivados no refino, que pede dados por refinaria; tendência extrapolada não resolve.
-4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de
-   equipamentos no residencial), porque nem τ = 0 nem a extrapolação da década anterior
-   funcionam como regra geral.
+4. ~~Trocar a tendência da eletricidade das casas e do comércio por estoques~~ (feito, acima).
+   Faltam uma regra para a saída da lenha e o GLP no residencial, um motor para os prédios públicos
+   e para a agropecuária e o efeito da temperatura.

@@ -2,7 +2,7 @@ modulo: servicos
 tipo: real
 descricao: >
   CDM-BR: consumo dos setores comercial e público por grupo de fontes, movido pelo valor
-  adicionado dos serviços, com tendência autônoma calibrada no PDE 2035. Equações DEM-3 e
+  adicionado dos serviços (na eletricidade do comércio, também pela área construída), com tendência autônoma calibrada no PDE 2035. Equações DEM-3 e
   DEM-4 em docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:DemandaSetorial
 le: [atividade_indice, preco_energia,

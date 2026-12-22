@@ -2,7 +2,8 @@
 
 Três módulos:
 
-- `Atividade` (DEM-1, DEM-2): PIB do cenário e índices de atividade que movem as demandas.
+- `Atividade` (DEM-1, DEM-2, DEM-11, DEM-12): PIB do cenário, índices de atividade que movem as
+  demandas e estoques dos edifícios (eletrodomésticos e área comercial).
 - `DemandaSetorial` (DEM-3 a DEM-5): consumo por setor e grupo de fontes,
 
       D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) · Π_k R_k^η[s,g,k]
@@ -12,8 +13,10 @@ Três módulos:
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
   (refino, E&P, etanol de cana), lida no barramento. Na indústria, A é a média dos índices de
   produção dos segmentos, pesada pelo consumo de cada um no grupo de fontes no ano base, e o
-  consumo por segmento também sai (DEM-10). R_k é a razão entre o preço do energético k e o
-  da rodada de referência, com defasagem distribuída (DEM-9, etapa 3).
+  consumo por segmento também sai (DEM-10). Na eletricidade residencial e na comercial entra
+  ainda E_t^θ, com E o estoque de eletrodomésticos por domicílio ou a área construída.
+  R_k é a razão entre o preço do energético k e o da rodada de referência, com defasagem
+  distribuída (DEM-9, etapa 3).
 - `Consolidacao` (DEM-6 a DEM-8): soma por fonte e liga as demandas à oferta: índice da
   carga do SIN (EMM-BR), índice da demanda de gás (NGMM-BR) e índice do GLP (LFMM-BR).
 
@@ -27,6 +30,7 @@ import math
 import pandas as pd
 import yaml
 
+from nemsbr.demanda import edificios
 from nemsbr.demanda.segmentos import INDICES, atividade_do_grupo
 from nucleo.modulo import Modulo, VisaoEstado
 
@@ -53,6 +57,7 @@ class Atividade(Modulo):
     def preparar(self, anos: list[int]) -> None:
         _carregar(self)
         self.delta = float(self.entradas.get("pib_delta", 0) or 0) / 100
+        self.estoques = edificios.Projecao(self.cal["edificios"], self.ano_base)
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         a = self.cal["atividade"]
@@ -66,6 +71,7 @@ class Atividade(Modulo):
         }
         for s in ATIVIDADES_SETORIAIS + INDICES:
             ind[s] = pib * estado.valor("atividade_relativa", "BR", s)
+        ind |= self.estoques.rodar(ano, ind["domicilios"], ind["pib_per_capita"], ind["servicos"])
         linhas = [self.linha("pib_indice", "BR", pib)]
         linhas += [self.linha("atividade_indice", "BR", v, s) for s, v in ind.items()]
         return pd.DataFrame(linhas)
@@ -155,6 +161,9 @@ class DemandaSetorial(Modulo):
                         cache[k] = self._ln_razao_preco(estado, k)
                     preco += eta * cache[k]
                 d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau + preco)
+                if c.get("estoque"):
+                    e = estado.valor("atividade_indice", "BR", c["estoque"]["indice"])
+                    d *= e ** c["estoque"]["elasticidade"]
                 linhas.append(self.linha(f"demanda_{s}", "BR", d, g))
                 total += d
                 if isinstance(c["atividade"], dict):  # DEM-10: reparte pelo peso × produção

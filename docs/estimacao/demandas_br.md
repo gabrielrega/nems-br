@@ -55,7 +55,18 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | transportes_complemento | eletricidade | 1.000 | regra: proporcional à atividade (IDM) |
 | transportes_complemento | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 
-## 3. Produção dos segmentos industriais na referência
+## 3. Estoques dos edifícios
+
+`ln(consumo) − ε·ln(atividade) ~ θ·ln(estoque) + covid`, em níveis, com ε fixo no valor da seção 2; erro-padrão Newey-West. Escolha e ressalvas em `eletricidade_edificios.md`.
+
+| consumo | estoque | θ | erro-padrão | t | n |
+|---|---|---:|---:|---:|---:|
+| residencial, eletricidade | estoque de eletrodomésticos por domicílio | 0.294 | 0.033 | 9.03 | 24 |
+| comercial, eletricidade | área construída comercial | 0.513 | 0.029 | 17.83 | 20 |
+
+Na projeção, as vendas de eletrodomésticos por domicílio seguem o PIB per capita com elasticidade 1.92 (primeiras diferenças, erro-padrão 1.02, n = 24). A área comercial perde 1.5% ao ano e recebe obra nova proporcional ao valor adicionado dos serviços, com a razão de 2019–2023. Na referência, de 2025 a 2035, o estoque por domicílio cresce +1,9% ao ano e a área, +2,1%. A tendência desconta o estoque de referência em todos os anos: como ele não satura e a elasticidade das vendas é pouco precisa, só age quando um cenário se afasta da referência.
+
+## 4. Produção dos segmentos industriais na referência
 
 O PDE 2035 publica o consumo de energia por segmento, não a produção. A produção é o consumo dividido pelo consumo específico: o da figura 9-6 onde existe; nos demais, uma variação comum, a que faz a soma reproduzir o efeito intensidade da figura 2-3. O açúcar é o da figura 8-5. Taxas médias de 2025–2035, % ao ano; depois de 2035 continuam (açúcar: a de 2030–2035).
 
@@ -76,7 +87,7 @@ O PDE 2035 publica o consumo de energia por segmento, não a produção. A produ
 
 Média pesada pelo consumo de 2025: +2,7% ao ano, contra +2,6% do valor adicionado da transformação.
 
-## 4. Ano base e ligações
+## 5. Ano base e ligações
 
 Consumo de eletricidade fora do TDM em 2025: 57,434 mil tep. Razão carga/consumo do PDE em 2035 (2025 = 1): 1.0311.
 Gás natural em 2025, milhões m³/d: consumo final do BEN 41.50; demanda de mercado 65.73, dos quais térmica 12.00 (PDE, figura 7-6) e não térmica 53.73 (inclui cogeração e autoprodução, que o BEN conta como transformação).

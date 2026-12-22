@@ -13,13 +13,14 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 **Situação do NEMS-BR: fase 5 em andamento (etapa 1: teste retroativo da demanda).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
-eletricidade total e a do comércio, a divisão regional do etanol hidratado e a do diesel erram
-mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
+divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
+públicos e da agropecuária erram mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
 (emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
 sai da frota, e não mais da referência do PDE. A indústria segue a produção física dos 11
 segmentos do BEN, como no IDM, e o bagaço do setor energético, o etanol de cana. Na média desde
 2010, o rodoviário total erra 3%, a indústria 1,1%, o setor energético 4% e o consumo coberto
-0,9%. A escolha dos flex passou a pesar a frota pela quilometragem por idade, a separar os carros
+1,0%. A eletricidade das casas passou a seguir também o estoque de eletrodomésticos, e a do
+comércio, a área construída: o erro caiu de 10% para 2,5% e de 15% para 3%. A escolha dos flex passou a pesar a frota pela quilometragem por idade, a separar os carros
 só a etanol e a ter inércia: o erro do etanol caiu de 40% para 4%, com coeficientes que ainda
 usam os anos do teste. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
@@ -318,7 +319,7 @@ Estimação e elasticidades em `docs/estimacao/demandas_br.md`. Portão
 PIB do PDE, o consumo de cada setor fica a 0,5% da figura 2-2 do PDE em 2030 e 2035; a carga
 do SIN e o GLP ficam a 2% do PDE em 2035 e o gás a 3%; um PIB 1 p.p. maior ao ano aumenta as
 demandas, a carga e a demanda de gás, com a eletricidade comercial respondendo com a
-elasticidade estimada.
+elasticidade estimada e com a área construída a mais.
 
 ## Preços do gás, dos derivados e tarifa de eletricidade (fase 4, etapa 3)
 
@@ -343,12 +344,14 @@ python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores reali
 python scripts/comparar_retro.py   # roda as variantes de tendência e compara com o BEN
 python scripts/avaliar_flex.py        # escolha da equação dos flex (origem móvel)
 python scripts/avaliar_energetico.py  # escolha dos motores do setor energético (origem móvel)
+python scripts/montar_base_edificios.py  # vendas de eletrodomésticos (PMC) e área comercial (EPE)
+python scripts/avaliar_edificios.py   # escolha dos motores da eletricidade dos edifícios
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
 ano base 2010 (`dados/parametros/retro/`) e põe no lugar da atividade e das premissas do PDE um
 espelho com os motores realizados (`contratos/retro/motores.yaml`): PIB e valor adicionado, produção dos segmentos industriais,
-população, domicílios, preços da ANP, teores de anidro e biodiesel, frota flex, carga das
+população, domicílios, estoques dos edifícios, preços da ANP, teores de anidro e biodiesel, frota flex, carga das
 refinarias e produção de petróleo. A entrada `tendencia` escolhe entre `nenhuma` (τ = 0) e
 `pre_amostra` (tendência de 2001–2010). Tarifas de eletricidade e preços do gás ainda não têm
 série realizada.

@@ -15,24 +15,27 @@ setores:
       eletricidade:
         atividade: pib_per_capita
         elasticidade: 0.539
+        estoque:
+          indice: eletrodomesticos
+          elasticidade: 0.294
         precos:
           eletricidade_residencial: -0.085
         base: 10117.543
         tendencia:
-        - 0.0
-        - 0.009305
-        - 0.01861
-        - 0.027914
-        - 0.037219
-        - 0.046524
-        - 0.055829
-        - 0.065134
-        - 0.074438
-        - 0.083743
-        - 0.093048
-        - 0.102353
-        - 0.111658
-        - 0.120962
+        - -0.0
+        - -0.004071
+        - -0.008143
+        - -0.012214
+        - -0.016285
+        - -0.020356
+        - -0.024428
+        - -0.028499
+        - -0.03257
+        - -0.036642
+        - -0.040713
+        - -0.044784
+        - -0.048855
+        - -0.052927
       gas_natural:
         atividade: pib_per_capita
         elasticidade: 0.0
@@ -124,24 +127,27 @@ setores:
       eletricidade:
         atividade: servicos
         elasticidade: 1.126
+        estoque:
+          indice: area_comercial
+          elasticidade: 0.513
         precos:
           eletricidade_comercial: -0.174
         base: 6862.502
         tendencia:
-        - 0.0
-        - 0.008332
-        - 0.016665
-        - 0.024997
-        - 0.033329
-        - 0.041662
-        - 0.049994
-        - 0.058327
-        - 0.066659
-        - 0.074991
-        - 0.083324
-        - 0.091656
-        - 0.099988
-        - 0.108321
+        - -0.0
+        - -0.004669
+        - -0.009338
+        - -0.014007
+        - -0.018675
+        - -0.023344
+        - -0.028013
+        - -0.032682
+        - -0.037351
+        - -0.04202
+        - -0.046688
+        - -0.051357
+        - -0.056026
+        - -0.060695
       gas_natural:
         atividade: servicos
         elasticidade: 1.0
@@ -941,7 +947,7 @@ notas:
 - 'Teste retroativo (fase 5): ano base 2012 (BEN), variante de tendência ''pre_amostra''. Elasticidades,
   atividades e elasticidades-preço da projeção; na indústria, os pesos dos segmentos são os do ano base.'
 - 'nenhuma: τ = 0. pre_amostra: τ = inclinação, em 2003–2012, de ln(consumo) − ln(escala) − ε·ln(atividade),
-  extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF). Setor energético sem tendência
-  nas duas.'
+  extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF; eletricidade comercial: desde
+  2006, início da área construída). Setor energético sem tendência nas duas.'
 - Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.
 - 'setor_energetico: {''outros'': 0.3} (10³ tep) no ano base, fora do modelo'

@@ -15,6 +15,9 @@ setores:
       eletricidade:
         atividade: pib_per_capita
         elasticidade: 0.539
+        estoque:
+          indice: eletrodomesticos
+          elasticidade: 0.294
         precos:
           eletricidade_residencial: -0.085
         base: 10117.543
@@ -124,6 +127,9 @@ setores:
       eletricidade:
         atividade: servicos
         elasticidade: 1.126
+        estoque:
+          indice: area_comercial
+          elasticidade: 0.513
         precos:
           eletricidade_comercial: -0.174
         base: 6862.502
@@ -941,7 +947,7 @@ notas:
 - 'Teste retroativo (fase 5): ano base 2012 (BEN), variante de tendência ''nenhuma''. Elasticidades, atividades
   e elasticidades-preço da projeção; na indústria, os pesos dos segmentos são os do ano base.'
 - 'nenhuma: τ = 0. pre_amostra: τ = inclinação, em 2003–2012, de ln(consumo) − ln(escala) − ε·ln(atividade),
-  extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF). Setor energético sem tendência
-  nas duas.'
+  extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF; eletricidade comercial: desde
+  2006, início da área construída). Setor energético sem tendência nas duas.'
 - Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.
 - 'setor_energetico: {''outros'': 0.3} (10³ tep) no ano base, fora do modelo'

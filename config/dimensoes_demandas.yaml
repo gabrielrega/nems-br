@@ -19,6 +19,8 @@ setores:
   servicos: Serviços (VA)
   transformacao: Indústria de transformação (VA)
   extrativa: Indústria extrativa (VA)
+  eletrodomesticos: Estoque de eletrodomésticos por domicílio
+  area_comercial: Área construída comercial
   ind_cimento: 'Indústria: cimento'
   ind_aco: 'Indústria: ferro-gusa e aço'
   ind_ferroligas: 'Indústria: ferroligas'

@@ -29,7 +29,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 |---|---|---|---|---|---|
 | DEM-1 | PIB(t) = PIB de referência(t) · (1 + δ)^(t − 2025), com δ a entrada `pib_delta` | variáveis do módulo macro (MAM) | nativa (nota a) | `Atividade` | `test_pib_maior_aumenta_demandas_e_carga` |
 | DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria: A_g(t) = Σ_s w[s,g] · A_s(t), com A_s a produção do segmento s do BEN e w[s,g] a parcela dele no consumo do grupo de fontes g em 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
-| DEM-3 | D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) | UEC × produção no IDM; consumo por domicílio e por área no RDM e no CDM | adaptada (nota c) | `DemandaSetorial` | `test_ano_base_reproduz_o_ben` |
+| DEM-3 | D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · E(t)^θ[s,g] · exp(τ[s,g,t]), com E só na eletricidade residencial (DEM-11) e na comercial (DEM-12) | UEC × produção no IDM; consumo por domicílio e por área no RDM e no CDM | adaptada (nota c) | `DemandaSetorial` | `test_ano_base_reproduz_o_ben` |
 | DEM-4 | τ calibrada: com a atividade de referência, D segue o PDE 2035 (total do setor da figura 2-2, composição pela razão de participação das figuras 2-4, 2-7, 2-9, 2-13 e 2-15); depois de 2035, inclinação de 2030–2035 | TPC (ind.f:9563, ind.f:12581) e calibração ao STEO | adaptada (nota d) | `calibrar_demandas.py` | `test_portao_demandas_seguem_o_pde_2035` |
 | DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol de cana), com ε = 1 (óleo diesel: 0) e τ = 0; etanol de cana = demanda de etanol · ρ(t) | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_bagaco_segue_o_etanol_de_cana` |
 | DEM-6 | Consumo por grupo de fontes = soma dos setores (fora do TDM-BR) | totais nacionais (`NATTOTAL`, ind.f:8741) | adaptada | `Consolidacao` | idem |
@@ -37,6 +37,8 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica de 2025 · (geração a gás do EMM-BR / a de 2025); GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM; consumo de combustível das usinas no EMM | adaptada (nota g) | `Consolidacao` | `test_gas_termico_segue_o_despacho` |
 | DEM-9 | Resposta ao preço: D · Π_k R_k^η[s,g,k], com ln R_k = Σ_i w_i · ln(P_k(t−i) / P_k,ref(t−i)), w = 0,5; 0,35; 0,15; P_ref = preços da rodada de referência | elasticidade-preço com defasagem distribuída do RDM (resd.f:4272) | adaptada (nota h) | `DemandaSetorial._ln_razao_preco` | `test_resposta_ao_preco_segue_a_elasticidade_com_defasagem` |
 | DEM-10 | Consumo industrial por segmento: D[s,t] = Σ_g D[g,t] · w[s,g] · A_s(t) / A_g(t) | consumo por indústria do IDM (`ind.f`) | adaptada (nota i) | `DemandaSetorial` | `test_consumo_por_segmento_soma_a_industria` |
+| DEM-11 | Eletrodomésticos por domicílio: K(t) = Σ_a V(a) · S(t − a) / domicílios(t), com S de Weibull (mediana de 15 anos); na projeção, V(t) = V(2025) · domicílios · (PIB per capita)^1,92 | estoque de equipamentos do RDM (resd.f), por aparelho e safra | adaptada (nota j) | `edificios.Projecao` | `test_projecao_e_historico_dao_o_mesmo_estoque` |
+| DEM-12 | Área comercial: F(t) = 0,985 · F(t − 1) + φ · VA dos serviços(t) | área construída, sobrevivente e nova, do CDM (comm.f:837) | adaptada (nota j) | `edificios.Projecao` | `test_area_constante_quando_a_obra_repoe_a_demolicao` |
 
 ## Notas
 
@@ -143,3 +145,14 @@ abaixo, química acima). No IDM, cada indústria tem a própria tendência.
 
 A demanda por região (hoje nacional); a escolha de equipamentos por custo (o núcleo do RDM e
 do CDM), que exige dados de estoque de equipamentos; a reestimação das elasticidades na fase 5.
+
+**(j) Estoques dos edifícios.** O RDM e o CDM seguem cada aparelho e cada tipo de prédio; aqui há
+um índice para os aparelhos e um para a área. As vendas são o volume do varejo de móveis e
+eletrodomésticos (PMC/IBGE), que inclui móveis. A área é a do Atlas da EPE até 2023. θ é 0,29 no
+residencial e 0,51 no comércio, estimados com ε fixo (`docs/estimacao/demandas_br.md`); a escolha
+está em `docs/estimacao/eletricidade_edificios.md`. São hipóteses a vida mediana, a demolição de
+1,5% ao ano e as vendas anteriores a 2000. A tendência desconta o estoque de referência em todos os
+anos, então a referência não muda, nem depois de 2035. O estoque age nos cenários: com o PIB
+crescendo 1 ponto a mais por ano, a eletricidade residencial fica 8,3% maior em 2035 e 26,9% em 2050
+(só pela renda seriam cerca de 5,5% e 14%). A elasticidade das vendas é pouco precisa (erro-padrão
+de 1,0) e o estoque não satura: a resposta de longo prazo é a parte menos segura.

@@ -48,6 +48,7 @@ sys.path.insert(0, str(RAIZ / "scripts"))
 from calibrar_demandas import GRUPOS, _ben_grupos  # noqa: E402
 
 from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.demanda import edificios as ed  # noqa: E402
 from nemsbr.demanda import segmentos as sg  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
@@ -172,6 +173,9 @@ def main() -> int:  # noqa: PLR0915
     )
     # segmentos industriais: produção realizada, desde 2002 (na pre_amostra, a janela encurta)
     ativ = ativ.join(sg.indices_historicos(_ler("industria/producao_segmentos.parquet"), ab))
+    # estoques dos edifícios: eletrodomésticos por domicílio (2000) e área comercial (2006)
+    dom_h = pop / h.habitantes_por_domicilio(comp, list(range(2000, ANO_FIM + 1)))
+    ativ = ativ.join(ed.indices_historicos(RAIZ, dom_h, va["servicos"], ab, ANO_FIM))
     cons_seg = sg.consumo_por_indice(ben, ab, GRUPOS["industrial_total"])
 
     m_an = h.mistura_anidro_anual(anos)
@@ -312,6 +316,8 @@ def main() -> int:  # noqa: PLR0915
         a = sg.atividade_do_grupo(atividade(s, g, cfg["grupos"][g]["atividade"]), ativ.__getitem__)
         with np.errstate(divide="ignore"):
             y = np.log(d) - np.log(escala) - cfg["grupos"][g]["elasticidade"] * np.log(a)
+            if e := cfg["grupos"][g].get("estoque"):
+                y = y - e["elasticidade"] * np.log(ativ[e["indice"]])
         incl = _inclinacao(y.reindex(anos_pre))
         return [round(incl * (t - ab), 6) for t in anos]
 
@@ -383,7 +389,8 @@ def main() -> int:  # noqa: PLR0915
                 "indústria, os pesos dos segmentos são os do ano base.",
                 "nenhuma: τ = 0. pre_amostra: τ = inclinação, em "
                 f"{anos_pre[0]}–{anos_pre[-1]}, de ln(consumo) − ln(escala) − ε·ln(atividade), "
-                "extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF). "
+                "extrapolada a partir do ano base (indústria: desde 2002, início da PIM-PF; "
+                "eletricidade comercial: desde 2006, início da área construída). "
                 "Setor energético sem tendência nas duas.",
                 "Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.",
                 *notas_grupos,

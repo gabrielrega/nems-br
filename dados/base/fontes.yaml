@@ -164,3 +164,14 @@ pde_demanda_eficiencia:
   sha256: d544c1aa36629404f6ef0932925330c14cf5b090f246c052671802b77acdabda
   baixado_em: '2026-12-22'
   uso: consumo por segmento industrial, 2025–2035 (gráfico da página 11)
+# Entradas dos edifícios: scripts/montar_base_edificios.py.
+ibge_pmc_eletrodomesticos:
+  url: https://apisidra.ibge.gov.br/values/t/8882/n1/all/v/7169/p/all/c11046/56734/c85/2759
+  sha256: bc77adb2d2d51196ae753d01e05f7ef92e853b78afe14a73ae0a82abebf7d5b3
+  baixado_em: '2026-12-22'
+  uso: SIDRA 8882, volume de vendas de móveis e eletrodomésticos, mensal (2022 = 100)
+epe_atlas_2024:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-857/Atlas%20da%20Efici%C3%AAncia%20Energ%C3%A9tica%20Brasil%202024.pdf
+  sha256: 9ac019e24152f19865095c4a8611d05db63fae421523e6c1a45f86252c465afc
+  baixado_em: '2026-12-22'
+  uso: área construída comercial, 2006–2023 (figura 24, lida do gráfico)
