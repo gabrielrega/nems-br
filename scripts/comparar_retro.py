@@ -147,6 +147,12 @@ def main() -> int:
 
     tabela("agregado", "Agregados nacionais (consumo coberto pelo modelo)")
     tabela("setor", "Setores")
+    tabela(
+        "segmento",
+        "Indústria por segmento do BEN",
+        "Produção física realizada (BEN, tabela 7.8, e PIM-PF) vezes o consumo por unidade do "
+        "ano base. Não entra na contagem do portão, que é por setor.",
+    )
     tabela("rodoviario", "Transporte rodoviário por combustível (BEN)")
     tabela(
         "frota",

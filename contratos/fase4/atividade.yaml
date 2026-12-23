@@ -3,10 +3,11 @@ tipo: nativo
 descricao: >
   PIB do cenário (referência do PDE mais a entrada pib_delta, em pontos percentuais ao ano) e
   índices de atividade que movem as demandas: PIB per capita, domicílios e valor adicionado da
-  agropecuária, dos serviços e da indústria. Equações DEM-1 e DEM-2 em
+  agropecuária, dos serviços e da indústria; produção dos segmentos industriais, que segue o VA
+  da classe de cada um no PDE. Equações DEM-1, DEM-2 e DEM-10 em
   docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:Atividade
 le: [pib_referencia, populacao, habitantes_por_domicilio, atividade_relativa]
-grava: [pib_indice, atividade_indice]
+grava: [pib_indice, atividade_indice, producao_industrial]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml

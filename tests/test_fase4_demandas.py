@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 import yaml
 
+from nemsbr.demanda.segmentos import SEGMENTOS
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -150,3 +151,26 @@ def test_tendencias_comecam_em_zero_e_sao_finitas():
             assert c["tendencia"][0] == 0.0, (s, g)
             assert all(math.isfinite(x) for x in c["tendencia"]), (s, g)
             assert len(c["tendencia"]) == CAL["anos"][1] - CAL["anos"][0] + 1
+
+
+def test_industria_por_segmento(raiz, referencia):
+    """DEM-10: os segmentos somam a indústria, reproduzem o BEN no ano base e seguem a classe."""
+    ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
+    ben = ben[(ben.fonte_id == "total") & (ben.ano == ANO)].set_index("conta_id").valor
+    base = _rodar(raiz, (ANO, ANO), {"pib_delta": 0}, "base_segmentos")
+    for s, (conta, _, _) in SEGMENTOS.items():
+        assert _v(base, "demanda_industrial_segmento", s) == pytest.approx(ben[conta], rel=1e-4), s
+    for ano in (2026, 2035):
+        soma = sum(_v(referencia, "demanda_industrial_segmento", s, ano=ano) for s in SEGMENTOS)
+        assert soma == pytest.approx(_v(referencia, "demanda_industrial", ano=ano), rel=1e-9)
+        for s, (_, _, classe) in SEGMENTOS.items():
+            assert _v(referencia, "producao_industrial", s, ano=ano) == pytest.approx(
+                _v(referencia, "atividade_indice", classe, ano=ano), rel=1e-12
+            )
+
+
+def test_segmentos_somam_os_grupos_da_calibracao():
+    for g, c in CAL["setores"]["industrial"]["grupos"].items():
+        assert sum(c["segmentos"].values()) == pytest.approx(c["base"], abs=0.01), g
+        assert set(c["segmentos"]) <= set(SEGMENTOS)
+        assert c["elasticidade"] == 1

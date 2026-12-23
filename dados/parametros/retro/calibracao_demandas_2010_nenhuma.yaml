@@ -411,7 +411,7 @@ setores:
     escala: null
     grupos:
       cana:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         base: 17288.801
         tendencia:
@@ -431,8 +431,11 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          alimentos_e_bebidas: 17248.252
+          papel_e_celulose: 40.549
       carvao:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         base: 12093.607
         tendencia:
@@ -452,8 +455,19 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 99.486
+          ferro_gusa_e_aco: 10270.1
+          ferro_ligas: 107.43
+          mineracao_e_pelotizacao: 423.871
+          nao_ferrosos_e_outros_da_metalurgia: 767.969
+          quimica: 125.171
+          alimentos_e_bebidas: 71.302
+          papel_e_celulose: 111.608
+          ceramica: 29.75
+          outras_industrias: 86.92
       derivados_petroleo:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         precos:
           oleo_combustivel: -0.2
@@ -476,8 +490,20 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 3211.623
+          ferro_gusa_e_aco: 222.183
+          ferro_ligas: 197.773
+          mineracao_e_pelotizacao: 1126.28
+          nao_ferrosos_e_outros_da_metalurgia: 1710.213
+          quimica: 764.191
+          alimentos_e_bebidas: 551.954
+          textil: 66.912
+          papel_e_celulose: 538.725
+          ceramica: 496.358
+          outras_industrias: 792.814
       eletricidade:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         precos:
           eletricidade_industrial: -0.545
@@ -500,8 +526,20 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 553.451
+          ferro_gusa_e_aco: 1612.93
+          ferro_ligas: 727.637
+          mineracao_e_pelotizacao: 971.8
+          nao_ferrosos_e_outros_da_metalurgia: 3198.43
+          quimica: 2055.226
+          alimentos_e_bebidas: 2318.907
+          textil: 714.525
+          papel_e_celulose: 1635.73
+          ceramica: 319.361
+          outras_industrias: 3380.137
       gas_natural:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         precos:
           gas_industrial: -0.3
@@ -525,8 +563,20 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 22.516
+          ferro_gusa_e_aco: 896.596
+          ferro_ligas: 1.959
+          mineracao_e_pelotizacao: 628.399
+          nao_ferrosos_e_outros_da_metalurgia: 726.56
+          quimica: 2289.287
+          alimentos_e_bebidas: 662.003
+          textil: 328.573
+          papel_e_celulose: 676.312
+          ceramica: 1140.823
+          outras_industrias: 1584.0
       glp:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         precos:
           glp: -0.2
@@ -549,8 +599,19 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 4.888
+          ferro_gusa_e_aco: 70.8
+          mineracao_e_pelotizacao: 18.941
+          nao_ferrosos_e_outros_da_metalurgia: 79.43
+          quimica: 63.544
+          alimentos_e_bebidas: 105.703
+          textil: 10.188
+          papel_e_celulose: 30.55
+          ceramica: 164.97
+          outras_industrias: 152.75
       lenha:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         base: 11208.72
         tendencia:
@@ -570,8 +631,19 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 62.995
+          ferro_gusa_e_aco: 3371.976
+          ferro_ligas: 660.406
+          nao_ferrosos_e_outros_da_metalurgia: 9.303
+          quimica: 69.418
+          alimentos_e_bebidas: 2267.266
+          textil: 91.882
+          papel_e_celulose: 1513.356
+          ceramica: 2275.393
+          outras_industrias: 886.725
       outros:
-        atividade: industria_composta
+        atividade: segmentos
         elasticidade: 1.0
         base: 6082.396
         tendencia:
@@ -591,6 +663,16 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        segmentos:
+          cimento: 299.557
+          ferro_gusa_e_aco: 0.709
+          mineracao_e_pelotizacao: 12.036
+          quimica: 93.803
+          alimentos_e_bebidas: 17.994
+          textil: 0.131
+          papel_e_celulose: 5584.215
+          ceramica: 58.336
+          outras_industrias: 15.615
   nao_energetico:
     escala: null
     grupos:
@@ -857,7 +939,18 @@ setores:
         - 0.0
         - 0.0
 atividade:
-  peso_extrativa_na_industria: 0.0381
+  classe_segmento:
+    cimento: intensiva
+    ferro_gusa_e_aco: intensiva
+    ferro_ligas: intensiva
+    mineracao_e_pelotizacao: extrativa
+    nao_ferrosos_e_outros_da_metalurgia: intensiva
+    quimica: intensiva
+    alimentos_e_bebidas: demais_transformacao
+    textil: demais_transformacao
+    papel_e_celulose: intensiva
+    ceramica: intensiva
+    outras_industrias: demais_transformacao
   habitantes_por_domicilio_ano_base: 3.31
   populacao_ano_base: 195.453969
 energetico:
@@ -944,5 +1037,6 @@ notas:
   e elasticidades-preço da projeção.'
 - 'nenhuma: τ = 0. pre_amostra: τ = inclinação, em 2001–2010, de ln(consumo) − ln(escala) − ε·ln(atividade),
   extrapolada a partir do ano base. Setor energético sem tendência nas duas.'
+- 'Indústria: produção física por segmento do BEN, com dados desde 2002.'
 - Ligações com a oferta (carga do SIN, gás, GLP) não usadas nesta etapa.
 - 'setor_energetico: {''outros'': 20.1} (10³ tep) no ano base, fora do modelo'

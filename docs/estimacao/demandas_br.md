@@ -55,8 +55,25 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | transportes_complemento | eletricidade | 1.000 | regra: proporcional à atividade (IDM) |
 | transportes_complemento | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 
-## 3. Ano base e ligações
+## 3. Indústria por segmento
 
-Peso da indústria extrativa (mineração e pelotização) no consumo industrial de 2025: 0.0284.
+Produção: BEN, tabela 7.8 (mil t), e PIM-PF do IBGE (índice). O consumo por unidade é o consumo total do segmento no BEN dividido pela produção. A classe é a do valor adicionado do PDE 2035 que move o segmento na projeção (hipótese: o PDE não lista os segmentos de cada classe).
+
+| segmento | consumo em 2025 (10³ tep) | produção 2025/2010 | consumo por unidade 2025/2010 | tep/t em 2025 | classe do PDE |
+|---|---:|---:|---:|---:|---|
+| Cimento | 4,835 | 1.13 | 1.00 | 0.072 | transformação intensiva |
+| Ferro-gusa e aço | 16,043 | 1.01 | 0.96 | 0.480 | transformação intensiva |
+| Ferroligas | 1,876 | 1.18 | 0.94 | 1.440 | transformação intensiva |
+| Mineração e pelotização | 2,621 | 0.99 | 0.83 | – | extrativa |
+| Não ferrosos e outros da metalurgia | 5,744 | 0.72 | 1.23 | 1.371 | transformação intensiva |
+| Química | 4,854 | 0.98 | 0.90 | – | transformação intensiva |
+| Alimentos e bebidas | 26,201 | 0.99 | 1.14 | – | demais da transformação |
+| Têxtil | 758 | 0.61 | 1.02 | – | demais da transformação |
+| Papel e celulose | 16,367 | 1.71 | 0.94 | 0.401 | transformação intensiva |
+| Cerâmica | 3,899 | 0.98 | 0.89 | – | transformação intensiva |
+| Outras indústrias | 8,993 | 0.86 | 1.52 | – | demais da transformação |
+
+## 4. Ano base e ligações
+
 Consumo de eletricidade fora do TDM em 2025: 57,434 mil tep. Razão carga/consumo do PDE em 2035 (2025 = 1): 1.0311.
 Gás natural em 2025, milhões m³/d: consumo final do BEN 41.50; demanda de mercado 65.73, dos quais térmica 12.00 (PDE, figura 7-6) e não térmica 53.73 (inclui cogeração e autoprodução, que o BEN conta como transformação).

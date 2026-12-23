@@ -13,11 +13,12 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 **Situação do NEMS-BR: fase 5 em andamento (etapa 1: teste retroativo da demanda).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: o
-rodoviário (escolha dos flex e motorização), a indústria (atividade) e o setor energético
-erram mais de 10%. Os veículos leves passaram a ter estoque por safra e combustível
+setor energético erra 41% na média e a divisão entre etanol e gasolina, até 40%. Os veículos leves passaram a ter estoque por safra e combustível
 (emplacamentos da Anfavea desde 1957), e o Otto é frota × intensidade de uso: a motorização
-sai da frota, e não mais da referência do PDE. Com isso o rodoviário total erra 3% e o
-consumo coberto 1,5% na média desde 2010. Desenho, resultado e próximos passos em
+sai da frota, e não mais da referência do PDE. Com isso o rodoviário total erra 3% na média
+desde 2010. A indústria passou a seguir a produção física dos 11 segmentos do BEN (toneladas do
+BEN e PIM-PF), e o erro médio dela caiu de 9,8% para 2,0%. O consumo coberto total erra 3,7%: o
+excesso do setor energético, antes compensado pela indústria, é o próximo a corrigir. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md`.
 
@@ -297,6 +298,7 @@ CMO; a rodada até 2050 não tem déficit.
 ## Demandas setoriais (fase 4, etapa 2)
 
 ```bash
+python scripts/montar_base_industria.py  # produção física por segmento (BEN, tabela 7.8, e PIM-PF)
 python scripts/calibrar_demandas.py   # BEN 2025, VA do IBGE, PDE 2035 (capítulos 1, 2 e 7)
 ```
 

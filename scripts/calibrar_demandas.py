@@ -5,6 +5,11 @@ Trajetória de referência: PDE 2035 (capítulo 2, consumo final por setor e par
 fontes; capítulo 1, valor adicionado por setor). Elasticidades: estimadas no histórico do BEN
 contra o valor adicionado do IBGE (tabela 1620), com regras de reserva documentadas.
 
+Indústria (DEM-10): a atividade de cada grupo de fontes é a produção dos 11 segmentos do BEN,
+pesada pelo consumo do grupo em cada segmento no ano base. Na projeção, a produção de cada
+segmento segue o valor adicionado da sua classe no PDE (extrativa, transformação intensiva,
+demais da transformação); a tendência continua por fonte, que é como o PDE publica a indústria.
+
 Forma de cada demanda (setor s, grupo de fontes g, ano t), com 2025 = base:
 
     D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t])
@@ -44,6 +49,13 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
 from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.demanda.segmentos import (  # noqa: E402
+    CLASSE,
+    ROTULO,
+    atividade_do_grupo,
+    bases,
+    consumo_por_segmento,
+)
 
 ANO_BASE = 2025
 ANOS = list(range(2025, 2051))
@@ -134,7 +146,7 @@ ATIVIDADE = {
     "comercial": "servicos",
     "publico": "servicos",
     "agropecuario": "agropecuaria",
-    "industrial": "industria_composta",
+    "industrial": "segmentos",  # produção física por segmento do BEN (DEM-10)
     "nao_energetico": "transformacao",
     "transportes_complemento": "pib",
 }
@@ -367,6 +379,28 @@ def _elasticidade(setor: str, grupo: str, estimadas: dict) -> tuple[float, str]:
     return 1.0, "regra: proporcional à atividade (IDM)"
 
 
+NOME_CLASSE = {
+    "extrativa": "extrativa",
+    "intensiva": "transformação intensiva",
+    "demais_transformacao": "demais da transformação",
+}
+
+
+def _tabela_segmentos(ben_seg: dict[str, pd.DataFrame]) -> list[str]:
+    p = pd.read_parquet(RAIZ / "dados/base/industria/producao_segmentos.parquet")
+    linhas = []
+    for s, t in ben_seg.items():
+        x = p[p.segmento == s].set_index("ano")
+        c, q = t.sum(axis=1), x.valor
+        dq, dc = q[ANO_BASE] / q[2010], c[ANO_BASE] / c[2010]
+        uec = f"{c[ANO_BASE] / q[ANO_BASE]:.3f}" if x.unidade.iloc[0] == "mil t" else "–"
+        linhas.append(
+            f"| {ROTULO[s]} | {c[ANO_BASE]:,.0f} | {dq:.2f} | {dc / dq:.2f} | {uec} | "
+            f"{NOME_CLASSE[CLASSE[s]]} |"
+        )
+    return linhas
+
+
 def main() -> int:  # noqa: PLR0915
     hoje = date.today().isoformat()
     # --- dados -------------------------------------------------------------------------
@@ -418,6 +452,8 @@ def main() -> int:  # noqa: PLR0915
         "servicos": _coluna(f19, "Serviços"),
         "transformacao": _coluna(f110, "Transformação"),
         "extrativa": _coluna(f110, "Extrativa"),
+        "intensiva": _coluna(f110, "Transf. Intensiva"),
+        "demais_transformacao": _coluna(f110, "Demais da Transf."),
     }
 
     def caminho(s: pd.Series) -> pd.Series:
@@ -446,16 +482,6 @@ def main() -> int:  # noqa: PLR0915
     )
 
     # índices de referência por setor (2025 = 1), com o PIB das premissas
-    w_ext = float(
-        ben[
-            (ben.ano == ANO_BASE)
-            & (ben.conta_id == "mineracao_e_pelotizacao")
-            & (ben.fonte_id == "total")
-        ]["valor"].iloc[0]
-        / ben[
-            (ben.ano == ANO_BASE) & (ben.conta_id == "industrial_total") & (ben.fonte_id == "total")
-        ]["valor"].iloc[0]
-    )
     pib = pib_ref.reindex(ANOS)
     pop_i = pop_ref.reindex(ANOS) / pop_ref.loc[ANO_BASE]
     dom = pop_i * hab.loc[ANO_BASE] / hab
@@ -466,10 +492,17 @@ def main() -> int:  # noqa: PLR0915
         "servicos": pib * relativa["servicos"],
         "transformacao": pib * relativa["transformacao"],
         "extrativa": pib * relativa["extrativa"],
+        "intensiva": pib * relativa["intensiva"],
+        "demais_transformacao": pib * relativa["demais_transformacao"],
     }
-    ativ_ref["industria_composta"] = (
-        w_ext * ativ_ref["extrativa"] + (1 - w_ext) * ativ_ref["transformacao"]
-    )
+    producao_ref = {s: ativ_ref[c] for s, c in CLASSE.items()}
+    ben_seg = consumo_por_segmento(ben, GRUPOS["industrial_total"])
+
+    def atividade(gcal: dict) -> pd.Series:
+        """Atividade de referência de um grupo da calibração."""
+        if gcal.get("segmentos"):
+            return atividade_do_grupo(gcal["segmentos"], producao_ref)
+        return ativ_ref[gcal["atividade"]]
 
     # --- estimação --------------------------------------------------------------------------
     estim = _estimar(ben_g, va, pop_hist)
@@ -525,7 +558,8 @@ def main() -> int:  # noqa: PLR0915
                 continue
             eps, origem = _elasticidade(s, g, est_d)
             fontes_elast.append((s, g, eps, origem))
-            a = ativ_ref[ATIVIDADE[s]]
+            segs = bases(ben_seg, g, ANO_BASE) if s == "industrial" else None
+            a = atividade({"atividade": ATIVIDADE[s], "segmentos": segs})
             escala = dom if s == "residencial" else pd.Series(1.0, index=ANOS)
             tau = (
                 np.log(alvo[s][g])
@@ -543,6 +577,10 @@ def main() -> int:  # noqa: PLR0915
                 "elasticidade": eps,
                 "tendencia": [round(x, 6) for x in serie],
             }
+            if segs:
+                if abs(sum(segs.values()) - b) > 0.5:
+                    raise SystemExit(f"{g}: segmentos somam {sum(segs.values()):.1f}, BEN {b:.1f}")
+                grupos[g]["segmentos"] = segs
             if (s, g) in ELASTICIDADES_PRECO:
                 grupos[g]["precos"] = ELASTICIDADES_PRECO[(s, g)]
         setores_cal[s] = {"escala": "domicilios" if s == "residencial" else None, "grupos": grupos}
@@ -576,7 +614,7 @@ def main() -> int:  # noqa: PLR0915
                     {t: ind.loc[min(t, 2035)] * ult ** (max(t - 2035, 0) / 5) for t in ANOS}
                 )
             else:
-                a = ativ_ref[gcal["atividade"]]
+                a = atividade(gcal)
                 escala = dom if s == "residencial" else 1.0
                 serie = (
                     escala
@@ -624,7 +662,7 @@ def main() -> int:  # noqa: PLR0915
         "defasagem_preco": DEFASAGEM_PRECO,
         "setores": setores_cal,
         "atividade": {
-            "peso_extrativa_na_industria": round(w_ext, 6),
+            "classe_segmento": dict(CLASSE),
             "habitantes_por_domicilio_ano_base": float(hab.loc[ANO_BASE]),
             "populacao_ano_base": float(pop_ref.loc[ANO_BASE]),
         },
@@ -715,7 +753,9 @@ def main() -> int:  # noqa: PLR0915
         "servicos": "Serviços (VA)",
         "transformacao": "Indústria de transformação (VA)",
         "extrativa": "Indústria extrativa (VA)",
-        "industria_composta": "Indústria (VA de transformação e extrativa)",
+        "intensiva": "Transformação intensiva em energia (VA)",
+        "demais_transformacao": "Demais da transformação (VA)",
+        **ROTULO,
     }
     setores_ativ = [
         "pib",
@@ -725,12 +765,17 @@ def main() -> int:  # noqa: PLR0915
         "servicos",
         "transformacao",
         "extrativa",
-        "industria_composta",
+        "intensiva",
+        "demais_transformacao",
     ]
     (RAIZ / "config/dimensoes_demandas.yaml").write_text(
         AVISO
         + yaml.safe_dump(
-            {"setores": {k: rotulos[k] for k in grupos_todos + setores_ativ if k in rotulos}},
+            {
+                "setores": {
+                    k: rotulos[k] for k in [*grupos_todos, *setores_ativ, *ROTULO] if k in rotulos
+                }
+            },
             allow_unicode=True,
             sort_keys=False,
         ),
@@ -741,7 +786,7 @@ def main() -> int:  # noqa: PLR0915
             "descricao": "Valor adicionado do setor relativo ao PIB (PDE 2035, referência)",
             "unidade": "índice (ano base = 1)",
             "regioes": ["BR"],
-            "setores": ["agropecuaria", "servicos", "transformacao", "extrativa"],
+            "setores": sorted(relativa),
             "piso": 0.01,
         },
         "habitantes_por_domicilio": {
@@ -757,6 +802,20 @@ def main() -> int:  # noqa: PLR0915
             "regioes": ["BR"],
             "setores": setores_ativ,
             "piso": 0.01,
+        },
+        "producao_industrial": {
+            "descricao": "Produção física por segmento industrial do BEN",
+            "unidade": "índice (ano base = 1)",
+            "regioes": ["BR"],
+            "setores": list(ROTULO),
+            "piso": 0.01,
+        },
+        "demanda_industrial_segmento": {
+            "descricao": "Consumo de energia da indústria por segmento do BEN",
+            "unidade": "10³ tep/ano",
+            "regioes": ["BR"],
+            "setores": list(ROTULO),
+            "piso": 1.0,
         },
         "demanda_final_fonte": {
             "descricao": "Consumo final por grupo de fontes, fora do TDM-BR (soma dos setores)",
@@ -821,10 +880,20 @@ def main() -> int:  # noqa: PLR0915
         t.append(f"| {s} | {g} | {eps:.3f} | {origem} |")
     t += [
         "",
-        "## 3. Ano base e ligações",
+        "## 3. Indústria por segmento",
         "",
-        f"Peso da indústria extrativa (mineração e pelotização) no consumo industrial de "
-        f"2025: {w_ext:.4f}.",
+        "Produção: BEN, tabela 7.8 (mil t), e PIM-PF do IBGE (índice). O consumo por unidade "
+        "é o consumo total do segmento no BEN dividido pela produção. A classe é a do valor "
+        "adicionado do PDE 2035 que move o segmento na projeção (hipótese: o PDE não lista os "
+        "segmentos de cada classe).",
+        "",
+        f"| segmento | consumo em {ANO_BASE} (10³ tep) | produção {ANO_BASE}/2010 | consumo por "
+        f"unidade {ANO_BASE}/2010 | tep/t em {ANO_BASE} | classe do PDE |",
+        "|---|---:|---:|---:|---:|---|",
+        *_tabela_segmentos(ben_seg),
+        "",
+        "## 4. Ano base e ligações",
+        "",
         f"Consumo de eletricidade fora do TDM em 2025: {c_el.loc[ANO_BASE]:,.0f} mil tep. "
         f"Razão carga/consumo do PDE em 2035 (2025 = 1): {razao.loc[2035]:.4f}.",
         f"Gás natural em 2025, milhões m³/d: consumo final do BEN {final_gas25:.2f}; demanda "

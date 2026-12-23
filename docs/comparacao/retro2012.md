@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md
 
 Demandas setoriais e transporte rodoviário recalibrados no BEN de 2012 e rodados até 2025 com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), 2013–2025. MAPE: erro absoluto médio; viés: erro médio com sinal.
 
-Rodadas: sem tendência `20261216-161740-738001_retro2010`; tendência pré-amostra `20261216-161741-858185_retro2010`; sem tendência, vendas pela equação `20261216-161743-265318_retro2010`.
+Rodadas: sem tendência `20261223-084556-063394_retro2010`; tendência pré-amostra `20261223-084557-169794_retro2010`; sem tendência, vendas pela equação `20261223-084558-432749_retro2010`.
 
 ## Portão
 
@@ -13,19 +13,19 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 | variante | agregados dentro | setores e regiões dentro | erro no ano base | portão |
 |---|---:|---:|---:|---|
 | sem tendência | 2 de 6 | 16 de 24 | 3e-05 | não cumprido |
-| tendência pré-amostra | 3 de 6 | 14 de 24 | 3e-05 | não cumprido |
+| tendência pré-amostra | 2 de 6 | 14 de 24 | 3e-05 | não cumprido |
 | sem tendência, vendas pela equação | 2 de 6 | 16 de 24 | 3e-05 | não cumprido |
 
 ## Agregados nacionais (consumo coberto pelo modelo)
 
 | série | MAPE (sem tendência) | viés | 2025 | MAPE (tendência pré-amostra) | viés | 2025 | MAPE (sem tendência, vendas pela equação) | viés | 2025 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Biomassa | 6,4% | +6,4% | +7,4% | 4,6% | +4,6% | +4,6% | 6,3% | +6,3% | +7,6% |
-| Carvão e outros | 18,3% | -18,1% | -29,3% | 10,2% | -9,8% | -13,5% | 18,3% | -18,1% | -29,3% |
-| Derivados de petróleo | 2,0% | +0,6% | +0,5% | 2,1% | -0,1% | +0,0% | 2,0% | +0,9% | +1,3% |
-| Eletricidade | 7,4% | -7,4% | -13,9% | 2,2% | -2,0% | -4,0% | 7,4% | -7,4% | -13,9% |
-| Gás natural | 6,9% | -1,4% | +11,5% | 12,5% | +10,9% | +38,1% | 6,9% | -1,4% | +11,5% |
-| Consumo coberto (total) | 2,0% | -1,3% | -2,8% | 1,4% | +0,5% | +1,2% | 1,9% | -1,2% | -2,4% |
+| Biomassa | 10,0% | +10,0% | +11,9% | 10,7% | +10,7% | +13,9% | 9,8% | +9,8% | +12,1% |
+| Carvão e outros | 5,5% | -5,4% | -10,9% | 4,5% | +4,5% | +8,2% | 5,5% | -5,4% | -10,9% |
+| Derivados de petróleo | 1,9% | +0,9% | +1,0% | 2,1% | -0,7% | -1,0% | 2,0% | +1,3% | +1,8% |
+| Eletricidade | 5,3% | -5,3% | -11,5% | 1,2% | +0,7% | -0,6% | 5,3% | -5,3% | -11,5% |
+| Gás natural | 6,1% | +2,3% | +16,2% | 16,6% | +16,4% | +46,7% | 6,1% | +2,3% | +16,2% |
+| Consumo coberto (total) | 1,7% | +1,6% | +1,2% | 4,1% | +4,1% | +6,6% | 1,7% | +1,7% | +1,5% |
 
 ## Setores
 
@@ -35,11 +35,29 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 | Comercial | 9,4% | -9,4% | -15,0% | 7,3% | -7,3% | -10,5% | 9,4% | -9,4% | -15,0% |
 | Público | 6,7% | -6,7% | -5,5% | 3,8% | -3,4% | +1,5% | 6,7% | -6,7% | -5,5% |
 | Agropecuário | 5,3% | +5,3% | +13,5% | 7,6% | +7,6% | +18,4% | 5,3% | +5,3% | +13,5% |
-| Industrial | 7,9% | -7,5% | -14,8% | 3,5% | -1,4% | -3,1% | 7,9% | -7,5% | -14,8% |
+| Industrial | 2,7% | +1,5% | -2,7% | 9,9% | +9,9% | +13,7% | 2,7% | +1,5% | -2,7% |
 | Não energético | 4,2% | +1,2% | +1,2% | 20,5% | +20,5% | +43,4% | 4,2% | +1,2% | +1,2% |
 | Setor energético | 17,4% | +17,4% | +47,8% | 17,4% | +17,4% | +47,8% | 17,1% | +17,1% | +48,0% |
 | Transportes: gás natural e eletricidade | 11,6% | +0,5% | +31,9% | 12,1% | -4,6% | +20,3% | 11,6% | +0,5% | +31,9% |
 | Rodoviário (TDM-BR) | 3,0% | -1,5% | -7,2% | 4,9% | -4,7% | -13,0% | 2,9% | -1,1% | -6,2% |
+
+## Indústria por segmento do BEN
+
+Produção física realizada (BEN, tabela 7.8, e PIM-PF) vezes o consumo por unidade do ano base. Não entra na contagem do portão, que é por setor.
+
+| série | MAPE (sem tendência) | viés | 2025 | MAPE (tendência pré-amostra) | viés | 2025 | MAPE (sem tendência, vendas pela equação) | viés | 2025 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cimento | 2,7% | +1,0% | -2,9% | 10,5% | -10,5% | -21,9% | 2,7% | +1,0% | -2,9% |
+| Ferro-gusa e aço | 1,8% | +1,3% | +2,6% | 8,3% | +8,3% | +16,3% | 1,8% | +1,3% | +2,6% |
+| Ferroligas | 5,7% | -4,5% | +3,9% | 6,6% | -6,5% | +0,5% | 5,7% | -4,5% | +3,9% |
+| Mineração e pelotização | 17,6% | +16,9% | +19,9% | 20,2% | +19,5% | +26,5% | 17,6% | +16,9% | +19,9% |
+| Não ferrosos e outros da metalurgia | 12,9% | +11,4% | -8,6% | 14,4% | +13,7% | -4,3% | 12,9% | +11,4% | -8,6% |
+| Química | 6,3% | +5,3% | +12,5% | 15,6% | +15,6% | +34,6% | 6,3% | +5,3% | +12,5% |
+| Alimentos e bebidas | 7,4% | +2,5% | -7,8% | 21,0% | +21,0% | +26,3% | 7,4% | +2,5% | -7,8% |
+| Têxtil | 3,4% | +2,6% | +12,2% | 12,3% | +12,3% | +33,0% | 3,4% | +2,6% | +12,2% |
+| Papel e celulose | 1,4% | +0,0% | +4,5% | 6,8% | +6,8% | +18,3% | 1,4% | +0,0% | +4,5% |
+| Cerâmica | 9,4% | +8,8% | +11,5% | 12,0% | +11,4% | +17,8% | 9,4% | +8,8% | +11,5% |
+| Outras indústrias | 13,1% | -13,1% | -29,8% | 9,0% | -8,2% | -21,2% | 13,1% | -13,1% | -29,8% |
 
 ## Transporte rodoviário por combustível (BEN)
 
@@ -99,14 +117,14 @@ Contra a frota estimada pela Anfavea (2016–2025). Com as vendas realizadas, a 
 | Agropecuário: lenha | 2,6% | +1,1% | +11,4% | 3,4% | -2,1% | +4,9% | 2,6% | +1,1% | +11,4% |
 | Agropecuário: oleo_diesel | 10,0% | +10,0% | +19,0% | 9,6% | +9,6% | +18,2% | 10,0% | +10,0% | +19,0% |
 | Agropecuário: outros | 36,5% | +34,9% | +51,9% | 38,3% | -34,1% | -63,9% | 36,5% | +34,9% | +51,9% |
-| Industrial: cana | 12,0% | -2,1% | -15,1% | 14,1% | +13,0% | +11,4% | 12,0% | -2,1% | -15,1% |
-| Industrial: carvao | 5,8% | -5,1% | -3,9% | 4,3% | -3,6% | -1,1% | 5,8% | -5,1% | -3,9% |
-| Industrial: derivados_petroleo | 15,7% | +14,9% | +38,5% | 6,8% | +3,9% | +15,8% | 15,7% | +14,9% | +38,5% |
-| Industrial: eletricidade | 10,1% | -9,7% | -21,2% | 6,6% | -6,0% | -14,9% | 10,1% | -9,7% | -21,2% |
-| Industrial: gas_natural | 4,5% | -0,7% | -4,1% | 21,9% | +21,9% | +38,9% | 4,5% | -0,7% | -4,1% |
-| Industrial: glp | 20,9% | -20,9% | -21,2% | 7,3% | -2,2% | +16,6% | 20,9% | -20,9% | -21,2% |
-| Industrial: lenha | 8,7% | -8,2% | -12,2% | 17,7% | -17,5% | -28,6% | 8,7% | -8,2% | -12,2% |
-| Industrial: outros | 34,6% | -34,6% | -53,6% | 18,2% | -18,2% | -27,3% | 34,6% | -34,6% | -53,6% |
+| Industrial: cana | 10,0% | +5,4% | -6,2% | 30,6% | +30,6% | +39,7% | 10,0% | +5,4% | -6,2% |
+| Industrial: carvao | 2,5% | +0,7% | +1,2% | 10,9% | +10,8% | +20,4% | 2,5% | +0,7% | +1,2% |
+| Industrial: derivados_petroleo | 19,9% | +19,5% | +46,3% | 4,9% | -4,9% | -2,9% | 19,9% | +19,5% | +46,3% |
+| Industrial: eletricidade | 4,5% | -4,0% | -14,6% | 2,3% | +1,3% | -5,5% | 4,5% | -4,0% | -14,6% |
+| Industrial: gas_natural | 6,2% | +6,2% | +3,6% | 32,2% | +32,2% | +53,0% | 6,2% | +6,2% | +3,6% |
+| Industrial: glp | 15,9% | -15,9% | -15,3% | 9,7% | +6,0% | +29,3% | 15,9% | -15,9% | -15,3% |
+| Industrial: lenha | 3,1% | +2,9% | +3,1% | 5,6% | -5,2% | -11,8% | 3,1% | +2,9% | +3,1% |
+| Industrial: outros | 8,6% | -8,6% | -16,1% | 1,5% | +0,6% | +0,7% | 8,6% | -8,6% | -16,1% |
 | Não energético: gas_natural | 63,8% | +60,8% | +183,3% | 87,7% | +87,3% | +265,7% | 63,8% | +60,8% | +183,3% |
 | Não energético: nafta | 12,5% | +8,9% | +14,9% | 9,3% | -0,9% | -3,7% | 12,5% | +8,9% | +14,9% |
 | Não energético: nao_energeticos_petroleo | 7,4% | -4,3% | -11,2% | 48,4% | +48,4% | +93,8% | 7,4% | -4,3% | -11,2% |

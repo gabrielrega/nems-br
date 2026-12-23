@@ -154,3 +154,16 @@ def test_tendencia_muda_so_o_que_deve(comparacoes):
     refino = "setor_energetico:derivados_petroleo"
     assert ja.loc[refino].equals(jb.loc[refino])
     assert not ja.loc["residencial"].equals(jb.loc["residencial"])
+
+
+def test_industria_segue_a_producao_fisica(comparacoes):
+    """Com a produção de cada segmento e o consumo por unidade de 2010, sem tendência, a
+    indústria fica dentro dos 3% (era 9,8% com o valor adicionado)."""
+    _, df, _ = comparacoes["nenhuma"]
+    m = cmp.metricas(df, AB).set_index(["nivel", "serie"])
+    assert m.loc[("setor", "industrial"), "mape"] < 3
+    seg = df[(df.nivel == "segmento") & (df.ano == 2025)]
+    ind = df[(df.serie == "industrial") & (df.ano == 2025)].iloc[0]
+    assert len(seg) == 11
+    assert seg.modelo.sum() == pytest.approx(ind.modelo)
+    assert seg.observado.sum() == pytest.approx(ind.observado, rel=1e-4)

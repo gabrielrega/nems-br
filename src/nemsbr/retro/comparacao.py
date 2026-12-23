@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from nemsbr.demanda.segmentos import SEGMENTOS
+
 SETORES = [
     "residencial",
     "comercial",
@@ -86,8 +88,8 @@ def series(
     """Modelo e realizado lado a lado. Colunas: nivel, serie, rotulo, ano, modelo, observado.
 
     nivel: "agregado" (consumo coberto e famílias de energéticos), "setor", "grupo",
-    "rodoviario" (BEN), "regiao" (vendas da ANP por macrorregião, mil m³) ou "frota" (frota de
-    leves contra a estimativa da Anfavea, quando dada)."""
+    "segmento" (indústria, BEN), "rodoviario" (BEN), "regiao" (vendas da ANP por macrorregião,
+    mil m³) ou "frota" (frota de leves contra a estimativa da Anfavea, quando dada)."""
     anos = sorted(estado.ano.unique())
     linhas = []
 
@@ -114,6 +116,14 @@ def series(
             tot_m = tot_m + mod.reindex(anos).fillna(0)
             tot_o = tot_o + obs.reindex(anos).fillna(0)
         add("setor", s, NOME_SETOR[s], tot_m, tot_o)
+
+    if (estado.variavel == "demanda_industrial_segmento").any():
+        ind = ben[ben.fonte_id == "total"].pivot_table(
+            index="ano", columns="conta_id", values="valor"
+        )
+        for s, (conta, rotulo, _) in SEGMENTOS.items():
+            mod = _serie(estado, "demanda_industrial_segmento", s)
+            add("segmento", f"industrial:{s}", rotulo, mod, ind[conta])
 
     rod = ben[ben.conta == "RODOVIÁRIO"].pivot_table(index="ano", columns="fonte", values="valor")
     rod_m, rod_o = 0, 0

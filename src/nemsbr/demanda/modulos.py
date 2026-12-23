@@ -12,6 +12,8 @@ Três módulos:
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
   (refino, E&P, etanol), lida no barramento. R_k é a razão entre o preço do energético k e o
   da rodada de referência, com defasagem distribuída (DEM-9, etapa 3).
+  Na indústria, A é a produção física dos segmentos do BEN, pesada pelo consumo de cada
+  fonte em cada segmento no ano base (DEM-10, como o IDM: produção × consumo por unidade).
 - `Consolidacao` (DEM-6 a DEM-8): soma por fonte e liga as demandas à oferta: índice da
   carga do SIN (EMM-BR), índice da demanda de gás (NGMM-BR) e índice do GLP (LFMM-BR).
 
@@ -25,9 +27,17 @@ import math
 import pandas as pd
 import yaml
 
+from nemsbr.demanda.segmentos import atividade_do_grupo
 from nucleo.modulo import Modulo, VisaoEstado
 
-ATIVIDADES_SETORIAIS = ["agropecuaria", "servicos", "transformacao", "extrativa"]
+ATIVIDADES_SETORIAIS = [
+    "agropecuaria",
+    "servicos",
+    "transformacao",
+    "extrativa",
+    "intensiva",
+    "demais_transformacao",
+]
 
 
 def _carregar(modulo: Modulo) -> None:
@@ -63,10 +73,13 @@ class Atividade(Modulo):
         }
         for s in ATIVIDADES_SETORIAIS:
             ind[s] = pib * estado.valor("atividade_relativa", "BR", s)
-        w = a["peso_extrativa_na_industria"]
-        ind["industria_composta"] = w * ind["extrativa"] + (1 - w) * ind["transformacao"]
         linhas = [self.linha("pib_indice", "BR", pib)]
         linhas += [self.linha("atividade_indice", "BR", v, s) for s, v in ind.items()]
+        # DEM-10: a produção de cada segmento industrial segue o VA da sua classe no PDE
+        linhas += [
+            self.linha("producao_industrial", "BR", ind[classe], seg)
+            for seg, classe in a["classe_segmento"].items()
+        ]
         return pd.DataFrame(linhas)
 
 
@@ -79,6 +92,10 @@ class DemandaSetorial(Modulo):
         faltam = [s for s in self.setores if s not in self.cal["setores"]]
         if faltam:
             raise ValueError(f"{self.nome}: setores sem calibração: {faltam}")
+        for s in self.setores:
+            for g, c in self.cal["setores"][s]["grupos"].items():
+                if c.get("segmentos") and c["elasticidade"] != 1:
+                    raise ValueError(f"{self.nome}: {s}/{g} por segmento exige elasticidade 1")
 
     @staticmethod
     def _recente(estado: VisaoEstado, variavel: str, setor: str, base: float) -> float:
@@ -138,8 +155,16 @@ class DemandaSetorial(Modulo):
             if cfg.get("escala"):
                 escala = estado.valor("atividade_indice", "BR", cfg["escala"])
             total = 0.0
+            por_segmento: dict[str, float] = {}
+            producao: dict[str, float] = {}
             for g, c in cfg["grupos"].items():
-                if s == "setor_energetico":
+                segs = c.get("segmentos")
+                if segs:
+                    for k in segs:
+                        if k not in producao:
+                            producao[k] = estado.valor("producao_industrial", "BR", k)
+                    a = atividade_do_grupo(segs, producao)
+                elif s == "setor_energetico":
                     a = self._oferta(estado, c["atividade"])
                 else:
                     a = estado.valor("atividade_indice", "BR", c["atividade"])
@@ -152,7 +177,14 @@ class DemandaSetorial(Modulo):
                 d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau + preco)
                 linhas.append(self.linha(f"demanda_{s}", "BR", d, g))
                 total += d
+                if segs:
+                    tot_ab = sum(segs.values()) * a
+                    for k, b in segs.items():
+                        por_segmento[k] = por_segmento.get(k, 0.0) + d * b * producao[k] / tot_ab
             linhas.append(self.linha(f"demanda_{s}", "BR", total, "total"))
+            linhas += [
+                self.linha(f"demanda_{s}_segmento", "BR", v, k) for k, v in por_segmento.items()
+            ]
         return pd.DataFrame(linhas)
 
 

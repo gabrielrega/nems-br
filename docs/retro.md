@@ -29,6 +29,7 @@ registra a troca e o hash dos arquivos no manifesto), sem duplicar contratos.
 | motor | fonte |
 |---|---|
 | PIB e valor adicionado em volume | IBGE (tabela 1620) |
+| produção física dos 11 segmentos industriais | BEN (tabela 7.8, mil t) e PIM-PF do IBGE |
 | população | IBGE até 2009 e PDE 2035 (base IBGE) desde 2010; regiões pelo Censo 2010 e pelo PDE |
 | habitantes por domicílio | Censos 2010 e 2022, PDE em 2025 |
 | preços de gasolina C, etanol e diesel B por macrorregião | ANP, ponderados pelas vendas de cada UF |
@@ -55,20 +56,21 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 ## Resultado
 
 O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
-rodadas convergem. Os números abaixo já incluem a frota de veículos e a reestimação da escolha
-dos flex (seções seguintes); a evolução está no histórico do repositório.
+rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
+dos flex e a indústria por segmento (seções seguintes); a evolução está no histórico do repositório.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 1,5% (−0,4%) | 1,6% (+2,2%) | 1,4% (−0,2%) |
+| consumo coberto total | 3,7% (+4,0%) | 5,4% (+8,8%) | 3,5% (+4,2%) |
 | rodoviário total | 3,0% (−7,6%) | 9,5% (−20,5%) | 2,9% (−6,7%) |
 | gasolina A | 18,1% (−31,4%) | 18,1% (−31,4%) | 16,5% (−27,2%) |
 | etanol | 40,4% (+35,2%) | 40,4% (+35,2%) | 38,3% (+33,9%) |
 | setor energético | 41,0% (+84,3%) | 41,0% (+84,3%) | 39,5% (+83,0%) |
-| industrial | 9,8% (−17,9%) | 3,5% (−3,1%) | 9,8% (−17,9%) |
+| industrial | 2,0% (−4,4%) | 9,9% (+17,4%) | 2,0% (−4,4%) |
 
-O total já fica dentro de 3%, mas por compensação entre blocos. Por ordem de peso, o que
-falta:
+O total ficava em 1,5% antes da indústria por segmento, mas por compensação: a indústria, 18%
+abaixo em 2025, escondia o excesso do setor energético e do etanol. Corrigida a indústria, o
+excesso aparece no total. Por ordem de peso, o que falta:
 
 1. **Rodoviário: a quebra de 2011 na escolha dos flex.** Com a frota de veículos, o total do
    rodoviário erra 3% na média; a divisão entre etanol e gasolina é que falha a partir de 2010.
@@ -81,11 +83,9 @@ falta:
    O diesel do E&P caiu dois terços (troca por gás nas plataformas) enquanto a produção de
    petróleo cresceu 83%. Os derivados consumidos no refino caíram um quarto, com a carga 12%
    maior.
-3. **Indústria: atividade errada.** O consumo industrial cresceu 10%, mas o índice que move a
-   indústria (valor adicionado da transformação, com a extrativa) caiu 9%. Cresceram
-   setores intensivos em energia (celulose, mineração, alimentos) e encolheram outros. Sem
-   tendência, o modelo fica 18% abaixo em 2025. O IDM usa a produção física de cada
-   segmento; o BEN tem 11 segmentos industriais.
+3. **Indústria: composição por fonte.** Resolvido o nível (seção abaixo), falta a troca de
+   fontes dentro dos segmentos: sem tendência, os derivados de petróleo saem 56% acima em 2025
+   e a eletricidade, 17% abaixo.
 4. **Edifícios.** Sem tendência, a eletricidade residencial e a comercial ficam uns 20% abaixo
    em 2025: o PIB por habitante cresceu só 12% e a posse de equipamentos subiu mais que isso.
    A lenha residencial, que caiu, sai 60% acima porque a saída da lenha está toda na
@@ -94,7 +94,8 @@ falta:
    energético, 446% acima (este já erra 357% sem tendência, com o fechamento de fábricas de
    fertilizantes).
 
-**Preços que faltam.** As tarifas de eletricidade, o gás canalizado e o óleo combustível
+**Preços que faltam.** A tabela 7.9 do BEN tem preços médios de eletricidade industrial e
+residencial, óleo combustível e gás natural até 2025, ainda não usados aqui. As tarifas de eletricidade, o gás canalizado e o óleo combustível
 ficaram sem série realizada; nessas, o efeito de preço é zero. Incluir as tarifas não fecharia
 a diferença da eletricidade: as tarifas subiram (o reajuste extraordinário de 2015, por
 exemplo), o que reduziria um consumo que o modelo já subestima. A série de tarifas por classe
@@ -122,12 +123,39 @@ combustível, como o TDM (FRT-1 a FRT-3 em `docs/rastreabilidade/tdm.md`):
   milhões em 2050.
 
 No teste desde 2010, o rodoviário total passou de 11,9% para 3,0% de erro médio, e o consumo
-coberto total de 4,5% para 1,5%. Com as vendas pela equação, em vez das realizadas, a frota
+coberto total de 4,5% para 1,5% (antes da indústria por segmento). Com as vendas pela equação, em vez das realizadas, a frota
 fica a 0,5% da Anfavea e os resultados quase não mudam.
 
 Na projeção (PIB do PDE), a frota de leves vai de 47 milhões em 2025 a 54 milhões em 2035 e 58
 milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 10% acima da
 do PDE em 2035: o modelo ainda não tem ganho de eficiência por safra, que o PDE embute.
+
+## Indústria por segmento
+
+Até aqui, a indústria seguia o valor adicionado da transformação e da extrativa, que caiu 9% de
+2010 a 2025, enquanto o consumo de energia cresceu 10%. Agora cada um dos 11 segmentos do BEN
+segue a própria produção física, com o consumo por unidade fixo no de 2010 (DEM-10 em
+`docs/rastreabilidade/demandas.md`; dados em `scripts/montar_base_industria.py`).
+
+| indústria desde 2010, sem tendência | erro médio | 2025 |
+|---|---:|---:|
+| valor adicionado (antes) | 9,8% | −17,9% |
+| produção por segmento | 2,0% | −4,4% |
+
+- **O que explica a melhora:** a composição. A produção de papel e celulose cresceu 71%, com o
+  consumo por tonelada quase estável; cimento, aço, ferroligas e celulose, todos em toneladas,
+  erram menos de 5% na média.
+- **Onde ainda erra:** outras indústrias (−34% em 2025), em que o consumo subiu 30% e a produção
+  da transformação caiu 14%; mineração (+20%), em que a extrativa da PIM inclui petróleo e
+  gás; não ferrosos (−18%), cuja produção caiu mais que o consumo; alimentos (−12%), em que três
+  quartos da energia são bagaço de cana e o índice mistura açúcar com o resto.
+- **Tendência pré-amostra:** piora a indústria, de 3,5% para 9,9%. O acerto anterior era a soma de
+  dois erros: a tendência da década de 2000, com o bagaço em alta, compensava uma atividade
+  baixa demais.
+- **Ano base 2012:** erro médio de 2,7% (−2,7% em 2025).
+- **Projeção:** até 2035 nada muda, porque o total por fonte segue o PDE. Depois, a composição por
+  segmento muda a carga elétrica em até 0,05%. Isso basta para o CMO de 2047 passar de 46 para
+  210 R$/MWh, por causa da capacidade fixa no fim do horizonte, que a ECP vai tratar.
 
 ## Reestimação da escolha dos flex
 
@@ -170,7 +198,8 @@ Ficam como próximos passos da fase 5, antes das camadas de preços e de oferta:
 1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
    ~~pôr a motorização numa frota explícita~~ (feito, acima). Falta tratar a quebra de 2011 na
    preferência pelo etanol e a eficiência por safra dos veículos novos.
-2. Mover a indústria por segmento do BEN com produção física, como o IDM.
+2. ~~Mover a indústria por segmento do BEN com produção física, como o IDM~~ (feito, acima).
+   Falta a troca de fontes dentro dos segmentos.
 3. Dar ao setor energético elasticidades menores que 1 e uma tendência própria de eficiência.
 4. Trocar a tendência das demandas por uma regra explícita e testável (por exemplo, posse de
    equipamentos no residencial), porque nem τ = 0 nem a extrapolação da década anterior

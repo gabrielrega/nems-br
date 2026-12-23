@@ -28,7 +28,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |
 |---|---|---|---|---|---|
 | DEM-1 | PIB(t) = PIB de referência(t) · (1 + δ)^(t − 2025), com δ a entrada `pib_delta` | variáveis do módulo macro (MAM) | nativa (nota a) | `Atividade` | `test_pib_maior_aumenta_demandas_e_carga` |
-| DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); indústria = média de transformação e extrativa, pesada pelo consumo de 2025 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
+| DEM-2 | Atividade: PIB per capita; domicílios = população / habitantes por domicílio; VA do setor = PIB · VA relativo ao PIB (PDE); a indústria está em DEM-10 | domicílios (resd.f:2969), área construída (comm.f:837), produção industrial (IDM) | adaptada (nota b) | `Atividade` | idem |
 | DEM-3 | D[s,g,t] = D[s,g,2025] · escala_s(t) · A_s(t)^ε[s,g] · exp(τ[s,g,t]) | UEC × produção no IDM; consumo por domicílio e por área no RDM e no CDM | adaptada (nota c) | `DemandaSetorial` | `test_ano_base_reproduz_o_ben` |
 | DEM-4 | τ calibrada: com a atividade de referência, D segue o PDE 2035 (total do setor da figura 2-2, composição pela razão de participação das figuras 2-4, 2-7, 2-9, 2-13 e 2-15); depois de 2035, inclinação de 2030–2035 | TPC (ind.f:9563, ind.f:12581) e calibração ao STEO | adaptada (nota d) | `calibrar_demandas.py` | `test_portao_demandas_seguem_o_pde_2035` |
 | DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol), com ε = 1 e τ = 0 | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_ligacoes_com_a_oferta_perto_do_pde` |
@@ -36,6 +36,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-7 | Índice da carga do SIN = consumo de eletricidade / o de 2025 · razão carga/consumo do PDE | demanda de eletricidade passada ao EMM | adaptada (nota f) | `Consolidacao` | idem |
 | DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica de 2025 · (geração a gás do EMM-BR / a de 2025); GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM; consumo de combustível das usinas no EMM | adaptada (nota g) | `Consolidacao` | `test_gas_termico_segue_o_despacho` |
 | DEM-9 | Resposta ao preço: D · Π_k R_k^η[s,g,k], com ln R_k = Σ_i w_i · ln(P_k(t−i) / P_k,ref(t−i)), w = 0,5; 0,35; 0,15; P_ref = preços da rodada de referência | elasticidade-preço com defasagem distribuída do RDM (resd.f:4272) | adaptada (nota h) | `DemandaSetorial._ln_razao_preco` | `test_resposta_ao_preco_segue_a_elasticidade_com_defasagem` |
+| DEM-10 | Indústria: A_g(t) = Σ_i b[i,g] · Q_i(t) / Σ_i b[i,g], com b o consumo do grupo g no segmento i no ano base e Q_i a produção do segmento (ano base = 1); consumo do segmento = Σ_g b[i,g] · Q_i · exp(τ_g + preço) | produção de cada indústria × UEC (`futuec`, ind.f:9563) | adaptada (nota i) | `segmentos.atividade_do_grupo`, `DemandaSetorial` | `test_industria_por_segmento`, `test_industria_segue_a_producao_fisica` |
 
 ## Notas
 
@@ -110,6 +111,17 @@ para combustíveis, do GNV e as cruzadas são hipóteses do NEMS-BR, a reestimar
 histórico na fase 5. A tarifa de eletricidade vem do EFP-BR (docs/rastreabilidade/precos.md). Com o Brent 50% acima da
 referência, em 2035: gás industrial −1,1% (o óleo sobe mais e o gás ganha participação),
 derivados na indústria −4,9%, GLP residencial −1,5%, lenha residencial +3,2%, GNV −7,7%.
+
+**(i) Indústria por segmento.** São os 11 segmentos do BEN. No teste retroativo, Q é a produção
+realizada: toneladas da tabela 7.8 do BEN (cimento, aço bruto, ferroligas, não ferrosos, papel e
+celulose) e, nos outros seis, o índice da PIM-PF do IBGE (extrativa, química, alimentos, têxtil,
+cerâmica e transformação). Na projeção, Q segue o valor adicionado da classe do segmento no PDE
+2035 (figura 1-10: extrativa, transformação intensiva, demais da transformação); o PDE não lista
+os segmentos de cada classe, e a divisão em `src/nemsbr/demanda/segmentos.py` é hipótese. A
+tendência τ continua por fonte e igual em todos os segmentos, porque o PDE só publica a indústria
+por fonte: o total por fonte segue o PDE até 2035, e a abertura por segmento é resultado do
+modelo. Três aproximações: a extrativa da PIM inclui petróleo e gás; "outras indústrias" usa a
+transformação inteira; os índices não captam a mudança de composição dentro do segmento.
 
 ## O que fica para depois
 

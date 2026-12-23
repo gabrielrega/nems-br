@@ -7,9 +7,11 @@ variaveis:
     - BR
     setores:
     - agropecuaria
+    - demais_transformacao
+    - extrativa
+    - intensiva
     - servicos
     - transformacao
-    - extrativa
     piso: 0.01
   habitantes_por_domicilio:
     descricao: Habitantes por domicílio (PDE 2035)
@@ -32,8 +34,45 @@ variaveis:
     - servicos
     - transformacao
     - extrativa
-    - industria_composta
+    - intensiva
+    - demais_transformacao
     piso: 0.01
+  producao_industrial:
+    descricao: Produção física por segmento industrial do BEN
+    unidade: índice (ano base = 1)
+    regioes:
+    - BR
+    setores:
+    - cimento
+    - ferro_gusa_e_aco
+    - ferro_ligas
+    - mineracao_e_pelotizacao
+    - nao_ferrosos_e_outros_da_metalurgia
+    - quimica
+    - alimentos_e_bebidas
+    - textil
+    - papel_e_celulose
+    - ceramica
+    - outras_industrias
+    piso: 0.01
+  demanda_industrial_segmento:
+    descricao: Consumo de energia da indústria por segmento do BEN
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - cimento
+    - ferro_gusa_e_aco
+    - ferro_ligas
+    - mineracao_e_pelotizacao
+    - nao_ferrosos_e_outros_da_metalurgia
+    - quimica
+    - alimentos_e_bebidas
+    - textil
+    - papel_e_celulose
+    - ceramica
+    - outras_industrias
+    piso: 1.0
   demanda_final_fonte:
     descricao: Consumo final por grupo de fontes, fora do TDM-BR (soma dos setores)
     unidade: 10³ tep/ano
