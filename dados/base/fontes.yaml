@@ -208,3 +208,75 @@ anp_anuario2026_capacidade_refino:
   sha256: 50e3314366cd4d6fe85bbd10d421c27e1107f6b95c44db36dfa8f0e2c23415ba
   baixado_em: '2026-12-22'
   uso: capacidade nominal de refino por refinaria, 2016–2025 (Anuário da ANP)
+# Edições passadas do PDE (petróleo e gás): scripts/montar_base_pde_ep.py.
+pde2019_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-52/topico-89/Relat%C3%B3rio%20Final%20do%20PDE%202019.pdf
+  sha256: bb4a0969fc2462216dc198b5e023dd2848ca7a2945377fe36e1a6d177bc001bc
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2019: previsão da produção de petróleo e gás natural e do Brent'
+pde2020_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-51/topico-88/Relat%C3%B3rio%20Final%20do%20PDE%202020.pdf
+  sha256: 27c4ffa6d4c0a753d3b945ce123e652ae53384b6d032b14cf756b19e81f43092
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2020: previsão da produção de petróleo e gás natural'
+pde2021_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-50/topico-87/Relat%C3%B3rio%20Final%20do%20PDE%202021.pdf
+  sha256: 63333ad97f494fb0121fbf603f6bd0fc54db693e8772ac889ab737082af370d9
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2021: previsão da produção de petróleo e gás natural e do Brent'
+pde2022_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-49/topico-86/Relat%C3%B3rio%20Final%20do%20PDE%202022.pdf
+  sha256: d7890a72b8e95976ee15d631b343d352c1001915c81f7642d7211f5d0bdc0ed6
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2022: previsão da produção de petróleo e gás natural'
+pde2023_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-47/topico-85/Relat%C3%B3rio%20Final%20do%20PDE%202023.pdf
+  sha256: 0afd06e17b5d5f1ee83f7d38b925461e4be84c7048a72aa246d93ab2e12e5c6b
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2023: previsão da produção de petróleo e gás natural'
+pde2024_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-45/topico-79/Relat%C3%B3rio%20Final%20do%20PDE%202024.pdf
+  sha256: 6fa92888a4f53addf7a7c57733754904b7bee2f68bc55a7b8cdac161ae2c27fb
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2024: previsão da produção de petróleo e gás natural'
+pde2026_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-40/topico-71/Cap5_Dados.xlsx
+  sha256: 4d9b88f79fb0456f173b2825fa1c984114907440e82b3422c4a7ee183112eb89
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2026: previsão da produção de petróleo e gás natural'
+pde2027_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-332/topico-427/05%20Produ%C3%A7%C3%A3o%20Petr%C3%B3leo%20e%20G%C3%A1s%20Natural.xlsx
+  sha256: 79684c53d029f436d7e72b202a8547ed5b9c2ffa5ad46742fd8e3163b111e2bd
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2027: previsão da produção de petróleo e gás natural'
+pde2029_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-423/topico-484/05%20Produ%C3%A7%C3%A3o%20Petr%C3%B3leo%20e%20G%C3%A1s%20Natural.xlsm
+  sha256: 8a4948b7c3372718700f92dc5da8bc2628818839d09131c548fb36a6db359e21
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2029: previsão da produção de petróleo e gás natural'
+pde2030_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-490/topico-522/Caderno%20de%20Previs%C3%A3o%20de%20Produ%C3%A7%C3%A3o%20de%20Petr%C3%B3leo%20e%20G%C3%A1s%20Natural_final.pdf
+  sha256: be89a9d9fcf5c432d437d2469630a7a5dad32a308511ea02d22f7c229f1559c2
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2030: previsão da produção de petróleo e gás natural'
+pde2031_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-607/topico-591/Caderno%20de%20Previs%C3%A3o%20da%20Produ%C3%A7%C3%A3o%20de%20Petr%C3%B3leo%20e%20G%C3%A1s%20Natural%20-%20PDE%202031.pdf
+  sha256: 7f10a89f5e082b3911d12cdc3fb57efd8c577d09fceaa58fe8dede39b758f45e
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2031: previsão da produção de petróleo e gás natural'
+pde2032_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-689/topico-640/Caderno%20de%20Previs%C3%A3o%20da%20Produ%C3%A7%C3%A3o%20de%20Petr%C3%B3leo%20e%20G%C3%A1s%20Natural%20-%20PDE%202032_20set22.pdf
+  sha256: f88498437ed77a3f4e3e325d459c572b3e2c9abd0b9f595e9c29c1484edbd040
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2032: previsão da produção de petróleo e gás natural'
+pde2034_ep:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-804/topico-709/Caderno%20de%20Previs%C3%A3o%20da%20Produ%C3%A7%C3%A3o%20-%20PDE%202034_padr%C3%A3o_V6.pdf
+  sha256: b40b5a76b3b30c6a307e50e8a6c7c44cd7c854a8d0b36449d217c9925066d036
+  baixado_em: '2026-12-22'
+  uso: 'PDE 2034: previsão da produção de petróleo e gás natural'
+# Edições passadas do PDE (petróleo e gás): scripts/montar_base_pde_ep.py.
+fred_cpi_eua:
+  url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&frequency=a&fq=Annual&fam=avg&cosd=2000-01-01&coed=2026-12-31
+  sha256: 43afff22c119f11ebd7fa4cf2a5eb945a1b7c1a0f6384060ed2d8c59eacef109
+  baixado_em: '2026-12-22'
+  uso: índice de preços ao consumidor dos EUA (BLS, pelo FRED), média anual

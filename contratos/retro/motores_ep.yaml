@@ -1,0 +1,10 @@
+modulo: motores_ep
+tipo: espelho
+descricao: >
+  Motores do E&P no teste retroativo (fase 5, etapa 3): produção de referência por classe de recurso
+  e Brent suposto na edição do PDE que começa no ano base (PDE 2019 ou 2021), na escala da ANP, e
+  Brent realizado. Gerado por scripts/calibrar_retro_ep.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/ep_{retro_ano_base}.parquet
+le: []
+grava: [ep_referencia_petroleo, ep_referencia_gas, brent_referencia, brent]

@@ -1,0 +1,9 @@
+modulo: motores_ep
+tipo: espelho
+descricao: >
+  O mesmo arquivo de contratos/retro/motores_ep.yaml para a rodada integrada: sem o Brent
+  realizado, que vem de contratos/retro/motores_oferta_ep.yaml.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/ep_{retro_ano_base}.parquet
+le: []
+grava: [ep_referencia_petroleo, ep_referencia_gas, brent_referencia]

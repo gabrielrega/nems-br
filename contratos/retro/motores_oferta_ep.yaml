@@ -1,0 +1,11 @@
+modulo: motores_realizados
+tipo: espelho
+descricao: >
+  O mesmo arquivo de contratos/retro/motores_oferta.yaml, sem a produção de petróleo, que passa a
+  sair do HSM-BR (fase 5, etapa 3).
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/motores_{retro_ano_base}_{tendencia}.parquet
+le: []
+grava: [pib_referencia, pib_indice, atividade_indice, populacao, mistura_anidro,
+        mistura_biodiesel, referencia_transporte, etanol_outros_usos,
+        preco_energia_referencia, etanol_cana_razao, brent, cambio]

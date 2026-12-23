@@ -1,0 +1,31 @@
+# Gerado por scripts/calibrar_retro_ep.py. Não edite à mão.
+ano_base: 2012
+edicao_pde: 2021
+unidades:
+  petroleo: mil b/d
+  gas: milhões m³/d (gás natural líquido)
+producao_petroleo_ano_base: 2061.222
+gas_disponivel_ano_base: 46.3835
+escala_petroleo_anp_pde: 0.915692
+escala_gas_anp_pde: 0.804082
+elasticidade_oferta: 0.25
+janela_expectativa:
+  de: 7
+  ate: 3
+classes_que_respondem_a_preco:
+- contingente
+- nao_descoberto_empresas
+- nao_descoberto_uniao
+brent_historico:
+  2005: 54.57
+  2006: 65.16
+  2007: 72.44
+  2008: 96.94
+  2009: 61.74
+  2010: 79.61
+  2011: 111.26
+  2012: 111.63
+notas:
+- 'Teste retroativo (fase 5, etapa 3): referência do PDE 2021, na escala da ANP de 2012; depois de 2021,
+  a extrapolação da projeção.'
+- Brent nominal (EIA); o do PDE levado a dólares correntes pelo CPI dos EUA.

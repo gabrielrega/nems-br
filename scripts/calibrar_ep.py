@@ -23,6 +23,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
 from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.hsm.calibracao import estender  # noqa: E402
 from nemsbr.tdm.constantes import BBL_POR_M3  # noqa: E402
 
 ANO_BASE = 2025
@@ -55,24 +56,6 @@ def _figura(arquivo: bytes, aba: str) -> pd.DataFrame:
     df.columns = [str(c).split(" (")[0].strip() for c in bruto.iloc[i]]
     df = df[pd.to_numeric(df["Ano"], errors="coerce").notna()]
     return df.astype(float).astype({"Ano": int}).set_index("Ano")
-
-
-def _estender(classes: pd.DataFrame) -> pd.DataFrame:
-    """Depois de 2035: a reserva segue a taxa de declínio de 2030–2035; as classes novas
-    crescem pelo incremento médio anual de 2031–2035, sem passar do dobro do nível de 2035."""
-    out = {}
-    for c in classes.columns:
-        s = classes[c]
-        if c == "reserva":
-            taxa = (s.loc[2035] / s.loc[2030]) ** (1 / 5)
-            ext = {a: s.loc[2035] * taxa ** (a - 2035) for a in ANOS if a > 2035}
-        else:
-            inc = (s.loc[2035] - s.loc[2030]) / 5
-            ext = {
-                a: min(s.loc[2035] + inc * (a - 2035), 2 * s.loc[2035]) for a in ANOS if a > 2035
-            }
-        out[c] = pd.concat([s.loc[ANO_BASE:2035], pd.Series(ext)])
-    return pd.DataFrame(out)
 
 
 def main() -> int:
@@ -133,7 +116,9 @@ def main() -> int:
             )
         )
 
-    oleo_ext, gas_ext = _estender(oleo * escala_oleo), _estender(gas * escala_gas)
+    oleo_ext, gas_ext = (
+        estender(x, ANO_BASE, 2035, ANOS[-1]) for x in (oleo * escala_oleo, gas * escala_gas)
+    )
     linhas = []
     for a in ANOS:
         for c in CLASSES:

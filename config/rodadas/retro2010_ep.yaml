@@ -1,0 +1,17 @@
+nome: retro2010_ep
+descricao: >
+  Teste retroativo, etapa 3 (oferta), E&P isolado: o HSM-BR com a referência do PDE que começa no ano
+  base (PDE 2019 ou 2021) e o Brent realizado. Comparação: scripts/comparar_ep.py.
+anos:
+  inicio: 2010
+  fim: 2025
+entradas:
+  retro_ano_base: 2010
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+modulos:
+- contrato: contratos/retro/motores_ep.yaml
+- contrato: contratos/fase3/ep.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_ep_{retro_ano_base}.yaml

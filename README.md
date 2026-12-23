@@ -361,6 +361,10 @@ python scripts/montar_base_refino.py     # capacidade por refinaria, 2005–2025
 python scripts/calibrar_retro_oferta.py  # etapa 3: refino calibrado em 2010 (depois de calibrar_retro)
 python scripts/comparar_refino.py     # refino isolado e integrado contra a ANP
 python scripts/avaliar_refino.py      # utilização das refinarias contra passeio aleatório e AR(1)
+python scripts/montar_base_pde_ep.py  # petróleo, gás e Brent nas edições do PDE desde a de 2019 (240 MB)
+python scripts/calibrar_retro_ep.py   # etapa 3: E&P em 2010 com o PDE da época
+python scripts/comparar_ep.py         # E&P isolado e integrado contra a ANP
+python scripts/avaliar_ep.py          # o PDE como referência contra passeio aleatório e AR(1)
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
@@ -377,7 +381,9 @@ realizados (`contratos/retro/motores_precos.yaml`).
 
 Na etapa 3, o refino roda isolado, com a demanda realizada (`config/rodadas/retro2010_refino.yaml`,
 entrada `utilizacao`: `fixa` ou `realizada`), ou ligado às demandas e aos preços do modelo
-(`config/rodadas/retro2010_oferta.yaml`). E&P, gás e despacho ainda não entraram.
+(`config/rodadas/retro2010_oferta.yaml`). O E&P roda com a referência do PDE que existia no ano base, isolado
+(`config/rodadas/retro2010_ep.yaml`) ou na rodada integrada (`config/rodadas/retro2010_oferta_ep.yaml`). O
+balanço de gás e o despacho ainda não entraram.
 
 Uma rodada pode trocar parâmetros de um módulo sem duplicar o contrato: na lista `modulos`, o
 item aceita `parametros` (e `fonte`, nos espelhos), com campos das entradas como

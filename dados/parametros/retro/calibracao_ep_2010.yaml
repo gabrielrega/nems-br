@@ -1,0 +1,31 @@
+# Gerado por scripts/calibrar_retro_ep.py. Não edite à mão.
+ano_base: 2010
+edicao_pde: 2019
+unidades:
+  petroleo: mil b/d
+  gas: milhões m³/d (gás natural líquido)
+producao_petroleo_ano_base: 2054.664
+gas_disponivel_ano_base: 34.5303
+escala_petroleo_anp_pde: 0.909546
+escala_gas_anp_pde: 0.599172
+elasticidade_oferta: 0.25
+janela_expectativa:
+  de: 7
+  ate: 3
+classes_que_respondem_a_preco:
+- contingente
+- nao_descoberto_empresas
+- nao_descoberto_uniao
+brent_historico:
+  2003: 28.85
+  2004: 38.26
+  2005: 54.57
+  2006: 65.16
+  2007: 72.44
+  2008: 96.94
+  2009: 61.74
+  2010: 79.61
+notas:
+- 'Teste retroativo (fase 5, etapa 3): referência do PDE 2019, na escala da ANP de 2010; depois de 2019,
+  a extrapolação da projeção.'
+- Brent nominal (EIA); o do PDE levado a dólares correntes pelo CPI dos EUA.

@@ -52,7 +52,8 @@ def baixar(fontes: dict, destino: Path) -> dict[str, Path]:
     for k, f in fontes.items():
         out[k] = destino / f["arquivo"]
         if not out[k].exists():
-            req = urllib.request.Request(f["url"], headers={"User-Agent": "Mozilla/5.0"})
+            agente = f.get("agente", "Mozilla/5.0")  # o FRED recusa o de navegador
+            req = urllib.request.Request(f["url"], headers={"User-Agent": agente})
             with urllib.request.urlopen(req, timeout=120) as r:
                 out[k].write_bytes(r.read())
     return out

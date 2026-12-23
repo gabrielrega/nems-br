@@ -54,3 +54,11 @@ US$ de dezembro de 2024; o modelo o compara com cenários em US$ de 2025 sem aju
 **(d) Depois de 2035.** O PDE vai até 2035. A reserva segue a taxa de declínio de 2030–2035 e
 as classes novas crescem pelo incremento médio anual de 2031–2035, limitadas ao dobro do nível
 de 2035. É uma extrapolação, não uma projeção.
+
+## Teste retroativo
+
+O HSM-BR com o PDE da época (PDE 2019 em 2010, PDE 2021 em 2012) está em `docs/retro.md` ("Petróleo e
+gás"), e o desempenho de 13 edições do PDE como referência, em `docs/estimacao/referencia_pde.md`. A nota (c)
+é a hipótese que mais pesa: até a edição de 2027, seguir o PDE errou o petróleo mais do que manter o nível
+do ano base. As edições desde 2020 erram bem menos no petróleo; no gás, a parte reinjetada continua a ser o
+problema. A resposta a preço (EP-1) atua na direção certa e explica pouco do erro.

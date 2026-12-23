@@ -16,14 +16,18 @@ python scripts/montar_base_refino.py    # capacidade por refinaria (Anuário da 
 python scripts/calibrar_retro_oferta.py # etapa 5.3: refino em 2010 e motores realizados
 python scripts/comparar_refino.py       # refino isolado e integrado contra a ANP
 python scripts/avaliar_refino.py        # utilização das refinarias por origem móvel
+python scripts/montar_base_pde_ep.py    # edições passadas do PDE: petróleo, gás e Brent (240 MB)
+python scripts/calibrar_retro_ep.py     # E&P em 2010 com o PDE da época
+python scripts/comparar_ep.py           # E&P isolado e integrado contra a ANP
+python scripts/avaliar_ep.py            # o PDE como referência, edição por edição
 ```
 
 ## Desenho
 
 **Camadas.** O teste cresce como o modelo: primeiro a demanda condicionada aos preços
 realizados (etapa 5.1, as seções até a cocção), depois os preços endógenos (etapa 5.2, seção
-"Preços endógenos") e por fim a oferta com as capacidades realizadas (etapa 5.3). O refino está
-feito (seção "Refino"); faltam o E&P, o gás e o despacho.
+"Preços endógenos") e por fim a oferta com as capacidades realizadas (etapa 5.3). O refino e o
+E&P estão feitos (seções "Refino" e "Petróleo e gás"); faltam o balanço de gás e o despacho.
 
 **Recalibração.** As equações e as elasticidades são as da projeção. O que muda é o ano base:
 os níveis do BEN, das vendas e dos preços da ANP em 2010, e as constantes do logit flex por
@@ -414,6 +418,58 @@ Escolhas de medida:
 - **Dias do ano.** A carga e a produção de petróleo em mil b/d passaram a usar 366 dias nos anos
   bissextos, o que mudou os resultados das etapas anteriores em no máximo 0,3 ponto percentual.
 
+## Petróleo e gás (etapa 5.3)
+
+O HSM-BR não prevê a produção do zero: leva o nível do ano base adiante com o crescimento do PDE e aplica
+a resposta ao Brent às classes que ainda dependem de investimento. Com o PDE 2035, o teste seria circular.
+Por isso a referência é a edição que existia em cada ano base: o **PDE 2019**, que começa em 2010, e o **PDE
+2021**, que começa em 2012 (`config/rodadas/retro2010_ep.yaml`). Nenhuma equação muda. Os números estão em
+`docs/comparacao/retro2010_ep.md` e `retro2012_ep.md`.
+
+| erro médio | desde 2010: modelo | sem resposta ao preço | passeio aleatório | desde 2012: modelo | sem resposta ao preço | passeio aleatório |
+|---|---:|---:|---:|---:|---:|---:|
+| petróleo, no horizonte do PDE | 53,7% | 53,5% | 13,8% | 39,3% | 42,6% | 19,9% |
+| petróleo, até 2025 | 56,6% | 63,5% | 24,6% | 47,7% | 54,1% | 27,0% |
+| gás disponível, até 2025 | 39,1% | 46,5% | 36,5% | 93,3% | 102,2% | 17,3% |
+
+**O erro é da referência, não da equação.** O PDE 2019 previa 5,1 milhões de b/d em 2019; saíram 2,8. O
+Brent ficou bem abaixo do que o PDE supunha a partir de 2015, e a resposta ao preço corrige na direção certa,
+mas pouco: de 5,5 para 5,0 milhões de b/d em 2022, contra 3,0 realizados.
+
+**Em todas as edições até a de 2027 o petróleo saiu acima do realizado** (`docs/estimacao/referencia_pde.md`).
+Usado como o modelo usa, o PDE erra 31% em média, contra 16% do passeio aleatório e 6% da tendência dos dez
+anos anteriores. A cinco anos o RMSE é 1,6 vez o do passeio aleatório (p = 0,07) e 5,3 vezes o do AR(1)
+(p = 0,01), com nove previsões. **As edições que começam de 2020 em diante erram bem menos**: até 10% a três
+anos e 3% na única que já tem cinco.
+
+**No gás o excesso é maior e tem outra causa.** Para 2021, o PDE 2021 errou a produção bruta (236 milhões de
+m³/d contra 134) e também a parte que chega ao mercado: previa 70% e foram 41%, porque a reinjeção cresceu.
+Em 2025 foram 33%. O gás disponível cresceu pouco desde 2013 (de 52 para 60), e as edições de 2020 a 2027
+erraram de 22% a 66% para mais em cinco anos. As que começam de 2020 em diante erram até 16% a três anos, para
+os dois lados.
+
+**O que muda na projeção: nada, por ora.** Um desconto estimado nas edições passadas levaria o petróleo de
+2030 de 4,9 para 4,2 milhões de b/d, abaixo da média de janeiro a outubro de 2026 (4,4), que está 2% acima
+da projeção para o ano. O desconto histórico já não serve para o petróleo. Mas um ano de acerto diz pouco: as
+edições antigas também erravam só 5% a um ano. **O gás é o ponto fraco**: a projeção sobe 73% até 2030 (de 60
+para 104 milhões de m³/d), e com o desconto das edições recentes subiria 21%. Até outubro de 2026 está 4%
+abaixo.
+
+**Na rodada integrada**, o petróleo a mais vira exportação: a exportação líquida erra 1,5 milhão de b/d desde
+2010, contra 0,16 com a produção realizada. O consumo quase não sente: o setor energético vai de 8,8% para
+10,8%, e o consumo coberto fica em 1,0%.
+
+Escolhas de medida:
+
+- **Brent.** O do PDE está em dólares constantes; foi levado a dólares de cada ano pelo índice de preços dos
+  EUA realizado, para a razão com o Brent nominal não misturar inflação.
+- **Gás por classe.** As edições de 2019 e 2021 só dão o gás líquido no total; ele foi repartido como o bruto.
+- **Escala.** Como na projeção, o PDE entra só como taxa de crescimento sobre o nível da ANP. No gás de 2010
+  isso esconde um erro que já estava no primeiro ano: o PDE 2019 previa 58 milhões de m³/d e foram 35.
+- **Classes.** O que era contingente vira reserva quando o campo é declarado comercial, então o erro por classe
+  não diz qual tipo de projeto atrasou. Nas edições de 2024 a 2027 a reserva sozinha já passava do realizado
+  no último ano.
+
 ## Limites
 
 - As elasticidades da projeção foram estimadas com dados até 2025, então o teste é dentro da
@@ -456,4 +512,11 @@ Pendências do refino (etapa 5.3):
 2. Um motivo para a refinaria rodar abaixo do máximo: custo operacional ou a regra da demanda sobre a
    capacidade.
 
-Faltam na oferta o E&P, o gás e o despacho, com as capacidades realizadas.
+Pendências do petróleo e do gás (etapa 5.3):
+
+1. Separar no E&P a produção bruta de gás da parte que chega ao mercado, com a reinjeção explícita. É onde
+   o PDE mais errou e onde a projeção mais cresce.
+2. Uma faixa de incerteza para a produção de petróleo e gás, tirada dos erros das edições passadas, no lugar
+   de um desconto fixo.
+
+Faltam na oferta o balanço de gás e o despacho, com as capacidades realizadas.
