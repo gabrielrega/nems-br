@@ -181,8 +181,8 @@ def main() -> int:
         "",
         f"No modelo, a energia Otto varia {_n(100 * (cresce - 1))}% até {ano}: a frota Otto "
         f"efetiva, {_n(100 * (da_frota - 1))}%, por causa dos carros elétricos, e a energia "
-        f"por veículo, {_n(100 * (cresce / da_frota - 1))}%, puxada pela renda. A proximidade com o PDE é "
-        "coincidência: ele tem muito menos elétricos e um uso que cresce menos.",
+        f"por veículo, {_n(100 * (cresce / da_frota - 1))}%, puxada pela renda. A "
+        "proximidade com o PDE é coincidência: ele tem muito menos elétricos e um uso que cresce menos.",
         "",
         "## Cenários de eficiência",
         "",
