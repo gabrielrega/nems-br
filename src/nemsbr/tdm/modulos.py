@@ -131,6 +131,16 @@ class Transporte(Modulo):
     def preparar(self, anos: list[int]) -> None:
         _carregar(self)
         c, m25 = self.cal, self.cal["mistura_anidro_ano_base"]
+        # TDM-8: com a calibração do frete, o diesel segue a atividade, e não a trajetória do PDE
+        self.frete = None
+        if "calibracao_frete" in self.p:
+            frete = yaml.safe_load((self.raiz / self.p["calibracao_frete"]).read_text("utf-8"))
+            self.frete = frete
+            modal = str(self.entradas.get("ferrovia") or "pde")
+            if modal not in ("pde", "constante"):
+                raise ValueError(f"ferrovia deve ser 'pde' ou 'constante': {modal}")
+            self.modal = frete["parcela_rodoviaria"] if modal == "pde" else None
+            self.ganho_caminhoes = float(self.entradas.get("ganho_caminhoes") or 0) / 100
         self.e_otto25 = {
             r: c["regioes"][r]["volume_gasolina_c"] * tep_por_m3_gasolina_c(m25)
             + c["regioes"][r]["volume_etanol_hidratado"] * TEP_M3["etanol_hidratado"]
@@ -149,6 +159,19 @@ class Transporte(Modulo):
             for r in REGIOES
         }
 
+    def _ln_frete(self, estado: VisaoEstado, ano: int) -> float:
+        """TDM-8: ln do diesel em relação ao ano base: atividade que gera carga, parcela das
+        rodovias e ganho de eficiência dos caminhões acima do histórico."""
+        c = self.frete
+        ativ = sum(w * estado.valor("atividade_indice", "BR", k) for k, w in c["pesos"].items())
+        x = c["elasticidade"] * math.log(ativ)
+        w, t = c["parcela_caminhoes"], ano - self.cal["ano_base"]
+        caminhoes = 1.0
+        if self.modal:
+            caminhoes = self.modal[min(ano, max(self.modal))] / self.modal[self.cal["ano_base"]]
+        caminhoes /= (1 + self.ganho_caminhoes) ** max(t, 0)
+        return x + math.log(1 - w + w * caminhoes)
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         po, pd_ = self.par["otto"], self.par["diesel"]
         gama, inercia = self.par["flex"]["gama"], self.par["flex"]["lambda"]
@@ -157,7 +180,10 @@ class Transporte(Modulo):
         f = estado.valor("fracao_flex", "BR")
         fd_br = estado.valor("fracao_etanol_dedicado", "BR")
         ln_renda = math.log(estado.valor("pib_indice", "BR") / estado.valor("pib_referencia", "BR"))
-        ref_diesel = estado.valor("referencia_transporte", "BR", "diesel")
+        if self.frete:
+            ref_diesel, dev_frete = 1.0, self._ln_frete(estado, ano)
+        else:
+            ref_diesel = estado.valor("referencia_transporte", "BR", "diesel")
         pop_br = estado.valor("populacao", "BR")
         pop25 = self.cal["populacao_ano_base"]
         # TDM-1: a frota Otto efetiva (FRT-2) leva a motorização; a intensidade de uso por
@@ -214,6 +240,8 @@ class Transporte(Modulo):
                 + pd_["pib"] * ln_renda
                 + pd_["preco"] * math.log(pdb / c["preco_diesel_b"])
             )  # TDM-6
+            if self.frete:
+                dev_d = dev_frete
             vol["diesel_b"] = c["volume_diesel_b"] * ref_diesel * math.exp(dev_d)
             for setor, v in vol.items():
                 linhas.append(self.linha("transporte_volume", r, v, setor))

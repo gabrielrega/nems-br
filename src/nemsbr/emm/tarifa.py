@@ -56,10 +56,14 @@ class TarifaEletricidade(Modulo):
         nova = 0.0
         for f, cap25 in e["capacidade_pde_ano_base"].items():
             ind = estado.valor("eletricidade_indice_capacidade", "BR", f)
-            nova += max(0.0, cap25 * (ind - 1)) * e["anuidade_capacidade"][f] * 1000
-        # com a ECP, também a capacidade que ela construiu
-        for f, c in self.fontes_novas.items():
-            nova += estado.valor("eletricidade_capacidade_nova", "BR", f) * c["anuidade"] * 1000
+            acrescimo = cap25 * (ind - 1)
+            if f == "solar" and "geracao_distribuida" in self.contrato.le:
+                # quem paga a geração distribuída é o dono dela, e não a tarifa
+                acrescimo -= estado.valor("geracao_distribuida", "BR", "acrescimo")
+            nova += max(0.0, acrescimo) * e["anuidade_capacidade"][f] * 1000
+        # com a ECP, também a capacidade que ela construiu, ao custo do ano de cada uma
+        for f in self.fontes_novas:
+            nova += estado.valor("eletricidade_anuidade_nova", "BR", f) * 1e6
         energia = carga * HORAS
         existente = e["carga_ano_base"] * HORAS * e["custo_energia_ano_base"]
         custo = (existente + variavel + nova) / energia

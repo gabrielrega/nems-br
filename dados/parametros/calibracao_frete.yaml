@@ -1,0 +1,19 @@
+# Gerado por scripts/avaliar_diesel.py. Não edite à mão.
+ano_base: 2025
+pesos:
+  agropecuaria: 0.3
+  servicos: 0.7
+elasticidade: 1.0
+parcela_caminhoes: 0.833275
+parcela_rodoviaria:
+  2025: 0.699
+  2026: 0.6958
+  2027: 0.6926
+  2028: 0.6894
+  2029: 0.6862
+  2030: 0.683
+  2031: 0.6798
+  2032: 0.6766
+  2033: 0.6734
+  2034: 0.6702
+  2035: 0.667

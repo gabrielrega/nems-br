@@ -10,3 +10,6 @@ fonte: dados/espelhos/premissas_expansao.parquet
 le: []
 grava: [eletricidade_indice_capacidade, eletricidade_gas_inflexivel, eletricidade_ponta_por_carga,
         eletricidade_firme_contratada]
+parametros:
+  excluir_setores:  # a solar soma a contratada à geração distribuída, que é do RFM-BR
+    eletricidade_indice_capacidade: [solar]

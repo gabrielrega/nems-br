@@ -18,6 +18,20 @@ variaveis:
     - gas_retrofit
     - bateria
     piso: 1.0
+  eletricidade_anuidade_nova:
+    descricao: Anuidade da capacidade nova da ECP, ao custo do ano em que entrou
+    unidade: R$ milhões de 2025/ano
+    regioes:
+    - BR
+    setores:
+    - eolica
+    - solar
+    - gas
+    - biomassa
+    - hidro
+    - gas_retrofit
+    - bateria
+    piso: 1.0
   eletricidade_gas_inflexivel:
     descricao: Térmicas a gás inflexíveis da Lei 14.182/2021 (PDE 2035)
     unidade: MW

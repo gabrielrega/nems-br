@@ -6,38 +6,45 @@ unidades:
 fontes:
   eolica:
     anuidade: 775.233
+    investimento_anual: 515.233
     credito_ponta: 0.22
     primeiro_ano: 2028
     ritmo_anual: 4871.5
   solar:
     anuidade: 517.876
+    investimento_anual: 327.876
     credito_ponta: 0.034
     primeiro_ano: 2028
     ritmo_anual: 5442.3
   gas:
     anuidade: 851.555
+    investimento_anual: 421.555
     credito_ponta: 0.95
     primeiro_ano: 2028
     ritmo_anual: 3048.8
   biomassa:
     anuidade: 661.555
+    investimento_anual: 421.555
     credito_ponta: 0.193
     primeiro_ano: 2029
     ritmo_anual: 898.8
     potencial: 7495.7
   hidro:
     anuidade: 1009.447
+    investimento_anual: 799.447
     credito_ponta: 0.417
     primeiro_ano: 2029
     ritmo_anual: 2000.3
     potencial: 8203.2
   gas_retrofit:
     anuidade: 430.0
+    investimento_anual: 0.0
     credito_ponta: 0.95
     primeiro_ano: 2026
     ritmo_anual: 10000.0
   bateria:
     anuidade: 1032.562
+    investimento_anual: 642.562
     credito_ponta: 1.0
     primeiro_ano: 2028
     ritmo_anual: 2000.0

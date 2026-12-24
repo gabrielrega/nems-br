@@ -14,6 +14,9 @@ despacho (ELE-1 a ELE-9):
          geração nova = N_sf · perfil mensal (eólica, solar, PCH, biomassa);
          gás novo despacha como o existente                                      (ECP-6)
 
+A eólica e a solar sobem uma escada de custo conforme gastam o recurso de cada subsistema, e o
+investimento delas e da bateria cai com o tempo (RFM-2 e RFM-3, módulo de renováveis).
+
 a_f é a anuidade do PDE 2035 (investimento, O&M fixo e encargos), c_f o crédito na ponta. O sistema
 contratado, as térmicas inflexíveis da lei e Angra 3 vêm de fora. O planejamento usa a afluência
 padrão, qualquer que seja a da rodada (entrada `hidrologia_plano`). Equações e notas em
@@ -23,15 +26,51 @@ docs/rastreabilidade/ecp.md.
 from __future__ import annotations
 
 import pandas as pd
+import yaml
 
 from nucleo import VisaoEstado
 
 from .despacho import SUBSISTEMAS, Despacho, resolver_despacho
 
 NOVA = "eletricidade_capacidade_nova"
+ANUIDADE = "eletricidade_anuidade_nova"
+
+
+def custo_degraus(mw: float, degraus: list[tuple[float | None, float]]) -> float:
+    """Custo extra (R$/ano) de `mw` distribuídos pelos degraus do recurso, do mais barato em
+    diante."""
+    total = 0.0
+    for tamanho, extra in degraus:
+        q = mw if tamanho is None else min(mw, tamanho)
+        total += q * extra
+        mw -= q
+    return total
 
 
 class Expansao(Despacho):
+    def preparar(self, anos: list[int]) -> None:
+        super().preparar(anos)
+        self.recurso = {}
+        if "calibracao_renovaveis" in self.p:
+            cal = yaml.safe_load((self.raiz / self.p["calibracao_renovaveis"]).read_text("utf-8"))
+            self.recurso = cal["recurso"]
+
+    def _custos(self, estado: VisaoEstado) -> tuple[dict, dict]:
+        """Anuidade de cada fonte (R$/kW.ano) e degraus {(s, fonte): [(MW, R$/MW.ano a mais)]}, com
+        o investimento no custo do ano (RFM-3)."""
+        anuidade, degraus = {}, {}
+        for f, c in self.cal_novas["fontes"].items():
+            ind = 1.0
+            if self.recurso and f in ("solar", "eolica", "bateria"):
+                ind = estado.valor("renovaveis_custo", "BR", f)
+            anuidade[f] = c["anuidade"] - c["investimento_anual"] * (1 - ind)
+            for s, lista in self.recurso.get(f, {}).items():
+                degraus[s, f] = [
+                    (d["mw"], 1000 * (d["investimento_anual_extra"] * ind + d["encargos_extra"]))
+                    for d in lista
+                ]
+        return anuidade, degraus
+
     def configurar(self, calibracao: dict) -> None:
         super().configurar(calibracao)
         self.hidrologia = str(self.entradas.get("hidrologia_plano", "recente"))
@@ -45,6 +84,7 @@ class Expansao(Despacho):
         cal = self.cal_novas
         ic = estado.valor("eletricidade_indice_carga", "BR")
         dados = self.montar(estado, ano, com_novas=False)
+        anuidade, degraus = self._custos(estado)
         candidatas, limite = {}, {}
         for f, c in cal["fontes"].items():
             total = 0.0
@@ -53,7 +93,7 @@ class Expansao(Despacho):
                 total += antes
                 if f in cal["perfil"][s]:
                     candidatas[s, f] = {
-                        "custo": c["anuidade"] * 1000,  # R$/kW.ano -> R$/MW.ano
+                        "custo": anuidade[f] * 1000,  # R$/kW.ano -> R$/MW.ano
                         "minimo": antes,
                         "perfil": cal["perfil"][s][f],
                         "credito": c["credito_ponta"],
@@ -73,17 +113,25 @@ class Expansao(Despacho):
                 "limite": limite,
                 "requisito": requisito,
                 "penalidade": cal["penalidade_potencia"] * 1000,
+                "degraus": degraus,
             },
         )
         linhas = []
         for f in cal["fontes"]:
-            soma = 0.0
+            soma, reais = 0.0, 0.0
             for s, reg in SUBSISTEMAS.items():
                 if (s, f) in candidatas:
                     mw = max(r["_novas"][s, f], candidatas[s, f]["minimo"])
                     linhas.append(self.linha(NOVA, reg, mw, f))
                     soma += mw
+                    antes = candidatas[s, f]["minimo"]
+                    d = degraus.get((s, f), [])
+                    reais += 1000 * anuidade[f] * (mw - antes)
+                    reais += custo_degraus(mw, d) - custo_degraus(antes, d)
             linhas.append(self.linha(NOVA, "BR", soma, f))
+            if estado.tem(ANUIDADE, "BR", f, ano=ano - 1):  # cada safra paga o custo do seu ano
+                reais += 1e6 * estado.valor(ANUIDADE, "BR", f, ano=ano - 1)
+            linhas.append(self.linha(ANUIDADE, "BR", reais / 1e6, f))
         cmo = num = 0.0
         for s in SUBSISTEMAS:
             for c, q in zip(r[s]["cmo"], dados[s]["carga"], strict=True):

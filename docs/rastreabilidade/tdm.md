@@ -41,6 +41,7 @@ do PDE 2035. O diesel B ainda segue a referência do PDE, com desvios de renda.
 | TDM-4 | Intensidade de uso: `d(t) = λ·d(t−1) + b_y·ln(y_t/y_base) + b_c·ln(ρ·c/c_base)`, `y` = PIB per capita | `VMTLD`, `tran.f` 7768 | adaptada (nota b) | `Transporte.rodar` | `test_resposta_tem_ordem_de_grandeza_plausivel` |
 | TDM-5 | Partição Otto: `E_hid = (ω_r·e + f·s)·E_otto`; o resto é gasolina C | `TQLDV`, `tran.f` 8510–8523 | igual | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
 | TDM-6 | Diesel B: `d(t) = λ_d·d(t−1) + b_pib·ln(PIB/PIB_ref) + b_p·ln(P_dB/P_dB,2025)`, sobre a referência do PDE | atividade dos caminhões pela produção, `tranfrt.f` 3726–3732 | adaptada (nota c) | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
+| TDM-8 | Diesel B na fase 5: `D = D_base · A(t) · [1 − w + w · r(t)/r(base) / (1+g)^t]`, `A` = 0,3 · agropecuária + 0,7 · serviços, `r` = parcela das rodovias na carga | toneladas-milha dos caminhões pela produção de cada setor, `tranfrt.f` 3726–3732 | adaptada (nota k) | `Transporte._ln_frete` | `test_diesel_segue_a_atividade_e_a_ferrovia` |
 | TDM-7 | Demanda de etanol: hidratado + anidro (`m · gasolina C`) + outros usos | ligação com a oferta de biocombustíveis no LFMM | nativa | `Transporte.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-1 | Gasolina C: `P = F_r + (1−m)·paridade_gA + m·P_etanol` | preços ao consumidor do LFMM | nativa, até a fase 3 | `PrecosConsumidor.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-2 | Etanol hidratado: `P_r = P_etanol + δ_r` | idem | nativa, até a fase 3 | `PrecosConsumidor.rodar` | idem |
@@ -129,6 +130,15 @@ livre do consumo por km é 0,03 (erro-padrão 0,14), e impor 1 piora o erro por 
 supõe, a frota segue no ritmo do passado, que os coeficientes já carregam. Só o desvio desse ritmo muda a demanda: a entrada
 `ganho_eficiencia` (% ao ano nos carros novos) altera ρ, com efeito rebote pelo custo por km. O repasse de ρ à energia
 é hipótese, porque o passado não o identifica. Isso pode ser limite dos dados: o consumo é de laboratório, e o uso por idade é uma curva fixa.
+
+**(k) Diesel dos caminhões.** Na fase 5 a TDM-8 substitui a TDM-6 e a trajetória do PDE. Elasticidade 1 à atividade, como no NEMS (a estimada é 1,03, com
+erro-padrão 0,16). Não há série pública longa de toneladas-quilômetro por produto, então os pesos saem de uma grade testada por origem móvel
+(`docs/estimacao/diesel_caminhoes.md`). **A indústria não ajuda:** qualquer peso para a transformação piora a previsão. Agropecuária (30%) com serviços e comércio
+(70%) erra 4,0%, contra 6,2% do PIB e 8,5% da TDM-6. Mas esses pesos conhecem os anos que preveem; escolhidos só com o passado, empatam com o PIB (3,7% contra
+3,6%). O ganho seguro é sobre a TDM-6. O que os setores acrescentam é a resposta à composição do PIB. A parcela das rodovias cai de 69,9% para 66,7% até 2035, a do PDE
+(entrada `ferrovia: constante` a congela), e vale para os caminhões, 83% do diesel rodoviário. A entrada `ganho_caminhoes` põe eficiência além do ritmo histórico, que no
+agregado é nulo: o diesel por unidade de PIB subiu 16% desde 2010. Com 1% ao ano, o diesel de 2035 fica igual ao do PDE. Caminhões a gás e elétricos (1,7% da energia de carga em
+2035, no PDE) ficam de fora. O preço do diesel não afeta a demanda, como na TDM-6.
 
 **(f) Elasticidade da oferta de etanol.** 0,75, de Costa, Burnquist, Valdes e Souza (2015),
 *Economia Aplicada* 19(4), estimada para o preço ao produtor; aqui aplicada ao preço ao

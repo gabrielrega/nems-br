@@ -1,0 +1,5 @@
+# Gerado por scripts/calibrar_renovaveis.py. Não edite à mão.
+setores:
+  capacidade: Capacidade instalada
+  acrescimo: Acréscimo desde 2025
+  mercado: Mercado potencial ao retorno do ano

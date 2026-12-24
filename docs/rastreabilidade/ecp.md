@@ -18,7 +18,7 @@ e acrescenta a capacidade nova como decisão. Rodada: `config/rodadas/fase5.yaml
 | ECP-2 | Σ crédito_f · N_sf + P ≥ ponta − potência firme contratada; o dual é o preço da potência | margem de reserva e crédito de capacidade | adaptada (nota b) | idem | `test_atende_a_carga_e_a_ponta_ate_2050` |
 | ECP-3 | N_sf(t) ≥ N_sf(t−1) | capacidade construída não volta | igual, sem aposentadoria (nota c) | `Expansao.rodar` | `test_capacidade_nova_nao_diminui_e_respeita_ritmo_e_potencial` |
 | ECP-4 | Σ_s N_sf(t) ≤ Σ_s N_sf(t−1) + ritmo_f · carga(t)/carga(2025), a partir do primeiro ano de cada fonte | encarecimento de curto prazo quando a construção acelera | adaptada (nota d) | idem | idem |
-| ECP-5 | Σ_s N_sf ≤ potencial_f: PCH, bagaço e térmicas recontratadas | curvas de oferta de recurso por fonte | adaptada (nota e) | idem | idem |
+| ECP-5 | Σ_s N_sf ≤ potencial_f: PCH, bagaço e térmicas recontratadas | curvas de oferta de recurso por fonte | adaptada (nota e; eólica e solar, `rfm.md`) | idem | idem |
 | ECP-6 | Geração nova = N_sf · perfil mensal; o gás novo despacha com o custo variável do existente | fatores de capacidade e despacho das candidatas | adaptada (nota f) | `resolver_despacho` | `test_despacho_usa_a_capacidade_nova` |
 
 ## Notas
@@ -27,7 +27,7 @@ e acrescenta a capacidade nova como decisão. Rodada: `config/rodadas/fase5.yaml
 Não antecipa carga, preço ou custo futuros. O planejamento usa a afluência padrão (média desde 2013), qualquer
 que seja a da rodada; a entrada `hidrologia_plano` muda isso. É uma chuva só, sem o risco de seca. Anuidade:
 investimento, O&M fixo e encargos do PDE 2035 (figuras 3-19 a 3-21), a 8% ao ano real (hipótese). Eólica e solar
-entram só com o custo da faixa 2, sem queda futura.
+partem do custo da faixa 2, sobem de faixa conforme gastam o recurso e ficam mais baratas com o tempo (`rfm.md`).
 
 **(b) Potência.** A ponta cresce com a carga do modelo. A potência firme contratada é a ponta do PDE menos o
 requisito que ele publica até 2032 (figura 3-15). Depois muda só com as usinas contratadas que entram ou saem, porque o
@@ -37,9 +37,8 @@ a março. O das térmicas, 0,95, é o menor com que a expansão do próprio PDE 
 R$ 5.000/kW.ano (hipótese alta, para só faltar quando nada pode entrar). Em 2026 faltam 0,6 GW:
 a tarifa do modelo cai nesse ano, a carga fica 0,5% acima da do PDE e só o retrofit pode entrar.
 
-**(c) Sistema existente.** Contratadas, térmicas inflexíveis da Lei 14.182/2021, Angra 3 e geração distribuída
-vêm do PDE. Depois de 2035 ficam constantes, inclusive a geração distribuída. Por isso toda a energia nova
-de 2036 em diante sai da ECP, e **a expansão eólica de 2040 e 2050 está superestimada**.
+**(c) Sistema existente.** Contratadas, térmicas inflexíveis da Lei 14.182/2021 e Angra 3
+vêm do PDE e ficam constantes depois de 2035. A geração distribuída é do RFM-BR (`rfm.md`) e segue crescendo.
 
 **(d) Ritmo.** O maior acréscimo anual do ONS desde 2006 (eólica, solar, biomassa), o maior passo do PDE (gás e PCH) ou o
 dobro dele (bateria), crescendo com a carga. Até 2027 só as
@@ -48,7 +47,7 @@ térmicas recontratadas podem entrar; eólica, solar, gás e bateria a partir de
 **(e) Potencial.** PCH: 16 GW no total, do PNE 2050
 ([apresentação do MME à Câmara, 2023](https://www2.camara.leg.br/atividade-legislativa/comissoes/comissoes-permanentes/cme/apresentacoes-em-eventos/apresentacoes-de-convidados-em-2023/13-09-2023-expansao-das-hidreletricas/1_MME.pdf)),
 menos as que já existem ou estão contratadas: 8,2 GW. Bagaço: potencial técnico de exportação de 2035 menos a
-curva histórica de 2025 (PDE, figura 8-13): 7,5 GW. Eólica e solar não têm teto. Hidrelétricas grandes não são candidatas.
+curva histórica de 2025 (PDE, figura 8-13): 7,5 GW. Eólica e solar não têm teto: ficam mais caras. Hidrelétricas grandes não são candidatas.
 
 **(f) Mês, não hora.** O despacho é mensal. A bateria só vale pela potência, porque o modelo não vê a sobra solar do meio-dia
 nem a rampa do fim da tarde. Pelo mesmo motivo o corte de eólica e solar sai subestimado. O PDE
@@ -63,10 +62,10 @@ sai em R$ 608/MWh, contra R$ 19 a 47 no PDE (figura 3-28).
 Em 24/12/2026 decidiu-se seguir para a ECP com esse erro. O efeito provável:
 
 - a ECP antecipa energia nova, porque não pode usar o estoque para atravessar um ano seco. Isso é coerente com os
-  5,4 GW de eólica e 6,1 GW de solar que ela põe já em 2028, quando o PDE põe 1,7 e zero;
+  5,5 GW de eólica e 6,1 GW de solar que ela põe já em 2028, quando o PDE põe 1,7 e zero;
 - o CMO do despacho continua inútil como preço. Depois da expansão ele salta entre R$ 110 e R$ 650/MWh conforme a
   térmica que fica na margem. Use o `eletricidade_custo_expansao`, o dual do balanço na ECP, que inclui o
-  investimento: de R$ 167 a 254/MWh de 2030 em diante;
+  investimento: de R$ 150 a 235/MWh de 2030 em diante;
 - a tarifa não usa nenhum dos dois (TAR-1 a TAR-3), então não herda o nível do CMO.
 
 ## Resultados
@@ -75,27 +74,27 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 |
 |---|---:|---:|---:|---:|
-| eólica | 5,4 | 20,6 | 13,6 | 146,3 |
-| solar centralizada | 6,1 | 6,6 | 5,6 | 95,4 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 1,7 | 8,2 | 7,5 | 8,2 |
-| biomassa | 1,1 | 7,0 | 3,7 | 7,5 |
+| eólica | 5,5 | 22,0 | 13,6 | 140,1 |
+| solar centralizada | 6,1 | 7,1 | 5,6 | 78,3 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 2,3 | 8,2 | 7,5 | 8,2 |
+| biomassa | 1,3 | 7,2 | 3,7 | 7,5 |
 | gás recontratado | 5,2 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 0,7 | 11,9 | 11,7 | 70,3 |
+| gás novo flexível | 1,0 | 12,6 | 11,7 | 74,5 |
 | bateria | 0,0 | 0,0 | 6,6 | 0,0 |
 
 - O gás coincide com o PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE e um crédito térmico tirado dele. Não é
   uma confirmação independente.
 - Eólica e biomassa passam do PDE. Além da água, o modelo só compara custos: não vê transmissão, corte por hora nem
   leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2035 vai de 6,6 a 26,5 GW, e
-  a eólica cai de 20,6 a 9,0.
+- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2035 vai de 7,1 a 27,5 GW, e
+  a eólica cai de 22,0 a 10,0.
 - Com o PIB 1 p.p. ao ano maior, o ritmo máximo de construção limita, e o custo marginal de expansão passa de R$ 600/MWh.
 - O gás novo de 2050 quase só dá potência: gera os mesmos 6,7 GW médios de 2035.
 
 ## Limites
 
 1. Sem valor da água (acima), sem horizonte de 30 anos e com uma chuva só.
-2. Existentes constantes depois de 2035, inclusive a geração distribuída.
+2. Existentes e contratadas constantes depois de 2035, sem aposentadoria.
 3. Sem hora do dia: bateria e corte subestimados.
-4. A tarifa cobra anuidade também sobre a geração distribuída que cresce até 2035, porque o índice da solar do PDE a
-   inclui. O defeito vem da fase 4.
+4. A tarifa não repassa aos demais consumidores a rede que o dono da geração distribuída deixa de pagar. Desde o RFM-BR ela já não
+   cobra a anuidade dessas placas (na fase 4 ainda cobra).

@@ -176,6 +176,7 @@ def main() -> int:
         crf = TAXA_DESCONTO / (1 - (1 + TAXA_DESCONTO) ** -vida)
         fontes[f] = {
             "anuidade": round(capex * crf + om + enc, 3),
+            "investimento_anual": round(capex * crf, 3),  # a parte que cai com o custo (RFM-3)
             "credito_ponta": float(credito[f]),
             "primeiro_ano": PRIMEIRO_ANO[f],
             "ritmo_anual": round(float(ritmo[f]), 1),
@@ -256,6 +257,13 @@ def main() -> int:
             "Capacidade nova acumulada desde 2026 decidida pela ECP",
             "MW",
             regioes,
+            list(fontes),
+            1.0,
+        ),
+        "eletricidade_anuidade_nova": (
+            "Anuidade da capacidade nova da ECP, ao custo do ano em que entrou",
+            "R$ milhões de 2025/ano",
+            ["BR"],
             list(fontes),
             1.0,
         ),

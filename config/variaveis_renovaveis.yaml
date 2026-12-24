@@ -1,0 +1,32 @@
+# Gerado por scripts/calibrar_renovaveis.py. Não edite à mão.
+variaveis:
+  renovaveis_custo:
+    descricao: Custo do investimento por fonte em relação ao da calibração da ECP
+      (RFM-3)
+    unidade: índice
+    regioes:
+    - BR
+    setores:
+    - solar
+    - eolica
+    - bateria
+    piso: 0.001
+  geracao_distribuida:
+    descricao: 'Micro e minigeração distribuída: capacidade, acréscimo desde 2025
+      e mercado potencial'
+    unidade: MW
+    regioes:
+    - BR
+    setores:
+    - capacidade
+    - acrescimo
+    - mercado
+    piso: 1.0
+  geracao_distribuida_retorno:
+    descricao: Tempo de retorno de um sistema distribuído
+    unidade: anos
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.01

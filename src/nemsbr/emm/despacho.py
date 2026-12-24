@@ -51,7 +51,8 @@ CUSTO_CORTE = 1.0  # cortar eólica ou solar custa mais que verter água: o vent
 def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     """Despacho de um ano e, com `expansao`, também a capacidade nova (ver `expansao.py`).
     `expansao`: `candidatas` {(s, fonte): custo em R$/MW.ano, minimo em MW, perfil mensal ou None,
-    credito}, `limite` {fonte: MW no SIN}, `requisito` (MW firmes) e `penalidade` (R$/MW.ano).
+    credito}, `limite` {fonte: MW no SIN}, `requisito` (MW firmes), `penalidade` (R$/MW.ano) e,
+    opcional, `degraus` {(s, fonte): [(MW ou None, custo extra em R$/MW.ano)]}, em custo crescente.
 
     `dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
     piso {g: lista de 12}, e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
@@ -149,6 +150,21 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     m.F = pyo.Var(S, within=pyo.NonNegativeReals)
     m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] + m.F[s] >= dados[s]["e_fim_min"])
     m.P = pyo.Var(within=pyo.NonNegativeReals)  # potência que falta para o requisito
+    degraus = {
+        (*k, i): d
+        for k, lista in (expansao.get("degraus") or {} if expansao else {}).items()
+        for i, d in enumerate(lista)
+    }
+    m.Q = pyo.Var(  # RFM-2: a capacidade nova enche primeiro os degraus mais baratos do recurso
+        list(degraus),
+        within=pyo.NonNegativeReals,
+        bounds=lambda m, s, f, i: (0, degraus[s, f, i][0]),
+    )
+    com_degraus = sorted({k[:2] for k in degraus})
+    m.recurso = pyo.Constraint(
+        com_degraus,
+        rule=lambda m, s, f: m.N[s, f] == sum(m.Q[k] for k in degraus if k[:2] == (s, f)),
+    )
     if expansao:
         m.gas_novo = pyo.Constraint(
             S,
@@ -183,6 +199,7 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
             + sum(EPS * (m.Fs[r, t] + m.Fe[r, t]) for r in fora for t in M)
             # a energia está em MWmédio por mês: R$/MW.ano dividido pelas horas do mês
             + sum(novas[k]["custo"] / HORAS_MES * m.N[k] for k in novas)
+            + sum(degraus[k][1] / HORAS_MES * m.Q[k] for k in degraus)
             + (expansao["penalidade"] / HORAS_MES * m.P if expansao else 0.0)
         )
     )

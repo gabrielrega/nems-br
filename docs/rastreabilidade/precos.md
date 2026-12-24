@@ -87,8 +87,8 @@ média desde 2013, e gás mais caro), capacidade nova 78. A tarifa residencial p
 R$/MWh em 2035 (+12%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 885 R$/MWh, e o
 consumo de eletricidade cai 1,1% na indústria, 0,8% no comércio e 0,4% nas residências.
 
-Na fase 5, com a expansão da ECP, o custo médio de 2035 é 299 R$/MWh (variável +24, capacidade nova 81) e a
-tarifa residencial, 773. Com o Brent 50% acima, vai a 798: o sistema depende menos do gás.
+Na fase 5, com a expansão da ECP, o custo médio de 2035 é 278 R$/MWh (variável +24, capacidade nova 62) e a
+tarifa residencial, 753. A geração distribuída sai da tarifa, porque o dono a paga, e cada safra entra com a anuidade do seu ano (`rfm.md`).
 
 ## Resultados (referência e Brent 50% acima)
 
