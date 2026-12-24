@@ -1281,3 +1281,369 @@ anp_previsao_empresas:
   sha256: aa0601a4fabeccae383cc04a3268ddd99fd5ee05bba98e407e921f70acaf9952
   baixado_em: '2026-12-24'
   uso: produção prevista pelas empresas, por bacia (programas anuais de produção)
+# Térmicas por motivo: scripts/montar_base_termicas.py.
+ons_motivo_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2013.parquet
+  sha256: 941b57225c7e3c2dee9b1c47ff1e1c02a0397a7ce877948802cfa78c6f5b00d7
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2013 (ONS)
+ons_motivo_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2014.parquet
+  sha256: 53e54cca79bfe2dd6a38b6d1b613d7ce5d5075cc006911dab4e62b21f1a19fa1
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2014 (ONS)
+ons_motivo_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2015.parquet
+  sha256: 99a0333b1f179694d44c424d77d11640095a6bb92f2fa6b9cd51bf0d07a46b7e
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2015 (ONS)
+ons_motivo_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2016.parquet
+  sha256: af3b13e060bfcf8ae6efbcbbbd03a39e0f29c208eaf43f7bcce79eea92bfdf93
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2016 (ONS)
+ons_motivo_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2017.parquet
+  sha256: a7586873c3aab0dbd631af4695b40a69ae4763eb917262a510ebf590fcbb849f
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2017 (ONS)
+ons_motivo_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2018.parquet
+  sha256: c439ae4b839dbdd81eee058978e2d8a329feca6c91ba0c00cb4955b8925e47db
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2018 (ONS)
+ons_motivo_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2019.parquet
+  sha256: 1025515eb0ca55b5d05a64443240bcb3e298293fbafeda558bf80d926f446953
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2019 (ONS)
+ons_motivo_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2020.parquet
+  sha256: 1cdfa4f8a4ebbf212d3a87e6253b938837d3aad36c8d5b88d57d1e082118f5c2
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2020 (ONS)
+ons_motivo_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO_2021.parquet
+  sha256: 41a7cf1dffde6efcb31704cf91cf2ed761ae9c9ab579ffdb7315f92163f83fe1
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2021 (ONS)
+ons_motivo_2022_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_01.parquet
+  sha256: 66f7e6e21142a2021313c57ec92b5f2dcb2c2e58fd91f9b9f0aeb52d0a4da1f0
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_02.parquet
+  sha256: 5cf68bfcf3091b32de9a62e1b5c1e4e82abdbe53ff691e0aeda0b6f44e7ec649
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_03.parquet
+  sha256: 05e12d5e4bab4e04d4bfaa74112026cf6d5d365d60d0224fb883364eaf75c314
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_04.parquet
+  sha256: 1c3a005e559707033b081fc3790e5f8e4aac386ac515b25ad17d0a2bcbb932e0
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_05.parquet
+  sha256: 91cc1d4865cec77b522b469efb2e221ae75fe899311d5964186413b6bc3d9d30
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_06.parquet
+  sha256: 1d5c47d03affbeee66cc99da5874f56952d2e46bbf9d6844c36a2dbe62daff83
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_07.parquet
+  sha256: 0bc5fc4c1f791a90e145f37f4b10b26d23e4b9d5dbb7d30d55f1a8546c1808d9
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_08.parquet
+  sha256: b4f39a7e89de9f3f41f04fbe5ad35572b5de3502777d74f1f42d4d10c6843e3f
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_09.parquet
+  sha256: 479d500c8a3bd8a66135882cecc860180131319dbd2f9c21f0e5a6a8e2be8ffe
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_10.parquet
+  sha256: 340d50efc686947e6aea757aa3e81f03e48ee621379f2ddff05ad0db667a0717
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_11.parquet
+  sha256: bcc3af1029edd4cf3a6bddce0dcfec9b14d55ea258ddc49f0c565aca3b5d208f
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2022_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2022_12.parquet
+  sha256: 77b3f5990799c1a155ae231dd9ba9b5849633cf1cb8631baeea1d1d2bbc520a6
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2022 (ONS)
+ons_motivo_2023_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_01.parquet
+  sha256: 935b1fcff88fb1ee42efa296c0ddef66f48f2a71ea3ec50f0924be6222d88fec
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_02.parquet
+  sha256: 88bcdf0f6b77c507089a625b71b3701bd96f6091044ba86d1ba4461ed4813230
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_03.parquet
+  sha256: 54bbd2b0237bca6def6931344356e9d6441952e3ac1ab75beb71fda70fed275a
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_04.parquet
+  sha256: 553d2fc2ecd1c7c6e0029abd4a155fe340bac48b926e8881763705c77a8d7ddd
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_05.parquet
+  sha256: e39f30eb11a60ba669a88ccfb0a5cd5dbb2ab332be17e4a0813d300dbfc41ef0
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_06.parquet
+  sha256: 8d29d2fd3b912ccebc9d14f921b20a138c59075faf0e36808e8d4355844e0ff2
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_07.parquet
+  sha256: 92b836411a56abe37ada1681a8fc8927b72a41d6292226cc53ab0ddf84fa5ca4
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_08.parquet
+  sha256: 1752c54708eb8d18c366e11950ca3a2414e9749fd6efdedca036657b85e0367a
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_09.parquet
+  sha256: 108e2752a599057faa9e5fc4065f9cc55b285857dbe3c9a193783ed7408e3cd3
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_10.parquet
+  sha256: 93fc4b9de5e4f5a4502d58771949b789a917e25b86e49e35e75a3ed7242ce3f7
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_11.parquet
+  sha256: 53a243d39db3c7ffedf23506fd02666862582ed4e92638cceb54147d78f68fe4
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2023_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_12.parquet
+  sha256: 16e70113d425bd8ae33a29090226ab5a9bbe387ddd1be25068ccfb1e15c83d3e
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2023 (ONS)
+ons_motivo_2024_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_01.parquet
+  sha256: 5d8167ed0517f41df6d3454f425f20fab801531214cfecc818b5f6a7ccb1aa37
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_02.parquet
+  sha256: 4e6e7d62f7f8df4a01cc4639c61da9078765b21dd9f91606a54ff5443c7e640b
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_03.parquet
+  sha256: b37df6cae90a2d6d7ed091aac541ee1bedede7775a4778e61b8f046a2367addb
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_04.parquet
+  sha256: 460af7d76364e495648261c50ec95ebef1d26e77b6244ecfabc786423e574f7d
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_05.parquet
+  sha256: 86010329894fef3df4b52577662d237be96f81a6e585bd42bf2f67ca4c203622
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_06.parquet
+  sha256: f007bcda80494fa16b8e845dcae1739212a7243199fc83dd64321e6062adbd24
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_07.parquet
+  sha256: 16eadee8ca6290a7c58a0b38303093cb7132bb13ea31a15e0916c5ca6e2fd64b
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_08.parquet
+  sha256: 732e67b079b189eb8da92010cfe9db27f249b9e6da389f3334e1661c5e46e29e
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_09.parquet
+  sha256: b3d07dd108056412347bafa708c2fde8f43d5d7d0db5f2db80bd067953f7f4e5
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_10.parquet
+  sha256: a2d2347a602e1084133ae5200cc98059627414423963c8671556c17e3e2c5437
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_11.parquet
+  sha256: e8869c7c15b6a910e0cb66dcceb8d981c3acb3d88d7327b414b476bf5b3f2592
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2024_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_12.parquet
+  sha256: f84141640b7e6f625ed397040e8ab2f6665283a0525ba17baa07459036312ba2
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2024 (ONS)
+ons_motivo_2025_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_01.parquet
+  sha256: 2a2a3345eb706f4ecbbd255f69ed10543198d9cf653aba2f2c03738a0a648165
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_02.parquet
+  sha256: 42d360b67c01c4cc034383442e733c8b4325e9dfdd3dac6670bffcc89aeedd0e
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_03.parquet
+  sha256: 31c933c6a9f5e21f4acf03c61211d459f0723fd04ee64e5fd0d701bf892bb015
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_04.parquet
+  sha256: 89ddc8e44fc3534fee194c10d51107beea9ef478c9d32c4b1b6613d8a899e914
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_05.parquet
+  sha256: 086c69bfb6856f7df09729d1007173444c66ea7a244d869c1252429400dedb09
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_06.parquet
+  sha256: 860a44b314ce0d1e18078f43db891bc9f1ff88cfe0a466f52a2ae33796612202
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_07.parquet
+  sha256: 776c7b620599d60ef3fdb6ebec48814e6a43bb94a9ef90f92498a9746542407b
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_08.parquet
+  sha256: 55e863a8d5b92169743300cc364c0ee21cec3eb853edae143d9a9d177960115a
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_09.parquet
+  sha256: 577ac4f96275be65dc03406cf1d0a6a0035668747af4637bec699449b74352bd
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_10.parquet
+  sha256: 7136f853df2a9d4894e4de76b3d4770c76274c2ba5e51e744ce4e3fcaaf07ac1
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_11.parquet
+  sha256: 949eb2cf5c1ff2ef538fdbabf1bf032e42ae796bf2924c52d3756945911254aa
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2025_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_12.parquet
+  sha256: 485374b28eb9ef4f9be625f5ca8ed7844060b5fe237c2a236f2ae8445eb401de
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2025 (ONS)
+ons_motivo_2026_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_01.parquet
+  sha256: 5f1439874d5b44edf5cf81538b1a7cd4be7a58fb3192dfb6105498fb9e638bdf
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_02.parquet
+  sha256: 7e8ca4e35d262cc9e19615279a264f98b14c7ab671566e91535def1817baa25d
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_03.parquet
+  sha256: 0dc14dd7951638babd462374f3ef0329466115bf8eb4ee852720a215902ed11f
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_04.parquet
+  sha256: bfdb93f44359b4c387cfafb6645642cc42f282d33adeacab4b1ea2804836bb3e
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_05.parquet
+  sha256: bdc53b6ee90bfd0cd50fedfe787dedac3c55894997b16d14dee3176fe01caa24
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_06.parquet
+  sha256: f4c3c2a8e72e3e80011144134c0c303ce68287bc670d3ef950b3a9ab00ffd289
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_07.parquet
+  sha256: 5e14fe9276746f7897d4a46fa384bb65ce74aa93fd8d3b4bcd63c1d68472047b
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_08.parquet
+  sha256: fe9411aeb3d5a05004ce43e420f24c0eb3ed6e7b737a8dd418a141953018185e
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_09.parquet
+  sha256: 201ddd5d78935d94fbcafda6afe5e00450e50679cd0e9e78204bccb552785ce9
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_10.parquet
+  sha256: ac342bbd9609215a225bbba355e507e3f5083a07eaa0219bc14a80b4455a745c
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_11.parquet
+  sha256: b352e034c488650e6dba6b0b176722dd95f5812fa1ec2cb58d977b660464dc79
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_motivo_2026_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_12.parquet
+  sha256: b04ab1f299a33274ba7a08d4481b9a26c08725a3359400ea4d23716a0ef0a36b
+  baixado_em: '2026-12-24'
+  uso: geração térmica por motivo de despacho, 2026 (ONS)
+ons_cvu_2026:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2026.csv
+  sha256: 91fad36ef962a51076a218199eb05868cd929ff88bc42e6516f156c4918b1d2c
+  baixado_em: '2026-12-24'
+  uso: custo variável unitário semanal, 2026 (ONS)
+ons_balanco_2026:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2026.csv
+  sha256: ab3f5c5d168cdc2bd16bbc231248a274d1e368d7247a41a0f4d1c4ed75e3ffc2
+  baixado_em: '2026-12-24'
+  uso: balanço horário, 2026 (ONS)
+ons_ena_2026:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2026.csv
+  sha256: 51a8e6f0221c81523e4cabc66ecbab2f08cf967f3268737c639e5928ac6b2277
+  baixado_em: '2026-12-24'
+  uso: energia afluente diária, 2026 (ONS)
+ons_ear_2026:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2026.csv
+  sha256: 61938eeb6c3ad7ef9bd87aedbba9678d2c096d43c831ada21c6d9d6de7c94c46
+  baixado_em: '2026-12-24'
+  uso: energia armazenada diária, 2026 (ONS)

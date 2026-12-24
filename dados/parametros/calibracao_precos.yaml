@@ -49,7 +49,7 @@ eletricidade:
     oleo: 25.594
   custo_variavel_ano_base:
     biomassa: 0.0
-    carvao: 114.455
+    carvao: 338.696
     gas: 694.695
     oleo: 548.968
     nuclear: 25.645

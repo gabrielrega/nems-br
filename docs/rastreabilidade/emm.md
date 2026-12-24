@@ -23,27 +23,35 @@ a expansão no lugar da parte indicativa.
 |---|---|---|---|---|---|
 | ELE-1 | Balanço por subsistema e mês; o dual é o custo marginal de operação (CMO) | balanço de carga por região e bloco no EFD | adaptada (meses em vez de blocos) | `resolver_despacho` | `test_portao_eletricidade_ano_base_contra_o_ons` |
 | ELE-2 | Armazenamento: E(m) = E(m−1) + ENA − geração hidráulica − vertimento, com limite máximo | sem equivalente (hidrelétricas no EFD têm energia sazonal fixa) | nativa | idem | `test_hidrologia_seca_aumenta_termica_e_cmo` |
-| ELE-3 | Armazenamento no fim do ano ≥ início (no ano base, = o observado); a falta custa o dobro do déficit | sem equivalente | nativa (nota a) | idem | idem |
-| ELE-4 | Limites de geração: hidráulica e térmica ≤ 90% da capacidade; piso por grupo térmico (nuclear, carvão, gás, óleo) = menor geração do mês nos cinco anos até 2025 (no ano base, a observada), mais 70% da capacidade a gás nova até 8.000 MW; nuclear na base; biomassa fixa | disponibilidade das unidades e geração mínima | adaptada (nota b) | `Despacho._piso` | `test_fase4_sem_deficit_ate_2050` |
+| ELE-3 | Armazenamento no fim do ano ≥ início: só no ano base, no ano em curso e com os reservatórios observados (nos três, = o observado); a falta custa o dobro do déficit | sem equivalente | nativa (nota a) | idem | idem |
+| ELE-4 | Limites de geração: hidráulica e térmica ≤ 90% da capacidade; piso por grupo térmico (nuclear, carvão, gás, óleo) = geração média do mês fora da ordem de mérito nos três últimos anos (no ano base, a observada), mais 70% da capacidade a gás nova até 8.000 MW; nuclear na base; biomassa fixa | disponibilidade das unidades e geração mínima | adaptada (nota b) | `Despacho._piso` | `test_fase4_sem_deficit_ate_2050` |
 | ELE-5 | Intercâmbio de cada subsistema com o SE/CO ≤ limite (1,2 × o maior intercâmbio mensal de 2025, crescendo com a carga) | transmissão entre regiões no EFD | adaptada (nota c) | `Despacho.rodar` | idem |
 | ELE-6 | Custo variável por grupo térmico (média de 2025, ponderada pela potência) | custos variáveis por usina no EFD | adaptada (nota d) | `calibrar_eletricidade.py` | — |
-| ELE-7 | CVU do gás e do óleo = CVU de 2025 · (0,1 + 0,9 · índice do custo do combustível), com o índice dos preços (PRE-5) | preço dos combustíveis das usinas vindo dos módulos de oferta | adaptada (nota d) | `Despacho.rodar` | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
+| ELE-7 | CVU do gás (cada degrau) e do óleo = CVU de 2025 · (0,1 + 0,9 · índice do custo do combustível), com o índice dos preços (PRE-5) | preço dos combustíveis das usinas vindo dos módulos de oferta | adaptada (nota d) | `Despacho.rodar` | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
 | ELE-8 | Afluência usada = afluência bruta × (1 − mediana da água não usada nos cinco anos até 2025), por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.aproveitamento` | `test_correcoes_reduzem_o_erro_por_origem_movel` |
 | ELE-9 | Afluência padrão = MLT × média da razão ENA/MLT desde 2013, por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.afluencia_relativa` | `test_projecao_usa_as_correcoes` |
+| ELE-10 | A água que fica no fim do ano vale v(nível), decrescente, em 20 faixas do armazenamento máximo | sem equivalente | nativa (nota a) | `emm.calibracao.valor_agua` | `test_valor_da_agua_deixa_o_reservatorio_baixar` |
+| ELE-11 | Gás existente em até quatro degraus de custo por subsistema; o gás novo fica com o custo médio | custo variável por usina no EFD | adaptada (nota d) | `emm.calibracao.degraus_gas` | `test_valor_da_agua_e_degraus` |
 
 ## Notas
 
-**(a) Sem valor da água.** O ONS decide o despacho com modelos estocásticos (NEWAVE, DECOMP)
-que atribuem valor futuro à água armazenada. O EMM-BR é determinístico e olha só o próprio ano;
-a restrição ELE-3 impede esvaziar os reservatórios no fim do ano. Por isso o CMO sai zero nos
-anos de MLT com sobra de água, quando o ONS ainda veria um valor positivo pelo risco. A
-hidrologia é uma entrada da rodada: `recente` (padrão, ELE-9), `mlt`, `2025` (a observada) ou um
-fator sobre a MLT (por exemplo, `0.8`). O teste retroativo (`docs/retro.md`, seção "Despacho")
-mostrou que de 12% a 31% da afluência bruta não é usada (ELE-8), que a afluência de 2013 a 2025 foi
-86% da MLT (ELE-9) e que a ELE-3 impede o esvaziamento plurianual, o que ainda não foi
-tratado: é um erro conhecido, aceito em 24/12/2026 para seguir com a ECP (`ecp.md`).
+**(a) Valor da água.** O ONS decide o despacho com modelos estocásticos (NEWAVE, DECOMP), que dão valor futuro à água
+armazenada. O EMM-BR continua determinístico, mas a água que fica no fim do ano vale o que ela costumava valer naquele nível:
+v sai da regressão do CMO mensal do ONS no armazenamento, desde 2006. Com 20% do máximo, a água vale perto de R$ 1.100 por MWh;
+com 50%, R$ 200; com 80%, R$ 50. Antes, o ano terminava no nível em que começava, e o modelo não conseguia esvaziar nem encher o
+reservatório de um ano para o outro.
 
-**(b) Térmica mínima.** A geração de cada grupo térmico (gás, carvão, óleo) em cada
+A curva supõe que a relação entre nível e custo não muda, embora a solar e a eólica a estejam mudando. A hidrologia é uma
+entrada da rodada: `recente` (padrão, ELE-9), `mlt`, `2025` (a observada) ou um fator sobre a MLT (por exemplo, `0.8`).
+
+**Ano em curso.** Com a afluência padrão, 2026 usa o que o ONS já mediu: água, reservatórios, vento, sol, nuclear e biomassa. A
+carga vem das demandas do modelo, e só gás, carvão e óleo são decididos.
+
+**(b) Térmica mínima.** O piso é o que o ONS registra fora da ordem de mérito: inflexibilidade, razões elétricas, unit
+commitment e reserva, em média de 2024 a 2026. No gás dá 2,6 GW médios, contra 1,7 do menor valor do mês, usado até
+24/12/2026. A série começa em 2013; antes, vale a regra antiga.
+
+Histórico: a geração de cada grupo térmico (gás, carvão, óleo) em cada
 subsistema e mês de 2025, da geração por usina do ONS (inflexibilidade, razões elétricas e
 segurança energética), era o piso do despacho em todos os anos; desde o teste retroativo, o
 piso é o menor valor do mês em 2021–2025, e a geração de 2025 vale só no ano base. Na etapa 1 o piso era só o
@@ -60,7 +68,11 @@ da MLT ainda é coberto com menos vertimento.
 direta Norte–Nordeste. Os limites crescem na proporção da carga, como hipótese de que a
 transmissão acompanha a demanda.
 
-**(d) Custos.** Do custo variável unitário (CVU) semanal de 2025 do ONS. Só 23% da potência
+**(d) Custos.** O gás tem até quatro custos por subsistema (ELE-11), do CVU de cada usina, casado pelo código do ONS e
+pesado pela potência que ela já praticou: de R$ 112 a 407 no Norte e de R$ 251 a 1.248 no Sudeste. O carvão é a média das
+dez usinas que casam pelo código, R$ 339; até 24/12/2026 era R$ 114, a única que casava pelo nome.
+
+O óleo e o custo médio do gás vêm do custo variável unitário (CVU) semanal de 2025 do ONS. Só 23% da potência
 térmica casou pelo nome da usina com o cadastro de capacidade; o custo de cada grupo (gás,
 carvão, óleo) é a média das usinas que casaram. Nuclear: média de Angra 1 e 2. Na etapa 3, o CVU
 do gás e do óleo passa a seguir o preço do combustível em reais (ELE-7): o custo médio de

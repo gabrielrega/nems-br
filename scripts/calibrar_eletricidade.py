@@ -250,9 +250,19 @@ def main() -> int:
             },
             "limite_intercambio_com_se": limites.get(s),
         }
-    # água não usada, piso térmico e afluência média desde 2013 (ELE-4, ELE-8 e ELE-9)
+    # água não usada, piso térmico, custo do gás, valor da água e afluência média desde 2013
+    # (ELE-4 e ELE-8 a ELE-11), e o que o ONS já mediu no ano em curso
     serie = ec.ler_mensal(RAIZ)
-    ec.corrigir(sub, serie, ANO_BASE)
+    termicas = ec.ler_termicas(RAIZ)
+    u = termicas[
+        "usinas"
+    ]  # pelo nome só casa uma usina a carvão, a mais barata; pelo código, todas
+    u = u[(u.grupo == "carvao") & (u.ano == ANO_BASE)]
+    custo["carvao"] = float((u.cvu * u.mw).sum() / u.mw.sum())
+    agua = ec.corrigir(sub, serie, ANO_BASE, termicas, ano_piso=ANO_BASE + 1)
+    corrente = pd.read_parquet(RAIZ / "dados/base/ons/sin_ano_corrente.parquet")
+    for s, x in ec.ano_corrente(serie, corrente, termicas["geracao"], ANO_BASE + 1).items():
+        sub[s]["observado"] = x
     for s, x in ec.afluencia_relativa(serie, ANO_BASE).items():
         sub[s]["afluencia_relativa"] = x
     with open(RAIZ / "dados/parametros/calibracao_eletricidade.yaml", "w", encoding="utf-8") as f:
@@ -271,6 +281,7 @@ def main() -> int:
                     "custo_variavel": {k: round(float(v), 3) for k, v in custo.items()},
                     "cobertura_custo_variavel": round(cobertura, 4),
                     "custo_deficit": CUSTO_DEFICIT,
+                    "valor_agua": agua,
                     "disponibilidade": {"hidro": 0.90, "termica": 0.90},
                     "fontes": {
                         k: {

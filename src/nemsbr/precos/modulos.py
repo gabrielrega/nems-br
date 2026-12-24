@@ -40,6 +40,12 @@ class PrecosEnergia(Modulo):
                 return estado.valor("gas_oferta", "BR", origem, ano=a)
         return g["oferta_ano_base"][origem]
 
+    def _oferta_anterior(self, estado: VisaoEstado, origem: str) -> float:
+        ano = estado.ano - 1
+        if estado.tem("gas_oferta", "BR", origem, ano=ano):
+            return estado.valor("gas_oferta", "BR", origem, ano=ano)
+        return self.cal["gas"]["oferta_ano_base"][origem]
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         g, d = self.cal["gas"], self.cal["derivados"]
         brent = estado.valor("brent", "MUNDO")
@@ -75,7 +81,11 @@ class PrecosEnergia(Modulo):
             )
         linhas += [self.linha("preco_energia", "BR", v, k) for k, v in precos_gj.items()]
         # PRE-5: índices do custo do combustível das térmicas
-        ind_gas = suprimento * cambio / (g["suprimento_ano_base"] * self.cal["cambio_ano_base"])
+        # com as origens do ano anterior: com as do ano, a térmica na margem muda o preço que a põe
+        # na margem, e a rodada fica alternando entre dois despachos
+        q = {o: self._oferta_anterior(estado, o) for o in ORIGENS}
+        termicas = sum(preco_origem[o] * q[o] for o in ORIGENS) / sum(q.values())
+        ind_gas = termicas * cambio / (g["suprimento_ano_base"] * self.cal["cambio_ano_base"])
         oc = estado.valor("iem_preco_derivado", "BR", "oleo_combustivel_importacao") * cambio
         ind_oleo = oc / d["oleo_combustivel"]["paridade_ano_base"]
         linhas += [

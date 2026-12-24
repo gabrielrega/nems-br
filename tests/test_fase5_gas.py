@@ -90,3 +90,15 @@ def test_a_fase_5_nao_le_as_premissas_de_gas_do_pde():
         p = {**(c.get("parametros") or {}), **(m.get("parametros") or {})}
         assert c.get("fonte") != "dados/espelhos/premissas_gas.parquet"
         assert "dados/parametros/calibracao_gas.yaml" not in p.values(), m["contrato"]
+
+
+def test_2026_repete_o_que_o_ons_mediu(ref):
+    sin = pd.read_parquet(RAIZ / "dados/base/ons/sin_ano_corrente.parquet")
+    obs = sin.groupby(["variavel", "mes"]).valor.sum().groupby("variavel").mean()
+    ger = ref["eletricidade_geracao"].xs(2026, level="ano")
+    for f in ("hidro", "eolica", "solar"):
+        assert ger[f] == pytest.approx(obs[f], rel=0.01), f
+    assert ger["termica"] == pytest.approx(obs["termica"], rel=0.15)
+    assert ref["eletricidade_armazenamento", "total", 2026] == pytest.approx(
+        sin[(sin.variavel == "ear_final") & (sin.mes == 12)].valor.sum(), rel=0.02
+    )

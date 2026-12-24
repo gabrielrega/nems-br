@@ -117,13 +117,14 @@ def calibrar(
     ano: int,
     anos: list[int],
     corrigida: bool = True,
+    termicas: dict | None = None,
 ) -> dict:
     """Calibração do EMM-BR em `ano`; da projeção vêm só o déficit e a disponibilidade. Sem
-    `corrigida`, é a versão anterior: toda a água e o piso do ano base."""
+    `corrigida`, é a versão de origem: toda a água e o piso do ano base. `termicas`: o que
+    `emm.calibracao.ler_termicas` devolve."""
     custo = cvu[cvu.ano == ano].set_index("grupo").cvu * deflator[ano]
     sub = subsistemas(m, capacidade, ano, anos)
-    if corrigida:
-        ec.corrigir(sub, m, ano)
+    agua = ec.corrigir(sub, m, ano, termicas) if corrigida else None
     return {
         "ano_base": ano,
         "unidades": projecao["unidades"],
@@ -132,6 +133,7 @@ def calibrar(
         "custo_deficit": projecao["custo_deficit"],
         "disponibilidade": projecao["disponibilidade"],
         "capacidade_inflexivel_max": 0.0,
+        **({"valor_agua": agua} if agua else {}),
     }
 
 

@@ -21,6 +21,7 @@ python scripts/calibrar_retro_ep.py     # E&P em 2010 com o PDE da época
 python scripts/comparar_ep.py           # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py            # o PDE como referência, edição por edição
 python scripts/montar_base_eletricidade.py    # balanço, afluência e reservatórios do ONS (730 MB)
+python scripts/montar_base_termicas.py        # térmicas por motivo de despacho e custo por usina
 python scripts/montar_base_gas.py             # importação de gás por origem (Anuário da ANP)
 python scripts/calibrar_retro_eletricidade.py # despacho e balanço de gás em 2010
 python scripts/comparar_eletricidade.py       # despacho isolado contra o ONS
@@ -497,6 +498,30 @@ quanto o passeio aleatório:
 4. **Reservatórios que nunca baixam.** A ELE-3 exige terminar o ano no nível em que ele começou. O SIN foi de
    168 GW mês no fim de 2011 para 63 no fim de 2014; o modelo não consegue fazer isso.
 
+**Atualização de 24/12/2026: os quatro foram tratados.** A versão abaixo é a segunda; a primeira só tinha os três primeiros.
+O que entrou depois:
+
+- **ELE-10, valor da água:** no lugar da devolução do reservatório, a água guardada vale o que o CMO costumava ser naquele nível.
+- **ELE-4, piso:** o que o ONS registra fora da ordem de mérito, em média de três anos, no lugar do menor valor do mês.
+- **ELE-11, degraus:** até quatro custos para o gás de cada subsistema, pelo CVU de cada usina.
+
+| por origem móvel, erro médio | hidráulica | térmicas |
+|---|---:|---:|
+| passeio aleatório | 6,3% | 61,5% |
+| versão de origem | 6,7% | 65,8% |
+| primeira correção | 4,1% | 38,6% |
+| **projeção** | **2,8%** | **19,9%** |
+
+- A cinco anos, o RMSE das térmicas é 0,32 do passeio aleatório (p = 0,01); era 0,50.
+- As três peças funcionam juntas: sozinhas, reduzem o erro das térmicas a 34% (piso), 31% (água) ou nada (degraus).
+- O modelo agora acompanha o esvaziamento de 2012 a 2014. Ainda gera térmica demais em 2025: 9,3 GW médios partindo de 2010, contra 5,5.
+- **Nem tudo melhora.** Na rodada completa desde 2010, em que a carga sai do modelo, a demanda de gás passa a errar 7,8%, contra 17,3%;
+  desde 2012, piora de 9,1% para 13,1%.
+- As peças foram escolhidas olhando esses anos. Os parâmetros de cada partida só usam o passado, com uma exceção: de 2010 a 2012,
+  a potência das usinas a gás é a de 2013.
+
+A seguir, o registro da primeira correção.
+
 **O que mudou na projeção** (24/12/2026). Os três primeiros foram tratados; o quarto, não:
 
 - **ELE-8, água não usada:** a afluência perde, em cada subsistema, a mediana da parcela não usada nos cinco
@@ -547,7 +572,7 @@ Números refeitos em 24/12/2026, depois de corrigir Angra 3, que a projeção co
 
 - O CMO zero escondia que a expansão do PDE, com a chuva dos últimos treze anos, não sobra. A ECP agora tem
   um sinal, ainda grosseiro, para investir. Com a afluência na MLT o CMO continua zero em 2030 e vai a R$ 638 em 2035.
-- **O nível do CMO não é confiável.** O PDE projeta de R$ 12 a 47/MWh em 2026 e 2030 (figura 3-28). O modelo é
+- **O nível do CMO não era confiável** (com o valor da água, dá R$ 27 em 2030). O PDE projeta de R$ 12 a 47/MWh em 2026 e 2030 (figura 3-28). O modelo é
   determinístico, repete a mesma chuva todo ano e não pode usar o estoque dos reservatórios, então o CMO salta
   de zero para o custo de uma térmica. Serve como sinal de aperto, não como preço.
 - **Em 2049 e 2050 falta gás na fase 4** (12 e 22 milhões de m³/d): a demanda passa do limite de regaseificação do PDE,
@@ -647,8 +672,6 @@ Pendências do despacho e do balanço de gás (etapa 5.3):
 
 1. ~~Levar à projeção a água não usada, o piso térmico mínimo, a afluência recente e o gás térmico do BEN~~
    (feito, acima).
-2. Um valor para a água guardada, no lugar da meta fixa da ELE-3. É o maior erro que sobra. Em 24/12/2026
-   decidiu-se construir a ECP antes, com o erro conhecido; a diferença e o efeito dela na expansão estão em
-   `docs/rastreabilidade/ecp.md`.
+2. ~~Um valor para a água guardada, no lugar da meta fixa da ELE-3~~ (feito em 24/12/2026).
 3. Estender depois de 2035 o limite de regaseificação e a expansão, que hoje são extrapolação.
 4. Um limite para o gasoduto que acompanhe a produção da Bolívia (o PDE 2035 já o reduz na projeção).

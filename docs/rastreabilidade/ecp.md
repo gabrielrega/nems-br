@@ -53,20 +53,19 @@ curva histórica de 2025 (PDE, figura 8-13): 7,5 GW. Eólica e solar não têm t
 nem a rampa do fim da tarde. Pelo mesmo motivo o corte de eólica e solar sai subestimado. O PDE
 põe 6,6 GW de armazenamento até 2035; a ECP, zero.
 
-## Diferença conhecida e aceita: a água guardada
+## A água guardada
 
-O EMM-BR não dá valor à água dos reservatórios (`emm.md`, nota a): cada ano termina com o nível em que
-começou. No teste retroativo esse é o maior erro que sobra. Na projeção com o PIB do PDE, o custo marginal do despacho de 2030
-sai em R$ 608/MWh, contra R$ 19 a 47 no PDE (figura 3-28).
+Até 24/12/2026 o EMM-BR não dava valor à água dos reservatórios, e a ECP foi construída com esse erro conhecido. Agora dá
+(`emm.md`, nota a). Na referência:
 
-Em 24/12/2026 decidiu-se seguir para a ECP com esse erro. O efeito provável:
+- o custo marginal do despacho deixa de saltar entre zero e o preço de uma térmica: R$ 82/MWh em 2027, 14 em 2030 e perto de
+  145 em 2035. Com o PIB do PDE, dá R$ 27 em 2030, dentro da faixa de 19 a 47 do PDE (figura 3-28); antes, 608;
+- a sobra dos primeiros anos fica guardada: os reservatórios sobem até 2029 e baixam até 2035;
+- a ECP adia parte da energia nova. Em 2035, a PCH cai de 6,2 para 2,5 GW e a biomassa, de 3,5 para 1,1; entram 2 GW de gás novo
+  pela potência.
 
-- a ECP antecipa energia nova, porque não pode usar o estoque para atravessar um ano seco. Com o PIB
-  do PDE, isso aparecia já em 2028; com o da tendência, há folga até 2030;
-- o CMO do despacho continua inútil como preço. Depois da expansão ele salta entre zero e R$ 640/MWh conforme a
-  térmica que fica na margem. Use o `eletricidade_custo_expansao`, o dual do balanço na ECP, que inclui o
-  investimento: de R$ 140 a 180/MWh nos anos em que há obra;
-- a tarifa não usa nenhum dos dois (TAR-1 a TAR-3), então não herda o nível do CMO.
+O `eletricidade_custo_expansao` inclui o investimento e continua a ser a melhor medida nos anos em que há obra. A tarifa não usa
+nenhum dos dois (TAR-1 a TAR-3).
 
 ## Resultados
 
@@ -74,23 +73,23 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica | 0,0 | 0,3 | 13,6 | 38,2 | 21,9 | 155,2 |
-| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 3,4 | 90,6 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 6,2 | 7,5 | 8,2 | 8,2 | 8,2 |
-| biomassa | 0,0 | 3,5 | 3,7 | 7,5 | 6,9 | 7,5 |
+| eólica | 0,0 | 0,6 | 13,6 | 36,3 | 20,9 | 156,7 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 82,3 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 2,5 | 7,5 | 8,2 | 8,2 | 8,2 |
+| biomassa | 0,0 | 1,1 | 3,7 | 7,5 | 6,9 | 7,5 |
 | gás recontratado | 1,1 | 7,3 | 7,3 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 0,0 | 0,0 | 11,7 | 20,4 | 12,8 | 92,8 |
+| gás novo flexível | 0,0 | 2,0 | 11,7 | 20,8 | 13,0 | 92,7 |
 | bateria | 0,0 | 0,0 | 6,6 | 0,0 | 0,0 | 0,0 |
 
 - **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 25% maior que a de 2025; com o do PDE, 42%. O que já está
   contratado e a geração distribuída cobrem a energia nova até o começo da década de 2030.
-- O custo marginal de expansão é zero enquanto nada é construído, até 2030.
+- O custo marginal de expansão fica abaixo de R$ 30/MWh de 2029 a 2032, com sobra de energia.
 - Com o PIB do PDE, o gás de 2035 fica perto do gás do PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE
   e um crédito térmico tirado dele. Não é uma confirmação independente.
-- Além da água, o modelo só compara custos: não vê transmissão, corte por hora nem leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 53,7 GW, e a eólica cai
-  de 38,2 a 5,2.
-- O gás novo de 2050 quase só dá potência: gera os mesmos 6,7 GW médios de 2035.
+- O modelo só compara custos: não vê transmissão, corte por hora nem leilões.
+- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 49,1 GW, e a eólica cai
+  de 36,3 a 6,3.
+- O gás novo de 2050 quase só dá potência: gera os mesmos 7,8 GW médios de 2035.
 
 ## Limites
 

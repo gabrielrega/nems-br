@@ -9,18 +9,23 @@ Um problema linear por ano, 4 subsistemas × 12 meses (MWmédios; armazenamento 
          H ≤ disp·cap_hidro;  piso_g ≤ T_g ≤ disp·cap_g                      (ELE-4)
          fluxo entre cada subsistema e o SE ≤ limite                         (ELE-5)
          CVU_g = CVU_g,2025 · (1 − w + w · índice do combustível)            (ELE-7)
+         Σ_i W_si ≤ E_s,12,  W_si ≤ faixa i;  − Σ v_i·W_si no custo          (ELE-10)
+         T_s,gás = Σ_k G_sk + gás novo,  G_sk ≤ parcela k, ao custo k        (ELE-11)
 
 g ∈ {nuclear, carvão, gás, óleo}. Ren = geração mensal de 2025 de eólica e solar × índice de
 capacidade; R é o corte (R ≤ Ren). Bio = geração mensal de 2025 da biomassa × índice de
 capacidade (cogeração, não despachável). ENA é a afluência bruta vezes a parcela que as usinas
-usam (ELE-8). O piso de cada grupo térmico é a menor geração do mês em 2021–2025; no gás, mais
-70% da capacidade acrescentada, até 8.000 MW (térmicas inflexíveis da Lei 14.182/2021); a
-nuclear opera na base, na disponibilidade. A carga vem das demandas (fase 4, etapa 2), as
-capacidades do PDE 2035 e o custo do combustível dos preços do gás e do óleo (etapa 3). A
-hidrologia (entrada `hidrologia`) é a `recente` (padrão: a MLT vezes a razão média entre a
-afluência e a MLT desde 2013, ELE-9), a `mlt`, a de `2025` ou um fator sobre a MLT. No teste
-retroativo ela pode ser a `realizada` em cada ano, e a entrada `armazenamento: realizado` põe os
-reservatórios no nível observado no começo e no fim do ano. Equações e notas em
+usam (ELE-8). A água que fica no fim do ano tem valor, que cai com o nível do reservatório
+(ELE-10), e substitui a ELE-3; esta vale no ano base e quando o armazenamento é o observado. O gás
+de cada subsistema tem até quatro custos (ELE-11). O piso de cada grupo térmico é o que rodou fora
+da ordem de mérito, em média, nos três últimos anos; no gás, mais 70% da capacidade acrescentada,
+até 8.000 MW (térmicas inflexíveis da Lei 14.182/2021); a nuclear opera na base, na
+disponibilidade. A carga vem das demandas (fase 4, etapa 2), as capacidades do PDE 2035 e o custo do
+combustível dos preços do gás e do óleo (etapa 3). A hidrologia (entrada `hidrologia`) é a `recente`
+(padrão: a MLT vezes a razão média entre a afluência e a MLT desde 2013, ELE-9; no ano em curso, o
+que o ONS já mediu), a `mlt`, a de `2025` ou um fator sobre a MLT. No teste retroativo ela pode ser
+a `realizada` em cada ano, e a entrada `armazenamento: realizado` põe os reservatórios no nível
+observado no começo e no fim do ano. Equações e notas em
 docs/rastreabilidade/emm.md.
 """
 
@@ -148,7 +153,46 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     )
     # a falta no fim do ano custa mais que o déficit: só aparece quando a meta é impossível
     m.F = pyo.Var(S, within=pyo.NonNegativeReals)
-    m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] + m.F[s] >= dados[s]["e_fim_min"])
+    valor_agua = dados.get("_valor_agua") or []
+    m.W = pyo.Var(  # ELE-10: a água que fica, em faixas de valor decrescente
+        S,
+        range(len(valor_agua)),
+        within=pyo.NonNegativeReals,
+        bounds=lambda m, s, i: (0, valor_agua[i][0] * dados[s]["e_max"]),
+    )
+    if valor_agua:
+        m.fim = pyo.Constraint(
+            S, rule=lambda m, s: sum(m.W[s, i] for i in range(len(valor_agua))) <= m.E[s, 12]
+        )
+    else:
+        m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] + m.F[s] >= dados[s]["e_fim_min"])
+    # ELE-11: o gás em degraus de custo; `cvu["gas"]` fica com a capacidade nova
+    passos = {(s, i): d for s in S for i, d in enumerate(dados[s].get("degraus_gas") or [])}
+    m.G = pyo.Var(
+        list(passos),
+        M,
+        within=pyo.NonNegativeReals,
+        bounds=lambda m, s, i, t: (0, disp["termica"] * passos[s, i][0]),
+    )
+    com_passos = sorted({s for s, _ in passos})
+    m.gas_restante = pyo.Constraint(
+        com_passos,
+        M,
+        rule=lambda m, s, t: sum(m.G[k, t] for k in passos if k[0] == s) <= m.T[s, "gas", t],
+    )
+
+    def sem_passo(m, s):  # MW a gás fora dos degraus: a capacidade nova
+        mw = dados[s]["cap_termica"]["gas"] - sum(passos[k][0] for k in passos if k[0] == s)
+        return max(mw, 0.0) + (nova_gas(m, s) if novas else 0.0)
+
+    m.gas_fora = pyo.Constraint(
+        com_passos,
+        M,
+        rule=lambda m, s, t: (
+            m.T[s, "gas", t] - sum(m.G[k, t] for k in passos if k[0] == s)
+            <= disp["termica"] * sem_passo(m, s) + 1e-6
+        ),
+    )
     m.P = pyo.Var(within=pyo.NonNegativeReals)  # potência que falta para o requisito
     degraus = {
         (*k, i): d
@@ -192,6 +236,8 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     m.custo = pyo.Objective(
         expr=(
             sum(cvu.get(g, 0.0) * m.T[s, g, t] for s in S for g in TERMICAS for t in M)
+            + sum((passos[k][1] - cvu.get("gas", 0.0)) * m.G[k, t] for k in passos for t in M)
+            - sum(valor_agua[i][1] * m.W[s, i] for s in S for i in range(len(valor_agua)))
             + sum(2 * cdef * m.F[s] for s in S)
             + sum(
                 cdef * m.D[s, t] + EPS * m.V[s, t] + CUSTO_CORTE * m.R[s, t] for s in S for t in M
@@ -288,10 +334,17 @@ class Despacho(Modulo):
             return False
         return estado.tem("eletricidade_indice_combustivel", "BR", g)
 
+    def _observado(self, ano: int) -> bool:
+        """O ONS já mediu a água, o vento e o sol de `ano`, e a rodada usa a afluência padrão."""
+        medidos = self.cal["subsistemas"]["SE"].get("observado", {}).get("ena", {})
+        return self.hidrologia == "recente" and ano in medidos
+
     def _ena(self, s: str, ano: int) -> list[float]:
         """Afluência do mês vezes a parcela que as usinas conseguem usar (ELE-8,
         `aproveitamento_ena`). O ano base fica com toda a água, para reproduzir o observado."""
         c = self.cal["subsistemas"][s]
+        if self._observado(ano):
+            return c["observado"]["ena"][ano]
         fator = 1.0 if ano == self.cal["ano_base"] else c.get("aproveitamento_ena", 1.0)
         if self.hidrologia == "realizada":
             serie = c["ena_realizada"][ano]
@@ -332,7 +385,10 @@ class Despacho(Modulo):
             if g in ("gas", "oleo") and self._tem_combustivel(estado, g):
                 ind = estado.valor("eletricidade_indice_combustivel", "BR", g)
             cvu[g] = cal["custo_variavel"][g] * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind)
+        ind_gas = cvu["gas"] / cal["custo_variavel"]["gas"]
+        plurianual = not base and self.armazenamento == "modelo" and not self._observado(ano)
         dados = {
+            "_valor_agua": cal.get("valor_agua") if plurianual else None,
             "_cvu": cvu,
             "_deficit": cal["custo_deficit"],
             "_disp": cal["disponibilidade"],
@@ -350,6 +406,8 @@ class Despacho(Modulo):
                 e0 = c["armazenamento_final"]  # depois do ano base, o nível observado nele
             e_fim = c["armazenamento_final"] if base else e0
             e_max = c["armazenamento_max"]
+            if self._observado(ano):
+                e_fim = c["observado"]["armazenamento"][ano]
             if self.armazenamento == "realizado":
                 e0, e_fim, e_max = c["armazenamento_realizado"][ano]
             # eólica e solar: geração de 2025 no subsistema × índice de capacidade da fonte. O
@@ -357,9 +415,17 @@ class Despacho(Modulo):
             # (geração distribuída e usinas atribuídas a outro subsistema).
             eol = [c["geracao"]["eolica"][i] * idx["eolica"] for i in range(12)]
             sol = [c["geracao"]["solar"][i] * idx["solar"] for i in range(12)]
+            if self._observado(ano):
+                eol, sol = (list(c["observado"][f][ano]) for f in ("eolica", "solar"))
             pch = [0.0] * 12
             bio = [x * idx["biomassa"] for x in c["geracao_termica"]["biomassa"]]
             cap_termica = {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS}
+            piso = self._piso(s, idx, base, inflexivel)
+            if self._observado(ano):
+                bio = list(c["observado"]["biomassa"][ano])
+                nuclear = sum(c["observado"]["nuclear"][ano]) / 12
+                piso["nuclear"] = [nuclear] * 12
+                cap_termica["nuclear"] = nuclear / cal["disponibilidade"]["termica"]
             novas = self._novas(estado, s, reg) if com_novas else {}
             for f, mw in novas.items():
                 if f in GAS_NOVO:
@@ -379,7 +445,11 @@ class Despacho(Modulo):
                 "pch": pch,
                 "cap_hidro": cap.get("hidro", 0.0) * idx["hidro"],
                 "cap_termica": cap_termica,
-                "piso": self._piso(s, idx, base, inflexivel),
+                "piso": piso,
+                "degraus_gas": [
+                    (cap.get("gas", 0.0) * idx["gas"] * parcela, custo * ind_gas)
+                    for parcela, custo in c.get("degraus_gas") or []
+                ],
                 "e_max": e_max,
                 "e0": e0,
                 "e_fim_min": e_fim,

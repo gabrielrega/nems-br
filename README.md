@@ -13,7 +13,7 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, põe em 2035 bem menos do que o PDE:
-nenhum gás novo além do recontratado, 0,3 GW de eólica contra 13,6, e nenhuma bateria. Limites conhecidos: o modelo não dá valor à água guardada, resolve um ano de cada vez e não vê a hora do dia;
+2 GW de gás novo além do recontratado, contra 11,7, 0,6 GW de eólica contra 13,6, e nenhuma bateria. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
@@ -27,7 +27,7 @@ O que entra nas reservas decide 2050: de 2,7 a 5,3 milhões entre os cenários b
 época e 6,6% da tendência simples (`docs/rastreabilidade/hsm.md`, `docs/estimacao/petroleo_reservas.md`).
 
 **Fase 5, balanço de gás.** A importação da Bolívia segue o que sobra lá, pela projeção da YPFB, e acaba em 2032; Raia (2028) e Sergipe Águas Profundas
-(2030) entram à parte. Com os dois no prazo, o país quase não usa GNL na média do ano até 2040; sem eles, usa 27 milhões de m³ por dia em 2035
+(2030) entram à parte. Com os dois no prazo, o país usa até 9 milhões de m³ por dia de GNL na média do ano até 2040; sem eles, 31 milhões de m³ por dia em 2035
 (`docs/rastreabilidade/ngmm.md`, `docs/estimacao/oferta_gas.md`).
 
 **Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno, a partir do cadastro da ANEEL (83 GW em 2035 e
@@ -41,7 +41,7 @@ desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ri
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 457 em 2035 (PDE: 516) e 458 em 2050. Ainda não há preço de carbono
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 456 em 2035 (PDE: 516) e 457 em 2050. Ainda não há preço de carbono
 (`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -63,8 +63,8 @@ batem o passeio aleatório de forma significativa. No refino, o diesel erra 2% q
 realizada, mas a utilização fixa erra a carga total mais do que o passeio aleatório (9% contra
 7%). No despacho, o teste mostrou que o modelo usava água
 que as usinas não aproveitam, com um piso térmico alto demais; a correção, já na projeção, corta o erro
-das térmicas de 66% para 39% por origem móvel. Falta a regra dos reservatórios, que o modelo nunca
-esvazia. Desenho, resultado e próximos passos em
+das térmicas de 66% para 20% por origem móvel, com valor para a água guardada, piso pelo que roda fora do
+mérito e custo por usina a gás. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md` (por etapa: `retro<ano>_precos.md`,
 `_refino.md`, `_ep.md`, `_eletricidade.md` e `_gas.md`, na mesma pasta).
@@ -473,6 +473,7 @@ python scripts/calibrar_retro_ep.py   # etapa 3: E&P em 2010 com o PDE da época
 python scripts/comparar_ep.py         # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py          # o PDE como referência contra passeio aleatório e AR(1)
 python scripts/montar_base_eletricidade.py     # etapa 3: séries do ONS desde 2006 (baixa 730 MB)
+python scripts/montar_base_termicas.py         # térmicas por motivo, custo por usina e o ano em curso (130 MB)
 python scripts/montar_base_gas.py              # importação de gás por origem (Anuário da ANP)
 python scripts/calibrar_retro_eletricidade.py  # despacho e balanço de gás em 2010
 python scripts/comparar_eletricidade.py        # despacho isolado contra o ONS

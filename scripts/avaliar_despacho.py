@@ -4,13 +4,14 @@ De cada ano de partida b (2010 a 2024), calibra o EMM-BR em b e roda até 2025 c
 afluência, a capacidade e a geração de eólica, solar e biomassa realizadas. Mede a geração
 hidráulica e a das térmicas despacháveis (gás, carvão e óleo). Versões:
 
-- a versão anterior: usa toda a afluência e tem como piso a geração térmica do ano de partida;
-- com a água não usada: a afluência perde, em cada subsistema, a mediana da parcela que não virou
-  geração nem armazenamento nos cinco anos terminados em b;
-- a anterior e o piso térmico no menor valor do mês nos cinco anos terminados em b, em vez do
-  ano de partida (**a equação da projeção**);
-- a primeira e a última com os reservatórios no nível observado, que não é previsão: separa o erro
-  do uso da água no ano do erro do nível de um ano para o outro.
+- a de origem: usa toda a afluência, tem como piso a geração térmica do ano de partida e devolve no
+  fim do ano o armazenamento do começo;
+- a de antes: desconta a água não usada (mediana de cinco anos) e põe o piso no menor valor do mês
+  em cinco anos;
+- a de antes mais uma peça de cada vez: o piso pela geração fora da ordem de mérito, o gás em
+  degraus de custo e o valor da água no lugar da devolução;
+- com as três (**a equação da projeção**);
+- a de antes e a da projeção com os reservatórios no nível observado, que não é previsão.
 
 Grava docs/estimacao/despacho.md.
 
@@ -37,12 +38,16 @@ from nemsbr.emm.calibracao import DESPACHAVEIS  # noqa: E402
 from nemsbr.retro import eletricidade as el  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 
-VERSOES = {  # nome: (desconta a água não usada, piso mínimo, reservatórios observados)
-    "anterior": (False, False, False),
-    "só a água não usada": (True, False, False),
-    "projeção": (True, True, False),
-    "anterior, reservatórios observados": (False, False, True),
-    "projeção, reservatórios observados": (True, True, True),
+PROJECAO = "projeção"
+VERSOES = {  # nome: (peças, reservatórios observados); None é a versão de origem
+    "de origem": (None, False),
+    "de antes": ((), False),
+    "de antes, piso fora do mérito": (("piso",), False),
+    "de antes, gás em degraus": (("degraus",), False),
+    "de antes, valor da água": (("agua",), False),
+    PROJECAO: (("piso", "degraus", "agua"), False),
+    "de antes, reservatórios observados": ((), True),
+    "projeção, reservatórios observados": (("piso", "degraus", "agua"), True),
 }
 
 
@@ -65,14 +70,20 @@ def simulacoes(versoes: dict = VERSOES, partidas=PARTIDAS) -> dict[str, dict[int
     )
     carga, comb = el.anual(m).carga, combustivel_reais()
     out: dict[str, dict[int, pd.DataFrame]] = {n: {} for n in versoes}
+    termicas = ec.ler_termicas(RAIZ)
     for b in partidas:
         anos = list(range(b, FIM + 1))
         idx = el.indices_capacidade(m, cap, b, anos, "geracao")
-        for nome, (desconta, minimo, observado) in versoes.items():
-            cal = el.calibrar(m, cap, cvu, defl, proj, b, anos, corrigida=desconta)
-            if not minimo:
-                for c in cal["subsistemas"].values():
-                    c.pop("piso_termico", None)
+        for nome, (pecas, observado) in versoes.items():
+            cal = el.calibrar(m, cap, cvu, defl, proj, b, anos, pecas is not None, termicas)
+            if pecas is not None:
+                for s, c in cal["subsistemas"].items():
+                    if "piso" not in pecas:
+                        c["piso_termico"] = ec.piso_minimo(m, s, b)
+                    if "degraus" not in pecas:
+                        c["degraus_gas"] = []
+                if "agua" not in pecas:
+                    del cal["valor_agua"]
             entradas = {"armazenamento": "realizado" if observado else "modelo"}
             out[nome][b] = el.simular(cal, idx, carga / carga[b], comb / comb[b], entradas)
     return out
@@ -149,8 +160,8 @@ relativo perto de 1 é, portanto, um resultado ruim.
 
 {chr(10).join(traj)}
 
-O PA e o AR(1) erram muito em log porque a série vai de 2,5 (2011) a 12,5 GW médios (2014). Nas
-versões com piso no ano de partida, a geração não pode cair abaixo dela.
+O PA e o AR(1) erram muito em log porque a série vai de 2,5 (2011) a 12,5 GW médios (2014). Na
+versão de origem, a geração não pode cair abaixo da do ano de partida.
 
 {_tabela(tt)}
 """

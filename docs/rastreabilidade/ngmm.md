@@ -61,17 +61,17 @@ limites não vêm mais do PDE (`scripts/calibrar_gas_fase5.py`, `docs/estimacao/
 
 | milhões de m³/d | 2028 | 2030 | 2035 | 2050 |
 |---|---:|---:|---:|---:|
-| demanda | 59 | 74 | 79 | 81 |
+| demanda | 64 | 79 | 84 | 87 |
 | oferta nacional | 57 | 69 | 79 | 65 |
-| gasoduto | 2 | 2 | 0 | 0 |
-| GNL | 0 | 3 | 0 | 16 |
-| GNL, só com Raia | 0 | 6 | 14 | 25 |
-| GNL, sem projetos novos | 0 | 19 | 27 | 31 |
-| GNL, recursos baixos | 0 | 4 | 4 | 26 |
+| gasoduto | 6 | 2 | 0 | 0 |
+| GNL | 1 | 7 | 5 | 22 |
+| GNL, só com Raia | 1 | 11 | 19 | 30 |
+| GNL, sem projetos novos | 4 | 24 | 31 | 37 |
+| GNL, recursos baixos | 1 | 8 | 9 | 31 |
 
 O GNL depende quase só de os dois projetos entrarem no prazo. A média do ano também esconde os meses secos, em que as
 térmicas puxam GNL mesmo com o ano equilibrado.
 
-**(f) Demanda de 2026.** O modelo dá 51 milhões de m³/d e nenhuma importação. A ANP mediu 16 de importação de janeiro a outubro
-(14 na unidade do balanço), o que põe a demanda perto de 66. A diferença está sobretudo nas térmicas, que o despacho usa menos do
-que o ONS usou.
+**(f) 2026.** O modelo dá uma demanda de 61 milhões de m³/d e importa 8,5. A ANP mediu 16 de importação de janeiro a outubro (14 na
+unidade do balanço), o que põe a demanda perto de 66. As térmicas a gás geram 3,6 GW médios, contra 4,3 do ONS até 22 de dezembro: a
+carga do modelo fica 0,7 abaixo da medida, e o ONS ainda exportou 0,3.

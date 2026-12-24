@@ -1,7 +1,8 @@
 """Quanto a afluência e as correções do despacho pesam na projeção (fase 5, etapa 3).
 
 Roda a fase 4 até 2050 na referência, com a afluência na MLT e sem as correções adotadas depois do
-teste retroativo (água não usada, piso térmico mínimo e gás térmico do BEN). Não muda nenhum
+teste retroativo (água não usada, piso fora do mérito, gás em degraus, valor da água e gás térmico
+do BEN). Não muda nenhum
 arquivo do modelo. Grava docs/estimacao/despacho_projecao.md.
 
     python scripts/sensibilidade_despacho.py
@@ -41,10 +42,13 @@ def _parametros(nome: str) -> dict:
 
 
 def anterior() -> dict[str, dict]:
-    """As calibrações sem as correções: toda a água, piso de 2025 e gás térmico do PDE."""
+    """As calibrações sem as correções: toda a água, piso de 2025, um custo só para o gás,
+    reservatório devolvido no fim do ano e gás térmico do PDE."""
     ele, dem = _parametros("calibracao_eletricidade"), _parametros("calibracao_demandas")
     for c in ele["subsistemas"].values():
-        del c["aproveitamento_ena"], c["piso_termico"]
+        for k in ("aproveitamento_ena", "piso_termico", "degraus_gas", "observado"):
+            del c[k]
+    del ele["valor_agua"]
     lig = dem["ligacoes"]
     lig["gas_termico_ano_base"] = lig["gas_termico_pde_ano_base"]
     lig["gas_nao_termico_ano_base"] = (
@@ -81,9 +85,10 @@ def main() -> int:
         "# O despacho na projeção (gerado)",
         "",
         "Gerado por `scripts/sensibilidade_despacho.py`. Fase 4 até 2050, com o Brent de "
-        "referência. As correções descontam da afluência a água não usada, põem o piso térmico no "
-        "menor valor de cada mês (cinco anos até 2025, `docs/estimacao/despacho.md`) e partem do "
-        "gás térmico do BEN. A afluência da projeção é a média desde 2013.",
+        "referência. As correções descontam da afluência a água não usada, põem como piso térmico "
+        "o que roda fora da ordem de mérito, dão ao gás até quatro custos por subsistema e um "
+        "valor à água guardada (`docs/estimacao/despacho.md`) e partem do gás térmico do BEN. A "
+        "afluência da projeção é a média desde 2013; em 2026, a medida pelo ONS.",
         "",
     ]
     for (v, s), (rot, div, casas) in SAIDAS.items():

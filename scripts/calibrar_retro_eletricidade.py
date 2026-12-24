@@ -31,6 +31,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
+from nemsbr.emm import calibracao as ec  # noqa: E402
 from nemsbr.retro import eletricidade as el  # noqa: E402
 from nemsbr.retro import gas as rg  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
@@ -73,7 +74,7 @@ def main() -> int:
     ger = el.anual(m)
     defl = h.deflator(_base("ibge/ipca_mensal.parquet"), ANO_FIM)
     proj = _parametros("calibracao_eletricidade")
-    cal = el.calibrar(m, cap, cvu, defl, proj, ab, anos)
+    cal = el.calibrar(m, cap, cvu, defl, proj, ab, anos, termicas=ec.ler_termicas(RAIZ))
 
     _yaml(
         f"calibracao_eletricidade_{ab}",
