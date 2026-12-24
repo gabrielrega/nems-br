@@ -40,6 +40,7 @@ CALIBRACOES = [
     "calibrar_precos",
     "calibrar_gas_fase5",
     "calibrar_macro",
+    "calibrar_cambio",
     "calibrar_eletrificados",
     "calibrar_etanol",
     "calibrar_expansao",

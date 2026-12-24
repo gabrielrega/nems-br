@@ -1,0 +1,16 @@
+# Gerado por scripts/calibrar_cambio.py. Não edite à mão.
+ano_base: 2025
+unidade: R$ de 2025 por US$ de 2025
+cambio_ano_base: 5.587892
+ultimo_igual: 2026
+ano_chegada: 2030
+cenarios:
+  referencia: 5.587892
+  valorizado: 4.22
+  desvalorizado: 6.26
+limites:
+- 2.0
+- 12.0
+notas:
+- 'referencia: o nível de 2025, constante. valorizado: a média geométrica de 1999 a 2025. desvalorizado:
+  a maior média anual (2002).'

@@ -77,6 +77,11 @@ BATERIA = {
     "moderado": {2025: 321, 2028: 293, 2030: 279, 2035: 243, 2050: 178},
 }
 
+# Parte importada do investimento. Solar: módulos (51%) e inversores (6%) de uma usina brasileira
+# (Greener, 2021); 99% dos módulos vieram de fora em 2024 (BNDES). Eólica: metade dos equipamentos,
+# que são 70% do custo (EPE, 2021). Bateria: as células e a eletrônica. As duas últimas são hipótese
+IMPORTADA = {"solar": 0.57, "eolica": 0.35, "bateria": 0.60}
+
 # --- recurso ---
 # Eólica em terra a 100 m: 309 GW no Nordeste e 234,4 no Sul, de 880,5 no país, dos quais 522
 # viáveis (Pereira, INCT-Clima, 2016). A parcela viável do país vale para as duas regiões
@@ -244,6 +249,10 @@ def main() -> int:
         base = BATERIA[cen][ANO_CUSTO_BATERIA]
         custo[cen]["bateria"] = {a: round(float(x / base), 6) for a, x in zip(ANOS, b, strict=True)}
 
+    cambio25 = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_cambio.yaml").read_text("utf-8")
+    )["cambio_ano_base"]
+
     # RFM-1
     d = historico_gd()
     ultimo = int(d.index.max())
@@ -345,6 +354,8 @@ def main() -> int:
             "centralizada_contratada": {int(a): round(float(x), 3) for a, x in central.items()},
         },
         "custo": custo,
+        "parcela_importada": IMPORTADA,
+        "cambio_ano_base": cambio25,
         "recurso": recurso,
         "bagaco": bagaco,
     }

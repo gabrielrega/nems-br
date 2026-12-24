@@ -288,6 +288,15 @@ aba_rodar = ui.nav_panel(
                 },
             ),
             ui.input_select(
+                "r_cambio",
+                "Câmbio real (fase 5)",
+                choices={
+                    "referencia": "Constante no nível de 2025",
+                    "valorizado": "Volta à média desde 1999 até 2030",
+                    "desvalorizado": "Vai ao nível de 2002 até 2030",
+                },
+            ),
+            ui.input_select(
                 "r_bolivia",
                 "Gás da Bolívia (fase 5)",
                 choices={
@@ -671,6 +680,7 @@ def server(input, output, session):
             "cenario_pib": input.r_pib(),
             "pib_delta": input.r_pib_delta() or 0,
             "cenario_recursos": input.r_recursos(),
+            "cenario_cambio": input.r_cambio(),
             "cenario_bolivia": input.r_bolivia(),
             "cenario_projetos_gas": input.r_projetos_gas(),
             "cenario_hidraulica": input.r_hidraulica(),

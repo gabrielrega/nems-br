@@ -1,0 +1,11 @@
+modulo: cambio
+tipo: real
+descricao: >
+  Câmbio real (R$ de 2025 por US$ de 2025) pelo cenário da entrada cenario_cambio: referencia (nível de
+  2025), valorizado, desvalorizado ou um número. É hipótese da rodada, e não resultado. Equação CAM-1
+  em docs/rastreabilidade/mam.md; escolhas em docs/estimacao/cambio.md.
+classe: nemsbr.mam.cambio:Cambio
+le: []
+grava: [cambio]
+parametros:
+  calibracao: dados/parametros/calibracao_cambio.yaml

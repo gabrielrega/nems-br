@@ -14,6 +14,7 @@ entradas:
   hidrologia: recente
   cenario_pib: tendencia  # tendencia, alto (PDE 2035) ou baixo
   pib_delta: 0  # pontos percentuais ao ano sobre o cenário
+  cenario_cambio: referencia  # câmbio real: referencia, valorizado, desvalorizado ou um número (R$/US$)
   cenario_recursos: tendencia  # entrada nas reservas de petróleo: tendencia, alto ou baixo
   cenario_bolivia: declinio  # excedente de gás da Bolívia: declinio ou mantida
   cenario_projetos_gas: todos  # Raia e Sergipe: todos, raia ou nenhum
@@ -34,6 +35,7 @@ modulos:
 - contrato: contratos/brent.yaml
 - contrato: contratos/espelhos/premissas_fase5.yaml
 - contrato: contratos/espelhos/etanol_outros_usos.yaml
+- contrato: contratos/fase5/cambio.yaml
 - contrato: contratos/fase5/macro.yaml
 - contrato: contratos/espelhos/precos_referencia_fase5.yaml
 - contrato: contratos/espelhos/premissas_refino_fase5.yaml

@@ -16,7 +16,8 @@ dele (dar ao resto do sistema o PIB e a atividade dos setores) e usa só dados p
 | MAC-5 | Setores de energia, da própria rodada: petróleo e gás = produção de petróleo; derivados = carga das refinarias; eletricidade = carga do SIN | setores de energia seguem as taxas do NEMS | adaptada (nota d) | `Macro._energia` | `test_setores_somam_o_pib_e_os_de_energia_vem_da_rodada` |
 | MAC-6 | k(t) faz Σ w_s · A_s(t) = PIB(t), com w a participação de 2025 | consistência com as contas nacionais | nativa (nota d) | `Macro.rodar` | `test_petroleo_muda_a_composicao_e_nao_o_pib` |
 | – | Efeito da energia sobre o PIB | preços e quantidades de energia voltam ao MAM | fora (nota e) | – | – |
-| – | Juros, inflação, câmbio, emprego e regiões | MAM | fora | – | – |
+| CAM-1 | Câmbio real: ln e(t) = ln e(2025) + w(t) · [ln E − ln e(2025)], w de 0 em 2026 a 1 em 2030, com E do cenário | taxas de câmbio do MAM | adaptada: cenário, e não resultado (nota f) | `mam.cambio` | `test_cambio_move_precos_demanda_e_investimento` |
+| – | Juros, inflação, emprego e regiões | MAM | fora | – | – |
 
 ## Notas
 
@@ -41,7 +42,23 @@ energia ganham ou perdem é repartido entre os outros por k. Assim, menos petró
 total. A atividade extrativa não move nenhuma demanda; a de transformação move o consumo não energético.
 
 **(e) Sem volta ao PIB.** Entre o Brent alto e o baixo, o saldo externo de petróleo e derivados de 2035 muda perto de
-US$ 30 bilhões, em torno de 1% do PIB. O câmbio real também segue fixo. Os dois ficam para uma etapa seguinte.
+US$ 30 bilhões, em torno de 1% do PIB. Fica para uma etapa seguinte.
+
+**(f) Câmbio real é cenário.** A entrada `cenario_cambio` aceita `referencia` (o nível de 2025, R$ 5,59 por US$, constante), `valorizado` (4,22, a média desde
+1999), `desvalorizado` (6,26, a de 2002) ou um número. História, regras testadas e níveis em `docs/estimacao/cambio.md`. A referência é constante porque o último nível erra
+menos até cinco anos à frente; em dez anos a média ganha, e 2025 é um ano de real fraco. O PIB é o mesmo nos três.
+
+O câmbio move a paridade dos derivados, o gás e o GLP em reais, o combustível das térmicas e a parte importada do investimento em solar (57%), eólica (35%) e bateria
+(60%) (`rfm.md`, nota c). Não move: o diesel, que não responde ao preço (TDM-8); a produção de petróleo e o custo dela; o gás e as baterias dos leilões, com receita em
+reais; o preço de longo prazo do etanol, que na prática segue o açúcar, em dólar; nem o PIB. E o cenário de Brent não muda com ele, embora os dois costumem andar juntos.
+
+| | 2035: referência | valorizado | desvalorizado | 2050: referência | valorizado | desvalorizado |
+|---|---:|---:|---:|---:|---:|---:|
+| gasolina C, bilhões de l | 38,0 | 44,0 | 35,1 | 28,7 | 31,6 | 27,4 |
+| etanol, bilhões de l | 40,5 | 35,8 | 42,9 | 21,2 | 19,5 | 22,0 |
+| geração distribuída, GW | 85 | 96 | 81 | 108 | 122 | 102 |
+| tarifa residencial, R$/MWh | 771 | 754 | 778 | 748 | 741 | 752 |
+| emissões, Mt | 457 | 463 | 452 | 449 | 455 | 446 |
 
 ## Resultados
 

@@ -8,7 +8,7 @@ descricao: >
   Equações RFM em docs/rastreabilidade/rfm.md.
 classe: nemsbr.rfm.renovaveis:Renovaveis
 le: [eletricidade_tarifa, demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
-     etanol_producao, atividade_indice]
+     etanol_producao, atividade_indice, cambio]
 grava: [renovaveis_custo, geracao_distribuida, geracao_distribuida_retorno,
         solar_centralizada_contratada, eletricidade_indice_capacidade, bagaco]
 parametros:

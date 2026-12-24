@@ -48,6 +48,8 @@ tabela 30). O recurso solar não limita a expansão. Não há eólica em alto-ma
 [NREL](https://www.mercomindia.com/li-ion-battery-prices-could-drop-to-108-kwh-in-2050-nrel), casos alto e médio, com o custo do leilão de 2026 valendo em 2028. Em 2050 a solar custa 15% menos no conservador e 51% no moderado.
 O padrão é o conservador porque a usina brasileira já custa pouco: US$ 672 por kW de painel em 2025, 10% menos que em 2024 (IRENA). A queda da
 eólica depois de 2035 supõe uma duplicação da capacidade mundial.
+A parte importada acompanha o câmbio real da rodada: 57% na solar (módulos e inversores de uma usina, [Greener, 2021](https://www.absolar.org.br/wp-content/uploads/2021/07/Estudo-Estrategico-GC-2021-Greener.pdf)), 35% na eólica e 60% na
+bateria (hipóteses). O mesmo índice vale para a geração distribuída.
 
 **(d) Bagaço.** A safra 2025/26 teve [673 milhões de t](https://www.gov.br/conab/pt-br/assuntos/noticias/producao-de-cana-de-acucar-chega-a-673-2-milhoes-de-toneladas-na-safra-2025-26),
 metade para etanol, em açúcar total recuperável. A outra metade segue a produção de açúcar do módulo industrial. As usinas mandaram

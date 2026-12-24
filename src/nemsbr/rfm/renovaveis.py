@@ -13,7 +13,8 @@ dos módulos de demanda, por difusão conforme o retorno. O RFM-BR junta as trê
   economiza com a cobrança gradual da rede (Lei 14.300/2022). `p` e `q` vêm do cadastro da ANEEL.
 - RFM-2, degraus do recurso de eólica e solar: vão da calibração direto para a ECP.
 - RFM-3, custo do investimento em relação ao da calibração da ECP, pelo cenário da entrada
-  `custo_renovaveis`. É exógeno: o Brasil segue o preço mundial dos equipamentos.
+  `custo_renovaveis`. É exógeno: o Brasil segue o preço mundial dos equipamentos. A parte importada
+  acompanha o câmbio real da rodada: custo · [1 − m + m · e(t)/e(2025)].
 - RFM-4, bagaço: a cana moída segue o etanol de cana e o açúcar do modelo. As usinas atuais mandam
   à rede energia na proporção dela, e a potência nova possível é o que falta para a tecnologia
   de alta pressão:
@@ -81,6 +82,9 @@ class Renovaveis(Modulo):
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         gd, sol = self.cal["geracao_distribuida"], self.cal["solar"]
         custo = {f: _ano(s, ano) for f, s in self.custo.items()}
+        importada = self.cal["parcela_importada"]
+        cambio = estado.valor("cambio", "BR") / self.cal["cambio_ano_base"]
+        custo = {f: x * (1 + importada[f] * (cambio - 1)) for f, x in custo.items()}
         base, obs = gd["ano_base"], gd["observado"]
         razao = 1.0
         if estado.tem("eletricidade_tarifa", "BR", "residencial", ano=ano - 1):

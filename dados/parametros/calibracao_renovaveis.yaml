@@ -312,6 +312,11 @@ custo:
       2048: 0.637088
       2049: 0.622298
       2050: 0.607509
+parcela_importada:
+  solar: 0.57
+  eolica: 0.35
+  bateria: 0.6
+cambio_ano_base: 5.587892
 recurso:
   eolica:
     NE:

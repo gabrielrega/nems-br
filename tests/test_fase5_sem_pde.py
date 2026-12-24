@@ -23,6 +23,7 @@ RODADA = "config/rodadas/fase5.yaml"
 ORIGEM = yaml.safe_load((RAIZ / "dados/parametros/origem_pde.yaml").read_text("utf-8"))
 # scripts que não podem abrir o PDE, nem para comparar
 LIMPOS = (
+    "calibrar_cambio",
     "calibrar_emissoes",
     "calibrar_etanol",
     "calibrar_expansao",

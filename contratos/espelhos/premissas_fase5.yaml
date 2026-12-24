@@ -1,10 +1,10 @@
 modulo: premissas_fase2
 tipo: espelho
 descricao: >
-  O que resta de premissa externa do transporte na fase 5: câmbio real constante, teores de mistura
+  O que resta de premissa externa do transporte na fase 5: teores de mistura
   (E30 e B15). PIB, população e atividade vêm do módulo macro. O PIB do
   PDE 2035 (pib_referencia) só entra no cenário alto.
 classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/premissas_fase2.parquet
 le: []
-grava: [pib_referencia, cambio, mistura_anidro, mistura_biodiesel]
+grava: [pib_referencia, mistura_anidro, mistura_biodiesel]

@@ -2040,3 +2040,9 @@ anp_etanol_producao:
   sha256: 234bb3437465de38ccf3e7667dfb00baba3cebec3efe0e17f1a500af9ebff60d
   baixado_em: '2026-12-24'
   uso: produção mensal de etanol por UF (ANP)
+# Índice de preços dos EUA: scripts/calibrar_cambio.py.
+fred_cpi_eua_mensal:
+  url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS
+  sha256: f6db628852b6dc4cb4a7b5c881ccaba61f2ea12edbf7fb16df564b3017be4876
+  baixado_em: '2026-12-24'
+  uso: índice de preços ao consumidor dos EUA, mensal (BLS, pelo FRED)

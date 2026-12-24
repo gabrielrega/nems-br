@@ -45,6 +45,8 @@ def main() -> int:
         cfg = yaml.safe_load((raiz / f"config/rodadas/{rodada}.yaml").read_text("utf-8"))
         cfg["anos"] = {"inicio": 2025, "fim": 2050}
         cfg["entradas"].update(ENTRADAS)
+        if "cenario_cambio" in cfg["entradas"]:
+            cfg["entradas"]["cenario_cambio"] = "referencia"
         cfg["modulos"] = [m for m in cfg["modulos"] if m["contrato"] != espelho]
         (raiz / "config/rodadas/ref.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True))
         pasta = Rodada("config/rodadas/ref.yaml", raiz).executar(raiz / "saida")
