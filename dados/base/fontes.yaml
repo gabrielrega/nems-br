@@ -1108,3 +1108,19 @@ ons_geracao_usina_2009:
   sha256: 845f89751de4cfe4fdf6bad9b1643ca8e9f805401d032209d7a392d08eccdf6e
   baixado_em: '2026-12-24'
   uso: geração horária por usina, 2009 (ONS)
+# Entradas da difusão: scripts/montar_base_difusao.py.
+aneel_geracao_distribuida:
+  url: https://dadosabertos.aneel.gov.br/dataset/5e0fafd2-21b9-4d5b-b622-40438d40aba2/resource/cd29f6eb-e08d-4db7-b6fb-ed6e3b682d27/download/empreendimento-geracao-distribuida.parquet
+  sha256: f1bbcece5256ff446a5f74df3f3b154ea884adfa370c70472d2b9c4a6735dd61
+  baixado_em: '2026-12-24'
+  uso: cadastro de MMGD (ANEEL)
+ibge_ipca_energia_1419:
+  url: https://apisidra.ibge.gov.br/values/t/1419/n1/all/v/63/p/all/c315/7169,7485
+  sha256: b2597724e76fab2958a29b60c3cabd0335e09786ed35626a2c40fb2508467cd0
+  baixado_em: '2026-12-24'
+  uso: IPCA, 2012–2019
+ibge_ipca_energia_7060:
+  url: https://apisidra.ibge.gov.br/values/t/7060/n1/all/v/63/p/all/c315/7169,7485
+  sha256: 8552cf26e8a92a8a3694b87021348e819d03ddc644f5ead5e822353d7f4bf118
+  baixado_em: '2026-12-24'
+  uso: IPCA, 2020–

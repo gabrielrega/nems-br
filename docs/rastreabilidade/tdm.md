@@ -41,6 +41,9 @@ do PDE 2035. O diesel B ainda segue a referência do PDE, com desvios de renda.
 | TDM-4 | Intensidade de uso: `d(t) = λ·d(t−1) + b_y·ln(y_t/y_base) + b_c·ln(ρ·c/c_base)`, `y` = PIB per capita | `VMTLD`, `tran.f` 7768 | adaptada (nota b) | `Transporte.rodar` | `test_resposta_tem_ordem_de_grandeza_plausivel` |
 | TDM-5 | Partição Otto: `E_hid = (ω_r·e + f·s)·E_otto`; o resto é gasolina C | `TQLDV`, `tran.f` 8510–8523 | igual | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
 | TDM-6 | Diesel B: `d(t) = λ_d·d(t−1) + b_pib·ln(PIB/PIB_ref) + b_p·ln(P_dB/P_dB,2025)`, sobre a referência do PDE | atividade dos caminhões pela produção, `tranfrt.f` 3726–3732 | adaptada (nota c) | `Transporte.rodar` | `test_portao_fase2_consumo_rodoviario_contra_o_ben` |
+| FRT-6 | Parcela dos elétricos e híbridos plug-in nas vendas (fase 5): `l_t = l_{t−1} + a + b·l_{t−1}`, `p_t = 1/(1 + exp(−l_t − 0,85·ln(gasolina_t/gasolina_2025)))` | escolha entre tecnologias por custo e disponibilidade | própria (nota l) | `caminho_plugin`, `Frota._eletrificar` | `test_eletrificados_partem_do_observado_e_seguem_o_ritmo_dos_paises` |
+| FRT-7 | Eletrificados na frota Otto por tecnologia e safra (fase 5): elétrico 0; híbrido plug-in 0,38; híbrido 0,72; micro-híbrido 0,93 | consumo por tecnologia | adaptada (nota l) | `vendas_otto` | `test_eletrico_nao_conta_no_otto` |
+| FRT-8 | Eletricidade dos carros (fase 5): `Σ frota · km da idade · kWh/km`, na escala do BEN de 2025 | consumo de eletricidade dos leves | adaptada (nota l) | `Frota._plugin` | `test_eletricidade_dos_carros_parte_do_ben_e_entra_na_carga` |
 | TDM-8 | Diesel B na fase 5: `D = D_base · A(t) · [1 − w + w · r(t)/r(base) / (1+g)^t]`, `A` = 0,3 · agropecuária + 0,7 · serviços, `r` = parcela das rodovias na carga | toneladas-milha dos caminhões pela produção de cada setor, `tranfrt.f` 3726–3732 | adaptada (nota k) | `Transporte._ln_frete` | `test_diesel_segue_a_atividade_e_a_ferrovia` |
 | TDM-7 | Demanda de etanol: hidratado + anidro (`m · gasolina C`) + outros usos | ligação com a oferta de biocombustíveis no LFMM | nativa | `Transporte.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-1 | Gasolina C: `P = F_r + (1−m)·paridade_gA + m·P_etanol` | preços ao consumidor do LFMM | nativa, até a fase 3 | `PrecosConsumidor.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
@@ -108,7 +111,7 @@ média e reproduz a frota de 2025 com 0,5% de diferença. Com ln Y no lugar do t
 Gompertz, a elasticidade-renda de longo prazo das vendas sai 5,4 e a frota passa de 170
 milhões em 2050. A participação dos eletrificados nas vendas vai em linha reta até um alvo
 (entrada `eletrificados_alvo`), calibrado para a frota eletrificada chegar à participação do
-PDE 2035 (8,0%).
+PDE 2035 (8,0%). Na fase 5 esse alvo sai: ver a nota l.
 
 **(i) Parcelas no uso.** `q` é a intensidade de uso de referência de automóveis e comerciais leves
 do ciclo Otto: 10.000 km no ano da venda, 19.400 km no primeiro ano, 600 km a menos por ano de
@@ -130,6 +133,20 @@ livre do consumo por km é 0,03 (erro-padrão 0,14), e impor 1 piora o erro por 
 supõe, a frota segue no ritmo do passado, que os coeficientes já carregam. Só o desvio desse ritmo muda a demanda: a entrada
 `ganho_eficiencia` (% ao ano nos carros novos) altera ρ, com efeito rebote pelo custo por km. O repasse de ρ à energia
 é hipótese, porque o passado não o identifica. Isso pode ser limite dos dados: o consumo é de laboratório, e o uso por idade é uma curva fixa.
+
+**(l) Carros eletrificados na fase 5.** O NEMS escolhe entre tecnologias pelo custo e pelos atributos de cada modelo; não há essa base para o Brasil. Aqui o ritmo é o de 32
+países que já passaram de 3% das vendas (IEA, 2012–2025, sem o Brasil), e o ponto de partida é o observado: 7,1% de elétricos e híbridos plug-in em 2025 e 14,6% em 2026, até
+novembro (ABVE e Fenabrave). O PDE não entra. O alvo antigo, tirado dele, era 15% de eletrificados em 2035; em 2026 já são 21%. A referência dá 40% de plug-in em 2030 e
+68% em 2035.
+
+**A incerteza é grande.** Em origem móvel, o caminho erra 5 pontos a um ano e de 15 a 21 de três a cinco, sem ganhar de uma reta até quatro anos e com viés para cima
+(`docs/estimacao/eletrificados.md`). Muitos países da amostra têm metas de emissão ou subsídio, que o Brasil não tem na mesma medida, e o imposto de importação sobre os elétricos vem sendo recomposto. Daí a
+entrada `eletrificados`: `lento` (primeiro quartil dos países: 45% em 2035), `rapido` (terceiro: 77%) e `parado` (15%). O custo entra de dois modos: a queda do preço dos carros está dentro do ritmo dos
+países, e a gasolina o desvia com a elasticidade de 0,85 estimada para [quatro países nórdicos](https://orbit.dtu.dk/en/publications/electric-vehicle-adoption-and-energy-prices-empirical-evidence-fr-2/).
+A divisão entre elétrico (54%) e híbrido plug-in fica a de 2026, e os híbridos sem recarga mantêm a parcela do resto das vendas.
+
+Pesos da FRT-7: o híbrido plug-in roda 47% dos km no motor elétrico ([ICCT, 2022](https://theicct.org/publication/real-world-phev-use-jun22/)); os de híbrido e micro-híbrido são hipótese. Consumo
+de 0,17 kWh/km no elétrico e 0,22 no plug-in, também hipótese, com os km do inventário do MMA. A conta dá 70 mil tep em 2025, contra 64 no BEN, e acompanha o BEN desde 2022.
 
 **(k) Diesel dos caminhões.** Na fase 5 a TDM-8 substitui a TDM-6 e a trajetória do PDE. Elasticidade 1 à atividade, como no NEMS (a estimada é 1,03, com
 erro-padrão 0,16). Não há série pública longa de toneladas-quilômetro por produto, então os pesos saem de uma grade testada por origem móvel

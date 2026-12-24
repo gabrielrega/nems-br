@@ -12,17 +12,22 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis e diesel dos caminhões prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
-PDE 2035 (`config/rodadas/fase5.yaml`). Em 2035 ela põe o mesmo gás do PDE, mais eólica (22,0 GW contra 13,6) e
+PDE 2035 (`config/rodadas/fase5.yaml`). Em 2035 ela põe o mesmo gás do PDE, mais eólica (24,2 GW contra 13,6) e
 biomassa, e nenhuma bateria. Limites conhecidos: o modelo não dá valor à água guardada, resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
-**Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno (78 GW em 2035, como a EPE, e
-121 em 2050), põe degraus de custo no recurso eólico e solar e faz o investimento cair com o tempo (`docs/rastreabilidade/rfm.md`). O diesel deixou de seguir o PDE: segue a
+**Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno, a partir do cadastro da ANEEL (95 GW em 2035 e
+163 em 2050; o PDE para em 78 em 2035), põe degraus de custo no recurso eólico e solar e faz o investimento cair com o tempo (`docs/rastreabilidade/rfm.md`). O diesel deixou de seguir o PDE: segue a
 agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (`docs/estimacao/diesel_caminhoes.md`).
+
+**Fase 5, carros eletrificados.** As vendas de elétricos e híbridos plug-in partem das observadas no Brasil (14,6% em 2026) e seguem o ritmo médio de 32 países, com
+desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ritmos lento e rápido (`docs/estimacao/eletrificados.md`). A frota dá a eletricidade que eles consomem.
+
+**O PDE é comparação, e não alvo.** Ainda entra como alvo ou cenário nas demandas setoriais, no petróleo e gás, no PIB e em parte do refino e do gás; a retirada é por etapas.
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 526 em 2035 (PDE: 516). Ainda não há preço de carbono
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 509 em 2035 (PDE: 516). Ainda não há preço de carbono
 (`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -273,7 +278,7 @@ O módulo de frota (`contratos/fase2/frota.yaml`) monta o estoque de automóveis
 leves por safra e combustível com os emplacamentos desde 1957 e a curva de sobrevivência do
 inventário do MMA, recalibrada na frota estimada pela Anfavea. Depois do ano base, as vendas
 saem da equação de posse; a participação dos eletrificados nas vendas é a entrada
-`eletrificados_alvo` (padrão: a que leva a frota eletrificada aos 8% do PDE em 2035). Ele dá a
+`eletrificados_alvo` (padrão: a que leva a frota eletrificada aos 8% do PDE em 2035). Na fase 5 vale a entrada `eletrificados`. O módulo dá a
 frota Otto efetiva, que move o Otto do TDM-BR, e as parcelas dos flex e dos carros só a etanol no
 uso, com a quilometragem por idade do inventário do MMA. No teste retroativo, a entrada
 `vendas_leves=realizadas` usa as vendas da Anfavea até 2025. Testes em `tests/test_frota.py`.
@@ -366,9 +371,13 @@ elasticidade e a defasagem.
 
 ```bash
 python scripts/calibrar_expansao.py   # custos, créditos, ritmos, potenciais e requisito de potência (PDE 2035)
+python scripts/montar_base_difusao.py   # cadastro de MMGD da ANEEL e tarifa do IPCA
+python scripts/calibrar_eletrificados.py # ritmo dos carros elétricos, painel de países
 python scripts/calibrar_renovaveis.py # geração distribuída, recurso e custo das renováveis (depois da anterior)
 python scripts/comparar_expansao.py   # contra o PDE 2035 e cenários
 nems rodar config/rodadas/fase5.yaml --entrada custo_renovaveis=moderado                       # ou constante
+nems rodar config/rodadas/fase5.yaml --entrada eletrificados=lento                          # ou rapido, parado
+nems rodar config/rodadas/fase5.yaml --entrada mercado_gd=amplo                             # geração distribuída
 nems rodar config/rodadas/fase5.yaml --entrada ferrovia=constante --entrada ganho_caminhoes=1  # diesel
 nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8                                  # seca só na operação
 nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8 --entrada hidrologia_plano=0.8   # e no plano

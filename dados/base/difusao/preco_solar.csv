@@ -1,0 +1,9 @@
+data,ano,preco_nominal,fonte
+2016-06,2016,8.77,Greener
+2017-01,2017,7.74,Greener
+2020-06,2020,4.76,Greener
+2021-06,2021,4.88,Greener
+2023-01,2022.5,4.30,Greener: queda de 12% em 2022 sobre 4.88
+2024-06,2024,2.93,Greener
+2025-06,2025,2.84,Greener
+2026-06,2026,2.91,Greener

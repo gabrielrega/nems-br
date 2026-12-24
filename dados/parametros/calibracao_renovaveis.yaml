@@ -2,16 +2,42 @@
 ano_base: 2025
 geracao_distribuida:
   ano_base: 2025
-  capacidade_ano_base: 40024.294296472064
-  p: 0.05935613118532868
-  q: 0.027653272747556176
-  mercado_potencial: 247221.69237650352
-  crescimento_mercado: 0.012
+  observado:
+    2024: 39425.7
+    2025: 49662.6
+    2026: 57008.0
+  setores_consumo:
+  - residencial
+  - comercial
+  - publico
+  - agropecuario
+  consumo_ano_base: 33081.092
+  produtividade: 1223.1
+  parcela_local: 0.6011
   sensibilidade_retorno: 0.3
   retorno_ano_base: 3.2
+  fio_b:
+    2023: 0.15
+    2024: 0.3
+    2025: 0.45
+    2026: 0.6
+    2027: 0.75
+    2028: 0.9
+    2029: 1.0
+  peso_fio_b: 0.196
+  potencial:
+    referencia:
+      parcela: 0.5628
+      mw: 177028.5
+      p: 0.071456
+      q: 0.633987
+    amplo:
+      parcela: 0.9363
+      mw: 294510.8
+      p: 0.061755
+      q: 0.227044
   tarifa_ano_base: 746.42
 solar:
-  capacidade_ano_base: 60270.274
   centralizada_contratada:
     2025: 20245.98
     2026: 22883.868

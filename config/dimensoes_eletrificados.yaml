@@ -1,0 +1,7 @@
+# Gerado por scripts/calibrar_eletrificados.py. Não edite à mão.
+setores:
+  bev: Elétricos a bateria
+  phev: Híbridos plug-in
+  hev: Híbridos sem recarga externa
+  mhev: Micro-híbridos
+  plugin: Elétricos e híbridos plug-in

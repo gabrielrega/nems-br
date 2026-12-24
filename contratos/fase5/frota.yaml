@@ -1,0 +1,21 @@
+modulo: frota
+tipo: real
+descricao: >
+  Frota de veículos leves (análogo ao estoque de veículos leves do TDM): vendas por categoria
+  e combustível, sobrevivência por idade (curva do inventário do MMA, recalibrada na frota da
+  Anfavea) e estoque; depois do último ano de vendas realizadas, a posse por habitante segue
+  um alvo de Gompertz no PIB per capita com ajuste parcial e as vendas fecham o estoque. Dá a
+  frota Otto efetiva e as parcelas dos flex e dos carros só a etanol no uso, pesadas pela
+  quilometragem por idade. Dá também o consumo por km da frota, com a tabela por safra do
+  inventário e o ganho dos carros novos. Na fase 5, os elétricos e híbridos seguem a difusão observada em
+  outros países, a partir das vendas no Brasil, e a frota dá a eletricidade que consomem. Equações FRT em docs/rastreabilidade/tdm.md.
+classe: nemsbr.tdm.frota:Frota
+le: [pib_indice, populacao, preco_consumidor]
+grava: [frota_leve, vendas_leves, fracao_flex, fracao_etanol_dedicado, consumo_especifico,
+        vendas_eletrificados, frota_eletrificada, eletricidade_veiculos]
+parametros:
+  calibracao: dados/parametros/calibracao_fase2.yaml
+  vendas_historicas: dados/base/anfavea/emplacamentos_leves.parquet
+  consumo_safra: dados/base/frota/consumo_safra.parquet
+  ganho_referencia: 1.0  # % ao ano nos carros novos, a hipótese da EPE
+  calibracao_eletrificados: dados/parametros/calibracao_eletrificados.yaml

@@ -166,33 +166,23 @@ def main() -> int:
     otto, otto_pde = gas + hid, pde.gasolina_c + pde.etanol_hidratado
     frota = ref["frota_leve", "otto_efetiva"]
     ano = 2035
-    f_en = (otto[ano] / otto[FIM]) / (otto_pde[ano] / otto_pde[FIM])
-    f_mix = (gas[ano] / otto[ano]) / (pde.gasolina_c[ano] / otto_pde[ano])
-    f_tot = gas[ano] / pde.gasolina_c[ano]
+    cresce, da_frota = otto[ano] / otto[FIM], frota[ano] / frota[FIM]
     L += [
         "",
-        "## De onde vem o desvio da gasolina em 2035",
+        "## Gasolina em 2035, modelo e PDE",
         "",
-        f"Gasolina C: {_n(gas[ano] / 1e3, 1)} milhões de tep no modelo e "
-        f"{_n(pde.gasolina_c[ano] / 1e3, 1)} no PDE, {_n(100 * (f_tot - 1))}% a mais.",
+        "| | modelo | PDE |",
+        "|---|---:|---:|",
+        f"| gasolina C, milhões de tep | {_n(gas[ano] / 1e3, 1)} | "
+        f"{_n(pde.gasolina_c[ano] / 1e3, 1)} |",
+        f"| etanol hidratado, milhões de tep | {_n(hid[ano] / 1e3, 1)} | "
+        f"{_n(pde.etanol_hidratado[ano] / 1e3, 1)} |",
+        f"| energia Otto, 2025 = 1 | {_n(cresce, 2)} | {_n(otto_pde[ano] / otto_pde[FIM], 2)} |",
         "",
-        "| fator | modelo | PDE | contribuição |",
-        "|---|---:|---:|---:|",
-        f"| energia Otto, 2025 = 1 | {_n(otto[ano] / otto[FIM], 2)} | "
-        f"{_n(otto_pde[ano] / otto_pde[FIM], 2)} | {_n(100 * math.log(f_en) / math.log(f_tot))}% |",
-        f"| hidratado na energia Otto | {_n(100 * hid[ano] / otto[ano], 1)}% | "
-        f"{_n(100 * pde.etanol_hidratado[ano] / otto_pde[ano], 1)}% | "
-        f"{_n(100 * math.log(f_mix) / math.log(f_tot))}% |",
-        f"| nível de 2025 | {_n(otto[FIM] / 1e3, 1)} | {_n(otto_pde[FIM] / 1e3, 1)} | "
-        f"{_n(100 * math.log(otto[FIM] / otto_pde[FIM]) / math.log(f_tot))}% |",
-        "",
-        f"No modelo, a energia Otto cresce {_n(100 * (otto[ano] / otto[FIM] - 1))}%: a frota, "
-        f"{_n(100 * (frota[ano] / frota[FIM] - 1))}%, e a energia por veículo, "
-        f"{_n(100 * (otto[ano] / otto[FIM] / (frota[ano] / frota[FIM]) - 1))}%, puxada pela renda.",
-        "",
-        f"O volume de hidratado é quase o mesmo: {_n(hid[ano] / 1e3, 1)} milhões de tep no modelo "
-        f"e {_n(pde.etanol_hidratado[ano] / 1e3, 1)} no PDE. A parcela dele é menor porque o total "
-        "é maior. O desvio nasce, então, quase todo na energia Otto.",
+        f"No modelo, a energia Otto varia {_n(100 * (cresce - 1))}% até {ano}: a frota Otto "
+        f"efetiva, {_n(100 * (da_frota - 1))}%, por causa dos carros elétricos, e a energia "
+        f"por veículo, {_n(100 * (cresce / da_frota - 1))}%, puxada pela renda. A proximidade com o PDE é "
+        "coincidência: ele tem muito menos elétricos e um uso que cresce menos.",
         "",
         "## Cenários de eficiência",
         "",

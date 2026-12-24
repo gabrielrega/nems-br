@@ -1,4 +1,4 @@
-"""Fase 5: renováveis (RFM-BR) e diesel dos caminhões pela atividade (TDM-8)."""
+"""Fase 5: renováveis (RFM-BR), carros eletrificados (FRT-6 a FRT-8) e diesel (TDM-8)."""
 
 import shutil
 from pathlib import Path
@@ -8,7 +8,8 @@ import pytest
 import yaml
 
 from nemsbr.emm.expansao import custo_degraus
-from nemsbr.rfm.renovaveis import difundir, mercado
+from nemsbr.rfm.renovaveis import difundir, fator_fio_b, mercado
+from nemsbr.tdm.frota import caminho_plugin, vendas_otto
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ PAR = RAIZ / "dados/parametros"
 REN = yaml.safe_load((PAR / "calibracao_renovaveis.yaml").read_text("utf-8"))
 ECP = yaml.safe_load((PAR / "calibracao_expansao.yaml").read_text("utf-8"))
 FRETE = yaml.safe_load((PAR / "calibracao_frete.yaml").read_text("utf-8"))
-GD = pd.read_parquet(RAIZ / "dados/base/pde2035/geracao_distribuida.parquet").set_index("ano")
+ELE = yaml.safe_load((PAR / "calibracao_eletrificados.yaml").read_text("utf-8"))
 NOVA = "eletricidade_capacidade_nova"
 
 
@@ -48,29 +49,79 @@ def moderado(raiz):
 
 
 def test_mercado_e_difusao():
-    c = REN["geracao_distribuida"]
-    assert mercado(c, 2030, 2.0) > mercado(c, 2030, 4.0)
+    assert mercado(100, 1.0, 2.0, 0.3) > mercado(100, 1.0, 4.0, 0.3)
+    assert mercado(100, 1.2, 2.0, 0.3) == pytest.approx(1.2 * mercado(100, 1.0, 2.0, 0.3))
     assert difundir(50.0, 100.0, 0.05, 0.1) > 50.0
     assert difundir(50.0, 40.0, 0.05, 0.1) == 50.0  # o mercado encolhe e ninguém desinstala
+    fio = REN["geracao_distribuida"]["fio_b"]
+    assert fator_fio_b(fio, 2020, 0.2) == 1.0
+    assert fator_fio_b(fio, 2040, 0.2) == pytest.approx(0.8)
 
 
-def test_geracao_distribuida_segue_o_pde_e_cresce_depois(ref):
-    n = ref["geracao_distribuida", "capacidade", :] / 1e3
-    for ano in (2025, 2030, 2035):
-        assert n[ano] == pytest.approx(GD.referencia[ano] / 1e3, rel=0.03)
-    assert n[2050] > 1.2 * n[2035]
-    solar = REN["solar"]
-    esperado = (solar["centralizada_contratada"][2035] + 1e3 * n[2050]) / solar[
-        "capacidade_ano_base"
-    ]
-    assert ref["eletricidade_indice_capacidade", "solar", 2050] == pytest.approx(esperado)
+def test_geracao_distribuida_parte_do_cadastro_da_aneel(raiz, ref):
+    n = ref["geracao_distribuida", "capacidade", :]
+    cad = pd.read_parquet(RAIZ / "dados/base/difusao/geracao_distribuida.parquet")
+    obs = cad.groupby("ano").mw.sum().cumsum()
+    for ano in (2025, 2026):
+        assert n[ano] == pytest.approx(obs[ano], rel=1e-4)
+    assert (n.diff().dropna() >= 0).all()
+    assert (n <= ref["geracao_distribuida", "mercado", :] + 1).all()
+    solar = REN["solar"]["centralizada_contratada"]
+    media = {a: (n[a - 1] + n[a]) / 2 for a in (2035,)}
+    base = solar[2025] + (obs[2024] + obs[2025]) / 2
+    assert ref["eletricidade_indice_capacidade", "solar", 2035] == pytest.approx(
+        (solar[2035] + media[2035]) / base, rel=1e-4
+    )
+    amplo = _rodar(raiz, "amplo", fim=2030, mercado_gd="amplo")
+    assert amplo["geracao_distribuida", "capacidade", 2030] > 1.1 * n[2030]
+
+
+def test_eletrificados_partem_do_observado_e_seguem_o_ritmo_dos_paises(raiz, ref):
+    p = ref["vendas_eletrificados", "plugin", :]
+    obs = ELE["caminho"]["plugin"]
+    for ano in (2025, 2026):
+        assert p[ano] == pytest.approx(obs[ano], rel=1e-3)
+    c = ELE["caminho"]
+    cam = caminho_plugin(obs[2026], 2026, 2050, c["a"]["referencia"], c["b"])
+    assert p[2035] == pytest.approx(cam[2035], abs=0.05)
+    assert 0.5 < p[2050] < 1
+    lento = _rodar(raiz, "lento", fim=2030, eletrificados="lento")
+    assert lento["vendas_eletrificados", "plugin", 2030] < 0.9 * p[2030]
+    assert (
+        lento["transporte_volume", "gasolina_c", 2030]
+        > ref["transporte_volume", "gasolina_c", 2030]
+    )
+
+
+def test_eletricidade_dos_carros_parte_do_ben_e_entra_na_carga(ref):
+    e = ref["eletricidade_veiculos", "total", :]
+    ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
+    ben = ben[(ben.fonte_id == "eletricidade") & (ben.ano == 2025)].set_index("conta_id").valor
+    assert e[2025] == pytest.approx(ben["rodoviario"], rel=1e-3)
+    d = ref["demanda_transportes_complemento", "eletricidade", :]
+    assert d[2025] == pytest.approx(ben["transportes_total"], rel=1e-3)
+    trens = d - e
+    pib = ref["pib_indice", "total", 2035]
+    assert trens[2035] / trens[2025] == pytest.approx(pib, rel=1e-3)
+
+
+def test_eletrico_nao_conta_no_otto():
+    v = pd.DataFrame(
+        {
+            "ano": [2020, 2030],
+            "categoria": "automoveis",
+            "combustivel": ["flex", "eletrificado"],
+            "unidades": [10, 10],
+        }
+    )
+    assert vendas_otto(v, {2025: 0.4}).unidades.tolist() == [10, 4]
 
 
 def test_custo_menor_acelera_a_geracao_distribuida(ref, moderado):
     v = ("geracao_distribuida", "capacidade", 2035)
     assert moderado[v] > 1.05 * ref[v]
     t = ("geracao_distribuida_retorno", "total", 2035)
-    assert moderado[t] < ref[t] < REN["geracao_distribuida"]["retorno_ano_base"]
+    assert moderado[t] < ref[t]
     assert (
         moderado["eletricidade_custo_expansao", "total", 2035]
         < ref["eletricidade_custo_expansao", "total", 2035]

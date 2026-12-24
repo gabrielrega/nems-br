@@ -22,6 +22,14 @@ variaveis:
     - acrescimo
     - mercado
     piso: 1.0
+  solar_centralizada_contratada:
+    descricao: Usinas solares contratadas que entram depois de 2025, fora da ECP
+    unidade: MW
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
   geracao_distribuida_retorno:
     descricao: Tempo de retorno de um sistema distribuído
     unidade: anos

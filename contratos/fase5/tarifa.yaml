@@ -5,7 +5,7 @@ descricao: >
   além da contratada, e sem a geração distribuída, que o dono paga. Equações TAR em docs/rastreabilidade/precos.md.
 classe: nemsbr.emm.tarifa:TarifaEletricidade
 le: [eletricidade_geracao, eletricidade_indice_combustivel, eletricidade_indice_capacidade,
-     eletricidade_anuidade_nova, geracao_distribuida]
+     eletricidade_anuidade_nova, solar_centralizada_contratada]
 grava: [eletricidade_custo, eletricidade_tarifa]
 parametros:
   calibracao: dados/parametros/calibracao_precos.yaml

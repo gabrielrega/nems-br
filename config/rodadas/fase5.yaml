@@ -1,7 +1,8 @@
 nome: fase5
 descricao: >
   Fase 5: a fase 4 com a expansão da capacidade elétrica decidida pelo modelo (ECP-BR), no lugar da
-  expansão indicativa do PDE 2035 e da extrapolação depois de 2035. As demandas continuam ancoradas na
+  expansão indicativa do PDE 2035 e da extrapolação depois de 2035. Geração distribuída, carros
+  eletrificados e diesel não usam o PDE. As demandas continuam ancoradas na
   tarifa de referência da fase 4, e respondem à diferença.
 anos:
   inicio: 2026
@@ -11,6 +12,8 @@ entradas:
   hidrologia: recente
   pib_delta: 0
   custo_renovaveis: conservador  # constante, conservador ou moderado (ATB 2025)
+  mercado_gd: referencia  # telhado próprio; ou amplo, com a geração remota
+  eletrificados: referencia  # lento, referencia, rapido ou parado
   ganho_eficiencia: 1  # % ao ano nos carros novos
   ferrovia: pde  # parcela das rodovias na carga: a do PDE 2035 ou constante
   ganho_caminhoes: 0  # % ao ano, além do ritmo histórico
@@ -32,14 +35,14 @@ modulos:
 - contrato: contratos/fase4/residencial.yaml
 - contrato: contratos/fase4/servicos.yaml
 - contrato: contratos/fase4/industria.yaml
-- contrato: contratos/fase4/energetico.yaml
+- contrato: contratos/fase5/energetico.yaml
 - contrato: contratos/fase4/consolidacao.yaml
 - contrato: contratos/espelhos/premissas_gas_fase4.yaml
 - contrato: contratos/fase3/gas.yaml
 - contrato: contratos/iem_br.yaml
 - contrato: contratos/fase4/precos.yaml
 - contrato: contratos/fase2/precos_consumidor.yaml
-- contrato: contratos/fase2/frota.yaml
+- contrato: contratos/fase5/frota.yaml
 - contrato: contratos/fase5/transporte.yaml
 - contrato: contratos/fase2/mercado_etanol.yaml
 - contrato: contratos/fase3/refino.yaml

@@ -1,0 +1,59 @@
+# Gerado por scripts/calibrar_eletrificados.py. Não edite à mão.
+ano_base: 2025
+caminho:
+  a:
+    lento: 0.090211
+    referencia: 0.236062
+    rapido: 0.307751
+  b: -0.08166
+  ultimo_observado: 2026
+  plugin:
+    2022: 0.009593
+    2023: 0.024015
+    2024: 0.0505
+    2025: 0.071132
+    2026: 0.146256
+sensibilidade_gasolina: 0.85
+preco_gasolina_ano_base: 6.238258
+tecnologias:
+  bev:
+    2022: 0.171753
+    2023: 0.205585
+    2024: 0.347405
+    2025: 0.283343
+    2026: 0.376063
+  phev:
+    2022: 0.210133
+    2023: 0.351858
+    2024: 0.360903
+    2025: 0.358212
+    2026: 0.323165
+  hev:
+    2022: 0.618114
+    2023: 0.442556
+    2024: 0.203831
+    2025: 0.149732
+    2026: 0.182238
+  mhev:
+    2022: 0.0
+    2023: 0.0
+    2024: 0.087862
+    2025: 0.208713
+    2026: 0.118535
+parte_bev: 0.5378
+hibridos_no_resto: 0.073689
+parte_hev: 0.6059
+peso_otto:
+  bev: 0.0
+  phev: 0.3816
+  hev: 0.72
+  mhev: 0.93
+eletrico_phev: 0.47
+kwh_km:
+  bev: 0.17
+  phev: 0.22
+eletricidade_ano_base: 64.0283
+base:
+  otto_efetiva_ano_base: 43729066.1
+  fracao_flex_ano_base: 0.8970783042
+  fracao_etanol_dedicado_ano_base: 0.0023910569

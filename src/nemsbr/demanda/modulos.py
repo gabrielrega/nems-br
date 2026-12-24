@@ -142,6 +142,7 @@ class DemandaSetorial(Modulo):
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         linhas = []
         cache: dict[str, float] = {}
+        veiculos = "eletricidade_veiculos" in self.contrato.le
         for s in self.setores:
             cfg = self.cal["setores"][s]
             total = 0.0
@@ -165,6 +166,11 @@ class DemandaSetorial(Modulo):
                 if c.get("estoque"):
                     e = estado.valor("atividade_indice", "BR", c["estoque"]["indice"])
                     d *= e ** c["estoque"]["elasticidade"]
+                if veiculos and (s, g) == ("transportes_complemento", "eletricidade"):
+                    # DEM-13: trens e metrôs com a atividade, sem a tendência; carros, da frota
+                    carros25 = self.p["eletricidade_carros_ano_base"]
+                    carros = self._recente(estado, "eletricidade_veiculos", "total", carros25)
+                    d = (c["base"] - carros25) * a ** c["elasticidade"] + carros
                 linhas.append(self.linha(f"demanda_{s}", "BR", d, g))
                 total += d
                 if isinstance(c["atividade"], dict):  # DEM-10: reparte pelo peso × produção

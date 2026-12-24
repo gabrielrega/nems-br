@@ -1,0 +1,33 @@
+# Gerado por scripts/calibrar_eletrificados.py. Não edite à mão.
+variaveis:
+  vendas_eletrificados:
+    descricao: Parcela de cada tecnologia nas vendas de automóveis e comerciais leves
+    unidade: fração
+    regioes:
+    - BR
+    setores:
+    - bev
+    - phev
+    - hev
+    - mhev
+    - plugin
+    piso: 0.001
+  frota_eletrificada:
+    descricao: Frota de carros elétricos e híbridos plug-in no fim do ano
+    unidade: veículos
+    regioes:
+    - BR
+    setores:
+    - bev
+    - phev
+    piso: 1000
+  eletricidade_veiculos:
+    descricao: Eletricidade dos carros elétricos e híbridos plug-in, na tomada
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - bev
+    - phev
+    - total
+    piso: 1.0

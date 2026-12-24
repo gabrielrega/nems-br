@@ -62,7 +62,7 @@ sai em R$ 608/MWh, contra R$ 19 a 47 no PDE (figura 3-28).
 Em 24/12/2026 decidiu-se seguir para a ECP com esse erro. O efeito provável:
 
 - a ECP antecipa energia nova, porque não pode usar o estoque para atravessar um ano seco. Isso é coerente com os
-  5,5 GW de eólica e 6,1 GW de solar que ela põe já em 2028, quando o PDE põe 1,7 e zero;
+  5,5 GW de eólica e 4,4 GW de solar que ela põe já em 2028, quando o PDE põe 1,7 e zero;
 - o CMO do despacho continua inútil como preço. Depois da expansão ele salta entre R$ 110 e R$ 650/MWh conforme a
   térmica que fica na margem. Use o `eletricidade_custo_expansao`, o dual do balanço na ECP, que inclui o
   investimento: de R$ 150 a 235/MWh de 2030 em diante;
@@ -74,20 +74,20 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 |
 |---|---:|---:|---:|---:|
-| eólica | 5,5 | 22,0 | 13,6 | 140,1 |
-| solar centralizada | 6,1 | 7,1 | 5,6 | 78,3 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 2,3 | 8,2 | 7,5 | 8,2 |
-| biomassa | 1,3 | 7,2 | 3,7 | 7,5 |
+| eólica | 5,5 | 24,2 | 13,6 | 136,6 |
+| solar centralizada | 4,4 | 8,0 | 5,6 | 67,1 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 1,8 | 8,2 | 7,5 | 8,2 |
+| biomassa | 1,1 | 7,1 | 3,7 | 7,5 |
 | gás recontratado | 5,2 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 1,0 | 12,6 | 11,7 | 74,5 |
+| gás novo flexível | 1,6 | 15,2 | 11,7 | 77,1 |
 | bateria | 0,0 | 0,0 | 6,6 | 0,0 |
 
 - O gás coincide com o PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE e um crédito térmico tirado dele. Não é
   uma confirmação independente.
 - Eólica e biomassa passam do PDE. Além da água, o modelo só compara custos: não vê transmissão, corte por hora nem
   leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2035 vai de 7,1 a 27,5 GW, e
-  a eólica cai de 22,0 a 10,0.
+- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2035 vai de 8,0 a 30,1 GW, e
+  a eólica cai de 24,2 a 11,1.
 - Com o PIB 1 p.p. ao ano maior, o ritmo máximo de construção limita, e o custo marginal de expansão passa de R$ 600/MWh.
 - O gás novo de 2050 quase só dá potência: gera os mesmos 6,7 GW médios de 2035.
 

@@ -1,0 +1,15 @@
+modulo: energetico
+tipo: nativo
+descricao: >
+  Consumo do setor energético, que acompanha a oferta que o usa (carga das refinarias,
+  produção de petróleo, etanol de cana), e o complemento do transporte que o TDM-BR não modela (gás
+  natural veicular e eletricidade). Na fase 5, a eletricidade dos carros vem da frota. Equações DEM-3 e DEM-5 em docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:DemandaSetorial
+le: [atividade_indice, refino_carga, producao_petroleo, etanol_demanda, etanol_cana_razao,
+     preco_energia, preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia,
+     eletricidade_veiculos]
+grava: [demanda_setor_energetico, demanda_transportes_complemento]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas.yaml
+  setores: [setor_energetico, transportes_complemento]
+  eletricidade_carros_ano_base: 64.0283  # 10³ tep, transporte rodoviário no BEN 2026

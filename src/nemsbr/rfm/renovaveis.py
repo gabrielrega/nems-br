@@ -6,14 +6,17 @@ dos módulos de demanda, por difusão conforme o retorno. O RFM-BR junta as trê
 
 - RFM-1, geração distribuída: difusão de Bass com mercado que responde ao retorno (4MD da EPE).
       N(t) = N(t−1) + (p + q·N(t−1)/M(t)) · (M(t) − N(t−1))
-      M(t) = MP · (1+g)^(t−2025) · exp(−s·T(t))
-      T(t) = T_2025 · custo(t)/custo(2025) · tarifa(2025)/tarifa(t−1)
-  T é o tempo de retorno, em anos. A tarifa é a residencial do modelo no ano anterior.
+      M(t) = MP · E(t)/E(2025) · exp(−s·T(t))
+      T(t) = T_2025 · custo(t)/custo(2025) · tarifa(2025)/tarifa(t−1) · fio(2025)/fio(t)
+  MP é a potência que geraria o consumo E de quem tem onde instalar. T é o tempo de retorno, em
+  anos. A tarifa é a residencial do modelo no ano anterior; fio é a parcela da conta que o sistema
+  economiza com a cobrança gradual da rede (Lei 14.300/2022). `p` e `q` vêm do cadastro da ANEEL.
 - RFM-2, degraus do recurso de eólica e solar: vão da calibração direto para a ECP.
 - RFM-3, custo do investimento em relação ao da calibração da ECP, pelo cenário da entrada
   `custo_renovaveis`. É exógeno: o Brasil segue o preço mundial dos equipamentos.
 
-O índice da capacidade solar do despacho soma a contratada do PDE à geração distribuída daqui.
+O índice da capacidade solar do despacho soma as usinas contratadas à geração distribuída daqui,
+esta pela média do ano, que é o que gera energia.
 Equações e notas em docs/rastreabilidade/rfm.md.
 """
 
@@ -34,10 +37,15 @@ def difundir(n: float, mercado: float, p: float, q: float) -> float:
     return n + (p + q * n / mercado) * max(mercado - n, 0.0)
 
 
-def mercado(cal: dict, ano: int, retorno: float) -> float:
-    """MW que o retorno do ano atrai no longo prazo."""
-    cresce = (1 + cal["crescimento_mercado"]) ** (ano - cal["ano_base"])
-    return cal["mercado_potencial"] * cresce * math.exp(-cal["sensibilidade_retorno"] * retorno)
+def fator_fio_b(cobranca: dict, ano: int, peso: float) -> float:
+    """Parcela da conta que o sistema economiza, com o fio B cobrado sobre a energia injetada."""
+    cobrado = 0.0 if ano < min(cobranca) else cobranca[min(ano, max(cobranca))]
+    return 1 - peso * cobrado
+
+
+def mercado(potencial: float, consumo: float, retorno: float, sensibilidade: float) -> float:
+    """MW que o retorno do ano atrai no longo prazo. `consumo`: índice, 2025 = 1."""
+    return potencial * consumo * math.exp(-sensibilidade * retorno)
 
 
 def _ano(serie: dict, ano: int) -> float:
@@ -53,33 +61,47 @@ class Renovaveis(Modulo):
                 f"custo_renovaveis deve ser um de {list(self.cal['custo'])}: {cenario}"
             )
         self.custo = self.cal["custo"][cenario]
+        pot = self.cal["geracao_distribuida"]["potencial"]
+        nome = str(self.entradas.get("mercado_gd") or "referencia")
+        if nome not in pot:
+            raise ValueError(f"mercado_gd deve ser um de {list(pot)}: {nome}")
+        self.pot = pot[nome]
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         gd, sol = self.cal["geracao_distribuida"], self.cal["solar"]
         custo = {f: _ano(s, ano) for f, s in self.custo.items()}
-        base = gd["ano_base"]
-        n = gd["capacidade_ano_base"]
+        base, obs = gd["ano_base"], gd["observado"]
         razao = 1.0
         if estado.tem("eletricidade_tarifa", "BR", "residencial", ano=ano - 1):
             tarifa = estado.valor("eletricidade_tarifa", "BR", "residencial", ano=ano - 1)
             razao = gd["tarifa_ano_base"] / tarifa
-        retorno = gd["retorno_ano_base"] * custo["solar"] * razao
-        m = mercado(gd, ano, retorno)
-        if ano > base:
-            if estado.tem(GD, "BR", "capacidade", ano=ano - 1):
-                n = estado.valor(GD, "BR", "capacidade", ano=ano - 1)
-            n = difundir(n, m, gd["p"], gd["q"])
+        fio = [fator_fio_b(gd["fio_b"], a, gd["peso_fio_b"]) for a in (base, ano)]
+        retorno = gd["retorno_ano_base"] * custo["solar"] * razao * fio[0] / fio[1]
+        consumo = sum(
+            estado.valor(f"demanda_{s}", "BR", "eletricidade") for s in gd["setores_consumo"]
+        )
+        m = mercado(
+            self.pot["mw"], consumo / gd["consumo_ano_base"], retorno, gd["sensibilidade_retorno"]
+        )
+        ant = obs.get(ano - 1)
+        if estado.tem(GD, "BR", "capacidade", ano=ano - 1):
+            ant = estado.valor(GD, "BR", "capacidade", ano=ano - 1)
+        # o cadastro da ANEEL até o último ano com dado; a difusão depois
+        n = obs[ano] if ano in obs else difundir(ant, m, self.pot["p"], self.pot["q"])
         central = _ano(sol["centralizada_contratada"], ano)
+        central25 = sol["centralizada_contratada"][base]
+        base_solar = central25 + (obs[base - 1] + obs[base]) / 2
         linhas = [self.linha("renovaveis_custo", "BR", v, f) for f, v in custo.items()]
         linhas += [
             self.linha(GD, "BR", n, "capacidade"),
-            self.linha(GD, "BR", n - gd["capacidade_ano_base"], "acrescimo"),
+            self.linha(GD, "BR", n - obs[base], "acrescimo"),
             self.linha(GD, "BR", m, "mercado"),
             self.linha("geracao_distribuida_retorno", "BR", retorno),
+            self.linha("solar_centralizada_contratada", "BR", central - central25),
             self.linha(
                 "eletricidade_indice_capacidade",
                 "BR",
-                (central + n) / sol["capacidade_ano_base"],
+                (central + (ant + n) / 2) / base_solar,
                 "solar",
             ),
         ]

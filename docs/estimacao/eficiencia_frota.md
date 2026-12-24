@@ -25,19 +25,15 @@ Erro médio da energia por veículo, %, partidas de 2010 a 2024, com renda, pre�
 | com a eficiência, coeficiente 1 | 2,9 | 4,1 | 4,4 | 8,2 | 5,2 |
 | passeio aleatório | 2,6 | 5,6 | 6,9 | 4,9 | 5,4 |
 
-## De onde vem o desvio da gasolina em 2035
+## Gasolina em 2035, modelo e PDE
 
-Gasolina C: 36,5 milhões de tep no modelo e 29,6 no PDE, 23% a mais.
+| | modelo | PDE |
+|---|---:|---:|
+| gasolina C, milhões de tep | 28,6 | 29,6 |
+| etanol hidratado, milhões de tep | 16,9 | 17,1 |
+| energia Otto, 2025 = 1 | 1,01 | 1,06 |
 
-| fator | modelo | PDE | contribuição |
-|---|---:|---:|---:|
-| energia Otto, 2025 = 1 | 1,18 | 1,06 | 50% |
-| hidratado na energia Otto | 31,5% | 36,6% | 37% |
-| nível de 2025 | 45,2 | 44,0 | 13% |
-
-No modelo, a energia Otto cresce 18%: a frota, 9%, e a energia por veículo, 8%, puxada pela renda.
-
-O volume de hidratado é quase o mesmo: 16,8 milhões de tep no modelo e 17,1 no PDE. A parcela dele é menor porque o total é maior. O desvio nasce, então, quase todo na energia Otto.
+No modelo, a energia Otto varia 1% até 2035: a frota Otto efetiva, -8%, por causa dos carros elétricos, e a energia por veículo, 9%, puxada pela renda. A proximidade com o PDE é coincidência: ele tem muito menos elétricos e um uso que cresce menos.
 
 ## Cenários de eficiência
 
@@ -45,7 +41,7 @@ Entrada `ganho_eficiencia`, % ao ano nos carros novos. Referência: 1%, a hipót
 
 | ganho dos carros novos | consumo por km da frota, 2035 (2050) | gasolina A, milhões de tep | emissões da gasolina, Mt | emissões totais, Mt |
 |---|---:|---:|---:|---:|
-| 0% | 0,94 (0,92) | 28,7 (41,2) | 85,3 (122,4) | 529,7 (743,3) |
-| 1% | 0,90 (0,78) | 27,6 (34,8) | 81,9 (103,4) | 526,3 (724,2) |
-| 2% | 0,87 (0,67) | 26,5 (29,4) | 78,8 (87,4) | 523,2 (708,2) |
-| 3% | 0,84 (0,58) | 25,5 (24,9) | 75,9 (74,1) | 520,3 (694,7) |
+| 0% | 0,93 (0,90) | 22,3 (17,5) | 66,3 (52,0) | 510,7 (672,2) |
+| 1% | 0,91 (0,79) | 21,6 (15,4) | 64,2 (45,8) | 508,6 (665,9) |
+| 2% | 0,88 (0,69) | 21,0 (13,7) | 62,3 (40,8) | 506,6 (660,8) |
+| 3% | 0,86 (0,61) | 20,4 (12,3) | 60,5 (36,6) | 504,8 (656,6) |

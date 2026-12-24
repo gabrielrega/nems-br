@@ -16,4 +16,5 @@ grava: [transporte_volume, transporte_consumo, participacao_etanol_flex, transpo
 parametros:
   calibracao: dados/parametros/calibracao_fase2.yaml
   parametros: dados/parametros/tdm_br.yaml
+  calibracao_eletrificados: dados/parametros/calibracao_eletrificados.yaml
   calibracao_frete: dados/parametros/calibracao_frete.yaml

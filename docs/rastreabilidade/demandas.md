@@ -39,6 +39,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-10 | Consumo industrial por segmento: D[s,t] = Σ_g D[g,t] · w[s,g] · A_s(t) / A_g(t) | consumo por indústria do IDM (`ind.f`) | adaptada (nota i) | `DemandaSetorial` | `test_consumo_por_segmento_soma_a_industria` |
 | DEM-11 | Eletrodomésticos por domicílio: K(t) = Σ_a V(a) · S(t − a) / domicílios(t), com S de Weibull (mediana de 15 anos); na projeção, V(t) = V(2025) · domicílios · (PIB per capita)^1,92 | estoque de equipamentos do RDM (resd.f), por aparelho e safra | adaptada (nota j) | `edificios.Projecao` | `test_projecao_e_historico_dao_o_mesmo_estoque` |
 | DEM-12 | Área comercial: F(t) = 0,985 · F(t − 1) + φ · VA dos serviços(t) | área construída, sobrevivente e nova, do CDM (comm.f:837) | adaptada (nota j) | `edificios.Projecao` | `test_area_constante_quando_a_obra_repoe_a_demolicao` |
+| DEM-13 | Eletricidade do transporte na fase 5: trens e metrôs de 2025 (145 mil tep) · PIB(t) + eletricidade dos carros (FRT-8), sem a tendência do PDE | eletricidade do TDM | adaptada | `DemandaSetorial.rodar` | `test_eletricidade_dos_carros_parte_do_ben_e_entra_na_carga` |
 
 ## Notas
 

@@ -141,6 +141,11 @@ class Transporte(Modulo):
                 raise ValueError(f"ferrovia deve ser 'pde' ou 'constante': {modal}")
             self.modal = frete["parcela_rodoviaria"] if modal == "pde" else None
             self.ganho_caminhoes = float(self.entradas.get("ganho_caminhoes") or 0) / 100
+        if "calibracao_eletrificados" in self.p:  # FRT-7: bases com os pesos por tecnologia
+            ele = yaml.safe_load(
+                (self.raiz / self.p["calibracao_eletrificados"]).read_text("utf-8")
+            )
+            c = self.cal = {**c, **ele["base"], "frota": {**c["frota"], **ele["base"]}}
         self.e_otto25 = {
             r: c["regioes"][r]["volume_gasolina_c"] * tep_por_m3_gasolina_c(m25)
             + c["regioes"][r]["volume_etanol_hidratado"] * TEP_M3["etanol_hidratado"]

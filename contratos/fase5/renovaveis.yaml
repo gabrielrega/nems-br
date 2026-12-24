@@ -1,13 +1,13 @@
 modulo: renovaveis
 tipo: real
 descricao: >
-  RFM-BR: geração distribuída por difusão, com o mercado que responde ao tempo de retorno (custo do
-  sistema e tarifa do modelo); custo do investimento em solar, eólica e bateria; e o índice da
+  RFM-BR: geração distribuída por difusão, com o mercado dado pelo consumo de baixa tensão e pelo tempo
+  de retorno (custo do sistema, tarifa do modelo e cobrança da rede); custo do investimento em solar, eólica e bateria; e o índice da
   capacidade solar, com a contratada do PDE. Os degraus do recurso vão da calibração para a ECP.
   Equações RFM em docs/rastreabilidade/rfm.md.
 classe: nemsbr.rfm.renovaveis:Renovaveis
-le: [eletricidade_tarifa]
+le: [eletricidade_tarifa, demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario]
 grava: [renovaveis_custo, geracao_distribuida, geracao_distribuida_retorno,
-        eletricidade_indice_capacidade]
+        solar_centralizada_contratada, eletricidade_indice_capacidade]
 parametros:
   calibracao: dados/parametros/calibracao_renovaveis.yaml
