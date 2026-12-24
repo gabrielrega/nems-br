@@ -10,11 +10,16 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 5 em andamento (expansão da capacidade elétrica pronta).** A ECP-BR escolhe a cada ano
+**Situação do NEMS-BR: fase 5 em andamento (expansão da capacidade elétrica e emissões prontas).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Em 2035 ela põe o mesmo gás do PDE, mais eólica (20,6 GW contra 13,6) e
 biomassa, e nenhuma bateria. Limites conhecidos: o modelo não dá valor à água guardada, resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
+
+**Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
+combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 512 em 2035 (PDE: 516). Ainda não há preço de carbono
+(`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
@@ -363,6 +368,17 @@ nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8 --entrada hidrolog
 
 Portão (`tests/test_fase5_expansao.py`): o ano base não constrói nada e repete a fase 4; a carga e, desde 2028, a ponta
 são atendidas até 2050; a capacidade não diminui e respeita ritmo e potencial; com a solar mais barata entra mais solar.
+
+## Emissões (fase 5)
+
+```bash
+python scripts/montar_base_emissoes.py   # emissões do PDE 2035 (capítulo 10)
+python scripts/calibrar_emissoes.py      # fatores do IPCC e composição do BEN; rode depois de calibrar_demandas
+python scripts/comparar_emissoes.py      # contra a EPE, por setor e combustível, e cenários
+```
+
+Portão (`tests/test_fase5_emissoes.py`): 2025 a menos de 3% do BEN no total; os fatores reproduzem 2005; setores, fontes e
+gases somam o total; seca e PIB maior aumentam as emissões.
 
 ## Teste retroativo (fase 5, etapas 1 a 3)
 

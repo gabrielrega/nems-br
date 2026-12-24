@@ -1,0 +1,13 @@
+# Gerado por scripts/calibrar_emissoes.py. Não edite à mão.
+setores:
+  transportes: Transportes
+  eletrico_sin: Geração elétrica do SIN
+  eletrico_isolados: Sistemas isolados
+  autoproducao: Autoprodução de eletricidade
+  fugitivas: Emissões fugitivas
+  coque_siderurgia: Coque da siderurgia (fora do total)
+  total_com_coque: Total com o coque da siderurgia
+  outros_derivados: Outros derivados de petróleo
+  co2: CO2
+  ch4: CH4
+  n2o: N2O

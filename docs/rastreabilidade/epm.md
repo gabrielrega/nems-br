@@ -1,0 +1,70 @@
+# EPM-BR: emissões do sistema energético (fase 5)
+
+Referência: *Emissions Policy Module* (EPM) do NEMS,
+[documentação](https://www.eia.gov/outlooks/aeo/nems/documentation/emissions/pdf/EPM_AEO2025.pdf) e
+[premissas](https://www.eia.gov/Outlooks/Aeo/assumptions/pdf/EPM_Assumptions.pdf) da EIA. O EPM multiplica o consumo de cada
+combustível por um fator de emissão, trata o CO2 da biomassa como neutro e pode impor preço ou teto de carbono.
+
+O EPM-BR faz a contabilidade, sem a parte de política. Roda no fim de cada iteração da `fase5.yaml` e nenhum módulo lê o
+resultado. Calibração: `scripts/calibrar_emissoes.py`. Comparação: `docs/comparacao/pde2035_emissoes.md`.
+
+## Matriz
+
+| Nº | Equação no EPM-BR | Origem no EPM | Status | Implementação | Teste |
+|---|---|---|---|---|---|
+| EMI-1 | Consumo final por setor e combustível × fator (CO2, CH4 e N2O) | emissão = consumo × fator, por setor e combustível | adaptada (notas a, b) | `Emissoes.rodar`, `calibrar_emissoes.py` | `test_fatores_reproduzem_o_passado` |
+| EMI-2 | Transportes: rodoviário pelo TDM-BR; trem e barco a diesel acompanham o diesel rodoviário; avião e óleo combustível, os índices do PDE | idem | adaptada (nota c) | idem | `test_ano_base_fecha_com_a_epe` |
+| EMI-3 | Geração do SIN: emissão de 2025 por grupo térmico × geração do despacho / geração de 2025; sistemas isolados pelo PDE | combustível das usinas no EMM | adaptada (nota d) | idem | `test_seca_e_pib_aumentam_as_emissoes` |
+| EMI-4 | Autoprodução: o gás acompanha o consumo final de gás; o resto, o consumo da indústria | cogeração nos módulos de demanda | adaptada (nota e) | idem | `test_setores_fontes_e_gases_somam_o_total` |
+| EMI-5 | Gás que vira hidrogênio nas refinarias, com a carga de refino | consumo das refinarias no LFMM | adaptada (nota e) | idem | idem |
+| EMI-6 | Fugitivas: valor de 2025 do PDE × produção de petróleo | CO2 liberado na produção de energia | adaptada (nota f) | idem | idem |
+| – | Preço ou teto de carbono | opções de política do EPM | não implementada | – | – |
+
+## Notas
+
+**(a) Fatores.** Padrão do IPCC de 2006, volume 2: tabelas 2.2 a 2.5 (fontes fixas) e
+[3.2.1 a 3.6.5](https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_3_Ch3_Mobile_Combustion.pdf) (transportes). GWP de 100 anos do
+AR5 (metano 28, óxido nitroso 265), o do Plano Clima. O CO2 da biomassa não conta; o metano e o óxido nitroso dela contam. O carvão
+vapor é tratado como sub-betuminoso (96,1 t/TJ). Os fatores não foram ajustados aos totais da EPE.
+
+**(b) Composição dos grupos.** Dentro de cada grupo de fontes do modelo, a participação de cada combustível é a do BEN de 2025. As
+"outras secundárias de petróleo" do BEN juntam coque de petróleo e gás de refinaria. A hipótese é gás de refinaria na química, no setor
+energético e nas térmicas, e coque nos demais. Com ela o setor energético dá 23,9 Mt, contra 24,2 no PDE. O diesel da
+agropecuária desconta a mistura de biodiesel do ano.
+
+**(c) Transportes.** Gasolina com o fator de leves de 1995 em diante; etanol com o de carros do Brasil. Na agropecuária o diesel usa o fator de
+fonte fixa; com o de máquinas móveis, o óxido nitroso somaria cerca de 2 Mt.
+
+**(d) SIN.** A emissão de 2025 vem do combustível das centrais de serviço público do BEN: 20,6 milhões de m³/d de gás. O PDE usa 12, e
+por isso tem 13,3 Mt em 2025 contra 28,6 aqui. Gás novo e gás existente têm a mesma emissão por MWh, como no consumo de gás do
+modelo. Usinas novas e eficientes emitiriam menos.
+
+**(e) Coque da siderurgia e autoprodução.** O coque do alto-forno é redutor, e o inventário o põe em processos industriais. Aqui ele
+sai em linha própria, fora do total (31,2 Mt em 2025). A EIA o deixa na energia: para comparar com os EUA, use `total_com_coque`. O BEN de
+2026 parece fazer o mesmo corte: 71,7 Mt na indústria, contra 69,4 aqui. O PDE dá 85,6. O gás de alto-forno queimado
+na autoprodução também fica de fora, porque o carbono é o do coque e o balanço consolidado não o separa. É a explicação mais
+provável para os 9 Mt a menos que o PDE na autoprodução. Também faltam os resíduos não renováveis dos fornos de cimento.
+
+**(f) Fugitivas.** O valor de 2025 é o do PDE (18,7 Mt), com intensidade constante por barril. O PDE supõe intensidade em queda: 20,5
+em 2035, contra 23,6 aqui.
+
+## Resultados
+
+Os fatores aplicados ao BEN ficam entre −2,4% e +1,3% do total da EPE em 2000, 2005, 2010, 2024 e 2025. Transportes em 2025, só
+CO2: 220,9 contra 220,8 Mt.
+
+- Na referência, o total vai de 432 Mt em 2025 a 512 em 2035 e 640 em 2050. O PDE dá 438 e 516.
+- **O total de 2025 fecha em parte por compensação:** o SIN tem 15 Mt a mais que no PDE, e a indústria e a autoprodução, 25 a menos.
+- Transportes: 256 Mt em 2035, contra 243 no PDE. A diferença está na gasolina (82 contra 67), porque o modelo ainda não tem a
+  eficiência por safra dos carros novos nem repete a troca por etanol do PDE.
+- O SIN chega a 25 kg/MWh em 2050, contra 41 em 2025, porque a ECP cobre quase toda a energia nova com eólica e solar. Herda as
+  fragilidades de `ecp.md`.
+- Uma chuva de 80% da MLT soma 33 Mt em 2035, toda na geração do SIN.
+- Por PIB, a emissão cai 10% até 2035 e 27% até 2050. Por habitante, sobe de 2,0 para 2,9 t.
+
+## Limites
+
+1. Sem preço de carbono, captura ou meta: é o resultado das tendências, não um cenário de política.
+2. Só energia. Desmatamento, agropecuária não energética, resíduos e processos industriais ficam de fora, então o total não
+   se compara com a NDC.
+3. Em 2026 o carvão do SIN sobe porque o despacho o prefere ao gás pelo custo. É efeito do modelo, não previsão.

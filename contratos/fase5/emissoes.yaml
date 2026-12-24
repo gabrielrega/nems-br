@@ -1,0 +1,15 @@
+modulo: emissoes
+tipo: real
+descricao: >
+  EPM-BR: emissões de gases de efeito estufa da produção e do uso de energia, por setor, fonte e gás.
+  Consumo de cada combustível vezes o fator padrão do IPCC. Não devolve nada aos outros módulos.
+  Equações EMI em docs/rastreabilidade/epm.md.
+classe: nemsbr.epm.emissoes:Emissoes
+le: [demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
+     demanda_industrial, demanda_setor_energetico, demanda_transportes_complemento,
+     demanda_final_fonte, transporte_consumo, derivados_indice_demanda, eletricidade_geracao,
+     refino_carga, producao_petroleo, mistura_biodiesel, populacao, pib_indice]
+grava: [emissoes, emissoes_fonte, emissoes_gas, emissoes_habitante, emissoes_eletricidade,
+        emissoes_pib]
+parametros:
+  calibracao: dados/parametros/calibracao_emissoes.yaml

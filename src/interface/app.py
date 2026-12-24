@@ -102,6 +102,7 @@ SETORES_PADRAO = {
     "gas_preco": ["suprimento", "industrial", "residencial", "gnl"],
     "gas_oferta": ["nacional", "gasoduto", "gnl"],
     "eletricidade_tarifa": ["residencial", "comercial", "industrial", "rural"],
+    "emissoes": ["transportes", "industrial", "eletrico_sin", "agropecuario"],
     "eletricidade_custo": ["existente", "variavel", "capacidade_nova", "total"],
 }
 

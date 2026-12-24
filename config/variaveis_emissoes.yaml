@@ -1,0 +1,73 @@
+# Gerado por scripts/calibrar_emissoes.py. Não edite à mão.
+variaveis:
+  emissoes:
+    descricao: Emissões da produção e do uso de energia, por setor
+    unidade: milhões de t de CO2 equivalente
+    regioes:
+    - BR
+    setores:
+    - transportes
+    - industrial
+    - setor_energetico
+    - eletrico_sin
+    - eletrico_isolados
+    - autoproducao
+    - agropecuario
+    - residencial
+    - comercial
+    - publico
+    - fugitivas
+    - coque_siderurgia
+    - total
+    - total_com_coque
+    piso: 0.01
+  emissoes_fonte:
+    descricao: Emissões por fonte, sem o coque da siderurgia
+    unidade: milhões de t de CO2 equivalente
+    regioes:
+    - BR
+    setores:
+    - gas_natural
+    - carvao
+    - oleo_diesel
+    - gasolina
+    - glp
+    - outros_derivados
+    - biomassa
+    - fugitivas
+    - total
+    piso: 0.01
+  emissoes_gas:
+    descricao: Emissões da combustão por gás, sem as fugitivas
+    unidade: milhões de t de CO2 equivalente
+    regioes:
+    - BR
+    setores:
+    - co2
+    - ch4
+    - n2o
+    piso: 0.01
+  emissoes_habitante:
+    descricao: Emissões por habitante
+    unidade: t de CO2 equivalente
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.001
+  emissoes_eletricidade:
+    descricao: Emissões do SIN por energia gerada
+    unidade: kg de CO2 equivalente/MWh
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.01
+  emissoes_pib:
+    descricao: Emissões por unidade de PIB
+    unidade: índice, 2025 = 1
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.001

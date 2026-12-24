@@ -44,3 +44,4 @@ modulos:
 - contrato: contratos/fase5/expansao.yaml
 - contrato: contratos/fase5/eletricidade.yaml
 - contrato: contratos/fase5/tarifa.yaml
+- contrato: contratos/fase5/emissoes.yaml

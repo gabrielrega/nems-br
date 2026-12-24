@@ -1,0 +1,570 @@
+# Gerado por scripts/calibrar_emissoes.py. Não edite à mão.
+ano_base: 2025
+unidade: 'coef: milhões de t de CO2 equivalente por unidade da variável'
+gwp:
+  co2: 1.0
+  ch4: 28.0
+  n2o: 265.0
+total_ano_base: 431.6061
+mistura_biodiesel_ano_base: 0.144167
+isolados:
+  emissao:
+    co2: 1.580565
+    ch4: 0.001792
+    n2o: 0.003391
+  indice:
+    2025: 1.0
+    2026: 0.955882
+    2027: 0.911763
+    2028: 0.867645
+    2029: 0.823526
+    2030: 0.779408
+    2031: 0.735289
+    2032: 0.691171
+    2033: 0.647052
+    2034: 0.602934
+    2035: 0.558815
+    2036: 0.558815
+    2037: 0.558815
+    2038: 0.558815
+    2039: 0.558815
+    2040: 0.558815
+    2041: 0.558815
+    2042: 0.558815
+    2043: 0.558815
+    2044: 0.558815
+    2045: 0.558815
+    2046: 0.558815
+    2047: 0.558815
+    2048: 0.558815
+    2049: 0.558815
+    2050: 0.558815
+itens:
+- setor: residencial
+  fonte: gas_natural
+  variavel: demanda_residencial
+  chave: gas_natural
+  coef:
+    co2: 0.0023487948
+    ch4: 5.86152e-06
+    n2o: 1.109502e-06
+- setor: residencial
+  fonte: biomassa
+  variavel: demanda_residencial
+  chave: lenha
+  coef:
+    ch4: 0.00033581512
+    n2o: 4.237667e-05
+- setor: residencial
+  fonte: glp
+  variavel: demanda_residencial
+  chave: glp
+  coef:
+    co2: 0.0026418708
+    ch4: 5.86152e-06
+    n2o: 1.109502e-06
+- setor: residencial
+  fonte: outros_derivados
+  variavel: demanda_residencial
+  chave: outros
+  coef:
+    co2: 2.2552135e-06
+    ch4: 8.8316054e-09
+    n2o: 5.0150902e-09
+- setor: residencial
+  fonte: biomassa
+  variavel: demanda_residencial
+  chave: lenha
+  coef:
+    ch4: 1.0584055e-05
+    n2o: 5.0085258e-07
+- setor: comercial
+  fonte: gas_natural
+  variavel: demanda_comercial
+  chave: gas_natural
+  coef:
+    co2: 0.0023487948
+    ch4: 5.86152e-06
+    n2o: 1.109502e-06
+- setor: comercial
+  fonte: biomassa
+  variavel: demanda_comercial
+  chave: outros
+  coef:
+    ch4: 6.5466527e-05
+    n2o: 8.2612523e-06
+- setor: comercial
+  fonte: biomassa
+  variavel: demanda_comercial
+  chave: outros
+  coef:
+    ch4: 2.2178719e-07
+    n2o: 1.2594344e-07
+- setor: comercial
+  fonte: oleo_diesel
+  variavel: demanda_comercial
+  chave: outros
+  coef:
+    co2: 0.00038126738
+    ch4: 1.4406865e-06
+    n2o: 8.181041e-07
+- setor: comercial
+  fonte: outros_derivados
+  variavel: demanda_comercial
+  chave: outros
+  coef:
+    co2: 0.00012299521
+    ch4: 4.449439e-07
+    n2o: 2.5266457e-07
+- setor: comercial
+  fonte: glp
+  variavel: demanda_comercial
+  chave: glp
+  coef:
+    co2: 0.0026418708
+    ch4: 5.86152e-06
+    n2o: 1.109502e-06
+- setor: comercial
+  fonte: biomassa
+  variavel: demanda_comercial
+  chave: outros
+  coef:
+    ch4: 4.0986974e-05
+    n2o: 1.9395622e-06
+- setor: publico
+  fonte: gas_natural
+  variavel: demanda_publico
+  chave: gas_natural
+  coef:
+    co2: 0.0023487948
+    ch4: 5.86152e-06
+    n2o: 1.109502e-06
+- setor: publico
+  fonte: biomassa
+  variavel: demanda_publico
+  chave: outros
+  coef:
+    ch4: 4.8425978e-07
+    n2o: 2.7499038e-07
+- setor: publico
+  fonte: oleo_diesel
+  variavel: demanda_publico
+  chave: outros
+  coef:
+    co2: 0.00083247578
+    ch4: 3.1456575e-06
+    n2o: 1.7862841e-06
+- setor: publico
+  fonte: outros_derivados
+  variavel: demanda_publico
+  chave: outros
+  coef:
+    co2: 0.0022371759
+    ch4: 8.0931427e-06
+    n2o: 4.5957489e-06
+- setor: publico
+  fonte: glp
+  variavel: demanda_publico
+  chave: glp
+  coef:
+    co2: 0.0026418708
+    ch4: 5.86152e-06
+    n2o: 1.109502e-06
+- setor: agropecuario
+  fonte: biomassa
+  variavel: demanda_agropecuario
+  chave: lenha
+  coef:
+    ch4: 0.00035067684
+    n2o: 4.4252077e-05
+- setor: agropecuario
+  fonte: biomassa
+  variavel: demanda_agropecuario
+  chave: oleo_diesel
+  coef:
+    ch4: 1.5639466e-06
+    n2o: 8.8809826e-07
+- setor: agropecuario
+  fonte: oleo_diesel
+  variavel: demanda_agropecuario
+  chave: oleo_diesel
+  coef:
+    co2: 0.0026885315
+    ch4: 1.0159093e-05
+    n2o: 5.7689137e-06
+  mistura: true
+- setor: agropecuario
+  fonte: outros_derivados
+  variavel: demanda_agropecuario
+  chave: outros
+  coef:
+    co2: 0.00036645215
+    ch4: 1.3256667e-06
+    n2o: 7.5278931e-07
+- setor: agropecuario
+  fonte: glp
+  variavel: demanda_agropecuario
+  chave: outros
+  coef:
+    co2: 0.0017822928
+    ch4: 3.9543739e-06
+    n2o: 7.4850649e-07
+- setor: agropecuario
+  fonte: biomassa
+  variavel: demanda_agropecuario
+  chave: lenha
+  coef:
+    ch4: 6.7624216e-07
+    n2o: 3.2000745e-08
+- setor: industrial
+  fonte: gas_natural
+  variavel: demanda_industrial
+  chave: gas_natural
+  coef:
+    co2: 0.0023487948
+    ch4: 1.172304e-06
+    n2o: 1.109502e-06
+- setor: industrial
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: carvao
+  coef:
+    co2: 0.0011431574
+    ch4: 3.3307396e-06
+    n2o: 4.7284607e-06
+- setor: industrial
+  fonte: biomassa
+  variavel: demanda_industrial
+  chave: lenha
+  coef:
+    ch4: 2.4650105e-05
+    n2o: 3.1106085e-05
+- setor: industrial
+  fonte: biomassa
+  variavel: demanda_industrial
+  chave: cana
+  coef:
+    ch4: 3.516912e-05
+    n2o: 4.438008e-05
+- setor: industrial
+  fonte: biomassa
+  variavel: demanda_industrial
+  chave: outros
+  coef:
+    ch4: 5.7535875e-08
+    n2o: 1.0890719e-07
+- setor: industrial
+  fonte: oleo_diesel
+  variavel: demanda_industrial
+  chave: derivados_petroleo
+  coef:
+    co2: 0.00060863534
+    ch4: 6.8995099e-07
+    n2o: 1.3059787e-06
+- setor: industrial
+  fonte: outros_derivados
+  variavel: demanda_industrial
+  chave: derivados_petroleo
+  coef:
+    co2: 0.00035273366
+    ch4: 3.8281173e-07
+    n2o: 7.2460792e-07
+- setor: industrial
+  fonte: glp
+  variavel: demanda_industrial
+  chave: glp
+  coef:
+    co2: 0.0026418708
+    ch4: 1.172304e-06
+    n2o: 1.109502e-06
+- setor: industrial
+  fonte: outros_derivados
+  variavel: demanda_industrial
+  chave: derivados_petroleo
+  coef:
+    co2: 1.6465467e-07
+    ch4: 1.9344045e-10
+    n2o: 3.6615514e-10
+- setor: industrial
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: carvao
+  coef:
+    co2: 0.00018534741
+    ch4: 1.1688575e-07
+    n2o: 1.1062402e-07
+- setor: industrial
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: carvao
+  coef:
+    co2: 0.00018555904
+    ch4: 4.8557506e-07
+    n2o: 6.8934316e-07
+- setor: coque_siderurgia
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: carvao
+  coef:
+    co2: 0.0025433265
+    ch4: 6.6554338e-06
+    n2o: 9.448339e-06
+- setor: industrial
+  fonte: biomassa
+  variavel: demanda_industrial
+  chave: lenha
+  coef:
+    ch4: 7.0126769e-05
+    n2o: 1.3273995e-05
+- setor: industrial
+  fonte: outros_derivados
+  variavel: demanda_industrial
+  chave: derivados_petroleo
+  coef:
+    co2: 0.00023931939
+    ch4: 1.1633581e-07
+    n2o: 1.1010354e-07
+- setor: industrial
+  fonte: outros_derivados
+  variavel: demanda_industrial
+  chave: derivados_petroleo
+  coef:
+    co2: 0.0024316365
+    ch4: 2.0949484e-06
+    n2o: 3.9654381e-06
+- setor: industrial
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: carvao
+  coef:
+    co2: 2.3758654e-05
+    ch4: 8.2433991e-08
+    n2o: 1.1702683e-07
+- setor: setor_energetico
+  fonte: gas_natural
+  variavel: demanda_setor_energetico
+  chave: gas_natural
+  coef:
+    co2: 0.0023487948
+    ch4: 1.172304e-06
+    n2o: 1.109502e-06
+- setor: setor_energetico
+  fonte: biomassa
+  variavel: demanda_setor_energetico
+  chave: cana
+  coef:
+    ch4: 3.516912e-05
+    n2o: 4.438008e-05
+- setor: setor_energetico
+  fonte: oleo_diesel
+  variavel: demanda_setor_energetico
+  chave: oleo_diesel
+  coef:
+    co2: 0.0031024188
+    ch4: 3.516912e-06
+    n2o: 6.657012e-06
+- setor: setor_energetico
+  fonte: outros_derivados
+  variavel: demanda_setor_energetico
+  chave: derivados_petroleo
+  coef:
+    co2: 6.6563799e-05
+    ch4: 7.2239782e-08
+    n2o: 1.3673959e-07
+- setor: setor_energetico
+  fonte: carvao
+  variavel: demanda_setor_energetico
+  chave: carvao
+  coef:
+    co2: 0.0018589392
+    ch4: 1.172304e-06
+    n2o: 1.109502e-06
+- setor: setor_energetico
+  fonte: outros_derivados
+  variavel: demanda_setor_energetico
+  chave: derivados_petroleo
+  coef:
+    co2: 0.0023620609
+    ch4: 1.1482241e-06
+    n2o: 1.0867121e-06
+- setor: transportes
+  fonte: gasolina
+  variavel: transporte_consumo
+  chave: gasolina_a
+  coef:
+    co2: 0.0029014524
+    ch4: 4.4547552e-06
+    n2o: 6.3241614e-05
+- setor: transportes
+  fonte: oleo_diesel
+  variavel: transporte_consumo
+  chave: diesel_a
+  coef:
+    co2: 0.0031024188
+    ch4: 4.5719856e-06
+    n2o: 4.3270578e-05
+- setor: transportes
+  fonte: biomassa
+  variavel: transporte_consumo
+  chave: biodiesel
+  coef:
+    ch4: 4.5719856e-06
+    n2o: 4.3270578e-05
+- setor: transportes
+  fonte: biomassa
+  variavel: transporte_consumo
+  chave: etanol_anidro
+  coef:
+    ch4: 2.1101472e-05
+- setor: transportes
+  fonte: biomassa
+  variavel: transporte_consumo
+  chave: etanol_hidratado
+  coef:
+    ch4: 2.1101472e-05
+- setor: transportes
+  fonte: gas_natural
+  variavel: demanda_transportes_complemento
+  chave: gas_natural
+  coef:
+    co2: 0.0023487948
+    ch4: 0.00010785197
+    n2o: 3.328506e-05
+- setor: transportes
+  fonte: oleo_diesel
+  variavel: transporte_consumo
+  chave: diesel_a
+  coef:
+    co2: 7.8394861e-05
+    ch4: 1.2293499e-07
+    n2o: 8.0182814e-06
+- setor: transportes
+  fonte: oleo_diesel
+  variavel: transporte_consumo
+  chave: diesel_a
+  coef:
+    co2: 0.00011132289
+    ch4: 2.9445731e-07
+    n2o: 7.9623662e-07
+- setor: transportes
+  fonte: outros_derivados
+  variavel: derivados_indice_demanda
+  chave: querosene_de_aviacao
+  coef:
+    co2: 10.693129
+    ch4: 0.0020937595
+    n2o: 0.079263753
+- setor: transportes
+  fonte: outros_derivados
+  variavel: derivados_indice_demanda
+  chave: oleo_combustivel
+  coef:
+    co2: 2.0249782
+    ch4: 0.0051278519
+    n2o: 0.01386613
+- setor: eletrico_sin
+  fonte: gas_natural
+  variavel: eletricidade_geracao
+  chave: gas
+  coef:
+    co2: 0.0040557649
+    ch4: 2.0242677e-06
+    n2o: 1.9158248e-06
+- setor: eletrico_sin
+  fonte: carvao
+  variavel: eletricidade_geracao
+  chave: carvao
+  coef:
+    co2: 0.009218982
+    ch4: 2.6860718e-05
+    n2o: 3.8132626e-05
+- setor: eletrico_sin
+  fonte: outros_derivados
+  variavel: eletricidade_geracao
+  chave: oleo
+  coef:
+    co2: 0.010189276
+    ch4: 7.8067294e-06
+    n2o: 1.2280413e-05
+- setor: autoproducao
+  fonte: gas_natural
+  variavel: demanda_final_fonte
+  chave: gas_natural
+  coef:
+    co2: 0.00064256322
+    ch4: 3.2070891e-07
+    n2o: 3.0352808e-07
+- setor: autoproducao
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    co2: 8.7606118e-06
+    ch4: 2.5525196e-08
+    n2o: 3.6236662e-08
+- setor: autoproducao
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    co2: 7.3285659e-06
+    ch4: 4.6216182e-09
+    n2o: 4.3740315e-09
+- setor: autoproducao
+  fonte: carvao
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    co2: 1.7884408e-07
+    ch4: 6.2052467e-10
+    n2o: 8.8092342e-10
+- setor: autoproducao
+  fonte: oleo_diesel
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    co2: 2.5259547e-05
+    ch4: 2.8634304e-08
+    n2o: 5.4200646e-08
+- setor: autoproducao
+  fonte: outros_derivados
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    co2: 7.6676469e-06
+    ch4: 8.3214772e-09
+    n2o: 1.5751368e-08
+- setor: autoproducao
+  fonte: outros_derivados
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    co2: 1.5567598e-05
+    ch4: 7.5675822e-09
+    n2o: 7.162176e-09
+- setor: autoproducao
+  fonte: biomassa
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    ch4: 4.2977472e-07
+    n2o: 5.4233477e-07
+- setor: autoproducao
+  fonte: biomassa
+  variavel: demanda_industrial
+  chave: total
+  coef:
+    ch4: 2.3198645e-06
+    n2o: 2.9274481e-06
+- setor: setor_energetico
+  fonte: gas_natural
+  variavel: refino_carga
+  chave: total
+  coef:
+    co2: 0.0027695561
+- setor: fugitivas
+  fonte: fugitivas
+  variavel: producao_petroleo
+  chave: total
+  coef:
+    co2: 0.0049516129
