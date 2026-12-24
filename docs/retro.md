@@ -205,8 +205,9 @@ fica a 0,5% da Anfavea e os resultados quase não mudam. (Medido antes da indús
 segmento e do setor energético.)
 
 Na projeção (PIB do PDE), a frota de leves vai de 47 milhões em 2025 a 54 milhões em 2035 e 58
-milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 10% acima da
-do PDE em 2035: o modelo ainda não tem ganho de eficiência por safra, que o PDE embute.
+milhões em 2050, com vendas em torno de 3 milhões por ano. A energia do Otto fica 11% acima da
+do PDE em 2035, porque o uso por carro cresce com a renda. A eficiência por safra não explica a diferença
+(`docs/estimacao/eficiencia_frota.md`).
 
 ## Escolha dos flex: a quebra de 2011
 
@@ -612,8 +613,8 @@ Pendências da demanda, deixadas para depois das camadas de preços e de oferta:
 
 1. ~~Reestimar a escolha dos flex (FLEXSHR) com 2010–2025 e uma série de frota única~~ e
    ~~pôr a motorização numa frota explícita~~ (feito, acima). A quebra de 2011 na
-   escolha do etanol foi em grande parte tratada (acima). Faltam a eficiência por safra dos
-   veículos novos e a divisão regional do hidratado.
+   escolha do etanol foi em grande parte tratada (acima). A eficiência por safra foi testada e
+   não melhora a previsão; ficou como entrada de cenário. Falta a divisão regional do hidratado.
 2. ~~Mover a indústria por segmento do BEN com produção física, como o IDM~~ (feito, acima).
    Faltam um motor melhor para "outros" e um índice próprio para a pelotização.
 3. ~~Rever os motores do setor energético~~ (feito, acima). Falta explicar a queda do gás e dos

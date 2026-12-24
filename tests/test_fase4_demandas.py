@@ -57,6 +57,7 @@ def raiz(tmp_path_factory):
         "dados/espelhos",
         "dados/entradas",
         "dados/base/anfavea",
+        "dados/base/frota",
     ]:
         shutil.copytree(RAIZ / pasta, r / pasta)
     return r

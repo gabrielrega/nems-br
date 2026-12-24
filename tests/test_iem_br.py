@@ -49,6 +49,7 @@ def rodada_ano_base(tmp_path):
         "dados/parametros",
         "dados/espelhos",
         "dados/base/anfavea",
+        "dados/base/frota",
     ]:
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
     ano = CAL["ano_base"]

@@ -10,6 +10,7 @@ entradas:
   cenario_brent: referencia
   hidrologia: recente
   pib_delta: 0
+  ganho_eficiencia: 1  # % ao ano nos carros novos
 convergencia:
   tolerancia: 0.001
   max_iteracoes: 50

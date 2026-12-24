@@ -166,6 +166,10 @@ class Transporte(Modulo):
             estado.valor("frota_leve", "BR", "otto_efetiva")
             / self.cal["frota"]["otto_efetiva_ano_base"]
         )
+        # FRT-5: consumo por km com o ganho de eficiência da rodada / com o de referência
+        efic = estado.valor("consumo_especifico", "BR", "frota") / estado.valor(
+            "consumo_especifico", "BR", "frota_referencia"
+        )
         ln_renda_pc = math.log(estado.valor("pib_indice", "BR") * pop25["BR"] / pop_br)
 
         # TDM-1: trajetória de referência por região (PDE 2035), repartida pela população
@@ -196,9 +200,9 @@ class Transporte(Modulo):
             dev_otto = (
                 po["lambda"] * dev_otto_ant
                 + po["renda"] * ln_renda_pc
-                + po["custo"] * math.log(custo / self.custo25[r])
-            )  # TDM-4
-            e_otto = e_br25 * ind_frota * pesos[r] / total_pesos * math.exp(dev_otto)
+                + po["custo"] * math.log(custo * efic / self.custo25[r])
+            )  # TDM-4, por km: carro mais eficiente roda mais (efeito rebote)
+            e_otto = e_br25 * ind_frota * efic * pesos[r] / total_pesos * math.exp(dev_otto)
             e_hid = (fd + f * s) * e_otto  # TDM-5
             vol = {
                 "gasolina_c": (e_otto - e_hid) / tep_por_m3_gasolina_c(m),

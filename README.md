@@ -112,6 +112,7 @@ pip install -e ".[dev]"
 
 pytest -q                                              # testes
 nems rodar config/rodadas/fase5.yaml                  # fase 5 (o modelo decide a expansão elétrica)
+nems rodar config/rodadas/fase5.yaml --entrada ganho_eficiencia=2   # carros novos 2% ao ano mais eficientes (padrão: 1)
 nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)
 nems rodar config/rodadas/fase4.yaml --entrada hidrologia=0.8
 nems rodar config/rodadas/fase4.yaml --entrada pib_delta=1   # PIB 1 p.p. ao ano acima do PDE
@@ -386,6 +387,8 @@ gases somam o total; seca e PIB maior aumentam as emissões.
 python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
 python scripts/comparar_retro.py   # roda as variantes de tendência e compara com o BEN
 python scripts/avaliar_flex.py        # escolha da equação dos flex (origem móvel)
+python scripts/montar_base_eficiencia.py # km por litro por safra (inventário veicular)
+python scripts/avaliar_eficiencia.py     # eficiência por safra: origem móvel, desvio contra o PDE e cenários
 python scripts/avaliar_energetico.py  # escolha dos motores do setor energético (origem móvel)
 python scripts/montar_base_edificios.py  # vendas de eletrodomésticos (PMC) e área comercial (EPE)
 python scripts/avaliar_edificios.py   # escolha dos motores da eletricidade dos edifícios

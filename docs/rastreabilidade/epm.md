@@ -55,8 +55,8 @@ CO2: 220,9 contra 220,8 Mt.
 
 - Na referência, o total vai de 432 Mt em 2025 a 512 em 2035 e 640 em 2050. O PDE dá 438 e 516.
 - **O total de 2025 fecha em parte por compensação:** o SIN tem 15 Mt a mais que no PDE, e a indústria e a autoprodução, 25 a menos.
-- Transportes: 256 Mt em 2035, contra 243 no PDE. A diferença está na gasolina (82 contra 67), porque o modelo ainda não tem a
-  eficiência por safra dos carros novos nem repete a troca por etanol do PDE.
+- Transportes: 256 Mt em 2035, contra 243 no PDE. A diferença está na gasolina (82 contra 67), porque a energia dos carros
+  cresce 18% no modelo, com a renda, e 6% no PDE. A eficiência por safra não explica isso (`tdm.md`, nota j).
 - O SIN chega a 25 kg/MWh em 2050, contra 41 em 2025, porque a ECP cobre quase toda a energia nova com eólica e solar. Herda as
   fragilidades de `ecp.md`.
 - Uma chuva de 80% da MLT soma 33 Mt em 2035, toda na geração do SIN.

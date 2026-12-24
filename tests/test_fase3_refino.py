@@ -74,6 +74,7 @@ def _copiar(tmp_path: Path) -> Path:
         "dados/parametros",
         "dados/espelhos",
         "dados/base/anfavea",
+        "dados/base/frota",
     ]:
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
     return tmp_path

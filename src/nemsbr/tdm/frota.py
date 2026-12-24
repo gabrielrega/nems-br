@@ -19,6 +19,11 @@ idade, estoque). Três peças:
 - FRT-4, parcelas do consumo Otto por tipo de veículo: o estoque pesado pela quilometragem anual
   por idade do inventário do MMA (carro novo roda mais). Dá a fração flex e a do etanol dedicado.
 
+- FRT-5, consumo específico da frota (energia por km, 2025 = 1): média do consumo de cada safra,
+  pesada pelo uso (FRT-4). O dos carros novos melhora `ganho_eficiencia` % ao ano depois do último
+  ano da tabela. Sai também com o ganho de referência; só a razão entre os dois muda a demanda
+  (TDM-4), porque o ganho histórico já está nos coeficientes da intensidade de uso.
+
 O que entra no Otto: gasolina, etanol, flex e uma fração `peso_eletrificado` dos eletrificados
 (híbridos consomem combustível, elétricos não).
 Equações em docs/rastreabilidade/tdm.md.
@@ -35,7 +40,11 @@ import yaml
 
 from nucleo import Modulo, VisaoEstado
 
+from .constantes import TEP_M3, tep_por_m3_gasolina_c
+
 CATEGORIAS = ["automoveis", "comerciais_leves"]
+MISTURA_ENSAIO = 0.22  # anidro da gasolina de ensaio; só pesa na relação com o etanol
+ANO_BASE_CONSUMO = 2025  # depois dele os carros novos seguem `ganho_eficiencia`
 COMBUSTIVEIS = ["gasolina", "etanol", "flex", "eletrificado", "diesel"]
 
 
@@ -78,6 +87,47 @@ def parcelas_uso(
     k = estoque(vendas, ano, curvas, uso=True)
     otto = otto_efetiva(k, peso_eletrificado)
     return float(k["flex"]) / otto, float(k["etanol"]) / otto
+
+
+class ConsumoSafra:
+    """FRT-5: energia por km de cada safra (tep por mil km, a menos de uma constante).
+
+    `tabela`: ano, categoria, combustivel, km_l (Inventário do MMA, 2025). Fora da tabela vale o ano
+    mais próximo dela; os eletrificados usam o consumo dos flex da mesma safra, e a parte deles que
+    é Otto entra pelo `peso_eletrificado`."""
+
+    def __init__(self, tabela: pd.DataFrame, energia: dict[str, float], ano_base: int):
+        self.ano_base = ano_base
+        self.eps: dict[tuple[str, str], pd.Series] = {}
+        for (cat, comb), g in tabela.groupby(["categoria", "combustivel"]):
+            self.eps[cat, comb] = energia[comb] / g.set_index("ano").km_l.sort_index()
+
+    def por_km(self, cat: str, comb: str, ano: int, ganho: float) -> float:
+        s = self.eps[cat, "flex" if comb == "eletrificado" else comb]
+        if comb == "eletrificado" and ano < s.index[0]:
+            s = self.eps[cat, "gasolina"]
+        x = float(s.iloc[max(s.index.searchsorted(ano, side="right") - 1, 0)])
+        return x / (1 + ganho) ** max(ano - self.ano_base, 0)
+
+    def medias(
+        self, vendas: pd.DataFrame, ano: int, curvas: dict, peso_eletrificado: float, ganho: float
+    ) -> tuple[float, float]:
+        """Consumo por km da frota (pesado pelo uso) e dos carros vendidos no ano."""
+        v = vendas[(vendas.ano <= ano) & (vendas.combustivel != "diesel") & (vendas.unidades > 0)]
+        eps = np.array(
+            [
+                self.por_km(c, k, a, ganho)
+                for c, k, a in zip(v.categoria, v.combustivel, v.ano, strict=True)
+            ]
+        )
+        idade = ano - v.ano.to_numpy()
+        w = v.unidades.to_numpy() * np.where(v.combustivel == "eletrificado", peso_eletrificado, 1)
+        s = np.zeros(len(v))
+        for c, (a, b) in curvas.items():
+            m = (v.categoria == c).to_numpy()
+            s[m] = sobrevivencia(idade[m], a, b)
+        uso, novos = w * s * quilometragem(idade), w * (idade == 0)
+        return float((uso * eps).sum() / uso.sum()), float((novos * eps).sum() / novos.sum())
 
 
 class ModeloFrota:
@@ -138,7 +188,8 @@ class Frota(Modulo):
     Entradas: `vendas_leves` = `equacao` (padrão: vendas da Anfavea até o ano base da
     calibração, equação de posse depois) ou `realizadas` (vendas da Anfavea até o último ano
     com dado; para o teste retroativo condicional); `eletrificados_alvo`: participação dos
-    eletrificados nas vendas de leves no ano alvo (padrão: a calibrada no PDE 2035).
+    eletrificados nas vendas de leves no ano alvo (padrão: a calibrada no PDE 2035);
+    `ganho_eficiencia`: melhora dos carros novos, % ao ano (padrão: `ganho_referencia`).
     """
 
     def preparar(self, anos: list[int]) -> None:
@@ -152,6 +203,31 @@ class Frota(Modulo):
         e_alvo = float(alvo) if alvo not in (None, "") else float(cal["eletrificados_alvo"])
         self.modelo = ModeloFrota(cal, hist, ultimo, e_alvo)
         self.cal = cal
+        tabela = pd.read_parquet(Path(self.raiz) / self.p["consumo_safra"])
+        gasolina = tep_por_m3_gasolina_c(MISTURA_ENSAIO)
+        energia = {"gasolina": gasolina, "flex": gasolina}
+        energia |= dict.fromkeys(("etanol", "flex_etanol"), TEP_M3["etanol_hidratado"])
+        self.consumo = ConsumoSafra(tabela, energia, ANO_BASE_CONSUMO)
+        self.ganho_ref = float(self.p["ganho_referencia"]) / 100
+        ganho = self.entradas.get("ganho_eficiencia")
+        self.ganho = self.ganho_ref if ganho in (None, "") else float(ganho) / 100
+        self.consumo_base = self.consumo.medias(
+            hist, ANO_BASE_CONSUMO, self.modelo.curvas, cal["peso_eletrificado"], 0.0
+        )
+
+    def _consumo(self, vendas: pd.DataFrame, ano: int) -> dict[str, float]:
+        """FRT-5, em relação a 2025: frota e carros novos com o ganho da rodada, e a frota com o
+        ganho de referência."""
+
+        def indice(ganho):
+            x = self.consumo.medias(
+                vendas, ano, self.modelo.curvas, self.cal["peso_eletrificado"], ganho
+            )
+            return [a / b for a, b in zip(x, self.consumo_base, strict=True)]
+
+        frota, novos = indice(self.ganho)
+        ref = frota if self.ganho == self.ganho_ref else indice(self.ganho_ref)[0]
+        return {"frota": frota, "novos": novos, "frota_referencia": ref}
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         m, c = self.modelo, self.cal
@@ -171,7 +247,8 @@ class Frota(Modulo):
             )
         n, v_ano = m.estado(ano)
         otto = otto_efetiva(n, c["peso_eletrificado"])
-        f, e = parcelas_uso(m.vendas_ate(ano), ano, m.curvas, c["peso_eletrificado"])
+        vendas = m.vendas_ate(ano)
+        f, e = parcelas_uso(vendas, ano, m.curvas, c["peso_eletrificado"])
         linhas = [self.linha("frota_leve", "BR", float(n[k]), k) for k in COMBUSTIVEIS]
         linhas += [
             self.linha("frota_leve", "BR", float(n.sum()), "total"),
@@ -181,4 +258,8 @@ class Frota(Modulo):
         ]
         linhas += [self.linha("vendas_leves", "BR", float(v_ano[k]), k) for k in COMBUSTIVEIS]
         linhas.append(self.linha("vendas_leves", "BR", float(v_ano.sum()), "total"))
+        linhas += [
+            self.linha("consumo_especifico", "BR", v, k)
+            for k, v in self._consumo(vendas, ano).items()
+        ]
         return pd.DataFrame(linhas)

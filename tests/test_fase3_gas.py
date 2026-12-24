@@ -55,6 +55,7 @@ def raiz(tmp_path_factory):
         "dados/parametros",
         "dados/espelhos",
         "dados/base/anfavea",
+        "dados/base/frota",
     ]:
         shutil.copytree(RAIZ / pasta, r / pasta)
     p = brent.ParametrosBrent(inicio=2025, fim=2050, semente=7)

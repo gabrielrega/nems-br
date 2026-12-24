@@ -12,3 +12,9 @@ variaveis:
     regioes: [BR]
     setores: [gasolina, etanol, flex, eletrificado, diesel, total]
     piso: 100
+  consumo_especifico:
+    descricao: Energia por km dos leves do ciclo Otto (FRT-5)
+    unidade: índice, 2025 = 1
+    regioes: [BR]
+    setores: [frota, novos, frota_referencia]
+    piso: 0.001

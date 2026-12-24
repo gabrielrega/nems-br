@@ -8,6 +8,7 @@ import yaml
 
 from nemsbr.retro import historico as h
 from nemsbr.tdm.frota import (
+    ConsumoSafra,
     ModeloFrota,
     estoque,
     otto_efetiva,
@@ -15,6 +16,7 @@ from nemsbr.tdm.frota import (
     quilometragem,
     sobrevivencia,
 )
+from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
@@ -94,3 +96,45 @@ def test_mais_renda_mais_frota():
     base = _projetar(anos, {a: 1.02 ** (a - 2025) for a in anos}, pop)
     alto = _projetar(anos, {a: 1.03 ** (a - 2025) for a in anos}, pop)
     assert alto[2035][0].sum() > base[2035][0].sum()
+
+
+def _consumo():
+    tabela = pd.read_parquet(RAIZ / "dados/base/frota/consumo_safra.parquet")
+    return ConsumoSafra(
+        tabela, dict.fromkeys(("gasolina", "flex", "etanol", "flex_etanol"), 1), 2025
+    )
+
+
+def test_consumo_por_safra_melhora_e_a_frota_segue_devagar():
+    c, peso = _consumo(), FROTA["peso_eletrificado"]
+    frota10, novos10 = c.medias(EMPLAC, 2010, CURVAS, peso, 0.0)
+    frota25, novos25 = c.medias(EMPLAC, 2025, CURVAS, peso, 0.0)
+    assert novos25 < novos10 and frota25 < frota10
+    # km/l dos flex de 2024 no inventário; 2025 repete 2024
+    assert c.por_km("automoveis", "flex", 2025, 0.0) == pytest.approx(1 / 14.93)
+    assert c.por_km("automoveis", "gasolina", 1970, 0.0) == pytest.approx(1 / 8.90)
+    # o ganho só vale depois do ano base
+    assert c.por_km("automoveis", "flex", 2020, 0.02) == c.por_km("automoveis", "flex", 2020, 0.0)
+    assert c.por_km("automoveis", "flex", 2035, 0.02) == pytest.approx(1 / 14.93 / 1.02**10)
+
+
+def test_ganho_de_eficiencia_reduz_a_gasolina_com_rebote(raiz_tmp):
+    def rodar(**entradas):
+        r = Rodada("config/rodadas/fase2.yaml", raiz_tmp, entradas)
+        r.anos = list(range(2025, 2036))
+        e = pd.read_parquet(r.executar(raiz_tmp / f"r{len(entradas)}") / "estado.parquet")
+        return e[e.regiao == "BR"].set_index(["variavel", "setor", "ano"]).valor
+
+    ref, efic = rodar(), rodar(ganho_eficiencia=3.0)
+    k = "consumo_especifico"
+    assert ref[k, "frota", 2025] == pytest.approx(1)
+    assert ref[k, "frota", 2035] == pytest.approx(ref[k, "frota_referencia", 2035])
+    razao = efic[k, "frota", 2035] / ref[k, "frota", 2035]
+    assert razao < 0.96
+
+    def otto(e):
+        c = e["transporte_consumo"]
+        return sum(c[s, 2035] for s in ("gasolina_a", "etanol_anidro", "etanol_hidratado"))
+
+    # a energia cai, mas menos do que o consumo por km: o carro que gasta menos roda mais
+    assert razao < otto(efic) / otto(ref) < 0.99

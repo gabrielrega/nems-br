@@ -4,3 +4,6 @@ setores:
   flex: Veículos flex (etanol ou gasolina)
   eletrificado: Veículos eletrificados (elétricos e híbridos)
   otto_efetiva: Frota Otto efetiva (gasolina, etanol, flex e parte dos eletrificados)
+  frota: Frota em circulação, pesada pelo uso
+  novos: Carros vendidos no ano
+  frota_referencia: Frota com o ganho de eficiência de referência
