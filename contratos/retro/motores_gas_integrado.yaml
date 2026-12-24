@@ -1,0 +1,9 @@
+modulo: motores_gas
+tipo: espelho
+descricao: >
+  O mesmo arquivo de contratos/retro/motores_gas.yaml para a rodada integrada: sem a demanda,
+  que vem das demandas setoriais e do despacho.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/gas_{retro_ano_base}.parquet
+le: []
+grava: [producao_gas_liquida, gas_fracao_upgn, gas_limite_importacao]

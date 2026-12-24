@@ -1,0 +1,9 @@
+modulo: motores_eletricidade
+tipo: espelho
+descricao: >
+  O mesmo arquivo de contratos/retro/motores_eletricidade.yaml para a rodada integrada: só a capacidade
+  por fonte. A carga vem das demandas e o custo do combustível, dos preços.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/eletricidade_{retro_ano_base}_{renovaveis}.parquet
+le: []
+grava: [eletricidade_indice_capacidade]

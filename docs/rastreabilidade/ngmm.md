@@ -38,6 +38,9 @@ refino, o que aproxima a produção de GLP do PDE (diferença abaixo de 4% de 20
 entre gasoduto e GNL supõe o gasoduto no limite potencial do PDE para 2025 (13 milhões m³/d) e
 o resto em GNL. O potencial do gasoduto cai para 5 milhões m³/d em 2030 (figura 7-8).
 
+No teste retroativo (`docs/retro.md`, seção "Balanço de gás"), a ordem de mérito esgota o gasoduto
+antes do GNL, e a Bolívia entregou menos que o contrato desde 2016.
+
 **(c) Demanda.** A demanda é a média do PDE (figura 7-6), que já embute um despacho médio das
 térmicas. A demanda termelétrica de fato depende da hidrologia, que entra com a eletricidade
 na fase 4.

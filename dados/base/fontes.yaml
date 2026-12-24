@@ -280,3 +280,730 @@ fred_cpi_eua:
   sha256: 43afff22c119f11ebd7fa4cf2a5eb945a1b7c1a0f6384060ed2d8c59eacef109
   baixado_em: '2026-12-22'
   uso: índice de preços ao consumidor dos EUA (BLS, pelo FRED), média anual
+# Entradas da importação de gás: scripts/montar_base_gas.py.
+anp_anuario2019_importacao_gas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2019/anuario-2019-tabela-2-57.xls
+  sha256: 9bf70aa21ef43699faf211b81782b391ab23d4eb786db0d279bbb1ddd96b61ea
+  baixado_em: '2026-12-23'
+  uso: importacao de gas, 2009–2015 (Anuário da ANP)
+anp_anuario2019_balanco_gas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2019/anuario-2019-tabela-3-32.xls
+  sha256: faf61e9a2730a6ef1d852be413cc53274c4e1c55ddf23815763230e698e88e0a
+  baixado_em: '2026-12-23'
+  uso: balanco de gas, 2009–2015 (Anuário da ANP)
+anp_anuario2026_importacao_gas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2026/secao-2/t2-65.xls
+  sha256: 50d30eaa5b67fe05616a7d8136ae6dbb7b4d4dbe4c0a7a90c0a46c6cb72025fd
+  baixado_em: '2026-12-23'
+  uso: importacao de gas, 2016–2025 (Anuário da ANP)
+anp_anuario2026_balanco_gas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2026/secao-3/t3-32.xls
+  sha256: a72dc4e6a1ad6ded3658dc394beb32645c3af268e228f29ecf9624737819d573
+  baixado_em: '2026-12-23'
+  uso: balanco de gas, 2016–2025 (Anuário da ANP)
+# Entradas do ONS para o teste retroativo: scripts/montar_base_eletricidade.py.
+ons_capacidade:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/capacidade-geracao/CAPACIDADE_GERACAO.csv
+  sha256: f84a19a08d6f420bfb25b54d90ae13677d4e9d26570427da6b3ed2f2d94e59fb
+  baixado_em: '2026-12-23'
+  uso: cadastro de capacidade por usina (ONS)
+ons_balanco_2010:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2010.csv
+  sha256: d5255f07cd0a130dcfaa5234c90dfbeabf831c4907a6dcffde449745c507f13b
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2010 (ONS)
+ons_ena_2010:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2010.csv
+  sha256: 77c39097f4b3eb8304f5402ab8b15622b935b323bb19edddb82b6463a9c8b495
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2010 (ONS)
+ons_ear_2010:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2010.csv
+  sha256: 25f31c8cbf12ed03085656197857332f5c9bf9322c5ace683ba27397d23853c1
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2010 (ONS)
+ons_cvu_2010:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2010.csv
+  sha256: 911789856bcd5943c00d7b0e50e390ce040ce596942f197d90c46eab4634032d
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2010 (ONS)
+ons_cmo_2010:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2010.csv
+  sha256: 842b4ecf38fd785f35975bf38b81464196f8ef16ac746186d65deeba3db7d0e6
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2010 (ONS)
+ons_geracao_usina_2010:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2010.parquet
+  sha256: b3046d99b2ebb2aaecb3c9fa8378a47508dac35a9699a697487903df1cfa2baa
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2010 (ONS)
+ons_balanco_2011:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2011.csv
+  sha256: e15ff84a9db9917e5130a9f6ed286e36d6b0bf149b6611707c697b56ce56afc4
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2011 (ONS)
+ons_ena_2011:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2011.csv
+  sha256: ec0d38b0e1f9641058621706419bff0e1f52762153d0103199a84187da25788d
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2011 (ONS)
+ons_ear_2011:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2011.csv
+  sha256: 9e49bfa4ac8973290f33654d2707364fefa893df00c26c8ee8618302e7bd9470
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2011 (ONS)
+ons_cvu_2011:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2011.csv
+  sha256: c16bf0eef00e96390381061770a18958de0f834796c6c60425271b5d86fd7f7f
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2011 (ONS)
+ons_cmo_2011:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2011.csv
+  sha256: 2813352805e94d1ae27b145b2a50dc581deaed94cac66dc1fa19ee7b60cc6e3d
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2011 (ONS)
+ons_geracao_usina_2011:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2011.parquet
+  sha256: dd2f82c4b1242addfdbdbcef67e6dde66f5be545f4b1dfa4d8ce0870f8943e47
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2011 (ONS)
+ons_balanco_2012:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2012.csv
+  sha256: dd4e8d45e97b7cd318be77957eb7617df5ce5d1c24174bddaaefc704c0da30f9
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2012 (ONS)
+ons_ena_2012:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2012.csv
+  sha256: dc0824cf5463869d90db7ed171be4a41bc5489c1bc4bc79b8cb0e96c5bfdbda9
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2012 (ONS)
+ons_ear_2012:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2012.csv
+  sha256: 5d0bd3bc3fbad91354e0909792957dc52f0831ca9e963c99eab356842f0231fd
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2012 (ONS)
+ons_cvu_2012:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2012.csv
+  sha256: 04c54d16dd2ce1f69a8ac1b3179dc88ba3bb11c37fbf90b1239792527c0ce516
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2012 (ONS)
+ons_cmo_2012:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2012.csv
+  sha256: 52adda0f2d7291f3a20bb0e224871c06fb0ca4b73b07094dff4ba9207b73dea3
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2012 (ONS)
+ons_geracao_usina_2012:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2012.parquet
+  sha256: c6bc4c68518fbe866df1e612292b517eb198398caf47efada56698119db8e353
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2012 (ONS)
+ons_balanco_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2013.csv
+  sha256: 608c66c77fa3b1a51935b6d921e886e73afe4d1bdbd3dc11f38c291eebbf67ad
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2013 (ONS)
+ons_ena_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2013.csv
+  sha256: e7ceae7389a13666de768c3db308968085b51f21bd8986d124621adc0e46b659
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2013 (ONS)
+ons_ear_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2013.csv
+  sha256: 80ff8d1f28dc3250c3fd2e500862ac9e9d3c315c885cb92df0e6456e4e8bc1fc
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2013 (ONS)
+ons_cvu_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2013.csv
+  sha256: 2a4b226b1ebb446dd9c5f44c501c5a7b5ef52c47c81387c1b1e4d42fb6a935e3
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2013 (ONS)
+ons_cmo_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2013.csv
+  sha256: 15c04e7b3267d87cdceb5606b5403bb376d8053c0ae432fddcf8aa946ce7ab99
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2013 (ONS)
+ons_geracao_usina_2013:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2013.parquet
+  sha256: 100d0596c6dc7f2d807471e80f7fa80d14186d81f9a54413396af9cf33f42781
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2013 (ONS)
+ons_balanco_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2014.csv
+  sha256: c428fdbdaf50e66ded1528204004bbe38d73fcba3b6d62ba58537e589a7cd555
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2014 (ONS)
+ons_ena_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2014.csv
+  sha256: f99a84d01b308a0b0e162b3c64a17cbe69c3fafb4bed22cb206a93489470ea06
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2014 (ONS)
+ons_ear_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2014.csv
+  sha256: 629f1d9e702eb8c120d4c051939bc047b64b240caeb9c9a7be8f46c36016a71f
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2014 (ONS)
+ons_cvu_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2014.csv
+  sha256: 8a44d239a828e2302e5145a89892077d5cea05637f2b61ec1dfce2f55b2eb5bb
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2014 (ONS)
+ons_cmo_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2014.csv
+  sha256: a81a49a86cb53a54cd390e182e619030ea0bf7bdde53e61ce1972f34ffc9d67f
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2014 (ONS)
+ons_geracao_usina_2014:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2014.parquet
+  sha256: 882ade5b4f27fe61e75e8bb667dd9645bec11146448cc639ddc5ea0dcb333dd9
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2014 (ONS)
+ons_balanco_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2015.csv
+  sha256: ff89f3a3f02417089df3d0bf4de3f5309eef2beb5c8b52f8c849654aaa3e941e
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2015 (ONS)
+ons_ena_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2015.csv
+  sha256: 82e47fb3ea5f1d6d07992493768bdad0b657a77fa52cc3d2932a9126dbb24c10
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2015 (ONS)
+ons_ear_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2015.csv
+  sha256: fc7ed05f289975b74c9ab360dd519a7ba3dbd6d6cde20c1d2042b502595a45d6
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2015 (ONS)
+ons_cvu_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2015.csv
+  sha256: 136b37d82822fbf1eeadf33545c4df69d0873531a63bf96c36355c0cfa81c5cd
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2015 (ONS)
+ons_cmo_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2015.csv
+  sha256: 47622b318184cb3aa732953947f631c3f033127f3cb17167b90894523594e058
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2015 (ONS)
+ons_geracao_usina_2015:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2015.parquet
+  sha256: 65d65869b8a263823efb5a93f692a4069541dce018c9ec29c92a7ab2de81aad8
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2015 (ONS)
+ons_balanco_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2016.csv
+  sha256: 3a3fce44bade72e4447460cc6c838b9ef6f252271a1f983aca3546a5d2e766a2
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2016 (ONS)
+ons_ena_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2016.csv
+  sha256: b220a4be3ce3dc8513a20a9ec15dd684505e94bc3c93ce882bcc6d10af72f726
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2016 (ONS)
+ons_ear_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2016.csv
+  sha256: f629efe32e9efdeeeb8ce086457700b4c7314d696aa507a0abb01c659da9e921
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2016 (ONS)
+ons_cvu_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2016.csv
+  sha256: 6236184dcd7ff904dec08ead3ffdcc641ce4175b9d8f6146bea98ffaba0edb72
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2016 (ONS)
+ons_cmo_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2016.csv
+  sha256: ab2b6ad247a84083a1b8fa62f101b4445e7be32184604c032a7ecd919dbf0f8a
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2016 (ONS)
+ons_geracao_usina_2016:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2016.parquet
+  sha256: 01e6bb447f66de675ba94fed3e85b48fbfc924929fa50db3d3c67d8b7a51ee38
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2016 (ONS)
+ons_balanco_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2017.csv
+  sha256: d545198f1bb62a6f8d84f627597a6d5c82e4307bbe0637f74924d4c2da8569f3
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2017 (ONS)
+ons_ena_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2017.csv
+  sha256: 1b0023368c2e4c7e61e525f38e6478577dffa22009d391c537684cc14f27e6d5
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2017 (ONS)
+ons_ear_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2017.csv
+  sha256: bb93bb16421919815d121037b040e766dbe729d4ba15194d2264481cc2c0028d
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2017 (ONS)
+ons_cvu_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2017.csv
+  sha256: 5baadc43fa08419e06cfeef76c9ad1a96623efb942d745165719555f3443c862
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2017 (ONS)
+ons_cmo_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2017.csv
+  sha256: 9f436892cd84994e5c77af5cb4ac6b39bf4c78bc70dd7b9d3f618d1e766418fd
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2017 (ONS)
+ons_geracao_usina_2017:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2017.parquet
+  sha256: e1152a40172904b6111b84710c36e5836e568734f31767113809d0db1fd72cc9
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2017 (ONS)
+ons_balanco_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2018.csv
+  sha256: adc1fe1520a8606cadcbd71cfa9fd3771b34072e935826a7da130f67ebdd78ca
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2018 (ONS)
+ons_ena_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2018.csv
+  sha256: cf15e113e761de2c242bd51dcf0f3aa8382596b5f6bac9d08508fd6365ba289d
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2018 (ONS)
+ons_ear_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2018.csv
+  sha256: cb6dae03c980ff8562eb34b107f194733d8ff4e7927a0f5a9e300d4b19378e25
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2018 (ONS)
+ons_cvu_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2018.csv
+  sha256: f46da59f1b38ea70cac2a1cc1fe5b6f847f058d6d338b3281a70c22c96554736
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2018 (ONS)
+ons_cmo_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2018.csv
+  sha256: 146ed1e42fb7bd73007d607fb4d1a83a27dd7531c080b72a3e841ea403f6beee
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2018 (ONS)
+ons_geracao_usina_2018:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2018.parquet
+  sha256: 41c7a970e08f911fa869f54124c23a4d34ed2c2944b0b35e2de29fc4276b15b4
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2018 (ONS)
+ons_balanco_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2019.csv
+  sha256: 8a6f540109a33a1350b86ef6954bd5f5fff49c7fd2c7370c5e35be3e7bd1f8fc
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2019 (ONS)
+ons_ena_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2019.csv
+  sha256: c05249ea29a9aefafe281093f653dc755ae3bb9f619e0eff99f1769208a681a7
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2019 (ONS)
+ons_ear_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2019.csv
+  sha256: 04fb23e22b2ceae6b07af858d849b84f6c5f95cc0c223e3440c22caeab8c5273
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2019 (ONS)
+ons_cvu_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2019.csv
+  sha256: 04f5e29d3d846eb89e9806bb56e9c826b58b680ea559d7197f928d15c0cc27df
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2019 (ONS)
+ons_cmo_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2019.csv
+  sha256: 8c386505c0d24c4caf83bea830a5ae89b5664bb270d0f08360b3b27b2246c965
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2019 (ONS)
+ons_geracao_usina_2019:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2019.parquet
+  sha256: 4fee764a541f11c47abaa3add1a7797ddb79683d383475b7c5834acb9709bf2b
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2019 (ONS)
+ons_balanco_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2020.csv
+  sha256: 4cd52d6ed2a33ed10ecefc6728f60c422bed8afeba363a5b862667a1f7c9123e
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2020 (ONS)
+ons_ena_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2020.csv
+  sha256: cbed62d8d55d7238ffb93cd1c9e950f9c85d59a2ff8ee70e6a4dfdf16907e996
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2020 (ONS)
+ons_ear_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2020.csv
+  sha256: 7a0cc738385e03fdbbdb4b6271d929edc4119c8268a3a0f1fb91474eb29bea4d
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2020 (ONS)
+ons_cvu_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2020.csv
+  sha256: 6d3f3b851420250a4026dad8544f700aa20d64b38ec36d4c497aa8470a102a08
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2020 (ONS)
+ons_cmo_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2020.csv
+  sha256: 50f4bab2f8b200e0ccb7e75d4c6fa5419bcc817f4e3af472b5b4f2a38cc49600
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2020 (ONS)
+ons_geracao_usina_2020:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2020.parquet
+  sha256: 00af403583d86f51852720d55d98bdb327c2f983e58cedbfc6fc49b44e1d7a7c
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2020 (ONS)
+ons_balanco_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2021.csv
+  sha256: 34f667e834e30457e5e725817b5ec0493e10d16de8f0a6a3f444fa23077bd5bc
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2021 (ONS)
+ons_ena_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2021.csv
+  sha256: 55f6f5dd312383e78d0e044256b5212528b9b33beb49dac5ae2bc5e270c82a3d
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2021 (ONS)
+ons_ear_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2021.csv
+  sha256: c24b98ddde4f39daf1ef9cf1f63f3465a2778c80327406a791396f7b613b1213
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2021 (ONS)
+ons_cvu_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2021.csv
+  sha256: 40bff694966db1a3d8e1661e2568b2bd25a7f2402c580ef2ab4dfa9ef6357ddb
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2021 (ONS)
+ons_cmo_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2021.csv
+  sha256: 17fe45284d36307de2a5d1504c6de421207a6341137cf222981cfc3c409a88c4
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2021 (ONS)
+ons_geracao_usina_2021:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2021.parquet
+  sha256: 45104340064ad2898c9ce13e34aa2d41c86bc1830da6b7a785648fa89141f492
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2021 (ONS)
+ons_balanco_2022:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2022.csv
+  sha256: 52704015ffc2d3411134d61782b3eb928754bba7b6fac4d8dd7ac3f9c03c1950
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2022 (ONS)
+ons_ena_2022:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2022.csv
+  sha256: 2a5628a05fd9669dfe6aae95e2e0d2c8b9691d38aa0104edf95d9fcde3b24cea
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2022 (ONS)
+ons_ear_2022:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2022.csv
+  sha256: 1798187df3faf0dccf7cdfb9b0ec005f9402fba602286afc22a767472097fc16
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2022 (ONS)
+ons_cvu_2022:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2022.csv
+  sha256: 533f9d875849835b2b7b05c266cd3436ae1b0558928f6438181732aa6e43f342
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2022 (ONS)
+ons_cmo_2022:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2022.csv
+  sha256: a9ce0c858605301e7e26795cf4e95766f8d68640b328dafdf9aafdd018879e74
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2022 (ONS)
+ons_geracao_usina_2022_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_01.parquet
+  sha256: 210df40e97be7d1a4aa31063f0e7847291fcda6345aee8efcdb6077e8d0799e9
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_02.parquet
+  sha256: 221313b4769d8b5f4433a6fa141265c51d1d0b98e4dafc72b52d7615eff69289
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_03.parquet
+  sha256: d8697bc9bfcb64f27b7591796ecf7eb8777b1a4fef8162a620c51968aff86fff
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_04.parquet
+  sha256: b9719b0e4a853581f911448c8eaa2f6e2b798bf9c254c50e73f93a0e6b5e502a
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_05.parquet
+  sha256: c25e142e9b941fae172fc6bdc0b77d4f862211eefd30858c9455006115043707
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_06.parquet
+  sha256: b1378ea12691f9287d6e9b11bfaf12650964da62b1b2652b949ac4e4f10641e5
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_07.parquet
+  sha256: d208e1676f978f78eae11bdae47684f2dfed7871cd47e24392ac5eee25400aa7
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_08.parquet
+  sha256: f8705c816f25446091d26353d38b8652226a5a0328c1307f1b31cb407dc063fe
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_09.parquet
+  sha256: 2cc7478d4071729aacbb20b22893358f8051158fc44e13edcb48916bdb0eefcf
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_10.parquet
+  sha256: 84503e111e1ca6b77f044606f83fa730e9b7877b23522722b18f134f1ec3d557
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_11.parquet
+  sha256: ced8b117179959f8efa5985d3aa52cbef5d33e15ead5ceb16641de14b014c299
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_geracao_usina_2022_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2022_12.parquet
+  sha256: 32f3c819a7eba8a5efa94ac1b35dd1982f062ae311c9b888432e2ae13dc5ed66
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2022 (ONS)
+ons_balanco_2023:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2023.csv
+  sha256: 806dd64d049af8e1fb6df55be5f74efebc1ae01d90b6258830765ff69feb38d2
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2023 (ONS)
+ons_ena_2023:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2023.csv
+  sha256: fb020ab7a55afe0b3e4e7ef6f91481e563a83e5f7bde16bfbb9e64430fc1f893
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2023 (ONS)
+ons_ear_2023:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2023.csv
+  sha256: 638098faa307de394461d25687675bdf5ce13c63d0941820e5420f8f7f1ef6b8
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2023 (ONS)
+ons_cvu_2023:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2023.csv
+  sha256: ac11f6351aafd840464ef3911672468baf71ce6f14463d80ae9b68b2024c897d
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2023 (ONS)
+ons_cmo_2023:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2023.csv
+  sha256: 55e7b2e2801e78475e20d8bfbcde367b5443b0f8e3fd7adb3e40351a5e26f210
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2023 (ONS)
+ons_geracao_usina_2023_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_01.parquet
+  sha256: df2e487cc6a1971311e8cfa19278ef7c8a619e2fefe72a6e5ef90223a9aaec63
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_02.parquet
+  sha256: 43f3cdc58353e25f7251c4c85e0323359b2e3f909a7a0a878dca84c0c9aaa9b5
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_03.parquet
+  sha256: aaa244ca76e6c6498eef31af528464c596404386fb075d0c6b776fbe8f9c0304
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_04.parquet
+  sha256: 25725e7df41cdcec7e4575ba96303c05b3fe88d4db4e97311d8624ea3c853335
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_05.parquet
+  sha256: 9b4cfa2b49939f068235da595f4556a4905a4fd3cffbcbe0b7f9704d24ccce3e
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_06.parquet
+  sha256: 7efde756927a2389371ee21d9560ee9da36103d056eaa00f7c931dacbbde214f
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_07.parquet
+  sha256: dbcd2a8d5f35dcdd2efb8736ec28e0c5d09bcd9bb6b5dfcb7f81afc2318d9258
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_08.parquet
+  sha256: 801659872cdcbb63c41f90953a65f666cc932a13d1482099fec38eb533c38f54
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_09.parquet
+  sha256: 74b20157e5bde74c5226722f1f9ce1dbb8bc7d791966907859b6ce00fedf9354
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_10.parquet
+  sha256: c6356cd99988eec69b2db80ef547911aa6620b3b57800e6fa3b2df7fae73702e
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_11.parquet
+  sha256: 15aba654bbec7b26ad8c3622f07e137e4774d68c56b3287df901b12be5fa2f9f
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_geracao_usina_2023_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_12.parquet
+  sha256: d2c2bd4812f50ceadc202a9e10758af08dbb5cc0d99cd2ca7f3ccde3eafe547e
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2023 (ONS)
+ons_balanco_2024:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2024.csv
+  sha256: cb63c58aa9b0d45e5099471e6c91da3147dd511f2f9950f129f92a4354ca62bb
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2024 (ONS)
+ons_ena_2024:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2024.csv
+  sha256: e51909ad972a5062c224f4852af4dfa0fcdd9a048243b55c06dc52fd9de2518b
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2024 (ONS)
+ons_ear_2024:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2024.csv
+  sha256: 60d3feb2f5847e41d48087bf73b933a9749e7e532708d57d3d323cc5552bde0b
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2024 (ONS)
+ons_cvu_2024:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2024.csv
+  sha256: b943c92d2796afcc7434c6bfe99749e37b0fc1c0cd3d35fff5762cc0b0f1a934
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2024 (ONS)
+ons_cmo_2024:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2024.csv
+  sha256: f83322351e96b53ea32250c06cd01d6684dd4f71341b33fbe0be96cc5a601036
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2024 (ONS)
+ons_geracao_usina_2024_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_01.parquet
+  sha256: 588e00c7cd7417ad02edd641896de5c23eb9ab8826282f6fa33c78199f29b7c0
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_02.parquet
+  sha256: 9418eb58c46d2c7d134044cacc675c62dfec3d741546acf5426ee02796218daa
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_03.parquet
+  sha256: 2c2738398ff4ec846398cded775fb9d5b13e9f2056c99e01708a754c49c42e02
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_04.parquet
+  sha256: 7b43f2e0308dafa690d2591724ffe2c70b11957bb9f635bd0c6ac3c63100cb53
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_05.parquet
+  sha256: 76269fd59fb9cac17aaed3b2131064491691957b32c92c4a5ed02dcc6bd15254
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_06.parquet
+  sha256: 8ec145eee3642bcbff1f15be9a11c83183558b3546032a6615106fbce836af86
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_07.parquet
+  sha256: 301e74528c41ede326b9e89ba333e6c5a63585651315bd64f5e54b085ecdb305
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_08.parquet
+  sha256: d362b458887fb009cebb567f00425f86c4767aaea790cb3c44321d7c58e9138d
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_09.parquet
+  sha256: 6f63e1d4c0f2b17b25eb26e5afb2a8b48397e0008215a3be3f8c9e88578a1831
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_10.parquet
+  sha256: 37349104ba47464edd7b444673a12d2f012ef3b9fcf8941beae370de5368a380
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_11.parquet
+  sha256: 0d2ef26719106eaef64275fd5b03cf3827ea1bb8023e0cf7cf6b3db18dcbe053
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_geracao_usina_2024_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_12.parquet
+  sha256: 72ad2602a8b34ecc050811bfcf5bce6301d46e179cf411bb6688c9490d43872f
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2024 (ONS)
+ons_balanco_2025:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2025.csv
+  sha256: 69c163bca9c02c3ad256dca4ca390fc17922040ce7bb1341f85f0d0e770d2eac
+  baixado_em: '2026-12-23'
+  uso: balanço horário, 2025 (ONS)
+ons_ena_2025:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2025.csv
+  sha256: a44d0439cb3f0962660bcfe13fc82507be926906e293439e67f3c374bded1a50
+  baixado_em: '2026-12-23'
+  uso: energia afluente diária, 2025 (ONS)
+ons_ear_2025:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2025.csv
+  sha256: 1538e8279ca9e2f8b2d0318e343ace530bf5fd05fa6fe26f5bbbeea184cd4c75
+  baixado_em: '2026-12-23'
+  uso: energia armazenada diária, 2025 (ONS)
+ons_cvu_2025:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cvu_usitermica_se/CVU_USINA_TERMICA_2025.csv
+  sha256: 90a8ae2bb95ad2274e18d995c74660eaa4b3441b685f4a54d87d2c6907dec576
+  baixado_em: '2026-12-23'
+  uso: custo variável unitário semanal, 2025 (ONS)
+ons_cmo_2025:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2025.csv
+  sha256: 322d6dfe0347c28eb9c2a1e7d42028d7244b73a4956df7f05a459793a243f785
+  baixado_em: '2026-12-23'
+  uso: custo marginal de operação semanal, 2025 (ONS)
+ons_geracao_usina_2025_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_01.parquet
+  sha256: e2fc1e1d7dbd061198f63348c424b99e03620ef261813b199a1d0c012fd7f0ac
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_02.parquet
+  sha256: 60eb1f50f67a8a531423d0c9a2b2f19f2658d444a1c71946f42d5f8ece62c55c
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_03.parquet
+  sha256: feaa7532d387395cd55616f16b51c970efe71b69f7e9826dc3bcdb7faeebfb7f
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_04.parquet
+  sha256: c673855b8f510ce470497b2322a02ec9a9d4cb62cf065e3ddb33069b24934fa1
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_05.parquet
+  sha256: 306994d883b8e118aedc51839fd7d9b5cac4f2bda7ba89c7ab1bc5f0415c839f
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_06.parquet
+  sha256: c4bcd99ecb240cd6394f01428c4747e29c7ab204342db883d58b75d4308e6811
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_07.parquet
+  sha256: 7968c094da67469ae748d417da8028cc516c0183e850a3804861247ad7e01957
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_08.parquet
+  sha256: 105e14fc913b51b0aced08e5c8062147c0a41d0d2c9cd43ba1b43df747dd3abc
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_09.parquet
+  sha256: adc987c963829d622290fadc2b62a0688ed2cc6f88c91c8ad9c34113e75056af
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_10.parquet
+  sha256: 108482042cc2de3a817cdc9e3e87edb5ecf437af2d6a77529e22b712e3c45577
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_11.parquet
+  sha256: 84790f2d84d96267921d800c2af6959d287ea94748e400f2f41e95885518e465
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)
+ons_geracao_usina_2025_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_12.parquet
+  sha256: 6eab1db070c3ea962a65bee8f18b53409ec0909e49d43ff4fb19e270099d1be7
+  baixado_em: '2026-12-23'
+  uso: geração horária por usina, 2025 (ONS)

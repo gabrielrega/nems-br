@@ -1,0 +1,10 @@
+modulo: motores_gas
+tipo: espelho
+descricao: >
+  Motores do balanço de gás no teste retroativo (fase 5, etapa 3): gás disponível (ANP), demanda do
+  mercado (BEN), fração absorvida nas UPGNs do ano base e limites de importação. Gerado por
+  scripts/calibrar_retro_eletricidade.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/gas_{retro_ano_base}.parquet
+le: []
+grava: [producao_gas_liquida, gas_fracao_upgn, gas_indice_demanda, gas_limite_importacao]

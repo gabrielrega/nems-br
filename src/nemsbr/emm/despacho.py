@@ -5,7 +5,7 @@ Um problema linear por ano, 4 subsistemas × 12 meses (MWmédios; armazenamento 
     min  Σ CVU_g·T_sgm + C_def·D_sm + c_R·R_sm + ε·(V_sm + Σ fluxos),  c_R > ε
     s.a. H + Σ_g T + Ren + Bio − R + importação − exportação + D = carga    (ELE-1, dual = CMO)
          E_sm = E_s,m−1 + ENA_sm − H_sm − V_sm,  0 ≤ E ≤ E_max              (ELE-2)
-         E_s,12 ≥ E_s,0                                                      (ELE-3)
+         E_s,12 + F_s ≥ E_s,0,  F_s a 2·C_def                                 (ELE-3)
          H ≤ disp·cap_hidro;  piso_g ≤ T_g ≤ disp·cap_g                      (ELE-4)
          fluxo entre cada subsistema e o SE ≤ limite                         (ELE-5)
          CVU_g = CVU_g,2025 · (1 − w + w · índice do combustível)            (ELE-7)
@@ -13,11 +13,13 @@ Um problema linear por ano, 4 subsistemas × 12 meses (MWmédios; armazenamento 
 g ∈ {nuclear, carvão, gás, óleo}. Ren = geração mensal de 2025 de eólica e solar × índice de
 capacidade; R é o corte (R ≤ Ren). Bio = geração mensal de 2025 da biomassa × índice de
 capacidade (cogeração, não despachável). O piso de cada grupo térmico é a geração de 2025 no
-mesmo mês; no gás, mais 70% da capacidade acrescentada, até 8.000 MW (térmicas inflexíveis
-da Lei 14.182/2021); a nuclear opera na base, na disponibilidade. A carga vem das demandas
-(fase 4, etapa 2), as capacidades do PDE 2035 e o custo do combustível dos preços do gás e do
-óleo (etapa 3). A hidrologia é a MLT (padrão), a de 2025 ou um fator sobre a MLT (entrada
-`hidrologia`). Equações e notas em docs/rastreabilidade/emm.md.
+mesmo mês; no gás, mais 70% da capacidade acrescentada, até 8.000 MW (térmicas inflexíveis da
+Lei 14.182/2021); a nuclear opera na base, na disponibilidade. A carga vem das demandas (fase 4,
+etapa 2), as capacidades do PDE 2035 e o custo do combustível dos preços do gás e do óleo (etapa
+3). A hidrologia é a MLT (padrão), a de 2025 ou um fator sobre a MLT (entrada `hidrologia`). No
+teste retroativo ela pode ser a `realizada` em cada ano, e a entrada `armazenamento: realizado`
+põe os reservatórios no nível observado no começo e no fim do ano. Equações e notas em
+docs/rastreabilidade/emm.md.
 """
 
 from __future__ import annotations
@@ -117,10 +119,13 @@ def resolver_despacho(dados: dict) -> dict:
             - m.V[s, t]
         ),
     )
-    m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] >= dados[s]["e_fim_min"])
+    # a falta no fim do ano custa mais que o déficit: só aparece quando a meta é impossível
+    m.F = pyo.Var(S, within=pyo.NonNegativeReals)
+    m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] + m.F[s] >= dados[s]["e_fim_min"])
     m.custo = pyo.Objective(
         expr=(
             sum(cvu.get(g, 0.0) * m.T[s, g, t] for s in S for g in TERMICAS for t in M)
+            + sum(2 * cdef * m.F[s] for s in S)
             + sum(
                 cdef * m.D[s, t] + EPS * m.V[s, t] + CUSTO_CORTE * m.R[s, t] for s in S for t in M
             )
@@ -154,8 +159,18 @@ def resolver_despacho(dados: dict) -> dict:
 
 class Despacho(Modulo):
     def preparar(self, anos: list[int]) -> None:
-        self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
+        self.configurar(yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8")))
+
+    def configurar(self, calibracao: dict) -> None:
+        self.cal = calibracao
         self.hidrologia = str(self.entradas.get("hidrologia", "mlt"))
+        self.armazenamento = str(self.entradas.get("armazenamento", "modelo"))
+        if self.armazenamento not in ("modelo", "realizado"):
+            raise ValueError(f"entrada armazenamento inválida: {self.armazenamento}")
+        # a lei é de 2021: o teste retroativo zera o limite
+        self.inflexivel_max = float(
+            self.cal.get("capacidade_inflexivel_max", CAPACIDADE_INFLEXIVEL_MAX)
+        )
 
     def _piso(self, s: str, idx: dict) -> dict:
         """ELE-4: piso de cada grupo térmico = geração de 2025 no mês; no gás, mais 70% da
@@ -163,12 +178,12 @@ class Despacho(Modulo):
         da Lei 14.182/2021), repartida pelos subsistemas na proporção do acréscimo."""
         subs = self.cal["subsistemas"]
         c = subs[s]
-        piso = {g: list(c["geracao_termica"][g]) for g in TERMICAS}
+        piso = {g: list(c.get("piso_termico", c["geracao_termica"]).get(g) or []) for g in TERMICAS}
         delta = {
             k: max(0.0, v["capacidade"].get("gas", 0.0) * (idx["gas"] - 1)) for k, v in subs.items()
         }
         total = sum(delta.values())
-        escala = min(1.0, CAPACIDADE_INFLEXIVEL_MAX / total) if total > 0 else 0.0
+        escala = min(1.0, self.inflexivel_max / total) if total > 0 else 0.0
         extra = INFLEXIBILIDADE_GAS_NOVA * delta[s] * escala
         piso["gas"] = [x + extra for x in piso["gas"]]
         # nuclear: geração na base, na disponibilidade (inclui Angra 3 quando o PDE a põe)
@@ -182,12 +197,19 @@ class Despacho(Modulo):
             return False
         return estado.tem("eletricidade_indice_combustivel", "BR", g)
 
-    def _ena(self, s: str) -> list[float]:
+    def _ena(self, s: str, ano: int) -> list[float]:
+        """Afluência do mês vezes a parcela que as usinas conseguem usar (`aproveitamento_ena` na
+        calibração; sem ela, toda a afluência bruta, como na projeção)."""
         c = self.cal["subsistemas"][s]
-        if self.hidrologia == "2025":
-            return c["ena"]
-        fator = 1.0 if self.hidrologia == "mlt" else float(self.hidrologia)
-        return [x * fator for x in c["mlt"]]
+        fator = c.get("aproveitamento_ena", 1.0)
+        if self.hidrologia == "realizada":
+            serie = c["ena_realizada"][ano]
+        elif self.hidrologia == "2025":
+            serie = c["ena"]
+        else:
+            serie = c["mlt"]
+            fator *= 1.0 if self.hidrologia == "mlt" else float(self.hidrologia)
+        return [x * fator for x in serie]
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         cal = self.cal
@@ -217,6 +239,10 @@ class Despacho(Modulo):
                 e0 = estado.valor("eletricidade_armazenamento", reg, ano=ano - 1)
             else:
                 e0 = c["armazenamento_final"]
+            e_fim = c["armazenamento_final"] if base else e0
+            e_max = c["armazenamento_max"]
+            if self.armazenamento == "realizado":
+                e0, e_fim, e_max = c["armazenamento_realizado"][ano]
             # eólica e solar: geração de 2025 no subsistema × índice de capacidade da fonte. O
             # cadastro de capacidade do ONS não fecha com o balanço por subsistema na solar
             # (geração distribuída e usinas atribuídas a outro subsistema).
@@ -226,16 +252,16 @@ class Despacho(Modulo):
             bio = [x * idx["biomassa"] for x in c["geracao_termica"]["biomassa"]]
             dados[s] = {
                 "carga": [x * ic for x in c["carga"]],
-                "ena": self._ena(s),
+                "ena": self._ena(s, ano),
                 "ren": ren,
                 "bio": bio,
                 "eol": eol,
                 "cap_hidro": cap.get("hidro", 0.0) * idx["hidro"],
                 "cap_termica": {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS},
                 "piso": self._piso(s, idx),
-                "e_max": c["armazenamento_max"],
+                "e_max": e_max,
                 "e0": e0,
-                "e_fim_min": c["armazenamento_final"] if base else e0,
+                "e_fim_min": e_fim,
                 # a transmissão acompanha a carga (ELE-5)
                 "limite": (c["limite_intercambio_com_se"] or 0.0) * ic,
             }

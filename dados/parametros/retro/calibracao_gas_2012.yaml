@@ -1,0 +1,20 @@
+# Gerado por scripts/calibrar_retro_eletricidade.py. Não edite à mão.
+ano_base: 2012
+unidade: milhões m³/d
+producao_liquida: 46.5106
+fracao_upgn_e_indisponivel: 0.189639
+absorcao_upgn: 8.8202
+oferta_nacional_mercado: 37.6903
+importacao: 32.1077
+importacao_gasoduto: 24.6297
+importacao_gnl: 7.478
+demanda_mercado: 69.798
+demanda_termica: 18.5431
+custo_relativo:
+  nacional: 1.0
+  gasoduto: 2.0
+  gnl: 3.0
+  deficit: 1000.0
+notas:
+- 'Fração absorvida nas UPGNs: plantas de gás do BEN sobre o gás disponível da ANP.'
+- 'Importação: BEN, com a divisão entre gasoduto e GNL do Anuário da ANP.'

@@ -22,7 +22,7 @@ pelo modelo: segue o PDE 2035 (existente, contratada e indicativa).
 |---|---|---|---|---|---|
 | ELE-1 | Balanço por subsistema e mês; o dual é o custo marginal de operação (CMO) | balanço de carga por região e bloco no EFD | adaptada (meses em vez de blocos) | `resolver_despacho` | `test_portao_eletricidade_ano_base_contra_o_ons` |
 | ELE-2 | Armazenamento: E(m) = E(m−1) + ENA − geração hidráulica − vertimento, com limite máximo | sem equivalente (hidrelétricas no EFD têm energia sazonal fixa) | nativa | idem | `test_hidrologia_seca_aumenta_termica_e_cmo` |
-| ELE-3 | Armazenamento no fim do ano ≥ início (no ano base, = o observado) | sem equivalente | nativa (nota a) | idem | idem |
+| ELE-3 | Armazenamento no fim do ano ≥ início (no ano base, = o observado); a falta custa o dobro do déficit | sem equivalente | nativa (nota a) | idem | idem |
 | ELE-4 | Limites de geração: hidráulica e térmica ≤ 90% da capacidade; piso por grupo térmico (nuclear, carvão, gás, óleo) = geração de 2025 no mesmo mês, mais 70% da capacidade a gás nova até 8.000 MW; nuclear na base; biomassa fixa | disponibilidade das unidades e geração mínima | adaptada (nota b) | `Despacho._piso` | `test_fase4_sem_deficit_ate_2050` |
 | ELE-5 | Intercâmbio de cada subsistema com o SE/CO ≤ limite (1,2 × o maior intercâmbio mensal de 2025, crescendo com a carga) | transmissão entre regiões no EFD | adaptada (nota c) | `Despacho.rodar` | idem |
 | ELE-6 | Custo variável por grupo térmico (média de 2025, ponderada pela potência) | custos variáveis por usina no EFD | adaptada (nota d) | `calibrar_eletricidade.py` | — |
@@ -35,7 +35,10 @@ que atribuem valor futuro à água armazenada. O EMM-BR é determinístico e olh
 a restrição ELE-3 impede esvaziar os reservatórios no fim do ano. Por isso o CMO sai zero nos
 anos de MLT com sobra de água, quando o ONS ainda veria um valor positivo pelo risco. A
 hidrologia é uma entrada da rodada: `mlt` (padrão), `2025` (a observada) ou um fator sobre a
-MLT (por exemplo, `0.8`).
+MLT (por exemplo, `0.8`). O teste retroativo (`docs/retro.md`, seção "Despacho") mostrou que esta
+restrição faz o nível só subir, que a afluência bruta tem de 12% a 31% de água que as usinas não
+usam e que a afluência de 2013 a 2025 foi 86% da MLT. A calibração aceita `aproveitamento_ena`
+e `piso_termico` por subsistema para tratar isso; a projeção ainda não os usa.
 
 **(b) Térmica mínima.** A geração de cada grupo térmico (gás, carvão, óleo) em cada
 subsistema e mês de 2025, da geração por usina do ONS (inflexibilidade, razões elétricas e

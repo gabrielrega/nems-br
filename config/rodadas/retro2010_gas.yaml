@@ -1,0 +1,17 @@
+nome: retro2010_gas
+descricao: >
+  Teste retroativo, etapa 3 (oferta), balanço de gás isolado: o NGMM-BR com o gás disponível e a
+  demanda realizados. Comparação: scripts/comparar_gas.py.
+anos:
+  inicio: 2010
+  fim: 2025
+entradas:
+  retro_ano_base: 2010
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 50
+modulos:
+- contrato: contratos/retro/motores_gas.yaml
+- contrato: contratos/fase3/gas.yaml
+  parametros:
+    calibracao: dados/parametros/retro/calibracao_gas_{retro_ano_base}.yaml

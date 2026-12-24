@@ -10,8 +10,8 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 5 em andamento (etapa 3: teste retroativo da oferta, com o
-refino pronto).** As
+**Situação do NEMS-BR: fase 5 em andamento (etapa 3 concluída: teste
+retroativo da oferta).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
 divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
@@ -28,10 +28,13 @@ usam os anos do teste. Com os preços calculados pelo modelo no lugar dos realiz
 coberto erra o mesmo (0,9%), mas gasolina e etanol erram perto do dobro ou mais, e as equações de preço não
 batem o passeio aleatório de forma significativa. No refino, o diesel erra 2% quando a carga é a
 realizada, mas a utilização fixa erra a carga total mais do que o passeio aleatório (9% contra
-7%). Desenho, resultado e próximos passos em
+7%). No despacho, o modelo usa água que não existe e nunca esvazia os reservatórios: mesmo
+conhecendo a afluência e a carga, empata com o passeio aleatório na hidráulica. Descontar a água
+não usada e baixar o piso das térmicas corta o erro delas de 67% para 40% por origem móvel; ainda não
+está na projeção. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
-`docs/comparacao/retro2012.md` (com preços endógenos e com o refino:
-`retro<ano>_precos.md` e `retro<ano>_refino.md`, na mesma pasta).
+`docs/comparacao/retro2012.md` (por etapa: `retro<ano>_precos.md`,
+`_refino.md`, `_ep.md`, `_eletricidade.md` e `_gas.md`, na mesma pasta).
 
 **Fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
 por classe pelo custo médio: energia existente ao custo de compra das distribuidoras em 2025,
@@ -365,6 +368,13 @@ python scripts/montar_base_pde_ep.py  # petróleo, gás e Brent nas edições do
 python scripts/calibrar_retro_ep.py   # etapa 3: E&P em 2010 com o PDE da época
 python scripts/comparar_ep.py         # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py          # o PDE como referência contra passeio aleatório e AR(1)
+python scripts/montar_base_eletricidade.py     # etapa 3: séries do ONS desde 2010 (baixa 660 MB)
+python scripts/montar_base_gas.py              # importação de gás por origem (Anuário da ANP)
+python scripts/calibrar_retro_eletricidade.py  # despacho e balanço de gás em 2010
+python scripts/comparar_eletricidade.py        # despacho isolado contra o ONS
+python scripts/comparar_gas.py                 # gás isolado e rodada completa contra o BEN
+python scripts/avaliar_despacho.py             # despacho por origem móvel, com as correções
+python scripts/sensibilidade_despacho.py       # efeito das correções na projeção
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do

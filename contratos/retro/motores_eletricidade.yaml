@@ -1,0 +1,11 @@
+modulo: motores_eletricidade
+tipo: espelho
+descricao: >
+  Motores do despacho no teste retroativo (fase 5, etapa 3): carga do SIN e capacidade por fonte
+  realizadas (ONS) e índice do custo do combustível (Brent em reais). A entrada `renovaveis` escolhe se
+  eólica, solar e biomassa seguem a capacidade ou a geração observada. Gerado por
+  scripts/calibrar_retro_eletricidade.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/retro/eletricidade_{retro_ano_base}_{renovaveis}.parquet
+le: []
+grava: [eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel]
