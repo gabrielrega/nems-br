@@ -51,18 +51,18 @@ fontes:
     investimento_anual: 421.555
     primeiro_ano: 2029
     ritmo_anual: 898.8
-    potencial: 7495.7
+    potencial: 6360.2
   hidro:
     anuidade: 1009.447
     investimento_anual: 799.447
     primeiro_ano: 2029
     ritmo_anual: 2000.3
-    potencial: 8203.2
+    potencial: 8191.0
   gas_retrofit:
     anuidade: 430.0
     investimento_anual: 0.0
     credito_ponta: 0.814
-    primeiro_ano: 2026
+    primeiro_ano: 2027
     ritmo_anual: 10000.0
   bateria:
     anuidade: 1032.562
@@ -72,16 +72,32 @@ fontes:
     ritmo_anual: 2000.0
 disponivel:
   gas_retrofit:
-    2026: 2667.7
-    2027: 4781.3
-    2028: 5183.3
-    2029: 5293.3
-    2030: 5293.3
-    2031: 6284.7
-    2032: 6284.7
-    2033: 6284.7
-    2034: 7333.5
-    2035: 7333.5
+    2025: 0.0
+    2026: 0.0
+    2027: 1691.2
+    2028: 1691.2
+    2029: 1691.2
+    2030: 1691.2
+    2031: 1691.2
+    2032: 1691.2
+    2033: 1694.1
+    2034: 2740.0
+    2035: 2740.0
+    2036: 3479.9
+    2037: 5333.2
+    2038: 6633.7
+    2039: 9387.9
+    2040: 11602.6
+    2041: 13144.1
+    2042: 16082.4
+    2043: 17903.5
+    2044: 25319.6
+    2045: 27091.7
+    2046: 28016.0
+    2047: 29303.0
+    2048: 31536.0
+    2049: 31902.8
+    2050: 32818.2
 penalidade_potencia: 5000.0
 perfil:
   SE:

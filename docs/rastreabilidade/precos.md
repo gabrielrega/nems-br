@@ -67,7 +67,10 @@ aparecem aqui.
 solar e eólica da faixa 2, gás 100% flexível, biomassa de bagaço da faixa 2, hidrelétrica
 como PCH da faixa 2, nuclear e carvão nacional. Taxa de 8% a.a. real e vidas úteis de 25
 anos (30 a hidrelétrica, 40 a nuclear) são hipóteses. A capacidade é a do PDE (figuras 3-6 e
-3-23) na fase 4. Na fase 5, a escolhida pela ECP-BR (`ecp.md`) entra no lugar da parte indicativa.
+3-23) na fase 4. Na fase 5, a escolhida pela ECP-BR (`ecp.md`) entra no lugar da parte indicativa. As térmicas,
+as baterias e as ampliações de hidrelétricas contratadas em leilões de reserva de capacidade custam a receita fixa do contrato, em reais de
+2025: R$ 37 bilhões em 2030 e 43 em 2035. Ficam fora as usinas que já recebiam por contrato de leilão em 2025, porque o contrato novo toma o lugar
+do antigo, e a energia de reserva da Lei 14.182, cuja geração já paga o custo variável do gás (hipóteses).
 
 **(h) Tarifa.** Tarifa média faturada por classe em dezembro de 2025 (Informativo Tarifário do
 Setor Elétrico 2025, MME, tabela 7, R$/MWh): residencial 746,42; comercial 828,28; industrial
@@ -87,8 +90,8 @@ média desde 2013, e gás mais caro), capacidade nova 78. A tarifa residencial p
 R$/MWh em 2035 (+12%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 885 R$/MWh, e o
 consumo de eletricidade cai 1,1% na indústria, 0,8% no comércio e 0,4% nas residências.
 
-Na fase 5, com a expansão da ECP, o custo médio de 2035 é 277 R$/MWh (variável +24, capacidade nova 65) e a
-tarifa residencial, 751. A geração distribuída sai da tarifa, porque o dono a paga, e cada safra entra com a anuidade do seu ano (`rfm.md`).
+Na fase 5, com a expansão da ECP e os leilões de reserva, o custo médio de 2035 é 298 R$/MWh (variável +6, capacidade nova 68) e a
+tarifa residencial, 773. A reserva de capacidade pesa cerca de R$ 50/MWh. A geração distribuída sai da tarifa, porque o dono a paga, e cada safra entra com a anuidade do seu ano (`rfm.md`).
 
 ## Resultados (referência e Brent 50% acima)
 

@@ -61,15 +61,18 @@ limites não vêm mais do PDE (`scripts/calibrar_gas_fase5.py`, `docs/estimacao/
 
 | milhões de m³/d | 2028 | 2030 | 2035 | 2050 |
 |---|---:|---:|---:|---:|
-| demanda | 64 | 79 | 84 | 87 |
-| oferta nacional | 57 | 69 | 79 | 65 |
-| gasoduto | 6 | 2 | 0 | 0 |
-| GNL | 1 | 7 | 5 | 22 |
-| GNL, só com Raia | 1 | 11 | 19 | 30 |
-| GNL, sem projetos novos | 4 | 24 | 31 | 37 |
-| GNL, recursos baixos | 1 | 8 | 8 | 31 |
+| demanda | 59 | 61 | 68 | 62 |
+| oferta nacional usada | 57 | 61 | 68 | 62 |
+| gás nacional que sobra | 0 | 9 | 11 | 3 |
+| gasoduto | 2 | 0 | 0 | 0 |
+| GNL | 0 | 0 | 0 | 0 |
+| GNL, só com Raia | 0 | 0 | 3 | 5 |
+| GNL, sem projetos novos | 0 | 5 | 16 | 12 |
+| GNL, recursos baixos | 0 | 0 | 0 | 6 |
+| GNL, PIB do PDE | 0 | 0 | 0 | 20 |
 
-O GNL depende quase só de os dois projetos entrarem no prazo. A média do ano também esconde os meses secos, em que as
+A demanda caiu 16 milhões de m³/d em 2035 quando saíram as térmicas inflexíveis da Lei 14.182 que não têm contrato (`ecp.md`, nota c). O gás que sobra não
+tem destino no modelo: na prática seria reinjetado, ou os projetos atrasariam. O GNL depende quase só de os dois projetos entrarem no prazo. A média do ano também esconde os meses secos, em que as
 térmicas puxam GNL mesmo com o ano equilibrado.
 
 **(f) 2026.** O modelo dá uma demanda de 65 milhões de m³/d e importa 13. A ANP mediu 16 de importação de janeiro a outubro (14 na

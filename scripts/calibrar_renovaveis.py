@@ -30,6 +30,7 @@ from scipy.optimize import least_squares
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
+import contratadas  # noqa: E402
 from calibrar_eletricidade import _figura  # noqa: E402
 from calibrar_precos import TAXA_DESCONTO  # noqa: E402
 
@@ -233,8 +234,8 @@ def main() -> int:
     gd.rename_axis("ano").reset_index().to_parquet(
         RAIZ / "dados/base/pde2035/geracao_distribuida.parquet", index=False
     )
-    solar = _figura(ger, "Figura 3-6")["Solar"] * 1e3
-    central = solar - gd.referencia.reindex(solar.index)  # usinas existentes e contratadas
+    # usinas existentes e em obra ou com contrato, em média no ano (ANEEL)
+    central = contratadas.renovaveis(*contratadas.ler(RAIZ)).solar
 
     # RFM-3
     bat = _figura(ger, "Figura 3-22")

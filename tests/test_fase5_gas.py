@@ -76,11 +76,15 @@ def test_balanco_e_oferta_nacional(ref):
 
 def test_cenarios_de_oferta(ref, tmp_path):
     sem = _rodar(tmp_path / "sem", fim=2035, cenario_projetos_gas="nenhum")
-    bol = _rodar(tmp_path / "bol", fim=2035, cenario_bolivia="mantida")
-    chave = ("gas_oferta", "gnl", 2030)
-    assert bol[chave] < ref[chave] < sem[chave]
+    chave = ("gas_oferta", "gnl", 2035)
+    # com os dois projetos sobra gás nacional; sem eles, falta e entra GNL
+    assert ref[chave] < 1e-6 < sem[chave]
     preco = ("gas_preco", "suprimento", 2035)
     assert sem[preco] > ref[preco]
+    bol = _rodar(
+        tmp_path / "bol", fim=2035, cenario_projetos_gas="nenhum", cenario_bolivia="mantida"
+    )
+    assert bol[chave] < sem[chave]
 
 
 def test_a_fase_5_nao_le_as_premissas_de_gas_do_pde():

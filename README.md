@@ -12,8 +12,8 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
-PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, põe em 2035 bem menos do que o PDE:
-nada além do gás recontratado, contra 11,7 GW de gás novo e 13,6 de eólica. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
+PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, os leilões de capacidade de 2026 cobrem a potência até 2036, e em 2035 entram
+5,9 GW de eólica e nenhum gás novo, contra 13,6 e 11,7 no PDE. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
@@ -27,21 +27,21 @@ O que entra nas reservas decide 2050: de 2,7 a 5,3 milhões entre os cenários b
 época e 6,6% da tendência simples (`docs/rastreabilidade/hsm.md`, `docs/estimacao/petroleo_reservas.md`).
 
 **Fase 5, balanço de gás.** A importação da Bolívia segue o que sobra lá, pela projeção da YPFB, e acaba em 2032; Raia (2028) e Sergipe Águas Profundas
-(2030) entram à parte. Com os dois no prazo, o país usa até 9 milhões de m³ por dia de GNL na média do ano até 2040; sem eles, 31 milhões de m³ por dia em 2035
+(2030) entram à parte. Com os dois no prazo, o gás nacional cobre a média do ano e sobra; sem eles, entram 16 milhões de m³ por dia de GNL em 2035
 (`docs/rastreabilidade/ngmm.md`, `docs/estimacao/oferta_gas.md`).
 
-**Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno, a partir do cadastro da ANEEL (83 GW em 2035 e
-109 em 2050; o PDE para em 78 em 2035), põe degraus de custo no recurso eólico e solar e faz o investimento cair com o tempo (`docs/rastreabilidade/rfm.md`). O diesel deixou de seguir o PDE: segue a
+**Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno, a partir do cadastro da ANEEL (85 GW em 2035 e
+105 em 2050; o PDE para em 78 em 2035), põe degraus de custo no recurso eólico e solar e faz o investimento cair com o tempo (`docs/rastreabilidade/rfm.md`). O diesel deixou de seguir o PDE: segue a
 agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (`docs/estimacao/diesel_caminhoes.md`).
 
 **Fase 5, carros eletrificados.** As vendas de elétricos e híbridos plug-in partem das observadas no Brasil (14,6% em 2026) e seguem o ritmo médio de 32 países, com
 desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ritmos lento e rápido (`docs/estimacao/eletrificados.md`). A frota dá a eletricidade que eles consomem.
 
-**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. A ponta do sistema vem da carga por hora do ONS (`docs/estimacao/ponta.md`). Ainda entra nas usinas já contratadas e em parte do refino; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
+**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. A ponta do sistema vem da carga por hora do ONS (`docs/estimacao/ponta.md`). As usinas contratadas vêm da ANEEL, do ONS e dos leilões (`docs/estimacao/contratadas.md`). Ainda entra em parte do refino e em custos e ritmos da expansão; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 455 em 2035 (PDE: 516) e 457 em 2050. Ainda não há preço de carbono
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 443 em 2035 (PDE: 516) e 430 em 2050. Ainda não há preço de carbono
 (`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -388,6 +388,8 @@ elasticidade e a defasagem.
 ```bash
 python scripts/montar_base_ponta.py   # ponta e potência disponível por mês, dos dados por hora do ONS
 python scripts/avaliar_ponta.py       # teste da razão da ponta e balanço de 2021 a 2026
+python scripts/montar_base_usinas.py  # usinas existentes, em obra e contratadas (ANEEL e ONS)
+python scripts/avaliar_contratadas.py  # contra as do PDE 2035
 python scripts/calibrar_expansao.py   # custos, créditos, ritmos, potenciais e potência na hora crítica
 python scripts/montar_base_difusao.py   # cadastro de MMGD da ANEEL e tarifa do IPCA
 python scripts/calibrar_eletrificados.py # ritmo dos carros elétricos, painel de países

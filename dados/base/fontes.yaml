@@ -2008,3 +2008,29 @@ ons_disponibilidade_2026_12:
   sha256: b6cfb7af3310fbe24b13560cda0bdfd931305de4a291642b0d246062fe8e1cc8
   baixado_em: '2026-12-24'
   uso: potência disponível por usina e hora, 12/2026 (ONS)
+# Usinas contratadas: scripts/montar_base_usinas.py.
+aneel_siga:
+  url: https://dadosabertos.aneel.gov.br/dataset/6d90b77c-c5f5-4d81-bdec-7bc619494bb9/resource/2f65a1b0-19b8-4360-8238-b34ab4693d55/download/siga-empreendimentos-geracao-diario.csv
+  sha256: 347e52876ce32c6964c6ae228fab94d70a96efd9eddf7a85df9360c58ca3eb7d
+  baixado_em: '2026-12-24'
+  uso: usinas em operação e outorgadas (SIGA), ANEEL
+aneel_ralie_usina:
+  url: https://dadosabertos.aneel.gov.br/dataset/57e4b8b5-a5db-40e6-9901-27ca629d0477/resource/4a615df8-4c25-48fa-bbea-873a36a79518/download/ralie-usina-atual.csv
+  sha256: 969d778cecf931cc134877224037b74e854fd2b658a4e7d5577af02601b9b24b
+  baixado_em: '2026-12-24'
+  uso: situação das obras de geração (RALIE), ANEEL
+aneel_ralie_unidade:
+  url: https://dadosabertos.aneel.gov.br/dataset/57e4b8b5-a5db-40e6-9901-27ca629d0477/resource/8a794ee4-3d41-4ce7-a80a-ae7702a16b7b/download/ralie-unidade-geradora-atual.csv
+  sha256: c68935b6c6bff534d679845088aa3f296f500e0efe830b994cbb106fdff6fa86
+  baixado_em: '2026-12-24'
+  uso: previsão de entrada por unidade geradora (RALIE), ANEEL
+aneel_ralie_leilao:
+  url: https://dadosabertos.aneel.gov.br/dataset/57e4b8b5-a5db-40e6-9901-27ca629d0477/resource/2e47d5a5-ec9c-4f9e-b58d-08fcf37461f4/download/ralie-leilao-atual.csv
+  sha256: 65dc906681290e497d42287785a21edd0c88d21194b6efdf0b214d6acc71b6aa
+  baixado_em: '2026-12-24'
+  uso: leilão de cada projeto (RALIE), ANEEL
+aneel_leiloes:
+  url: https://dadosabertos.aneel.gov.br/dataset/593537c6-9e0e-4ed9-817a-2c5d5de05147/resource/a1328fc1-f06b-437d-8893-57ac2c8103df/download/resultado-leiloes-geracao.csv
+  sha256: cb60139208de004647954695230574eeab3f5a1dbd415555e7710ac81476fe14
+  baixado_em: '2026-12-24'
+  uso: resultado dos leilões de energia desde 2005, ANEEL

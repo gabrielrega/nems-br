@@ -1,6 +1,7 @@
 """Fase 5: expansão da capacidade elétrica decidida pelo modelo (ECP-BR)."""
 
 import shutil
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -11,6 +12,10 @@ from nemsbr.emm.despacho import SUBSISTEMAS
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "scripts"))
+
+import contratadas  # noqa: E402
+
 CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_expansao.yaml").read_text("utf-8"))
 NOVA = "eletricidade_capacidade_nova"
 
@@ -153,6 +158,30 @@ def test_chuva_da_rodada_nao_muda_o_plano(raiz):
     # o plano só sente a seca pela carga, que responde à tarifa
     ponta = ("eletricidade_potencia", "BR", "ponta", 2026)
     assert 0.98 * normal[ponta] < seca[ponta] < normal[ponta]
+
+
+def test_contratos_de_reserva_conferem_com_os_leiloes():
+    r = pd.read_csv(RAIZ / "dados/base/aneel/reserva_capacidade.csv")
+    total = r.groupby("leilao").mw_contratado.sum()
+    assert total["02/2026"] == pytest.approx(18977.158, abs=0.01)  # EPE e CCEE
+    assert total["03/2026"] == pytest.approx(501.321, abs=0.5)
+    assert total["05/2026"] + total["06/2026"] == pytest.approx(2996.818, abs=0.01)
+    gas = r[(r.leilao == "02/2026") & (r.inicio == "2028-10-01")]
+    assert len(gas) == 51 and gas.mw_contratado.sum() == pytest.approx(7394.559, abs=0.01)
+
+
+def test_contratada_sem_o_pde(ref):
+    """Só as térmicas da lei que têm contrato são inflexíveis, Angra 3 fica de fora, e o que perde
+    contrato passa para a lista da ECP, sem sumir nem contar duas vezes."""
+    v = ref["eletricidade_gas_inflexivel", "BR", "total", :]
+    assert v[2030] == pytest.approx(753.763) and v[2045] == 0
+    assert (ref["eletricidade_indice_capacidade", "BR", "nuclear", :] == 1).all()
+    u, r = contratadas.ler(RAIZ)
+    t = contratadas.termicas(u, r, {"gas": 1.0, "carvao": 1.0, "oleo": 1.0})
+    soma = t.gas + t.gas_livre
+    assert soma.loc[2032:].max() - soma.loc[2032:].min() < 1
+    assert ref["eletricidade_receita_reserva", "BR", "total", 2025] == 0
+    assert 30e3 < ref["eletricidade_receita_reserva", "BR", "total", 2032] < 55e3
 
 
 def test_angra_3_entra_uma_vez():

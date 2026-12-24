@@ -33,8 +33,17 @@ variaveis:
     - bateria
     piso: 1.0
   eletricidade_gas_inflexivel:
-    descricao: Térmicas a gás inflexíveis da Lei 14.182/2021 (PDE 2035)
+    descricao: Térmicas a gás inflexíveis da Lei 14.182/2021 com contrato
     unidade: MW
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  eletricidade_receita_reserva:
+    descricao: Receita fixa dos contratos de reserva de capacidade que começam depois
+      de 2025
+    unidade: R$ milhões de 2025/ano
     regioes:
     - BR
     setores:
@@ -61,8 +70,7 @@ variaveis:
     - mes_12
     piso: 1.0
   eletricidade_firme_contratada:
-    descricao: Potência do sistema contratado e das entradas por política na hora
-      crítica do mês
+    descricao: Potência do sistema existente e contratado na hora crítica do mês
     unidade: MW
     regioes:
     - BR

@@ -60,7 +60,7 @@ total térmico, e a biomassa, de custo zero, ocupava o lugar do gás e da nuclea
 modelo dava 1,4 GWmédio de gás contra 4,3 do ONS. O gás tem um piso a mais: 70% da capacidade
 a gás acrescentada pelo PDE desde 2025, até 8.000 MW no SIN, a contratação de térmicas
 inflexíveis da Lei 14.182/2021; a hipótese é a da contratação prevista em lei. A nuclear opera na base (90% da
-capacidade, com Angra 3 quando o PDE a põe). A biomassa (cana, resíduos industriais e as
+capacidade, com Angra 3 quando o PDE a põe). Na fase 5, só os 0,75 GW da lei que têm contrato, e sem Angra 3 (`ecp.md`, nota c). A biomassa (cana, resíduos industriais e as
 pequenas térmicas de cogeração) não é despachável: entra com a geração mensal de 2025 vezes o
 índice de capacidade. O teste de hidrologia seca usa 50% da MLT, porque com esses pisos 70%
 da MLT ainda é coberto com menos vertimento.

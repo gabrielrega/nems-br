@@ -109,9 +109,9 @@ def main() -> int:
         "# ECP-BR contra o PDE 2035 (gerado)",
         "",
         "Gerado por `scripts/comparar_expansao.py`. Capacidade nova acumulada desde 2026, GW. O "
-        "PDE inclui 3,2 GW de hidrelétricas grandes na linha da PCH. As térmicas inflexíveis da "
-        "Lei 14.182/2021, Angra 3, o biocombustível e a resposta da demanda entram por fora "
-        "nos dois.",
+        "PDE inclui 3,2 GW de hidrelétricas grandes na linha da PCH. Os contratados "
+        "entram por fora: aqui, os da ANEEL e dos leilões até dezembro de 2026; no PDE, os da "
+        "época, as térmicas da Lei 14.182/2021, Angra 3 e a resposta da demanda.",
         "",
         "## Capacidade nova",
         "",

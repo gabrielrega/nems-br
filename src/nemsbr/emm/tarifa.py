@@ -13,8 +13,10 @@ encargos e tributos. O EFP-BR segue essa estrutura (TAR-1 a TAR-3):
 
 E é a energia da carga do SIN; c_2025, o custo médio da energia comprada pelas distribuidoras
 em 2025; T, a geração térmica do despacho; ΔCap, a capacidade acrescentada desde
-2025 (MW), pelo PDE ou pela ECP; a anuidade vem do investimento, do O&M fixo e dos encargos do PDE
-2035. Transmissão, distribuição e encargos ficam constantes por MWh. Equações em
+2025 (MW), pelo PDE ou pela ECP. Na fase 5, as térmicas, as baterias e as ampliações de
+hidrelétricas contratadas entram pela receita fixa dos leilões de reserva de capacidade. A anuidade
+vem do investimento, do O&M fixo e dos encargos do PDE 2035. Transmissão, distribuição e encargos
+ficam constantes por MWh. Equações em
 docs/rastreabilidade/precos.md.
 """
 
@@ -54,13 +56,18 @@ class TarifaEletricidade(Modulo):
             variavel += HORAS * (cvu * t - cvu25 * e["geracao_termica_ano_base"][g])
         # TAR-2: anuidade da capacidade nova (R$/ano); MW × R$/kW.ano × 1000
         nova = 0.0
+        reserva = "eletricidade_receita_reserva" in self.contrato.le
         for f, cap25 in e["capacidade_pde_ano_base"].items():
+            if reserva and f in ("gas", "carvao", "oleo"):
+                continue  # custam a receita fixa do contrato, e não a anuidade
             ind = estado.valor("eletricidade_indice_capacidade", "BR", f)
             acrescimo = cap25 * (ind - 1)
             if f == "solar" and "solar_centralizada_contratada" in self.contrato.le:
                 # só as usinas: quem paga a geração distribuída é o dono dela, e não a tarifa
                 acrescimo = estado.valor("solar_centralizada_contratada", "BR")
             nova += max(0.0, acrescimo) * e["anuidade_capacidade"][f] * 1000
+        if reserva:
+            nova += estado.valor("eletricidade_receita_reserva", "BR") * 1e6
         # com a ECP, também a capacidade que ela construiu, ao custo do ano de cada uma
         for f in self.fontes_novas:
             nova += estado.valor("eletricidade_anuidade_nova", "BR", f) * 1e6

@@ -50,12 +50,12 @@ eólica depois de 2035 supõe uma duplicação da capacidade mundial.
 
 | | 2035 | 2050 | 2050, custo moderado |
 |---|---:|---:|---:|
-| geração distribuída, GW | 83 | 109 | 160 |
-| eólica nova, GW | 0 | 38 | 17 |
+| geração distribuída, GW | 85 | 105 | 156 |
+| eólica nova, GW | 6 | 47 | 23 |
 | solar centralizada nova, GW | 0 | 0 | 0 |
 
-Com o PIB na tendência (`mam.md`). Com o do PDE, a eólica nova vai a 22 GW em 2035 e 155 em 2050, e a solar centralizada, a 3 e 90.
+Com o PIB na tendência (`mam.md`). Com o do PDE, a eólica nova vai a 21 GW em 2035 e 151 em 2050, e a solar centralizada, a 0 e 96.
 
-- Com `mercado_gd: amplo`, a geração distribuída vai a 124 GW em 2035 e 173 em 2050, e tira 27 GW de eólica nova em 2050.
+- Com `mercado_gd: amplo`, a geração distribuída vai a 127 GW em 2035 e 168 em 2050, e tira 30 GW de eólica nova em 2050.
 - Com a solar barata, a distribuída ocupa o espaço da centralizada.
 - A bateria continua fora na referência: o modelo é mensal e só a remunera pela potência.
