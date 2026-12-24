@@ -1150,3 +1150,134 @@ bcb_pib_longo:
   sha256: bdb8ffac9e5166a1b96d3647545041fb32808d32e5d43284f2ac9f96221f7f2c
   baixado_em: '2026-12-24'
   uso: crescimento do PIB em volume, % ao ano (SGS 7326)
+# Entradas das reservas: scripts/montar_base_reservas.py.
+anp_reservas_2001:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2001.pdf
+  sha256: 495644907ad08f62485007482d81aadc423470a2baec0d4c860fcbeccdb2427b
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2001 (boletim da ANP)
+anp_reservas_2002:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2002.pdf
+  sha256: 28fb2dbbcb08f10c7c4a2045f8d681026784ab1f532e54e2e09532befb4c67b4
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2002 (boletim da ANP)
+anp_reservas_2003:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2003.pdf
+  sha256: 7186f5cd217faf7148ecb1a14994439b3d0e700f97ea2d47f823833e464e4cf0
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2003 (boletim da ANP)
+anp_reservas_2004:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2004.pdf
+  sha256: d3db2cd0c3a7002691c2c1cad471b9b47279ab5a904ba8e37961d5a2a3291c13
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2004 (boletim da ANP)
+anp_reservas_2005:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2005.pdf
+  sha256: 75fb46f38631eda83121c4308d99255704b29d614199024429a21219ffaea78c
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2005 (boletim da ANP)
+anp_reservas_2006:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2006.pdf
+  sha256: a67905aa3c08f4b750b1d629390e3533161b9ee755f73b01cf933878539de88f
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2006 (boletim da ANP)
+anp_reservas_2007:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2007.pdf
+  sha256: 3468d59cdd88c5ac2f5679c0ac9e8be5f766e0299e4082259d0eeede4edc6c9e
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2007 (boletim da ANP)
+anp_reservas_2008:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2008.pdf
+  sha256: d67c6ccacff729c2cf12a38e864f39926feb0535671f1bf36617bb9f21cc9ed1
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2008 (boletim da ANP)
+anp_reservas_2009:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2009.pdf
+  sha256: 9ff8eb4d9866180f8d0b38ae8149c7126eb25c1d1d06fb584a3125d0da63b818
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2009 (boletim da ANP)
+anp_reservas_2010:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2010.pdf
+  sha256: 120984184c2e820d16993e31ed58bfeaf36f380110afc755afe09faca68cba95
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2010 (boletim da ANP)
+anp_reservas_2011:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2011.pdf
+  sha256: f920a332d690af69165eedc90fef987cb772712ff1ce9a66ff26a1a6cd3b3b60
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2011 (boletim da ANP)
+anp_reservas_2012:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2012.pdf
+  sha256: 1e65b69fbd937b396354272bb15435c7181859327921f1d425790ed1cf179cc5
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2012 (boletim da ANP)
+anp_reservas_2013:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2013.pdf
+  sha256: c30e225a419d73871eb6dd4c809a1014000bae71c06f9edff4f910f4f43e3994
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2013 (boletim da ANP)
+anp_reservas_2014:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/dados-reservas_2014.pdf
+  sha256: 4fe4f7b90d9d3d93423cb5c711290199a12291f0ca5cd6f47dd055932495602e
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2014 (boletim da ANP)
+anp_reservas_2015:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim_reservas_2015.pdf
+  sha256: 1620ef096c66053bf9cee0ca885f3e67a1fa244ed1f652fd5ab88438124a7e93
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2015 (boletim da ANP)
+anp_reservas_2016:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim_reservas_2016.pdf
+  sha256: d1505d7d57971b332f3b9bcfa978c358142a8e2499d7e4ade76875dcf38a6044
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2016 (boletim da ANP)
+anp_reservas_2017:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim_reservas_2017.pdf
+  sha256: 313ad51e22a7ec727443cff903702dab8d2e047c8a59a0a78728b2b717a3ae65
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2017 (boletim da ANP)
+anp_reservas_2018:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim_reservas_2018.pdf
+  sha256: fc428e2cf894ad475f8d9551c5e5a239c247e07b55570c4a922fee87c39ab41e
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2018 (boletim da ANP)
+anp_reservas_2019:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim-reservas-2019.pdf
+  sha256: 77188447aad9e760b559961b8c5d8a8ca00f4714675243c7df9672b65acd4efc
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2019 (boletim da ANP)
+anp_reservas_2020:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim_reservas_2020.pdf
+  sha256: 6b388b0a7000c257cb994b7ee9ca76cd27fc159c00b17570ecf5f3377aad7414
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2020 (boletim da ANP)
+anp_reservas_2021:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim_reservas_2021.pdf
+  sha256: 98265c31ed02ead11183f2a3a111bf5b59a2a04498da6af91fe03b38b6a4f21b
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2021 (boletim da ANP)
+anp_reservas_2022:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim-anual-reservas-2022.pdf
+  sha256: 7f949abbf4b11328b6c5f47215e162dc5cf349841cf6ed175c3289478deaf1d9
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2022 (boletim da ANP)
+anp_reservas_2023:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim-anual-reservas-2023.pdf
+  sha256: 4d9e00fcb175ea4156f294de555a4789315e71ea178fcfa490fafc9dca627a38
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2023 (boletim da ANP)
+anp_reservas_2024:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim-anual-reservas-2024.pdf
+  sha256: 6357b57cb4092c3fdfe9b3ce46247f1e1de74fb0cd9d79d32163b603b9d72d70
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2024 (boletim da ANP)
+anp_reservas_2025:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/arquivos-reservas-nacionais-de-petroleo-e-gas-natural/boletim-anual-reservas-2025.pdf
+  sha256: f314abd18c3083d9505c634db3e702201f230306f18df76f346cbf3e02592f79
+  baixado_em: '2026-12-24'
+  uso: reservas de petróleo em 31/12/2025 (boletim da ANP)
+anp_previsao_empresas:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-previsao/previsao-producao.csv
+  sha256: aa0601a4fabeccae383cc04a3268ddd99fd5ee05bba98e407e921f70acaf9952
+  baixado_em: '2026-12-24'
+  uso: produção prevista pelas empresas, por bacia (programas anuais de produção)

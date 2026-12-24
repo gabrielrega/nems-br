@@ -1,0 +1,37 @@
+# Gerado por scripts/calibrar_reservas.py. Não edite à mão.
+ano_base: 2025
+unidades:
+  producao: mil b/d
+  gas: milhões m³/d (gás disponível)
+  reservas: milhões de barris
+  brent: US$ de 2025/bbl
+producao_observada:
+  2025: 3770.043
+  2026: 4370.732
+gas_observado:
+  2025: 59.8435
+  2026: 65.9061
+previsao_empresas:
+  2027: 1.039596
+  2028: 1.03916
+  2029: 0.971455
+reservas_3p_ano_base: 28877.2
+adicoes_ano:
+  tendencia: 1475.074
+  alto: 2170.359
+  baixo: 787.65
+elasticidade_preco: 0.25
+anos_preco: 3
+preco_medio_historico: 93.065
+brent_historico:
+  2022: 111.048
+  2023: 87.162
+  2024: 82.641
+  2025: 69.14
+elasticidade_gas: 0.5
+notas:
+- '2026: média diária dos 10 meses já publicados pela ANP.'
+- 'Previsão das empresas: razão entre um ano e o anterior, não o nível.'
+- 'Entrada nas reservas: média de 2001 a 2025 (tendencia) e quartis das médias de dez anos (alto e baixo).'
+- 'Elasticidade-preço da entrada nas reservas: a da oferta mundial no IEM da EIA; não é estimativa para
+  o Brasil.'

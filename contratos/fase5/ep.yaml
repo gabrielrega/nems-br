@@ -1,0 +1,12 @@
+modulo: ep
+tipo: real
+descricao: >
+  HSM-BR da fase 5: produção de petróleo e gás pelas reservas totais (3P) da ANP, sem o PDE. Parte
+  da produção medida, segue a previsão que as empresas entregam à ANP até 2029 e, depois, uma fração
+  fixa das reservas, que crescem com o que entra por ano e com o Brent. Entrada: cenario_recursos
+  (tendencia, alto ou baixo). Equações EP-5 a EP-10 em docs/rastreabilidade/hsm.md.
+classe: nemsbr.hsm.reservas:ProducaoReservas
+le: [brent]
+grava: [producao_petroleo, producao_petroleo_classe, producao_gas_liquida, ep_preco_esperado, reservas_petroleo]
+parametros:
+  calibracao: dados/parametros/calibracao_reservas.yaml

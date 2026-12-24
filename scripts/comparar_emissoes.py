@@ -164,6 +164,7 @@ def main() -> int:
         "referência": ref,
         "PIB do PDE (cenário alto)": rodar({"cenario_pib": "alto"}),
         "PIB baixo": rodar({"cenario_pib": "baixo"}),
+        "reservas baixas": rodar({"cenario_recursos": "baixo"}),
         "seca: 80% da MLT": rodar({"hidrologia": "0.8"}),
         "Brent alto": rodar({"cenario_brent": "alto"}),
     }

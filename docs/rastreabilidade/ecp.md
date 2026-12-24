@@ -74,12 +74,12 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica | 0,0 | 0,2 | 13,6 | 38,1 | 22,1 | 155,3 |
-| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 3,3 | 90,3 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 6,2 | 7,5 | 8,2 | 8,2 | 8,2 |
-| biomassa | 0,0 | 3,6 | 3,7 | 7,5 | 6,9 | 7,5 |
+| eólica | 0,0 | 0,2 | 13,6 | 38,1 | 21,8 | 155,1 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 3,4 | 90,7 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 6,1 | 7,5 | 8,2 | 8,2 | 8,2 |
+| biomassa | 0,0 | 3,4 | 3,7 | 7,5 | 6,9 | 7,5 |
 | gás recontratado | 1,1 | 7,3 | 7,3 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 0,0 | 0,0 | 11,7 | 20,3 | 12,9 | 92,6 |
+| gás novo flexível | 0,0 | 0,0 | 11,7 | 20,4 | 12,9 | 92,8 |
 | bateria | 0,0 | 0,0 | 6,6 | 0,0 | 0,0 | 0,0 |
 
 - **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 25% maior que a de 2025; com o do PDE, 42%. O que já está
@@ -88,8 +88,8 @@ Capacidade nova desde 2026, GW:
 - Com o PIB do PDE, o gás de 2035 fica perto do gás do PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE
   e um crédito térmico tirado dele. Não é uma confirmação independente.
 - Além da água, o modelo só compara custos: não vê transmissão, corte por hora nem leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 53,6 GW, e a eólica cai
-  de 38,1 a 5,2.
+- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 53,2 GW, e a eólica cai
+  de 38,1 a 5,4.
 - O gás novo de 2050 quase só dá potência: gera os mesmos 6,7 GW médios de 2035.
 
 ## Limites

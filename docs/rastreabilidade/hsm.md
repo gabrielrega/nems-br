@@ -55,9 +55,54 @@ US$ de dezembro de 2024; o modelo o compara com cenários em US$ de 2025 sem aju
 as classes novas crescem pelo incremento médio anual de 2031–2035, limitadas ao dobro do nível
 de 2035. É uma extrapolação, não uma projeção.
 
+## Fase 5: produção pelas reservas, sem o PDE
+
+A fase 5 troca EP-1 a EP-4 por `src/nemsbr/hsm/reservas.py`. As fases 3 e 4 continuam com o PDE.
+
+| Nº | Equação | Origem no HSM | Status | Implementação | Teste |
+|---|---|---|---|---|---|
+| EP-5 | 2025 e 2026: produção medida pela ANP (2026, média dos meses publicados) | ano base | nativa | `ProducaoReservas._producao` | `test_portao_anos_observados_iguais_a_anp` |
+| EP-6 | Até 2029: `Q(t) = Q(t−1) · g(t)`, com g da previsão das empresas | projetos já anunciados | adaptada (nota e) | idem | `test_trecho_das_empresas_e_depois_fracao_fixa_das_reservas` |
+| EP-7 | Depois: `Q(t) = θ · R(t−1)`, com θ de 2029 | declínio dos campos | adaptada (nota f) | idem | idem |
+| EP-8 | `R(t) = R(t−1) − Q(t) + D(t)`, reservas totais (3P) | balanço de recursos | nativa | `ProducaoReservas.rodar` | `test_balanco_das_reservas` |
+| EP-9 | `D(t) = D₀ · (Pe/P̄)^0,25`, Pe = Brent médio de três anos, P̄ = média real desde 2001 (US$ 93) | descobertas respondem ao preço | adaptada (nota g) | idem | `test_cenarios_de_recursos_e_de_brent` |
+| EP-10 | Gás disponível = gás de 2026 × (Q/Q₂₀₂₆)^0,5 | gás associado por campo | adaptada (nota h) | idem | `test_classes_somam_e_gas_segue_o_petroleo` |
+
+**(e) Previsão das empresas.** É a soma dos programas anuais entregues à ANP. Só entra o crescimento de um ano para o
+outro: o nível previsto para 2026 ficou 3% abaixo do medido até outubro. Não há edições antigas públicas, então não dá para
+testar quanto ela costuma errar.
+
+**(f) Fração das reservas.** θ fica em 6% das reservas totais ao ano. Cada barril novo entra na mesma fila dos antigos: não
+há prazo entre descobrir e produzir, nem curva por campo.
+
+**(g) Entrada nas reservas.** D₀ é a média de 2001 a 2025, 1,5 bilhão de barris por ano, com cenários de 2,2 e 0,8. Os anos
+variam muito, e a média inclui a descoberta do pré-sal. A resposta ao preço usa a elasticidade da oferta mundial do IEM da
+EIA e é hipótese para o Brasil.
+
+**(h) Gás.** O expoente 0,5 é o que errou menos entre três valores redondos. De 2026 a 2029, dá +2,4%; a previsão das
+empresas para o gás não reinjetado dá +2,7%. Depois de 2029 não há nada na regra sobre novas rotas de escoamento.
+
+### Resultados
+
+| | 2026 | 2030 | 2035 | 2050 |
+|---|---:|---:|---:|---:|
+| petróleo, mil b/d | 4371 | 4544 | 4360 | 4014 |
+| recursos: alto | 4371 | 4648 | 4900 | 5286 |
+| recursos: baixo | 4371 | 4425 | 3758 | 2664 |
+| Brent alto | 4371 | 4538 | 4407 | 4207 |
+| Brent baixo | 4371 | 4520 | 4198 | 3770 |
+| PDE 2035 (extrapolado em 2050) | 4278 | 4859 | 4782 | 3879 |
+| gás disponível, milhões m³/d | 65,9 | 67,2 | 65,8 | 63,2 |
+| PDE 2035 (extrapolado em 2050) | 68,5 | 103,7 | 117,4 | 119,6 |
+
+- O pico é em 2028, com 4,7 milhões de barris por dia.
+- Em 2050, 73% da produção vem de reservas que ainda não existem. De 2026 a 2050 saem 39 bilhões de barris, dos quais 23
+  dos 29 bilhões das reservas de 2025.
+- O gás é a maior diferença em relação ao PDE, que supõe muito menos reinjeção. O efeito no GNL está em `ngmm.md`, nota e.
+
 ## Teste retroativo
 
-O HSM-BR com o PDE da época (PDE 2019 em 2010, PDE 2021 em 2012) está em `docs/retro.md` ("Petróleo e
+O HSM-BR das fases 3 e 4 com o PDE da época (PDE 2019 em 2010, PDE 2021 em 2012) está em `docs/retro.md` ("Petróleo e
 gás"), e o desempenho de 13 edições do PDE como referência, em `docs/estimacao/referencia_pde.md`. A nota (c)
 é a hipótese que mais pesa: até a edição de 2027, seguir o PDE errou o petróleo mais do que manter o nível
 do ano base. As edições desde 2020 erram bem menos no petróleo; no gás, a parte reinjetada continua a ser o

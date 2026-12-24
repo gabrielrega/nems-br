@@ -278,6 +278,15 @@ aba_rodar = ui.nav_panel(
             ui.input_numeric(
                 "r_pib_delta", "Crescimento do PIB além do cenário (p.p. ao ano)", 0, step=0.5
             ),
+            ui.input_select(
+                "r_recursos",
+                "Entrada nas reservas de petróleo (fase 5)",
+                choices={
+                    "tendencia": "Média desde 2001",
+                    "alto": "Alta: 2,2 bilhões de barris por ano",
+                    "baixo": "Baixa: 0,8 bilhão de barris por ano",
+                },
+            ),
             ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
             ui.p(
                 "A rodada corre num processo separado do Python, com o mesmo comando do "
@@ -635,6 +644,7 @@ def server(input, output, session):
             "hidrologia": input.r_hidrologia(),
             "cenario_pib": input.r_pib(),
             "pib_delta": input.r_pib_delta() or 0,
+            "cenario_recursos": input.r_recursos(),
         }
         aceitas = yaml.safe_load((RAIZ / cfg).read_text(encoding="utf-8")).get("entradas") or {}
         if "cenario_brent" in aceitas and not tela["cenario_brent"]:

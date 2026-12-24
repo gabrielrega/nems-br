@@ -1,0 +1,12 @@
+# Gerado por scripts/calibrar_reservas.py. Não edite à mão.
+variaveis:
+  reservas_petroleo:
+    descricao: Reservas totais (3P) de petróleo em 31/12
+    unidade: milhões de barris
+    regioes:
+    - BR
+    setores:
+    - atual
+    - adicoes
+    - total
+    piso: 1.0

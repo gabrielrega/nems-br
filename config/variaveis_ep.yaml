@@ -38,6 +38,7 @@ variaveis:
     - contingente
     - nao_descoberto_empresas
     - nao_descoberto_uniao
+    - adicoes
     - total
     piso: 0.01
   producao_gas_liquida:
@@ -50,10 +51,11 @@ variaveis:
     - contingente
     - nao_descoberto_empresas
     - nao_descoberto_uniao
+    - adicoes
     - total
     piso: 0.001
   ep_preco_esperado:
-    descricao: Brent esperado na decisão de investimento (média de t−7 a t−3)
+    descricao: Brent esperado (média de t−7 a t−3; na fase 5, dos três últimos anos)
     unidade: US$/bbl
     regioes:
     - MUNDO

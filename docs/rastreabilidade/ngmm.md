@@ -30,7 +30,7 @@ preços entram com as demandas setoriais da fase 4, que precisam deles.
 ## Notas
 
 **(a) Produção líquida e UPGNs.** A produção líquida é a do E&P (gás disponível da ANP no ano
-base, com o crescimento do PDE). A fração absorvida nas UPGNs ou indisponível vem da figura
+base, com o crescimento do PDE; na fase 5, o das reservas, EP-10 em `hsm.md`). A fração absorvida nas UPGNs ou indisponível vem da figura
 7-7 do PDE (17% em 2025, 24% em 2030); o gás absorvido alimenta o GLP das plantas de gás no
 refino, o que aproxima a produção de GLP do PDE (diferença abaixo de 4% de 2026 a 2035).
 
@@ -47,3 +47,8 @@ na fase 4.
 
 **(d) Unidades.** Milhões de m³ por dia. O BEN mede o gás em tep; a conversão usa a razão
 entre a produção do BEN e a da ANP em 2025.
+
+**(e) GNL na fase 5.** Com o gás do PDE, a oferta nacional chegava a 117 milhões de m³/d em 2035 e sobrava gás. Com as reservas,
+fica em 66, e o balanço fecha com 25 de GNL. A demanda quase não muda, porque o preço do gás no modelo não depende da
+fonte. O número é sensível à reinjeção: se as novas rotas de escoamento trouxerem mais gás do que a metade do ritmo do
+petróleo, o GNL cai.

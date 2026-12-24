@@ -46,15 +46,15 @@ na autoprodução também fica de fora, porque o carbono é o do coque e o balan
 provável para os 9 Mt a menos que o PDE na autoprodução. Também faltam os resíduos não renováveis dos fornos de cimento.
 
 **(f) Fugitivas.** O valor de 2025 é o do PDE (18,7 Mt), com intensidade constante por barril. O PDE supõe intensidade em queda: 20,5
-em 2035, contra 23,6 aqui.
+em 2035, contra 21,6 aqui, com 9% menos petróleo.
 
 ## Resultados
 
 Os fatores aplicados ao BEN ficam entre −2,4% e +1,3% do total da EPE em 2000, 2005, 2010, 2024 e 2025. Transportes em 2025, só
 CO2: 220,9 contra 220,8 Mt.
 
-- Na referência, o total vai de 432 Mt em 2025 a 459 em 2035 e 457 em 2050. O PDE dá 438 e 516. Com o PIB do PDE
-  (cenário alto), dá 508 e 665.
+- Na referência, o total vai de 432 Mt em 2025 a 457 em 2035 e 458 em 2050. O PDE dá 438 e 516. Com o PIB do PDE
+  (cenário alto), dá 506 e 665.
 - **O total de 2025 fecha em parte por compensação:** o SIN tem 15 Mt a mais que no PDE, e a indústria e a autoprodução, 25 a menos.
 - Transportes: 223 Mt em 2035, contra 243 no PDE. O diesel (183 contra 195, em todos os setores) segue a atividade, e não o PDE
   (`tdm.md`, nota k). A gasolina também fica abaixo (58 contra 67). Com os elétricos parados nos 15% de 2026, os transportes vão

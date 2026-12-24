@@ -10,7 +10,7 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro e demandas sem o PDE prontos).** A ECP-BR escolhe a cada ano
+**Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, põe em 2035 bem menos do que o PDE:
 nenhum gás novo além do recontratado, 0,2 GW de eólica contra 13,6, e nenhuma bateria. Limites conhecidos: o modelo não dá valor à água guardada, resolve um ano de cada vez e não vê a hora do dia;
@@ -21,6 +21,11 @@ depois, contra 2,8% e 3,0% da trajetória do PDE, que virou o cenário alto. Os 
 rodada. As demandas não têm mais a tendência ajustada ao PDE. No teste desde 2010, a regra do PIB erra 9,2%, contra 14,2% do PDE da época
 (`docs/rastreabilidade/mam.md`, `docs/estimacao/macro.md`). O PIB ainda não responde à energia, e o câmbio real é fixo.
 
+**Fase 5, petróleo e gás.** A produção parte da medida pela ANP em 2026, segue até 2029 a previsão que as empresas entregam à agência e, depois,
+uma fração fixa das reservas totais, que crescem com a entrada média desde 2001: 4,4 milhões de barris por dia em 2035 e 4,0 em 2050 (PDE: 4,8 em 2035).
+O que entra nas reservas decide 2050: de 2,7 a 5,3 milhões entre os cenários baixo e alto. No teste desde 2010, a regra erra 6,9%, contra 25,4% do PDE da
+época e 6,6% da tendência simples (`docs/rastreabilidade/hsm.md`, `docs/estimacao/petroleo_reservas.md`).
+
 **Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno, a partir do cadastro da ANEEL (83 GW em 2035 e
 109 em 2050; o PDE para em 78 em 2035), põe degraus de custo no recurso eólico e solar e faz o investimento cair com o tempo (`docs/rastreabilidade/rfm.md`). O diesel deixou de seguir o PDE: segue a
 agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (`docs/estimacao/diesel_caminhoes.md`).
@@ -28,11 +33,11 @@ agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (
 **Fase 5, carros eletrificados.** As vendas de elétricos e híbridos plug-in partem das observadas no Brasil (14,6% em 2026) e seguem o ritmo médio de 32 países, com
 desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ritmos lento e rápido (`docs/estimacao/eletrificados.md`). A frota dá a eletricidade que eles consomem.
 
-**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores e das demandas. Ainda entra no petróleo e gás, na razão entre a carga do SIN e o consumo e em parte do refino e do gás; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
+**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas e da produção de petróleo e gás. Ainda entra na razão entre a carga do SIN e o consumo e em parte do refino e do gás; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 459 em 2035 (PDE: 516) e 457 em 2050. Ainda não há preço de carbono
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 457 em 2035 (PDE: 516) e 458 em 2050. Ainda não há preço de carbono
 (`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -127,6 +132,7 @@ pip install -e ".[dev]"
 pytest -q                                              # testes
 nems rodar config/rodadas/fase5.yaml                  # fase 5 (o modelo decide a expansão elétrica)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_pib=alto      # PIB do PDE 2035 (ou baixo; padrão: tendencia)
+nems rodar config/rodadas/fase5.yaml --entrada cenario_recursos=baixo  # entrada nas reservas de petróleo (ou alto)
 nems rodar config/rodadas/fase5.yaml --entrada ganho_eficiencia=2   # carros novos 2% ao ano mais eficientes (padrão: 1)
 nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)
 nems rodar config/rodadas/fase4.yaml --entrada hidrologia=0.8
@@ -391,6 +397,18 @@ nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8 --entrada hidrolog
 
 Portão (`tests/test_fase5_expansao.py`): o ano base não constrói nada e repete a fase 4; a carga e, desde 2028, a ponta
 são atendidas até 2050; a capacidade não diminui e respeita ritmo e potencial; com a solar mais barata entra mais solar.
+
+## Petróleo e gás pelas reservas (fase 5)
+
+```bash
+python scripts/montar_base_reservas.py   # reservas da ANP desde 2000 e previsão de produção das empresas
+python scripts/avaliar_reservas.py       # teste retroativo contra tendência, passeio aleatório e PDE
+python scripts/calibrar_reservas.py      # depois de calibrar_ep.py
+python scripts/calibrar_precos_referencia.py --rodada fase5   # sempre que a fase 5 mudar
+```
+
+Portão (`tests/test_fase5_reservas.py`): os anos observados repetem a ANP, as reservas fecham o balanço ano a ano e não se
+produz mais do que havia nelas.
 
 ## Macro (fase 5)
 
