@@ -185,10 +185,14 @@ class DemandaSetorial(Modulo):
 
 
 class Consolidacao(Modulo):
-    """Consumo por fonte (DEM-6) e ligações com a oferta (DEM-7 a DEM-8)."""
+    """Consumo por fonte (DEM-6) e ligações com a oferta (DEM-7 a DEM-8 e REF-10)."""
 
     def preparar(self, anos: list[int]) -> None:
         _carregar(self)
+        self.derivados, self.ano_derivados = {}, 0
+        if "calibracao_refino" in self.p:
+            cal = yaml.safe_load((self.raiz / self.p["calibracao_refino"]).read_text("utf-8"))
+            self.derivados, self.ano_derivados = cal["derivados"], cal["ano_base"]
 
     def _indice_termico(self, estado: VisaoEstado) -> float:
         """Geração a gás do EMM-BR / a de 2025. Na primeira passada do ano, o despacho ainda
@@ -236,4 +240,11 @@ class Consolidacao(Modulo):
                 "glp",
             )
         )
+        # REF-10: derivados fora do transporte e das demandas setoriais (fase 5)
+        for p, x in self.derivados.items():
+            ind = 1.0
+            if ano > self.ano_derivados:
+                pib = estado.valor("pib_indice", "BR")
+                ind = x["nivel"] * pib ** x["elasticidade_pib"]
+            linhas.append(self.linha("derivados_indice_demanda", "BR", ind, p))
         return pd.DataFrame(linhas)

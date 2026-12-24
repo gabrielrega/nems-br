@@ -3,13 +3,14 @@ tipo: nativo
 descricao: >
   Soma o consumo por grupo de fontes e liga as demandas à oferta: índice da carga do SIN
   (EMM-BR), índice da demanda de gás natural (NGMM-BR; a parte térmica acompanha a geração a
-  gás do EMM-BR) e índice da demanda de GLP (LFMM-BR). Equações DEM-6 a DEM-8 em
+  gás do EMM-BR), índice da demanda de GLP e dos demais derivados fora do transporte (LFMM-BR). Equações DEM-6 a DEM-8 em
   docs/rastreabilidade/demandas.md.
 classe: nemsbr.demanda.modulos:Consolidacao
 le: [demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
      demanda_industrial, demanda_nao_energetico, demanda_setor_energetico,
-     demanda_transportes_complemento, eletricidade_geracao]
+     demanda_transportes_complemento, eletricidade_geracao, pib_indice]
 grava: [demanda_final_fonte, eletricidade_indice_carga, gas_indice_demanda,
         derivados_indice_demanda]
 parametros:
   calibracao: dados/parametros/calibracao_demandas_fase5.yaml
+  calibracao_refino: dados/parametros/calibracao_refino_fase5.yaml

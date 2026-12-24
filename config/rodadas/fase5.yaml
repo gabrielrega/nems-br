@@ -36,7 +36,7 @@ modulos:
 - contrato: contratos/espelhos/etanol_cana.yaml
 - contrato: contratos/fase5/macro.yaml
 - contrato: contratos/espelhos/precos_referencia_fase5.yaml
-- contrato: contratos/espelhos/premissas_refino_fase4.yaml
+- contrato: contratos/espelhos/premissas_refino_fase5.yaml
 - contrato: contratos/fase5/ep.yaml
 - contrato: contratos/fase5/residencial.yaml
 - contrato: contratos/fase5/servicos.yaml

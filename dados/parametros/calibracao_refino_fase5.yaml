@@ -1,0 +1,30 @@
+# Gerado por scripts/calibrar_refino_fase5.py. Não edite à mão.
+ano_base: 2025
+derivados:
+  nafta:
+    nivel: 1.048597
+    elasticidade_pib: 0.0
+  querosene_de_aviacao:
+    nivel: 0.966036
+    elasticidade_pib: 1.0
+  oleo_combustivel:
+    nivel: 1.0
+    elasticidade_pib: 0.0
+  coque:
+    nivel: 0.997799
+    elasticidade_pib: 1.0
+  asfalto:
+    nivel: 1.171273
+    elasticidade_pib: 1.0
+  lubrificante:
+    nivel: 1.023439
+    elasticidade_pib: 1.0
+  solvente:
+    nivel: 1.2856
+    elasticidade_pib: 1.0
+  parafina:
+    nivel: 1.094927
+    elasticidade_pib: 1.0
+notas:
+- Demanda desde 2026 = consumo aparente de 2025 × nivel × (PIB / PIB de 2025)^elasticidade_pib. O nivel
+  leva 2025 à média dos últimos três anos.

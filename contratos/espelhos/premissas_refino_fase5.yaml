@@ -1,0 +1,10 @@
+modulo: premissas_refino
+tipo: espelho
+descricao: >
+  Capacidade, utilização e fração de petróleo nacional das refinarias, da ANP e do plano de negócios
+  da Petrobras, sem o PDE. A demanda dos derivados fora do transporte vem da consolidação. Gerado
+  por scripts/calibrar_refino_fase5.py; escolhas em docs/estimacao/refino.md.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_refino_fase5.parquet
+le: []
+grava: [refino_capacidade, refino_utilizacao_max, petroleo_nacional_max]

@@ -37,6 +37,7 @@ mas não deixa as refinarias mudarem o perfil de produção (ver a comparação 
 | REF-6 | Exportação mínima igual à do ano base (comércio cruzado) | curvas de importação e exportação, `ProdImpSupCurve` (543) e `ProdExpSupCurve` (553) | adaptada (nota c) | idem | `test_portao_refino_saldo_externo_do_ano_base` |
 | REF-7 | Demanda: gasolina A e diesel A do transporte (mais um resíduo fixo do ano base); demais derivados pelo consumo aparente de 2025 × índice de demanda do PDE 2035 | demandas dos módulos de consumo | adaptada; espelho até a fase 4 | `Refino._demanda` | `test_fase3_converge_e_a_capacidade_nova_entra` |
 | REF-9 | GLP das plantas de gás acompanha o gás absorvido nas UPGNs (do NGMM-BR) | produção de LGN no processamento | adaptada | `Refino._outros` | `test_portao_gas_ano_base`, `test_mais_gas_nacional_reduz_o_gnl` |
+| REF-10 | Fase 5: índice dos demais derivados = nível · (PIB(t) / PIB(2025))^ε, com ε de 0 ou 1 por produto | demandas dos módulos de consumo | nativa (nota g) | `demanda.modulos.Consolidacao` | `test_fase_5_nao_le_o_pde_no_refino` |
 | REF-8 | Comércio de petróleo: exportação = produção − petróleo nacional refinado − resíduo; importação = petróleo importado refinado + resíduo (resíduos do ano base: estoques, perdas, formuladoras) | `CrudeSupCurveForeign`, linha 431 | adaptada | `Refino.rodar` | `test_portao_refino_carga_e_comercio_contra_a_anp` |
 
 ## Notas
@@ -71,6 +72,24 @@ observada em 2025 em cada refinaria e converge para o fator nacional do PDE (0,8
 
 **(f) Unidades.** Carga em mil b/d, produtos em mil m³/ano, comércio em mil b/d. A produção na
 base do BEN usa os fatores de conversão da tabela da ANP (fonte: BEN).
+
+**(g) Fase 5, sem o PDE** (`scripts/calibrar_refino_fase5.py`, `docs/estimacao/refino.md`). A capacidade é a da ANP, mais as autorizações de
+2026 e o plano de negócios 2027-2031 da Petrobras; a obra só vale no ano seguinte ao do plano, e as sem data, em 2032. A utilização de 2026
+é a observada até outubro; depois, cada refinaria fica na média de três anos, que no teste desde 2010 empata com as outras janelas (12% de
+erro na carga). O petróleo nacional fica nos 91,2% da carga de 2026, em vez de subir a 96%. QAV, coque, asfalto, lubrificantes, solventes e
+parafinas seguem o PIB a partir da média de três anos; nafta fica na média, e óleo combustível, em 2025.
+
+| | 2026 | 2030 | 2035 | 2050 |
+|---|---:|---:|---:|---:|
+| carga, mil b/d | 2077 | 2142 | 2253 | 2253 |
+| carga, com as premissas do PDE | 1940 | 2174 | 2174 | 2174 |
+| importação de diesel A, mil b/d | 242 | 249 | 261 | 377 |
+| importação de diesel A, com as premissas do PDE | 303 | 237 | 298 | 414 |
+| importação de petróleo, mil b/d | 231 | 236 | 246 | 246 |
+| importação de petróleo, com as premissas do PDE | 251 | 233 | 138 | 138 |
+
+O modelo não decide obra: depois de 2032 a capacidade fica parada, e o diesel que falta vem de fora. Os rendimentos seguem os de 2025, e o plano
+prevê mais diesel por barril.
 
 ## Comparação com o PDE 2035
 

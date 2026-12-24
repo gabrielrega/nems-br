@@ -1,0 +1,23 @@
+# Capacidade de destilação que muda depois da tabela de 2025 da ANP (mil b/d), sem o PDE.
+# Fontes:
+#   autorizações da ANP em 2026: Rnest, 130 (24/3, biodieselbr.com/noticias/biocombustivel/negocio/
+#     anp-autoriza-abreu-e-lima-operar-com-capacidade-ampliada-250326); Revap, 270 (dezembro,
+#     cenarioenergia.com.br/2026/12/02/petrobras-eleva-capacidade-de-processamento-da-revap-...)
+#   Plano de Negócios 2027-2031 da Petrobras (formulário 6-K de 23/11/2026, slides 77 e 82,
+#     stocktitan.net/sec-filings/PBR/6-k-petrobras-...-8573e3e415f5.html): 360 mil b/d até 2031,
+#     dos quais 212 na Rnest e 148 em ampliações de outras refinarias. O texto do slide sai
+#     embaralhado: Repar e Refap, 12 cada, é a leitura que fecha a soma de 148.
+# Os 40 mil b/d da Rnest em avaliação ficam de fora. O plano dá o ano da obra; aqui ela só vale no
+# ano seguinte. As ampliações sem data entram depois do último ano do plano.
+autorizada:  # capacidade que passa a valer, no ano (o de 2026, em média no ano)
+  rnest: {2026: 123, 2027: 130}
+  revap: {2027: 270}
+ampliacoes:
+  - {refinaria: rnest, ano: 2028, mil_bbl_dia: 50}
+  - {refinaria: rnest, ano: 2030, mil_bbl_dia: 80}
+  - {refinaria: rpbc, ano: 2032, mil_bbl_dia: 25}
+  - {refinaria: replan, ano: 2032, mil_bbl_dia: 25}
+  - {refinaria: regap, ano: 2032, mil_bbl_dia: 25}
+  - {refinaria: reduc, ano: 2032, mil_bbl_dia: 24}
+  - {refinaria: repar, ano: 2032, mil_bbl_dia: 12}
+  - {refinaria: refap, ano: 2032, mil_bbl_dia: 12}
