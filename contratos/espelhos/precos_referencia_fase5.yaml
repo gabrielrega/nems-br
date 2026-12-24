@@ -1,0 +1,10 @@
+modulo: precos_referencia
+tipo: espelho
+descricao: >
+  Preços da energia ao consumidor e tarifas de eletricidade na rodada de referência da fase 5 (Brent
+  de referência, PIB na tendência, afluência média desde 2013), gerados por
+  scripts/calibrar_precos_referencia.py --rodada fase5. São o pivô das demandas.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/precos_referencia_fase5.parquet
+le: []
+grava: [preco_energia_referencia, eletricidade_tarifa_referencia]

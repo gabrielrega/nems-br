@@ -2,15 +2,17 @@ nome: fase5
 descricao: >
   Fase 5: a fase 4 com a expansão da capacidade elétrica decidida pelo modelo (ECP-BR), no lugar da
   expansão indicativa do PDE 2035 e da extrapolação depois de 2035. Geração distribuída, carros
-  eletrificados e diesel não usam o PDE. As demandas continuam ancoradas na
-  tarifa de referência da fase 4, e respondem à diferença.
+  eletrificados, diesel, PIB, população, setores e demandas não usam o PDE. O PIB segue a tendência
+  da produtividade e a demografia (cenario_pib), e as demandas respondem à diferença entre os preços
+  da rodada e os da rodada de referência.
 anos:
   inicio: 2026
   fim: 2050
 entradas:
   cenario_brent: referencia
   hidrologia: recente
-  pib_delta: 0
+  cenario_pib: tendencia  # tendencia, alto (PDE 2035) ou baixo
+  pib_delta: 0  # pontos percentuais ao ano sobre o cenário
   custo_renovaveis: conservador  # constante, conservador ou moderado (ATB 2025)
   mercado_gd: referencia  # telhado próprio; ou amplo, com a geração remota
   eletrificados: referencia  # lento, referencia, rapido ou parado
@@ -25,18 +27,18 @@ relaxacao:
   preco_etanol: 0.5
 modulos:
 - contrato: contratos/brent.yaml
-- contrato: contratos/espelhos/premissas_fase2_fase4.yaml
-- contrato: contratos/espelhos/premissas_demandas.yaml
-- contrato: contratos/fase4/atividade.yaml
-- contrato: contratos/espelhos/precos_referencia.yaml
+- contrato: contratos/espelhos/premissas_fase5.yaml
+- contrato: contratos/espelhos/etanol_cana.yaml
+- contrato: contratos/fase5/macro.yaml
+- contrato: contratos/espelhos/precos_referencia_fase5.yaml
 - contrato: contratos/espelhos/premissas_refino_fase4.yaml
 - contrato: contratos/espelhos/premissas_ep.yaml
 - contrato: contratos/fase3/ep.yaml
-- contrato: contratos/fase4/residencial.yaml
-- contrato: contratos/fase4/servicos.yaml
-- contrato: contratos/fase4/industria.yaml
+- contrato: contratos/fase5/residencial.yaml
+- contrato: contratos/fase5/servicos.yaml
+- contrato: contratos/fase5/industria.yaml
 - contrato: contratos/fase5/energetico.yaml
-- contrato: contratos/fase4/consolidacao.yaml
+- contrato: contratos/fase5/consolidacao.yaml
 - contrato: contratos/espelhos/premissas_gas_fase4.yaml
 - contrato: contratos/fase3/gas.yaml
 - contrato: contratos/iem_br.yaml

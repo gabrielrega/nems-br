@@ -6,17 +6,17 @@ Gerado por `scripts/comparar_expansao.py`. Capacidade nova acumulada desde 2026,
 
 | GW | 2028 | 2030 | 2032 | 2035 | 2040 | 2050 |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica, ECP | 5,5 | 5,5 | 8,2 | 24,2 | 62,6 | 136,6 |
+| eólica, ECP | 0,0 | 0,0 | 0,0 | 0,2 | 12,3 | 38,1 |
 | eólica, PDE | 1,7 | 5,1 | 8,5 | 13,6 | – | – |
-| solar centralizada, ECP | 4,4 | 4,4 | 4,4 | 8,0 | 15,2 | 67,1 |
+| solar centralizada, ECP | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
 | solar centralizada, PDE | 0,0 | 0,0 | 1,2 | 5,6 | – | – |
-| PCH, ECP | 0,0 | 1,8 | 6,9 | 8,2 | 8,2 | 8,2 |
+| PCH, ECP | 0,0 | 0,0 | 0,0 | 6,2 | 8,2 | 8,2 |
 | PCH, PDE | 0,0 | 2,4 | 5,0 | 7,5 | – | – |
-| biomassa, ECP | 0,0 | 1,1 | 3,4 | 7,1 | 7,5 | 7,5 |
+| biomassa, ECP | 0,0 | 0,0 | 0,4 | 3,6 | 7,5 | 7,5 |
 | biomassa, PDE | 0,0 | 1,1 | 2,1 | 3,7 | – | – |
-| gás recontratado, ECP | 5,2 | 5,2 | 6,3 | 7,3 | 7,3 | 7,3 |
+| gás recontratado, ECP | 1,1 | 1,1 | 1,6 | 7,3 | 7,3 | 7,3 |
 | gás recontratado, PDE | 5,2 | 5,3 | 6,3 | 7,3 | – | – |
-| gás novo flexível, ECP | 1,6 | 1,6 | 4,9 | 15,2 | 31,7 | 77,1 |
+| gás novo flexível, ECP | 0,0 | 0,0 | 0,0 | 0,0 | 8,9 | 20,3 |
 | gás novo flexível, PDE | 0,7 | 2,7 | 5,7 | 11,7 | – | – |
 | bateria, ECP | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
 | bateria, PDE | 0,6 | 1,6 | 3,6 | 6,6 | – | – |
@@ -27,41 +27,41 @@ Fase 5 (ECP) contra a fase 4 (expansão do PDE até 2035 e extrapolação depois
 
 | | 2028 | 2030 | 2032 | 2035 | 2040 | 2050 |
 |---|---:|---:|---:|---:|---:|---:|
-| hidráulica, GW médios, ECP | 49,3 | 50,3 | 53,1 | 53,8 | 53,8 | 53,8 |
+| hidráulica, GW médios, ECP | 48,7 | 48,0 | 49,3 | 52,7 | 53,8 | 53,8 |
 | hidráulica, GW médios, PDE | 48,2 | 49,3 | 49,3 | 49,3 | 49,3 | 46,7 |
 | gás, GW médios, ECP | 3,2 | 6,0 | 6,7 | 6,7 | 6,7 | 6,7 |
 | gás, GW médios, PDE | 7,3 | 7,3 | 7,5 | 12,1 | 10,1 | 17,9 |
-| eólica, GW médios, ECP | 15,4 | 15,7 | 16,7 | 23,0 | 36,1 | 61,6 |
+| eólica, GW médios, ECP | 13,2 | 13,5 | 13,5 | 13,6 | 18,4 | 27,8 |
 | eólica, GW médios, PDE | 13,8 | 15,4 | 16,7 | 18,6 | 28,2 | 42,9 |
-| solar, GW médios, ECP | 15,6 | 16,9 | 18,2 | 20,7 | 25,2 | 44,2 |
+| solar, GW médios, ECP | 14,2 | 15,1 | 16,1 | 17,1 | 18,7 | 21,3 |
 | solar, GW médios, PDE | 13,1 | 14,6 | 16,1 | 18,7 | 29,0 | 51,9 |
-| biomassa, GW médios, ECP | 3,0 | 3,5 | 4,6 | 6,3 | 6,5 | 6,5 |
+| biomassa, GW médios, ECP | 3,0 | 3,0 | 3,2 | 4,7 | 6,5 | 6,5 |
 | biomassa, GW médios, PDE | 3,3 | 3,5 | 3,7 | 4,0 | 4,7 | 6,4 |
 | nuclear, GW médios, ECP | 1,8 | 1,8 | 1,8 | 3,1 | 3,1 | 3,1 |
 | nuclear, GW médios, PDE | 1,8 | 1,8 | 1,8 | 3,1 | 3,1 | 3,1 |
-| água vertida e corte, GW médios, ECP | 0,0 | 0,0 | 0,0 | 0,1 | 0,2 | 0,6 |
+| água vertida e corte, GW médios, ECP | 0,0 | 1,3 | 0,0 | 0,0 | 0,0 | 0,2 |
 | água vertida e corte, GW médios, PDE | 1,2 | 0,0 | 0,0 | 0,0 | 1,4 | 20,7 |
-| CMO do despacho, R$/MWh, ECP | 114 | 608 | 114 | 113 | 510 | 441 |
+| CMO do despacho, R$/MWh, ECP | 0 | 0 | 114 | 638 | 524 | 113 |
 | CMO do despacho, R$/MWh, PDE | 0 | 608 | 762 | 888 | 626 | 560 |
-| custo marginal de expansão, R$/MWh, ECP | 233 | 210 | 156 | 234 | 229 | 216 |
+| custo marginal de expansão, R$/MWh, ECP | 0 | 0 | 141 | 180 | 147 | 165 |
 | potência que falta, GW, ECP | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
-| tarifa residencial, R$/MWh, ECP | 734 | 746 | 743 | 751 | 745 | 751 |
+| tarifa residencial, R$/MWh, ECP | 735 | 753 | 746 | 752 | 740 | 735 |
 | tarifa residencial, R$/MWh, PDE | 782 | 783 | 794 | 837 | 808 | 855 |
-| demanda de gás, milhões m³/d, ECP | 64,5 | 82,9 | 90,1 | 96,4 | 109,0 | 144,3 |
+| demanda de gás, milhões m³/d, ECP | 61,1 | 76,1 | 80,0 | 80,9 | 82,2 | 83,5 |
 | demanda de gás, milhões m³/d, PDE | 83,9 | 88,8 | 93,7 | 121,7 | 124,7 | 197,6 |
 | gás que falta, milhões m³/d, ECP | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
 | gás que falta, milhões m³/d, PDE | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 22,2 |
 
 ## Sensibilidade
 
-| capacidade nova em 2035 (2050), GW | referência | planejamento e chuva na MLT | solar 30% mais barata | PIB 1 p.p. ao ano maior |
-|---|---:|---:|---:|---:|
-| eólica | 24,2 (136,6) | 11,6 (138,4) | 11,1 (79,5) | 39,1 (194,8) |
-| solar centralizada | 8,0 (67,1) | 1,3 (30,6) | 30,1 (158,8) | 23,7 (159,7) |
-| PCH | 8,2 (8,2) | 8,2 (8,2) | 8,2 (8,2) | 8,2 (8,2) |
-| biomassa | 7,1 (7,5) | 4,9 (7,5) | 7,1 (7,5) | 7,5 (7,5) |
-| gás recontratado | 7,3 (7,3) | 7,3 (7,3) | 7,3 (7,3) | 7,3 (7,3) |
-| gás novo flexível | 15,2 (77,1) | 19,4 (78,8) | 17,1 (87,4) | 23,2 (122,3) |
-| bateria | 0,0 (0,0) | 0,0 (0,0) | 0,4 (0,4) | 2,9 (6,6) |
-| custo marginal de expansão, R$/MWh | 234 (216) | 224 (216) | 147 (164) | 624 (246) |
-| tarifa residencial, R$/MWh | 751 (751) | 740 (741) | 750 (741) | 757 (763) |
+| capacidade nova em 2035 (2050), GW | referência | planejamento e chuva na MLT | solar 30% mais barata | PIB 1 p.p. ao ano maior | PIB do PDE (cenário alto) |
+|---|---:|---:|---:|---:|---:|
+| eólica | 0,2 (38,1) | 0,0 (17,2) | 0,0 (5,2) | 14,5 (110,2) | 22,1 (155,3) |
+| solar centralizada | 0,0 (0,0) | 0,0 (0,0) | 9,2 (53,6) | 0,0 (10,6) | 3,3 (90,3) |
+| PCH | 6,2 (8,2) | 0,0 (8,2) | 2,5 (8,2) | 8,2 (8,2) | 8,2 (8,2) |
+| biomassa | 3,6 (7,5) | 0,0 (7,5) | 3,6 (7,5) | 6,8 (7,5) | 6,9 (7,5) |
+| gás recontratado | 7,3 (7,3) | 7,3 (7,3) | 7,3 (7,3) | 7,3 (7,3) | 7,3 (7,3) |
+| gás novo flexível | 0,0 (20,3) | 3,8 (25,7) | 1,3 (26,1) | 8,6 (48,9) | 12,9 (92,6) |
+| bateria | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) |
+| custo marginal de expansão, R$/MWh | 180 (165) | 0 (138) | 147 (148) | 152 (214) | 235 (216) |
+| tarifa residencial, R$/MWh | 752 (735) | 744 (724) | 752 (734) | 751 (741) | 751 (752) |

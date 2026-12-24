@@ -1,0 +1,14 @@
+modulo: industria
+tipo: real
+descricao: >
+  IDM-BR: consumo da indústria, da agropecuária e não energético por grupo de fontes:
+  atividade (na indústria, a produção dos segmentos do BEN; nos outros dois, o valor
+  adicionado) vezes o consumo por unidade, constante na fase 5. Equações DEM-3, DEM-4 e DEM-10 em
+  docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:DemandaSetorial
+le: [atividade_indice, preco_energia,
+     preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
+grava: [demanda_industrial, demanda_industrial_segmento, demanda_agropecuario, demanda_nao_energetico]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas_fase5.yaml
+  setores: [industrial, agropecuario, nao_energetico]

@@ -56,39 +56,40 @@ põe 6,6 GW de armazenamento até 2035; a ECP, zero.
 ## Diferença conhecida e aceita: a água guardada
 
 O EMM-BR não dá valor à água dos reservatórios (`emm.md`, nota a): cada ano termina com o nível em que
-começou. No teste retroativo esse é o maior erro que sobra. Na projeção, o custo marginal do despacho de 2030
+começou. No teste retroativo esse é o maior erro que sobra. Na projeção com o PIB do PDE, o custo marginal do despacho de 2030
 sai em R$ 608/MWh, contra R$ 19 a 47 no PDE (figura 3-28).
 
 Em 24/12/2026 decidiu-se seguir para a ECP com esse erro. O efeito provável:
 
-- a ECP antecipa energia nova, porque não pode usar o estoque para atravessar um ano seco. Isso é coerente com os
-  5,5 GW de eólica e 4,4 GW de solar que ela põe já em 2028, quando o PDE põe 1,7 e zero;
-- o CMO do despacho continua inútil como preço. Depois da expansão ele salta entre R$ 110 e R$ 650/MWh conforme a
+- a ECP antecipa energia nova, porque não pode usar o estoque para atravessar um ano seco. Com o PIB
+  do PDE, isso aparecia já em 2028; com o da tendência, há folga até 2030;
+- o CMO do despacho continua inútil como preço. Depois da expansão ele salta entre zero e R$ 640/MWh conforme a
   térmica que fica na margem. Use o `eletricidade_custo_expansao`, o dual do balanço na ECP, que inclui o
-  investimento: de R$ 150 a 235/MWh de 2030 em diante;
+  investimento: de R$ 140 a 180/MWh nos anos em que há obra;
 - a tarifa não usa nenhum dos dois (TAR-1 a TAR-3), então não herda o nível do CMO.
 
 ## Resultados
 
 Capacidade nova desde 2026, GW:
 
-| | 2030 | 2035 | PDE, 2035 | 2050 |
-|---|---:|---:|---:|---:|
-| eólica | 5,5 | 24,2 | 13,6 | 136,6 |
-| solar centralizada | 4,4 | 8,0 | 5,6 | 67,1 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 1,8 | 8,2 | 7,5 | 8,2 |
-| biomassa | 1,1 | 7,1 | 3,7 | 7,5 |
-| gás recontratado | 5,2 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 1,6 | 15,2 | 11,7 | 77,1 |
-| bateria | 0,0 | 0,0 | 6,6 | 0,0 |
+| | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
+|---|---:|---:|---:|---:|---:|---:|
+| eólica | 0,0 | 0,2 | 13,6 | 38,1 | 22,1 | 155,3 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 3,3 | 90,3 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 6,2 | 7,5 | 8,2 | 8,2 | 8,2 |
+| biomassa | 0,0 | 3,6 | 3,7 | 7,5 | 6,9 | 7,5 |
+| gás recontratado | 1,1 | 7,3 | 7,3 | 7,3 | 7,3 | 7,3 |
+| gás novo flexível | 0,0 | 0,0 | 11,7 | 20,3 | 12,9 | 92,6 |
+| bateria | 0,0 | 0,0 | 6,6 | 0,0 | 0,0 | 0,0 |
 
-- O gás coincide com o PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE e um crédito térmico tirado dele. Não é
-  uma confirmação independente.
-- Eólica e biomassa passam do PDE. Além da água, o modelo só compara custos: não vê transmissão, corte por hora nem
-  leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2035 vai de 8,0 a 30,1 GW, e
-  a eólica cai de 24,2 a 11,1.
-- Com o PIB 1 p.p. ao ano maior, o ritmo máximo de construção limita, e o custo marginal de expansão passa de R$ 600/MWh.
+- **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 25% maior que a de 2025; com o do PDE, 42%. O que já está
+  contratado e a geração distribuída cobrem a energia nova até o começo da década de 2030.
+- O custo marginal de expansão é zero enquanto nada é construído, até 2030.
+- Com o PIB do PDE, o gás de 2035 fica perto do gás do PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE
+  e um crédito térmico tirado dele. Não é uma confirmação independente.
+- Além da água, o modelo só compara custos: não vê transmissão, corte por hora nem leilões.
+- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 53,6 GW, e a eólica cai
+  de 38,1 a 5,2.
 - O gás novo de 2050 quase só dá potência: gera os mesmos 6,7 GW médios de 2035.
 
 ## Limites

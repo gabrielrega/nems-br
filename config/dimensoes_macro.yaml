@@ -1,0 +1,11 @@
+# Gerado por scripts/calibrar_macro.py. Não edite à mão.
+setores:
+  va_agropecuaria: 'PIB: agropecuária'
+  va_petroleo_gas: 'PIB: extração de petróleo e gás (da rodada)'
+  va_mineracao: 'PIB: extrativa, exceto petróleo e gás'
+  va_refino: 'PIB: derivados de petróleo (da rodada)'
+  va_transformacao_demais: 'PIB: transformação, exceto derivados de petróleo'
+  va_eletricidade: 'PIB: eletricidade, gás, água e resíduos (da rodada)'
+  va_construcao: 'PIB: construção'
+  va_servicos: 'PIB: serviços'
+  va_impostos: 'PIB: impostos líquidos sobre produtos'

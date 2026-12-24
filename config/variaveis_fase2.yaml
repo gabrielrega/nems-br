@@ -15,7 +15,7 @@ variaveis:
     setores: [total]
     piso: 0.001
   populacao:
-    descricao: População residente (PDE 2035; constante depois de 2035)
+    descricao: População residente (fase 5, MAM-BR; antes, PDE 2035, constante depois de 2035)
     unidade: milhões de pessoas
     regioes: [N, NE, CO, SE, S, BR]
     setores: [total]

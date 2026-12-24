@@ -1,0 +1,18 @@
+# Gerado por scripts/calibrar_macro.py. Não edite à mão.
+variaveis:
+  participacao_pib:
+    descricao: Participação de cada setor no PIB, a preços de 2025
+    unidade: fração
+    regioes:
+    - BR
+    setores:
+    - va_agropecuaria
+    - va_petroleo_gas
+    - va_mineracao
+    - va_refino
+    - va_transformacao_demais
+    - va_eletricidade
+    - va_construcao
+    - va_servicos
+    - va_impostos
+    piso: 0.001

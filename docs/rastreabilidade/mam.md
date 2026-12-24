@@ -1,0 +1,65 @@
+# MAM-BR: PIB, demografia e setores (fase 5)
+
+**Fonte do método:** Macroeconomic Activity Module (MAM) do NEMS, [documentação de julho de
+2025](https://www.eia.gov/analysis/pdfpages/m065index.php). O MAM é um modelo da S&P Global, pago, com módulos
+da EIA para a produção industrial, o emprego e as regiões. O MAM-BR não o reproduz: fica com o papel
+dele (dar ao resto do sistema o PIB e a atividade dos setores) e usa só dados públicos.
+
+## Matriz
+
+| Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |
+|---|---|---|---|---|---|
+| MAC-1 | População por idade: P(i+5, t+5) = P(i, t) · s(i, t), com s da revisão 2018 do IBGE e a pirâmide de 2026 da revisão 2024; nascimentos por mulher × f, com f que dá o pico de 2041 | população vem de fora no MAM | nativa (nota a) | `mam.demografia.projetar` | `test_demografia_reproduz_a_revisao_de_2024` |
+| MAC-2 | PIB(t) = W(t)/W(2025) · e^(g·(t − 2025)), com W a população de 15 a 64 anos e g a produtividade média | modelo macro da S&P Global | nativa (nota b) | `Macro._pib` | `test_pib_e_demografia_vezes_produtividade` |
+| MAC-3 | Cenários: `tendencia` (g desde 2000), `baixo` (g desde 2010), `alto` (PIB do PDE 2035); mais `pib_delta`, em p.p. ao ano | casos de crescimento alto e baixo do AEO | adaptada | `Macro._pib` | `test_cenarios_de_pib` |
+| MAC-4 | Setor livre: A(t) = PIB(t) · k(t) · exp(ρ · Σ_{i=1..n} φ^i), n = t − 2025, φ = 0,9; vale para o valor adicionado e para a produção dos 12 índices industriais | modelo de produção industrial da EIA, por insumo-produto | adaptada (nota c) | `Macro.rodar` | `test_funcoes_de_crescimento` |
+| MAC-5 | Setores de energia, da própria rodada: petróleo e gás = produção de petróleo; derivados = carga das refinarias; eletricidade = carga do SIN | setores de energia seguem as taxas do NEMS | adaptada (nota d) | `Macro._energia` | `test_setores_somam_o_pib_e_os_de_energia_vem_da_rodada` |
+| MAC-6 | k(t) faz Σ w_s · A_s(t) = PIB(t), com w a participação de 2025 | consistência com as contas nacionais | nativa (nota d) | `Macro.rodar` | `test_petroleo_muda_a_composicao_e_nao_o_pib` |
+| – | Efeito da energia sobre o PIB | preços e quantidades de energia voltam ao MAM | fora (nota e) | – | – |
+| – | Juros, inflação, câmbio, emprego e regiões | MAM | fora | – | – |
+
+## Notas
+
+**(a) Demografia.** A tabela completa da revisão 2024 está num servidor do IBGE fora do alcance do ambiente em
+que a base foi montada; o SIDRA ainda traz a de 2018. A reconstrução dá 137,6 milhões de pessoas de 15 a 59
+anos em 2034, 124,9 em 2048 e 118,2 em 2054. A revisão 2024 dá 137,5, 125,2 e 118,6. Quando a tabela estiver
+acessível, basta trocá-la. O total regional segue as participações da projeção do IBGE publicadas no PDE. Os
+habitantes por domicílio caem 1,4% ao ano, o ritmo entre os Censos de 2010 e 2022, até um piso de 2,0, que é
+hipótese.
+
+**(b) PIB.** A regra foi escolhida em teste de origem móvel desde 2010 (`docs/estimacao/macro.md`): erra 9,2%,
+contra 14,2% do PDE da época. A função de produção perdeu e ficou de fora. O PIB de 2026 da projeção (1,4%) não
+usa os trimestres já publicados do ano.
+
+**(c) Setores.** O NEMS usa matriz de insumo-produto e demanda final. Aqui cada setor segue a própria tendência em
+relação ao PIB, que perde força com o tempo. A regra é a mesma para todos.
+
+**(d) Energia no PIB.** O peso do petróleo na extrativa (0,62) e o dos derivados na transformação (0,14) vêm do valor
+da transformação industrial da PIA de 2021 a 2023, anos de preço alto: são uma aproximação. O que os setores de
+energia ganham ou perdem é repartido entre os outros por k. Assim, menos petróleo muda a composição do PIB, e não o
+total. A atividade extrativa não move nenhuma demanda; a de transformação move o consumo não energético.
+
+**(e) Sem volta ao PIB.** Entre o Brent alto e o baixo, o saldo externo de petróleo e derivados de 2035 muda perto de
+US$ 30 bilhões, em torno de 1% do PIB. O câmbio real também segue fixo. Os dois ficam para uma etapa seguinte.
+
+## Resultados
+
+| ano base = 1 | 2030 | 2035 | 2050 |
+|---|---:|---:|---:|
+| PIB, tendência (referência) | 1,07 | 1,14 | 1,24 |
+| PIB, baixo | 1,04 | 1,08 | 1,09 |
+| PIB, alto (PDE 2035, estendido) | 1,13 | 1,31 | 2,03 |
+
+- O PIB da referência cresce 1,3% ao ano até 2035 e 0,6% depois, porque a população em idade ativa encolhe 0,6%
+  ao ano de 2035 a 2050.
+- Não há aumento da participação dos mais velhos no trabalho nem aceleração da produtividade. As duas coisas
+  levariam o PIB para cima.
+
+## Como refazer
+
+```bash
+python scripts/montar_base_macro.py       # IBGE, BCB e PIB das edições do PDE
+python scripts/avaliar_macro.py           # teste retroativo (docs/estimacao/macro.md)
+python scripts/calibrar_macro.py          # depois de calibrar_demandas.py
+python scripts/calibrar_precos_referencia.py --rodada fase5
+```

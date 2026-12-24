@@ -1,0 +1,13 @@
+modulo: servicos
+tipo: real
+descricao: >
+  CDM-BR: consumo dos setores comercial e público por grupo de fontes, movido pelo valor
+  adicionado dos serviços (na eletricidade do comércio, também pela área construída). Na fase 5, sem tendência autônoma. Equações DEM-3 e
+  DEM-4 em docs/rastreabilidade/demandas.md.
+classe: nemsbr.demanda.modulos:DemandaSetorial
+le: [atividade_indice, preco_energia,
+     preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
+grava: [demanda_comercial, demanda_publico]
+parametros:
+  calibracao: dados/parametros/calibracao_demandas_fase5.yaml
+  setores: [comercial, publico]

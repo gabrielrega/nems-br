@@ -1124,3 +1124,29 @@ ibge_ipca_energia_7060:
   sha256: 8552cf26e8a92a8a3694b87021348e819d03ddc644f5ead5e822353d7f4bf118
   baixado_em: '2026-12-24'
   uso: IPCA, 2020–
+# Entradas do módulo macro: scripts/montar_base_macro.py.
+ibge_contas_volume:
+  url: https://apisidra.ibge.gov.br/values/t/1620/n1/all/v/583/p/all/c11255/all
+  sha256: eeaa5a5f974e84e099ef29571fcb59c69c0492d09a6e40f5a84fadcb2c2fa5b9
+  baixado_em: '2026-12-24'
+  uso: índice de volume trimestral por setor e componente da demanda (SIDRA 1620)
+ibge_contas_correntes:
+  url: https://apisidra.ibge.gov.br/values/t/1846/n1/all/v/585/p/all/c11255/all
+  sha256: 47cfd75e2432a2533a4f731ce0a3afd1291dd5972f71815c00e61ba923fe85d7
+  baixado_em: '2026-12-24'
+  uso: valores correntes por setor e componente da demanda (SIDRA 1846)
+ibge_populacao_idade_2018:
+  url: https://apisidra.ibge.gov.br/values/t/7358/n1/all/v/606/p/all/c2/6794/c287/93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,49110/c1933/all
+  sha256: 3377a2a5eb33685ec2b3c48b73e9cf426daa31e7d83311e48d3e26913d9b2df4
+  baixado_em: '2026-12-24'
+  uso: 'projeção da população por idade, revisão 2018 (SIDRA 7358): razões de sobrevivência'
+ibge_pia_vti:
+  url: https://apisidra.ibge.gov.br/values/t/7238/n1/all/v/811/p/all/c12762/116880,116884,116906,116910,117042
+  sha256: ecd1c82480a4100d8094ca6de0edda2e902dfefb47c510b2b1e5a1335e69e35d
+  baixado_em: '2026-12-24'
+  uso: valor da transformação industrial, unidades locais (SIDRA 7238, PIA)
+bcb_pib_longo:
+  url: https://api.bcb.gov.br/dados/serie/bcdata.sgs.7326/dados?formato=json
+  sha256: bdb8ffac9e5166a1b96d3647545041fb32808d32e5d43284f2ac9f96221f7f2c
+  baixado_em: '2026-12-24'
+  uso: crescimento do PIB em volume, % ao ano (SGS 7326)

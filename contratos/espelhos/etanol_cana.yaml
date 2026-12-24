@@ -1,0 +1,10 @@
+modulo: etanol_cana
+tipo: espelho
+descricao: >
+  Etanol de cana produzido por unidade de demanda de etanol (o resto é milho e comércio exterior),
+  do PDE 2035: move o bagaço do setor energético. As demais premissas das demandas vêm do módulo
+  macro na fase 5.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/premissas_demandas.parquet
+le: []
+grava: [etanol_cana_razao]

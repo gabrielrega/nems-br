@@ -162,7 +162,8 @@ def main() -> int:
         L.append(f"| {rot} | {' | '.join(cel)} |")
     casos = {
         "referência": ref,
-        "PIB 1 p.p. ao ano maior": rodar({"pib_delta": 1.0}),
+        "PIB do PDE (cenário alto)": rodar({"cenario_pib": "alto"}),
+        "PIB baixo": rodar({"cenario_pib": "baixo"}),
         "seca: 80% da MLT": rodar({"hidrologia": "0.8"}),
         "Brent alto": rodar({"cenario_brent": "alto"}),
     }

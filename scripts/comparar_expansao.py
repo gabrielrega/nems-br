@@ -100,6 +100,7 @@ def main() -> int:
         ),
         f"solar {pct} mais barata": rodar("fase5", custo={"solar": 1 - REDUCAO_SOLAR}),
         "PIB 1 p.p. ao ano maior": rodar("fase5", {"pib_delta": 1.0}),
+        "PIB do PDE (cenário alto)": rodar("fase5", {"cenario_pib": "alto"}),
     }
     nova = "eletricidade_capacidade_nova"
     cab = " | ".join(map(str, ANOS))

@@ -23,6 +23,9 @@ movido por um índice de atividade (domicílios e renda, valor adicionado), com 
 autônoma que faz o papel da TPC e da troca de fontes. A tendência é calibrada para que, com a
 atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram na etapa 3.
 
+**Na fase 5** o PIB, a população e a atividade vêm do MAM-BR (`mam.md`), e a tendência autônoma é zero
+(`docs/estimacao/macro.md`, seção 3). O que esta página diz sobre reproduzir o PDE vale para a fase 4.
+
 ## Matriz
 
 | Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |

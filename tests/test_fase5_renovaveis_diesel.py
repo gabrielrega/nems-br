@@ -48,6 +48,11 @@ def moderado(raiz):
     return _rodar(raiz, "mod", custo_renovaveis="moderado")
 
 
+@pytest.fixture(scope="module")
+def alto(raiz):
+    return _rodar(raiz, "alto", fim=2050, cenario_pib="alto")
+
+
 def test_mercado_e_difusao():
     assert mercado(100, 1.0, 2.0, 0.3) > mercado(100, 1.0, 4.0, 0.3)
     assert mercado(100, 1.2, 2.0, 0.3) == pytest.approx(1.2 * mercado(100, 1.0, 2.0, 0.3))
@@ -138,8 +143,9 @@ def test_degraus_do_recurso_em_custo_crescente():
             assert lista[-1]["mw"] is None  # o último degrau é aberto: encarece, não proíbe
 
 
-def test_anuidade_e_a_do_ano_de_cada_safra(ref):
+def test_anuidade_e_a_do_ano_de_cada_safra(alto):
     """Com o custo caindo, a anuidade média fica entre a do custo de 2050 e a dos degraus caros."""
+    ref = alto  # com o PIB da tendência não entra solar centralizada
     c = ECP["fontes"]["solar"]
     media = (
         1e3

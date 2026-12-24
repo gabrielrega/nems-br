@@ -53,15 +53,16 @@ em 2035, contra 23,6 aqui.
 Os fatores aplicados ao BEN ficam entre −2,4% e +1,3% do total da EPE em 2000, 2005, 2010, 2024 e 2025. Transportes em 2025, só
 CO2: 220,9 contra 220,8 Mt.
 
-- Na referência, o total vai de 432 Mt em 2025 a 509 em 2035 e 666 em 2050. O PDE dá 438 e 516.
+- Na referência, o total vai de 432 Mt em 2025 a 459 em 2035 e 457 em 2050. O PDE dá 438 e 516. Com o PIB do PDE
+  (cenário alto), dá 508 e 665.
 - **O total de 2025 fecha em parte por compensação:** o SIN tem 15 Mt a mais que no PDE, e a indústria e a autoprodução, 25 a menos.
-- Transportes: 253 Mt em 2035, contra 243 no PDE. O diesel (208 contra 195, em todos os setores) segue a atividade, e não o PDE
-  (`tdm.md`, nota k). A gasolina fica perto (64 contra 67) por motivos opostos: o modelo tem mais carros elétricos e mais
-  uso por carro. Com os elétricos parados nos 15% de 2026, os transportes vão a 267 Mt em 2035 e 391 em 2050.
-- O SIN chega a 25 kg/MWh em 2050, contra 41 em 2025, porque a ECP cobre quase toda a energia nova com eólica e solar. Herda as
-  fragilidades de `ecp.md`.
-- Uma chuva de 80% da MLT soma 33 Mt em 2035, toda na geração do SIN.
-- Por PIB, a emissão cai 10% até 2035 e 24% até 2050. Por habitante, sobe de 2,0 para 3,0 t.
+- Transportes: 223 Mt em 2035, contra 243 no PDE. O diesel (183 contra 195, em todos os setores) segue a atividade, e não o PDE
+  (`tdm.md`, nota k). A gasolina também fica abaixo (58 contra 67). Com os elétricos parados nos 15% de 2026, os transportes vão
+  a 235 Mt em 2035 e 253 em 2050.
+- O SIN fica em 46 kg/MWh em 2035 e 37 em 2050, contra 41 em 2025: com menos carga, entra menos eólica nova para diluir as
+  térmicas inflexíveis. Herda as fragilidades de `ecp.md`.
+- Uma chuva de 80% da MLT soma 34 Mt em 2035, toda na geração do SIN.
+- Por PIB, a emissão cai 7% até 2035 e 14% até 2050. Por habitante, fica perto de 2,1 t.
 
 ## Limites
 

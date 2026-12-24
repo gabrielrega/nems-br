@@ -10,6 +10,6 @@ le: [atividade_indice, refino_carga, producao_petroleo, etanol_demanda, etanol_c
      eletricidade_veiculos]
 grava: [demanda_setor_energetico, demanda_transportes_complemento]
 parametros:
-  calibracao: dados/parametros/calibracao_demandas.yaml
+  calibracao: dados/parametros/calibracao_demandas_fase5.yaml
   setores: [setor_energetico, transportes_complemento]
   eletricidade_carros_ano_base: 64.0283  # 10³ tep, transporte rodoviário no BEN 2026

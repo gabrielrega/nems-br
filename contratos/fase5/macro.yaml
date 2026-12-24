@@ -1,0 +1,14 @@
+modulo: macro
+tipo: real
+descricao: >
+  MAM-BR: PIB pela população de 15 a 64 anos e pela tendência da produtividade, população,
+  domicílios e atividade dos setores, que somam o PIB. Extração de petróleo e gás, derivados e
+  eletricidade vêm da própria rodada e mudam a composição do PIB, não o total. Entradas: cenario_pib
+  (tendencia, alto = PDE 2035, baixo) e pib_delta (pontos percentuais ao ano). Equações MAC em
+  docs/rastreabilidade/mam.md.
+classe: nemsbr.mam.modulos:Macro
+le: [pib_referencia, producao_petroleo, refino_carga, eletricidade_indice_carga]
+grava: [pib_indice, atividade_indice, populacao, habitantes_por_domicilio, participacao_pib]
+parametros:
+  calibracao: dados/parametros/calibracao_macro.yaml
+  calibracao_demandas: dados/parametros/calibracao_demandas_fase5.yaml

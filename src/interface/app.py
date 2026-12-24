@@ -266,8 +266,17 @@ aba_rodar = ui.nav_panel(
                 },
                 selected="recente",
             ),
+            ui.input_select(
+                "r_pib",
+                "Cenário de PIB (fase 5)",
+                choices={
+                    "tendencia": "Tendência histórica",
+                    "alto": "Alto: PDE 2035",
+                    "baixo": "Baixo: produtividade desde 2010",
+                },
+            ),
             ui.input_numeric(
-                "r_pib_delta", "Crescimento do PIB além do PDE (p.p. ao ano, fase 4)", 0, step=0.5
+                "r_pib_delta", "Crescimento do PIB além do cenário (p.p. ao ano)", 0, step=0.5
             ),
             ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
             ui.p(
@@ -624,6 +633,7 @@ def server(input, output, session):
         tela = {
             "cenario_brent": input.r_brent(),
             "hidrologia": input.r_hidrologia(),
+            "cenario_pib": input.r_pib(),
             "pib_delta": input.r_pib_delta() or 0,
         }
         aceitas = yaml.safe_load((RAIZ / cfg).read_text(encoding="utf-8")).get("entradas") or {}
