@@ -191,8 +191,8 @@ def main() -> int:
         f"{_n(100 * (otto[ano] / otto[FIM] / (frota[ano] / frota[FIM]) - 1))}%, puxada pela renda.",
         "",
         f"O volume de hidratado é quase o mesmo: {_n(hid[ano] / 1e3, 1)} milhões de tep no modelo "
-        f"e {_n(pde.etanol_hidratado[ano] / 1e3, 1)} no PDE. A parcela dele é menor porque o total é "
-        "maior. O desvio nasce, então, quase todo na energia Otto.",
+        f"e {_n(pde.etanol_hidratado[ano] / 1e3, 1)} no PDE. A parcela dele é menor porque o total "
+        "é maior. O desvio nasce, então, quase todo na energia Otto.",
         "",
         "## Cenários de eficiência",
         "",
