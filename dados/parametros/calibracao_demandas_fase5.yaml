@@ -46,7 +46,7 @@ setores:
       lenha:
         base: 6784.879
         atividade: pib_per_capita
-        elasticidade: -1.485
+        elasticidade: -1.458
         tendencia:
         - 0.0
         escala: populacao
@@ -386,10 +386,10 @@ setores:
         precos:
           gnv: -0.3
 atividade:
-  habitantes_por_domicilio_ano_base: 2.709002354043062
-  populacao_ano_base: 213.816494
+  habitantes_por_domicilio_ano_base: 2.673303
+  populacao_ano_base: 213.421037
 edificios:
-  elasticidade_vendas: 1.918
+  elasticidade_vendas: 1.913
   obra_por_servicos: 103.0133
   area_ano_base: 3063.48
   vendas:
@@ -490,7 +490,7 @@ energetico:
     rpbc: 167.4152
     ssoil: 6.4382
   producao_petroleo_ano_base: 3770.043
-  etanol_ano_base: 35392.538
+  etanol_ano_base: 35386.188
   pesos_composto:
     refino: 0.3333333333333333
     ep: 0.3333333333333333
@@ -528,35 +528,7 @@ ligacoes:
   gas_consumo_final_ano_base: 15037.38
   gas_nao_termico_ano_base: 43.3933
   gas_termico_ano_base: 20.6297
-  gas_termico_pde_ano_base: 12.0
   gas_demanda_mercado_ano_base: 64.023
-  gas_indice_termico_pde:
-    2025: 1.0
-    2026: 0.833333
-    2027: 1.083333
-    2028: 1.5
-    2029: 2.166667
-    2030: 2.333333
-    2031: 2.333333
-    2032: 2.333333
-    2033: 2.416667
-    2034: 2.416667
-    2035: 2.333333
-    2036: 2.333333
-    2037: 2.333333
-    2038: 2.333333
-    2039: 2.333333
-    2040: 2.333333
-    2041: 2.333333
-    2042: 2.333333
-    2043: 2.333333
-    2044: 2.333333
-    2045: 2.333333
-    2046: 2.333333
-    2047: 2.333333
-    2048: 2.333333
-    2049: 2.333333
-    2050: 2.333333
   geracao_gas_ano_base: 4328.876
   glp_consumo_ano_base: 8490.161
 notas:

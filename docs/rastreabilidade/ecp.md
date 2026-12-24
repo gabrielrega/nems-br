@@ -115,24 +115,24 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica | 0,0 | 0,0 | 13,6 | 52,9 | 23,0 | 158,8 |
-| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 55,3 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 0,0 | 7,5 | 6,3 | 0,9 | 8,2 |
+| eólica | 0,0 | 0,0 | 13,6 | 52,6 | 23,0 | 158,6 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 53,8 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 0,0 | 7,5 | 6,2 | 0,9 | 8,2 |
 | biomassa | 0,0 | 1,9 | 3,7 | 8,2 | 9,5 | 10,9 |
-| gás recontratado | 0,1 | 0,0 | 7,3 | 9,4 | 0,0 | 32,8 |
-| gás novo flexível | 0,0 | 0,0 | 11,7 | 0,0 | 0,0 | 33,0 |
-| bateria | 0,0 | 0,0 | 6,6 | 42,0 | 0,5 | 67,9 |
+| gás recontratado | 0,1 | 0,0 | 7,3 | 9,1 | 0,0 | 32,8 |
+| gás novo flexível | 0,0 | 0,0 | 11,7 | 0,0 | 0,0 | 32,3 |
+| bateria | 0,0 | 0,0 | 6,6 | 41,9 | 0,5 | 67,7 |
 
 As linhas do PDE não incluem os leilões de 2026, que aqui já estão no sistema contratado.
 
 - **Os leilões de 2026 cobrem a potência até 2036.** Com o PIB da tendência e a hidrelétrica no pior de quatro anos, sobram 12 a 13 GW entre 2029 e
   2032, no mês mais apertado. Depois de 2036 os contratos vencem. Quem repõe a potência é sobretudo a bateria, porque o leilão dela saiu a um
-  terço do preço do gás: 42 GW em 2050, contra 9,4 de gás recontratado.
+  terço do preço do gás: 42 GW em 2050, contra 9,1 de gás recontratado.
 - **Mesmo com a hidrelétrica como em 2021** quase basta: entram 1,7 GW de gás recontratado e 1,9 de bateria até 2035.
 - **O PIB decide a energia.** Com o da tendência, a carga de 2035 é 21% maior que a de 2025; com o do PDE, 38%, e a eólica nova passa de 0 a 23 GW.
 - **Eólica mais cara chega mais tarde e passa do que entrava antes.** Em 2035 não entra nenhuma, e a água e o gás fecham a conta. Em 2050 entram 53 GW, em
   parte porque ela também entrega potência, que ficou cara, e o custo marginal do despacho cai a R$ 11/MWh.
-- Com a solar 30% mais barata, entram 6,0 GW dela em 2035 e 18,1 em 2050, e a eólica de 2050 cai de 52,9 a 48,1.
+- Com a solar 30% mais barata, entram 6,1 GW dela em 2035 e 18,1 em 2050, e a eólica de 2050 cai de 52,6 a 47,6.
 - O modelo só compara custos: não vê transmissão nem corte por hora.
 
 ## Limites

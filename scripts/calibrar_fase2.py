@@ -70,7 +70,7 @@ def _trajetorias_pde(anos) -> tuple[dict, pd.Series]:
     return pib_idx, pd.Series({a: pop_br.loc[min(a, 2035)] for a in anos})
 
 
-def _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde) -> dict:
+def _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde=None) -> dict:
     """Bloco `frota` da calibração: curvas, posse, participações nas vendas do ano base e o
     alvo dos eletrificados que leva a frota eletrificada à participação do PDE em 2035."""
     v25 = emplac[emplac.ano == ANO_BASE]
@@ -93,6 +93,8 @@ def _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde) -> dict:
             1,
         ),
     }
+    if frota_pde is None:  # fase 5: os eletrificados têm calibração própria
+        return cal
     f = frota_pde.set_index("ano").loc[ANO_ALVO_ELETRIFICADOS]
     meta = float(
         f["eletrificado"] / f[["flex", "etanol", "gasolina", "diesel", "eletrificado"]].sum()
@@ -155,10 +157,7 @@ def main() -> int:
     uf_ibge = {k: v["ibge"] for k, v in uf["mapeamento_uf"].items()}
     vendas, precos = _ler("anp/vendas_uf_mensal.parquet"), _ler("anp/precos_uf_mensal.parquet")
     ipca, pib = _ler("ibge/ipca_mensal.parquet"), _ler("ibge/pib_anual.parquet")
-    pop = est.populacao_historica(
-        _ler("ibge/populacao_estimada.parquet"), _ler("pde2035/populacao.parquet")
-    )
-    pop = np.exp(np.log(pop.reindex(range(pop.index.min(), pop.index.max() + 1))).interpolate())
+    pop = est.populacao_ibge(RAIZ / "dados/base")
     frota_pde = _ler("pde2035/frota_leve.parquet")
 
     # --- Frota de leves (FRT-1 a FRT-3) ----------------------------------------------------
@@ -264,7 +263,10 @@ def main() -> int:
     ).set_index("regiao")
     ded = est.intensidade_etanol_dedicado(v_reg, parcelas, "regiao").round(6)
 
-    cal_frota = _calibrar_frota(emplac, estoque, curvas, r_vendas, pop, frota_pde)
+    # até a fase 4, o nível de 2025 é o do PDE, de onde vem a população projetada
+    pop_pde = _ler("pde2035/populacao.parquet").set_index("ano")["populacao"]
+    nivel = float(pop_pde[ANO_BASE] / pop[ANO_BASE])
+    cal_frota = _calibrar_frota(emplac, estoque, curvas, r_vendas, pop * nivel, frota_pde)
 
     regioes = {}
     for r in REGIOES:
@@ -315,35 +317,55 @@ def main() -> int:
         (de.loc[ANO_BASE, "outros_energeticos"] + de.loc[ANO_BASE, "nao_energetico"]) * 1e3
     )  # mil m³
     demanda_etanol25 = float(tot["etanol_hidratado"] + tot["gasolina_c"] * m25 + outros25)
-    pop_pde = _ler("pde2035/populacao.parquet").set_index("ano")["populacao"]
     pr_pde25 = _ler("pde2035/populacao_regional.parquet").set_index("ano").loc[ANO_BASE]
     pop25 = {r: float(pop_pde[ANO_BASE] * pr_pde25[NOME_REGIAO_PDE[r]]) for r in REGIOES}
     pop25["BR"] = float(pop_pde[ANO_BASE])
+    cal = {
+        "ano_base": ANO_BASE,
+        "unidades": {
+            "precos": f"R$ de {ANO_BASE}/l",
+            "volumes": "mil m³/ano",
+            "energia": "10³ tep/ano",
+        },
+        "mistura_anidro_ano_base": round(m25, 6),
+        "mistura_biodiesel_ano_base": round(b25, 6),
+        "fracao_flex_ano_base": round(f25, 10),
+        "fracao_etanol_dedicado_ano_base": round(fd25, 10),
+        "cambio_ano_base": round(cambio25, 6),
+        "brent_ano_base": brent25,
+        "paridade_gasolina_a_ano_base": round(paridade["gasolina_a"], 6),
+        "paridade_diesel_a_ano_base": round(paridade["oleo_diesel"], 6),
+        "preco_etanol_ano_base": round(p_eth_br, 6),
+        "etanol_outros_usos_ano_base": round(outros25, 3),
+        "demanda_etanol_ano_base": round(demanda_etanol25, 3),
+        "populacao_ano_base": {k: round(v, 6) for k, v in pop25.items()},
+        "fatores_ben": {k: round(v, 6) for k, v in fatores_ben.items()},
+        "fatores_tep_m3": {k: round(v, 6) for k, v in TEP_M3.items()},
+        "regioes": {r: {k: round(v, 6) for k, v in d.items()} for r, d in regioes.items()},
+        "frota": cal_frota,
+    }
+    _yaml(RAIZ / "dados/parametros/calibracao_fase2.yaml", cal)
+    # a mesma, sem os números do PDE, para a fase 5: população do IBGE, etanol fora dos transportes
+    # do BEN e nenhum alvo de eletrificados
+    outros25 = float(
+        ben[(ben.ano == ANO_BASE) & (ben.conta == "CONSUMO FINAL NÃO-ENERGÉTICO")]
+        .set_index("fonte")
+        .valor["ÁLCOOL ETÍLICO ANIDRO E HIDRATADO"]
+        / TEP_M3["etanol_anidro"]
+    )
+    demanda_etanol25 = float(tot["etanol_hidratado"] + tot["gasolina_c"] * m25 + outros25)
+    regional = pd.read_csv(RAIZ / "dados/base/ibge/populacao_regional.csv").set_index("ano")
+    regional = regional.loc[ANO_BASE, list(REGIOES)].astype(float)
+    pop25 = {r: float(pop[ANO_BASE] * regional[r] / regional.sum()) for r in REGIOES}
+    pop25["BR"] = float(pop[ANO_BASE])
     _yaml(
-        RAIZ / "dados/parametros/calibracao_fase2.yaml",
+        RAIZ / "dados/parametros/calibracao_transporte_fase5.yaml",
         {
-            "ano_base": ANO_BASE,
-            "unidades": {
-                "precos": f"R$ de {ANO_BASE}/l",
-                "volumes": "mil m³/ano",
-                "energia": "10³ tep/ano",
-            },
-            "mistura_anidro_ano_base": round(m25, 6),
-            "mistura_biodiesel_ano_base": round(b25, 6),
-            "fracao_flex_ano_base": round(f25, 10),
-            "fracao_etanol_dedicado_ano_base": round(fd25, 10),
-            "cambio_ano_base": round(cambio25, 6),
-            "brent_ano_base": brent25,
-            "paridade_gasolina_a_ano_base": round(paridade["gasolina_a"], 6),
-            "paridade_diesel_a_ano_base": round(paridade["oleo_diesel"], 6),
-            "preco_etanol_ano_base": round(p_eth_br, 6),
+            **cal,
             "etanol_outros_usos_ano_base": round(outros25, 3),
             "demanda_etanol_ano_base": round(demanda_etanol25, 3),
             "populacao_ano_base": {k: round(v, 6) for k, v in pop25.items()},
-            "fatores_ben": {k: round(v, 6) for k, v in fatores_ben.items()},
-            "fatores_tep_m3": {k: round(v, 6) for k, v in TEP_M3.items()},
-            "regioes": {r: {k: round(v, 6) for k, v in d.items()} for r, d in regioes.items()},
-            "frota": cal_frota,
+            "frota": _calibrar_frota(emplac, estoque, curvas, r_vendas, pop),
         },
     )
 

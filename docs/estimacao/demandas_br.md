@@ -26,7 +26,7 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | residencial | eletricidade | 0.539 | literatura (Schmidt e Lima, 2004) |
 | residencial | gas_natural | 0.000 | regra: segue o número de domicílios |
 | residencial | glp | 0.000 | regra: segue a população |
-| residencial | lenha | -1.485 | estimada em níveis, por habitante |
+| residencial | lenha | -1.458 | estimada em níveis, por habitante |
 | residencial | outros | 0.000 | regra: segue o número de domicílios |
 | comercial | eletricidade | 1.126 | estimada |
 | comercial | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
@@ -55,7 +55,7 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | transportes_complemento | eletricidade | 1.000 | regra: proporcional à atividade (IDM) |
 | transportes_complemento | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 
-Lenha das casas: `ln(lenha por habitante) − 0,20·ln(preço do GLP) ~ ln(PIB per capita) + covid`, em níveis, 2002–2025: -1.49 (erro-padrão Newey-West 0.11, n = 24). A regra acima não vale para ela porque a elasticidade é negativa. Escolha e ressalvas em `coccao_residencial.md`.
+Lenha das casas: `ln(lenha por habitante) − 0,20·ln(preço do GLP) ~ ln(PIB per capita) + covid`, em níveis, 2002–2025: -1.46 (erro-padrão Newey-West 0.11, n = 24). A regra acima não vale para ela porque a elasticidade é negativa. Escolha e ressalvas em `coccao_residencial.md`.
 
 ## 3. Estoques dos edifícios
 
@@ -63,10 +63,10 @@ Lenha das casas: `ln(lenha por habitante) − 0,20·ln(preço do GLP) ~ ln(PIB p
 
 | consumo | estoque | θ | erro-padrão | t | n |
 |---|---|---:|---:|---:|---:|
-| residencial, eletricidade | estoque de eletrodomésticos por domicílio | 0.294 | 0.033 | 9.03 | 24 |
+| residencial, eletricidade | estoque de eletrodomésticos por domicílio | 0.294 | 0.032 | 9.14 | 24 |
 | comercial, eletricidade | área construída comercial | 0.513 | 0.029 | 17.83 | 20 |
 
-Na projeção, as vendas de eletrodomésticos por domicílio seguem o PIB per capita com elasticidade 1.92 (primeiras diferenças, erro-padrão 1.02, n = 24). A área comercial perde 1.5% ao ano e recebe obra nova proporcional ao valor adicionado dos serviços, com a razão de 2019–2023. Na referência, de 2025 a 2035, o estoque por domicílio cresce +1,9% ao ano e a área, +2,1%. A tendência desconta o estoque de referência em todos os anos: como ele não satura e a elasticidade das vendas é pouco precisa, só age quando um cenário se afasta da referência.
+Na projeção, as vendas de eletrodomésticos por domicílio seguem o PIB per capita com elasticidade 1.91 (primeiras diferenças, erro-padrão 1.00, n = 25). A área comercial perde 1.5% ao ano e recebe obra nova proporcional ao valor adicionado dos serviços, com a razão de 2019–2023. Na referência, de 2025 a 2035, o estoque por domicílio cresce +1,9% ao ano e a área, +2,1%. A tendência desconta o estoque de referência em todos os anos: como ele não satura e a elasticidade das vendas é pouco precisa, só age quando um cenário se afasta da referência.
 
 ## 4. Produção dos segmentos industriais na referência
 

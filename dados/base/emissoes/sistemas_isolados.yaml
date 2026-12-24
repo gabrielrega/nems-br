@@ -1,0 +1,4 @@
+# Geração a diesel nos sistemas isolados, GWh (fontes em README.md)
+diesel_2025: 2633.0
+carga_mwmed: {2026: 278.0, 2027: 297.0}
+geracao_2027: {total: 2601.994, gas: 230.651, biomassa: 3.956}

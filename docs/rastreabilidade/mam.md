@@ -23,7 +23,8 @@ dele (dar ao resto do sistema o PIB e a atividade dos setores) e usa só dados p
 **(a) Demografia.** A tabela completa da revisão 2024 está num servidor do IBGE fora do alcance do ambiente em
 que a base foi montada; o SIDRA ainda traz a de 2018. A reconstrução dá 137,6 milhões de pessoas de 15 a 59
 anos em 2034, 124,9 em 2048 e 118,2 em 2054. A revisão 2024 dá 137,5, 125,2 e 118,6. Quando a tabela estiver
-acessível, basta trocá-la. O total regional segue as participações da projeção do IBGE publicadas no PDE. Os
+acessível, basta trocá-la. O total de 2025 é a estimativa do IBGE
+(213,4 milhões). Nas regiões, a mudança das participações entre 2010 e 2025 continua até 2035 e para (hipótese; só reparte o consumo dos carros). Os
 habitantes por domicílio caem 1,4% ao ano, o ritmo entre os Censos de 2010 e 2022, até um piso de 2,0, que é
 hipótese.
 

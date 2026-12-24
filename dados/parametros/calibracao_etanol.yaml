@@ -4,8 +4,8 @@ preco_longo_prazo: 4.0766
 persistencia_preco: 0.3609
 ajuste_oferta: 0.4793
 oferta_referencia:
-  2025: 34064.2
-  2026: 38059.2
+  2025: 34058.1
+  2026: 38052.3
 cana_ano_base: 27330.9
 cana_limite: 28101.8
 exportacao_liquida: 1171.6

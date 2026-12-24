@@ -103,8 +103,13 @@ def avaliar() -> pd.DataFrame:
 
 
 def main() -> int:
-    f2 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
+    f2 = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_transporte_fase5.yaml").read_text("utf-8")
+    )
     fr, ab = f2["frota"], f2["ano_base"]
+    ate_fase4 = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8")
+    )["frota"]
     br = pd.read_csv(RAIZ / "dados/base/difusao/eletrificados_brasil.csv").set_index("ano")
     ultimo = int(br.index.max())
     parte = br[TECNOLOGIAS].div(br.mercado, axis=0)
@@ -272,7 +277,8 @@ def main() -> int:
         "",
         "O PDE não entra na calibração. Ele põe os eletrificados em "
         f"{100 * p35:.0f}% da frota em 2035, o que o modelo antigo traduzia em "
-        f"{100 * fr['eletrificados_alvo']:.0f}% das vendas daquele ano. Em 2026, até novembro, os "
+        f"{100 * ate_fase4['eletrificados_alvo']:.0f}% das vendas daquele ano. "
+        "Em 2026, até novembro, os "
         f"eletrificados já são {100 * parte.loc[ultimo].sum():.0f}% das vendas.",
         "",
     ]

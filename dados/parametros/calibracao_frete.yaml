@@ -4,7 +4,7 @@ pesos:
   agropecuaria: 0.3
   servicos: 0.7
 elasticidade: 1.0
-parcela_caminhoes: 0.833275
+parcela_caminhoes: 0.78388
 parcela_rodoviaria:
   2025: 0.699
   2026: 0.6958

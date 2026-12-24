@@ -55,4 +55,4 @@ Partidas de 2016 a 2024: manter a última parcela erra 0,9 ponto, e seguir a ten
 
 - Elasticidade 1, como no NEMS. Estimada nas variações anuais de 1997 a 2025: 1,03 (erro-padrão 0,16).
 - O diesel por unidade de PIB subiu 16% de 2010 a 2025. Não há ganho de eficiência no agregado.
-- Parcela das rodovias na carga: constante. A entrada `ferrovia: pde` põe a do PDE 2035 (figura 2-5), que vai de 69,9% em 2025 a 66,7% em 2035, e serve só de comparação. Vale para os caminhões, 83% do diesel rodoviário.
+- Parcela das rodovias na carga: constante. A entrada `ferrovia: pde` põe a do PDE 2035 (figura 2-5), que vai de 69,9% em 2025 a 66,7% em 2035, e serve só de comparação. Vale para os caminhões, 78% do diesel rodoviário em 2024 (inventário do MMA).

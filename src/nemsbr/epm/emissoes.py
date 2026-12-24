@@ -47,6 +47,7 @@ class Emissoes(Modulo):
             x = estado.valor(i["variavel"], "BR", i["chave"])
             if i.get("mistura"):  # diesel puro de um grupo que inclui o biodiesel
                 x *= mistura
+            x **= i.get("expoente", 1.0)
             somar(i["setor"], i["fonte"], {g: c * x for g, c in i["coef"].items()})
         iso = cal["isolados"]
         indice = iso["indice"][min(ano, max(iso["indice"]))]

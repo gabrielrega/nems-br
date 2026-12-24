@@ -1,0 +1,140 @@
+# Gerado por scripts/calibrar_fase2.py. Não edite à mão.
+ano_base: 2025
+unidades:
+  precos: R$ de 2025/l
+  volumes: mil m³/ano
+  energia: 10³ tep/ano
+mistura_anidro_ano_base: 0.2825
+mistura_biodiesel_ano_base: 0.144167
+fracao_flex_ano_base: 0.8960193335
+fracao_etanol_dedicado_ano_base: 0.0023882343
+cambio_ano_base: 5.587892
+brent_ano_base: 69.14
+paridade_gasolina_a_ano_base: 2.546802
+paridade_diesel_a_ano_base: 3.103015
+preco_etanol_ano_base: 4.289888
+etanol_outros_usos_ano_base: 967.65
+demanda_etanol_ano_base: 35386.188
+populacao_ano_base:
+  N: 18.801282
+  NE: 57.244485
+  CO: 17.238818
+  SE: 88.825643
+  S: 31.310809
+  BR: 213.421037
+fatores_ben:
+  gasolina_a: 0.996867
+  etanol: 1.087826
+  diesel_a: 0.785218
+  biodiesel: 0.7687
+fatores_tep_m3:
+  gasolina_a: 0.77168
+  gasolina_c: 0.70876
+  etanol_anidro: 0.533925
+  etanol_hidratado: 0.50967
+  diesel_a: 0.8484
+  biodiesel: 0.792
+regioes:
+  N:
+    volume_gasolina_c: 3604.34979
+    volume_etanol_hidratado: 473.366215
+    volume_diesel_b: 6925.363393
+    preco_gasolina_c: 6.603851
+    preco_etanol_hidratado: 5.133718
+    preco_diesel_b: 6.470208
+    fixo_gasolina_c: 3.564627
+    diferencial_etanol: 0.84383
+    fixo_diesel_b: 3.814545
+    participacao_flex: 0.096073
+    participacao_flex_ano_anterior: 0.09802
+    intensidade_etanol_dedicado: 0.28594
+    constante_logit: -1.150202
+  NE:
+    volume_gasolina_c: 10068.172132
+    volume_etanol_hidratado: 1659.418296
+    volume_diesel_b: 11190.63577
+    preco_gasolina_c: 6.230674
+    preco_etanol_hidratado: 4.741271
+    preco_diesel_b: 6.070746
+    fixo_gasolina_c: 3.19145
+    diferencial_etanol: 0.451383
+    fixo_diesel_b: 3.415082
+    participacao_flex: 0.117776
+    participacao_flex_ano_anterior: 0.125774
+    intensidade_etanol_dedicado: 0.420133
+    constante_logit: -1.147348
+  CO:
+    volume_gasolina_c: 4023.335152
+    volume_etanol_hidratado: 3405.45839
+    volume_diesel_b: 10441.426704
+    preco_gasolina_c: 6.272553
+    preco_etanol_hidratado: 4.346416
+    preco_diesel_b: 6.13415
+    fixo_gasolina_c: 3.233329
+    diferencial_etanol: 0.056528
+    fixo_diesel_b: 3.478486
+    participacao_flex: 0.421547
+    participacao_flex_ano_anterior: 0.455199
+    intensidade_etanol_dedicado: 0.865597
+    constante_logit: -0.475872
+  SE:
+    volume_gasolina_c: 18387.473869
+    volume_etanol_hidratado: 13943.023332
+    volume_diesel_b: 26929.124862
+    preco_gasolina_c: 6.099981
+    preco_etanol_hidratado: 4.163073
+    preco_diesel_b: 6.028271
+    fixo_gasolina_c: 3.060757
+    diferencial_etanol: -0.126815
+    fixo_diesel_b: 3.372608
+    participacao_flex: 0.393232
+    participacao_flex_ano_anterior: 0.414058
+    intensidade_etanol_dedicado: 0.796004
+    constante_logit: -0.6069
+  S:
+    volume_gasolina_c: 10570.953608
+    volume_etanol_hidratado: 1757.436177
+    volume_diesel_b: 13990.162446
+    preco_gasolina_c: 6.348298
+    preco_etanol_hidratado: 4.532971
+    preco_diesel_b: 6.074988
+    fixo_gasolina_c: 3.309074
+    diferencial_etanol: 0.243084
+    fixo_diesel_b: 3.419325
+    participacao_flex: 0.11789
+    participacao_flex_ano_anterior: 0.12352
+    intensidade_etanol_dedicado: 0.723515
+    constante_logit: -1.469986
+frota:
+  ano_base: 2025
+  sucateamento:
+    automoveis:
+    - 1.798
+    - -0.113837
+    comerciais_leves:
+    - 1.618
+    - -0.131358
+  peso_eletrificado: 0.5
+  vendas:
+    a: -3.136504
+    lambda: 0.526295
+    c: 0.802069
+    k: -0.154481
+    beta: -7.420365
+  posse_ano_base: 0.221523
+  vendas_por_habitante_ano_base: 0.01195853
+  populacao_ano_base: 213.421037
+  pib_per_capita_relativo_2025: 1.0
+  participacoes_base:
+    automoveis:diesel: 0.010526
+    automoveis:eletrificado: 0.110844
+    automoveis:etanol: 5.0e-06
+    automoveis:flex: 0.623803
+    automoveis:gasolina: 0.037388
+    comerciais_leves:diesel: 0.089342
+    comerciais_leves:eletrificado: 0.001023
+    comerciais_leves:etanol: 2.0e-06
+    comerciais_leves:flex: 0.119687
+    comerciais_leves:gasolina: 0.00738
+  ano_alvo_eletrificados: 2035
+  otto_efetiva_ano_base: 43771421.1

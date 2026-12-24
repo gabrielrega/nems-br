@@ -14,7 +14,7 @@ le: [pib_indice, populacao, preco_consumidor]
 grava: [frota_leve, vendas_leves, fracao_flex, fracao_etanol_dedicado, consumo_especifico,
         vendas_eletrificados, frota_eletrificada, eletricidade_veiculos]
 parametros:
-  calibracao: dados/parametros/calibracao_fase2.yaml
+  calibracao: dados/parametros/calibracao_transporte_fase5.yaml
   vendas_historicas: dados/base/anfavea/emplacamentos_leves.parquet
   consumo_safra: dados/base/frota/consumo_safra.parquet
   ganho_referencia: 1.0  # % ao ano nos carros novos, a hipótese da EPE

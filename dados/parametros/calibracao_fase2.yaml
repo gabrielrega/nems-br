@@ -116,11 +116,11 @@ frota:
     - -0.131358
   peso_eletrificado: 0.5
   vendas:
-    a: -3.118928
-    lambda: 0.529356
-    c: 0.794369
-    k: -0.150097
-    beta: -7.547021
+    a: -3.136504
+    lambda: 0.526295
+    c: 0.802069
+    k: -0.154481
+    beta: -7.420365
   posse_ano_base: 0.221113
   vendas_por_habitante_ano_base: 0.01193641
   populacao_ano_base: 213.816494
@@ -138,7 +138,7 @@ frota:
     comerciais_leves:gasolina: 0.00738
   ano_alvo_eletrificados: 2035
   otto_efetiva_ano_base: 43771421.1
-  eletrificados_alvo: 0.148195
+  eletrificados_alvo: 0.147625
   notas:
   - 'Eletrificados: 14.8% das vendas de leves em 2035, para a frota eletrificada chegar
     a 8.0% (PDE 2035, caderno de transportes).'

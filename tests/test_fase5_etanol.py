@@ -36,7 +36,9 @@ def test_fase_5_nao_le_a_oferta_de_etanol_do_pde():
 
 def test_preco_volta_para_o_de_longo_prazo(ref):
     p = ref["preco_etanol", "total"]
-    base = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
+    base = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_transporte_fase5.yaml").read_text("utf-8")
+    )
     assert p[2025] == pytest.approx(base["preco_etanol_ano_base"], rel=2e-3)
     assert p[2026] == pytest.approx(4.14, rel=0.05)  # ANP, em R$ de 2025
     # a faixa do preço real de 2001 a 2025, fora 2021 e 2022

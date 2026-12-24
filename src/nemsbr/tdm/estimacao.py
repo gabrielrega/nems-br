@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -53,6 +54,19 @@ def populacao_historica(pop_ibge: pd.DataFrame, pop_pde: pd.DataFrame) -> pd.Ser
     a = pop_ibge[pop_ibge["ano"] < 2010].set_index("ano")["populacao"]
     b = pop_pde[pop_pde["ano"] >= 2010].set_index("ano")["populacao"]
     return pd.concat([a, b]).sort_index()
+
+
+def populacao_ibge(base: Path, fim: int = ANO_BASE) -> pd.Series:
+    """População do IBGE, milhões, todo ano até `fim`: estimativas até 2009 e a revisão de 2024 das
+    projeções desde 2010, com os anos que faltam interpolados em log. Não usa o PDE."""
+    est = pd.read_parquet(base / "ibge/populacao_estimada.parquet").set_index("ano").populacao
+    rev = pd.read_parquet(base / "macro/populacao_idade.parquet")
+    rev = rev[rev.revisao == 2024].groupby("ano").pessoas.sum() / 1e6
+    s = pd.concat([est[est.index < 2010], rev])
+    s[ANO_BASE] = est[ANO_BASE]  # já da mesma revisão
+    s = s.sort_index()
+    s = np.log(s).reindex(range(int(s.index.min()), int(s.index.max()) + 1)).interpolate()
+    return np.exp(s).loc[:fim]
 
 
 def base_anual(vendas, precos, ipca, pib, pop) -> pd.DataFrame:

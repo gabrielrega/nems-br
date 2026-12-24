@@ -120,7 +120,9 @@ def main() -> int:
     prod = ler_producao(arq)
     prod.to_parquet(RAIZ / "dados/base/anp/producao_etanol_mensal.parquet", index=False)
 
-    f2 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
+    f2 = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_transporte_fase5.yaml").read_text("utf-8")
+    )
     par = yaml.safe_load((RAIZ / "dados/parametros/tdm_br.yaml").read_text("utf-8"))
     eps = float(par["adotado"]["etanol"]["elasticidade_oferta"])
     preco = preco_real()

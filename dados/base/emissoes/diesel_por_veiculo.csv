@@ -1,0 +1,10 @@
+categoria,grupo,diesel_mil_m3,biodiesel_mil_m3
+caminhoes_semileves,caminhao,536,83
+caminhoes_leves,caminhao,3257,504
+caminhoes_medios,caminhao,2682,415
+caminhoes_semipesados,caminhao,12866,1991
+caminhoes_pesados,caminhao,16554,2562
+onibus_urbano,onibus,4978,770
+micro_onibus,onibus,1000,155
+onibus_rodoviario,onibus,856,132
+comerciais_leves,leve,3063,474

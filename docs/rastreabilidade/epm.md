@@ -14,10 +14,10 @@ resultado. Calibração: `scripts/calibrar_emissoes.py`. Comparação: `docs/com
 |---|---|---|---|---|---|
 | EMI-1 | Consumo final por setor e combustível × fator (CO2, CH4 e N2O) | emissão = consumo × fator, por setor e combustível | adaptada (notas a, b) | `Emissoes.rodar`, `calibrar_emissoes.py` | `test_fatores_reproduzem_o_passado` |
 | EMI-2 | Transportes: rodoviário pelo TDM-BR; trem e barco a diesel acompanham o diesel rodoviário; avião e óleo combustível, os índices do PDE | idem | adaptada (nota c) | idem | `test_ano_base_fecha_com_a_epe` |
-| EMI-3 | Geração do SIN: emissão de 2025 por grupo térmico × geração do despacho / geração de 2025; sistemas isolados pelo PDE | combustível das usinas no EMM | adaptada (nota d) | idem | `test_seca_e_pib_aumentam_as_emissoes` |
+| EMI-3 | Geração do SIN: emissão de 2025 por grupo térmico × geração do despacho / geração de 2025; sistemas isolados pela carga do ONS até 2027 e constantes depois | combustível das usinas no EMM | adaptada (nota d) | idem | `test_seca_e_pib_aumentam_as_emissoes` |
 | EMI-4 | Autoprodução: o gás acompanha o consumo final de gás; o resto, o consumo da indústria | cogeração nos módulos de demanda | adaptada (nota e) | idem | `test_setores_fontes_e_gases_somam_o_total` |
 | EMI-5 | Gás que vira hidrogênio nas refinarias, com a carga de refino | consumo das refinarias no LFMM | adaptada (nota e) | idem | idem |
-| EMI-6 | Fugitivas: valor de 2025 do PDE × produção de petróleo | CO2 liberado na produção de energia | adaptada (nota f) | idem | idem |
+| EMI-6 | Fugitivas: `E(2022) · (Q(t)/Q(2022))^0,26`, com E do inventário nacional e Q a produção de petróleo | CO2 liberado na produção de energia | adaptada (nota f) | idem | idem |
 | – | Preço ou teto de carbono | opções de política do EPM | não implementada | – | – |
 
 ## Notas
@@ -45,21 +45,26 @@ sai em linha própria, fora do total (31,2 Mt em 2025). A EIA o deixa na energia
 na autoprodução também fica de fora, porque o carbono é o do coque e o balanço consolidado não o separa. É a explicação mais
 provável para os 9 Mt a menos que o PDE na autoprodução. Também faltam os resíduos não renováveis dos fornos de cimento.
 
-**(f) Fugitivas.** O valor de 2025 é o do PDE (18,7 Mt), com intensidade constante por barril. O PDE supõe intensidade em queda: 20,5
-em 2035, contra 21,6 aqui, com 9% menos petróleo.
+**Sistemas isolados.** O nível de 2025 é o diesel das centrais no BEN. A EPE dá 2.633 GWh a diesel em 2025; a carga prevista pelo ONS para 2026 e 2027, com
+91% de diesel, dá 84% e 90% disso, depois que Boa Vista entrou no SIN. De 2028 em diante fica constante (hipótese): há 16 interligações previstas até 2030, mas a
+carga dos demais cresce. São 1,4 Mt. Fontes em `dados/base/emissoes/README.md`.
+
+**(f) Fugitivas.** Do [inventário nacional](https://unfccc.int/sites/default/files/resource/BRA_NIR_2024_ENG.pdf): 22,8 Mt em 2022, com petróleo, gás e carvão. Entre 2005 e
+2022 a emissão subiu 0,26% para cada 1% de petróleo a mais, e essa elasticidade leva a 24,2 em 2025 (`docs/estimacao/fugitivas.md`). O PDE põe 18,7 em 2025 e 20,5 em
+2035; aqui, 25,2. A elasticidade sai de quatro anos do inventário.
 
 ## Resultados
 
 Os fatores aplicados ao BEN ficam entre −2,4% e +1,3% do total da EPE em 2000, 2005, 2010, 2024 e 2025. Transportes em 2025, só
 CO2: 220,9 contra 220,8 Mt.
 
-- Na referência, o total vai de 432 Mt em 2025 a 453 em 2035 e 444 em 2050. O PDE dá 438 em 2025 e 516 em 2035. Com o PIB do PDE
-  (cenário alto), dá 509 e 670.
+- Na referência, o total vai de 437 Mt em 2025 a 457 em 2035 e 449 em 2050. O PDE dá 438 em 2025 e 516 em 2035. Com o PIB do PDE
+  (cenário alto), dá 513 e 675.
 - **O total de 2025 fecha em parte por compensação:** o SIN tem 15 Mt a mais que no PDE, e a indústria e a autoprodução, 25 a menos.
 - Transportes: 233 Mt em 2035, contra 243 no PDE. O diesel (189 contra 195, em todos os setores) segue a atividade, e não o PDE
   (`tdm.md`, nota k). A gasolina também fica abaixo (61 contra 67). Com os elétricos parados nos 15% de 2026, os transportes vão
   a 243 Mt em 2035 e 269 em 2050.
-- O SIN cai a 30 kg/MWh em 2035 e 7 em 2050, contra 41 em 2025: saem as térmicas inflexíveis sem contrato e, depois de 2040, o carvão. Herda as fragilidades de `ecp.md`.
+- O SIN cai a 30 kg/MWh em 2035 e 6 em 2050, contra 41 em 2025: saem as térmicas inflexíveis sem contrato e, depois de 2040, o carvão. Herda as fragilidades de `ecp.md`.
 - Uma chuva de 80% da MLT soma 9,5 Mt em 2035, toda na geração do SIN.
 - Por PIB, a emissão cai 8% até 2035 e 17% até 2050. Por habitante, fica perto de 2,0 t.
 

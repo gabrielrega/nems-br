@@ -6,18 +6,18 @@ estimado:
     amostra: 2002–2025, anual, Brasil
     n: 24
     coef:
-      Intercept: -4.31762
-      li1: 0.321218
-      ly: 0.239604
-      lc: -0.172939
-      covid: -0.119959
+      Intercept: -4.308006
+      li1: 0.323142
+      ly: 0.234703
+      lc: -0.171887
+      covid: -0.119975
     erro_padrao:
-      Intercept: 1.249995
-      li1: 0.211886
-      ly: 0.076413
-      lc: 0.128573
-      covid: 0.010566
-    r2: 0.8478
+      Intercept: 1.259614
+      li1: 0.21364
+      ly: 0.075902
+      lc: 0.129907
+      covid: 0.010649
+    r2: 0.8455
     notas:
     - Erros-padrão robustos (HC1).
     - Energia Otto por veículo da frota Otto efetiva (FRT-2). A motorização está na
@@ -63,20 +63,20 @@ estimado:
     amostra: 2003–2025, anual, Brasil
     n: 23
     coef:
-      a: -3.118928
-      lambda: 0.529356
-      c: 0.794369
-      k: -0.150097
-      beta: -7.547021
-      covid: -0.123761
+      a: -3.136504
+      lambda: 0.526295
+      c: 0.802069
+      k: -0.154481
+      beta: -7.420365
+      covid: -0.121809
     erro_padrao:
-      a: 0.565192
-      lambda: 0.096818
-      c: 0.1689
-      k: 0.125163
-      beta: 2.711412
-      covid: 0.09881
-    r2: 0.9308
+      a: 0.566761
+      lambda: 0.097338
+      c: 0.169865
+      k: 0.127402
+      beta: 2.658372
+      covid: 0.099084
+    r2: 0.9314
     notas:
     - Mínimos quadrados não lineares; erros-padrão pela jacobiana.
     - 'v: vendas de leves por habitante; p: frota de leves por habitante (FRT-2);
@@ -86,9 +86,9 @@ estimado:
       das vendas sai 5,4 e a frota explode na projeção.
 adotado:
   otto:
-    lambda: 0.321218
-    renda: 0.239604
-    custo: -0.172939
+    lambda: 0.323142
+    renda: 0.234703
+    custo: -0.171887
   diesel:
     lambda: 0.555154
     pib: 0.597105

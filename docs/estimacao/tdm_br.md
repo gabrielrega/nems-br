@@ -14,16 +14,16 @@ Anfavea (2016–2025): automóveis [1.798, -0.113837], comerciais leves
 flex e 50% dos eletrificados (hipótese).
 
 Vendas por habitante (FRT-3): `ln v = a + λ·ln v₋₁ + c·(k·exp(β·(Y − 1)) − ln p₋₁) + d·covid` · 2003–2025, anual, Brasil · n = 23
-· R² = 0.9308
+· R² = 0.9314
 
 | termo | coeficiente | erro-padrão |
 |---|---:|---:|
-| a | -3.1189 | 0.5652 |
-| lambda | 0.5294 | 0.0968 |
-| c | 0.7944 | 0.1689 |
-| k | -0.1501 | 0.1252 |
-| beta | -7.5470 | 2.7114 |
-| covid | -0.1238 | 0.0988 |
+| a | -3.1365 | 0.5668 |
+| lambda | 0.5263 | 0.0973 |
+| c | 0.8021 | 0.1699 |
+| k | -0.1545 | 0.1274 |
+| beta | -7.4204 | 2.6584 |
+| covid | -0.1218 | 0.0991 |
 
 v: vendas de leves por habitante; p: frota de leves por habitante (FRT-2); Y: PIB per capita, 2025 = 1. O juro real (Selic deflacionada pelo IPCA) não saiu significativo numa versão log-linear e ficou de fora. Sem o termo de Gompertz (ln Y no lugar), a elasticidade-renda de longo prazo das vendas sai 5,4 e a frota explode na projeção.
 
@@ -34,14 +34,14 @@ Na projeção, os eletrificados vão de 11.2% das vendas de leves em 2025 a
 
 ## 1. Intensidade de uso do ciclo Otto (análoga ao VMT por veículo do TDM)
 
-`li ~ li1 + ly + lc + covid` · 2002–2025, anual, Brasil · n = 24 · R² = 0.8478
+`li ~ li1 + ly + lc + covid` · 2002–2025, anual, Brasil · n = 24 · R² = 0.8455
 
 | termo | coeficiente | erro-padrão |
 |---|---:|---:|
-| Intercept | -4.3176 | 1.2500 |
-| li1 | 0.3212 | 0.2119 |
-| ly | 0.2396 | 0.0764 |
-| lc | -0.1729 | 0.1286 |
+| Intercept | -4.3080 | 1.2596 |
+| li1 | 0.3231 | 0.2136 |
+| ly | 0.2347 | 0.0759 |
+| lc | -0.1719 | 0.1299 |
 | covid | -0.1200 | 0.0106 |
 
 Energia Otto (gasolina C e etanol hidratado) por veículo da frota Otto efetiva. Elasticidades

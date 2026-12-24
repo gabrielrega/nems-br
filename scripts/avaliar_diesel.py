@@ -123,11 +123,9 @@ def main() -> int:
     final = mercado.ler_zip(RAIZ / "build/fontes/pde_relatorio_final.zip")
     dem = mercado._arquivo(final, "02_Demanda")
     rodovia = _figura(dem, "Figura 2-5").iloc[:, 0]
-    cargas = pd.read_parquet(RAIZ / "dados/base/pde2035/energia_cargas.parquet").set_index("ano")
-    fontes = pd.read_parquet(RAIZ / "dados/base/pde2035/transporte_fontes.parquet")
-    fontes = fontes.set_index("ano")
-    frete = float(cargas.loc[ANO_BASE].filter(like="iesel").sum())
-    ben = series["BEN, rodoviário"][ANO_BASE] / 1e3
+    veiculos = pd.read_csv(RAIZ / "dados/base/emissoes/diesel_por_veiculo.csv")
+    veiculos["total"] = veiculos.diesel_mil_m3 + veiculos.biodiesel_mil_m3
+    caminhoes = float(veiculos[veiculos.grupo == "caminhao"].total.sum() / veiculos.total.sum())
     adotado = indice(va, [PESOS.get(s, 0.0) for s in SETORES])
 
     L = [
@@ -176,7 +174,6 @@ def main() -> int:
         ]
     f = ferrovias(adotado)
     erro = testar_parcela(f)
-    caminhoes = frete / ben
     com = adotado.reindex(f.index) * (1 - caminhoes + caminhoes * f.rodovia / f.rodovia[ANO_BASE])
     L += [
         "## A parcela das rodovias",
@@ -220,7 +217,7 @@ def main() -> int:
         "- Parcela das rodovias na carga: constante. A entrada `ferrovia: pde` põe a do PDE 2035 "
         f"(figura 2-5), que vai de {_n(100 * rodovia[ANO_BASE], 1)}% em 2025 a "
         f"{_n(100 * rodovia[2035], 1)}% em 2035, e serve só de comparação. Vale para os caminhões, "
-        f"{_n(100 * frete / ben)}% do diesel rodoviário.",
+        f"{_n(100 * caminhoes)}% do diesel rodoviário em 2024 (inventário do MMA).",
     ]
     (RAIZ / "docs/estimacao/diesel_caminhoes.md").write_text("\n".join(L) + "\n", "utf-8")
     s = np.interp(range(ANO_BASE, 2036), rodovia.index, rodovia.to_numpy())
@@ -228,7 +225,7 @@ def main() -> int:
         "ano_base": ANO_BASE,
         "pesos": PESOS,
         "elasticidade": 1.0,
-        "parcela_caminhoes": round(frete / float(ben), 6),
+        "parcela_caminhoes": round(caminhoes, 6),
         "parcela_rodoviaria": {ANO_BASE + i: round(float(v), 6) for i, v in enumerate(s)},
     }
     (RAIZ / "dados/parametros/calibracao_frete.yaml").write_text(

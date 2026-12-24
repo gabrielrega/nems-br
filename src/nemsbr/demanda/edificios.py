@@ -137,16 +137,12 @@ def painel(raiz: Path, ben_g: dict[str, pd.DataFrame], fim: int = 2025) -> pd.Da
     residencial por domicílio), PIB per capita, valor adicionado dos serviços e os dois índices;
     para a cocção, GLP e lenha das casas por habitante e o preço do GLP com a defasagem da DEM-9."""
     from nemsbr.retro import historico as h
-    from nemsbr.tdm.estimacao import populacao_historica
+    from nemsbr.tdm.estimacao import populacao_ibge
 
     base = raiz / "dados/base"
-    pop = populacao_historica(
-        pd.read_parquet(base / "ibge/populacao_estimada.parquet"),
-        pd.read_parquet(base / "pde2035/populacao.parquet"),
-    )
+    pop = populacao_ibge(base, fim)
     anos = range(2000, fim + 1)
-    completa = pop.reindex(range(int(pop.index.min()), fim + 1)).map(math.log, na_action="ignore")
-    pop = completa.interpolate().map(math.exp).loc[2000:]
+    pop = pop.reindex(range(2000, fim + 1)).bfill()
     dom = pop / h.habitantes_por_domicilio(h.carregar_compilado(raiz), list(anos))
     va = pd.read_parquet(base / "ibge/va_setorial.parquet")
     va = va.pivot(index="ano", columns="setor", values="valor")

@@ -73,21 +73,24 @@ def main() -> int:
     ativa25 = float(np.exp(w[ANO_BASE]))
     ind_ativa = {a: _r(ativa[a] / ativa25) if a > ANO_BASE else 1.0 for a in ANOS}
 
-    # população regional: participações da projeção do IBGE, como o PDE publica
-    pr = pd.read_parquet(RAIZ / "dados/espelhos/premissas_fase2.parquet")
-    pr = pr[pr.variavel == "populacao"].pivot(index="ano", columns="regiao", values="valor")
+    # população regional: a mudança das participações entre 2010 e 2025 continua até 2035 e para
+    reg = pd.read_csv(RAIZ / "dados/base/ibge/populacao_regional.csv").set_index("ano")
+    reg = reg.drop(columns="fonte").astype(float)
+    reg = reg.div(reg.sum(axis=1), axis=0)
+    passo = (reg.loc[ANO_BASE] - reg.loc[2010]) / (ANO_BASE - 2010)
     regional = {
-        r: {a: _r(pr.at[a, r] / pr.at[a, "BR"], 8) for a in ANOS} for r in pr.columns if r != "BR"
+        r: {a: _r(reg.at[ANO_BASE, r] + passo[r] * min(a - ANO_BASE, 10), 8) for a in ANOS}
+        for r in reg.columns
     }
 
     # habitantes por domicílio: ritmo entre os censos, com piso
     dem = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
-    hab25 = float(dem["atividade"]["habitantes_por_domicilio_ano_base"])
     pontos = yaml.safe_load((RAIZ / "dados/base/retro/historico_motores.yaml").read_text("utf-8"))[
         "habitantes_por_domicilio"
     ]["pontos"]
     h0, h1 = (float(pontos[a]["valor"]) for a in CENSOS)
     g_hab = float(np.log(h1 / h0) / (CENSOS[1] - CENSOS[0]))
+    hab25 = _r(h1 * np.exp(g_hab * (ANO_BASE - CENSOS[1])))
     hab = {a: _r(max(hab25 * np.exp(g_hab * (a - ANO_BASE)), PISO_HABITANTES)) for a in ANOS}
 
     # --- pesos dos setores no PIB ---------------------------------------------------------
@@ -126,7 +129,7 @@ def main() -> int:
         },
         "idade_ativa_indice": ind_ativa,
         "populacao_indice": ind_pop,
-        "populacao_ano_base": float(dem["atividade"]["populacao_ano_base"]),
+        "populacao_ano_base": _r(pop25 / 1e6),
         "populacao_regional": regional,
         "habitantes_por_domicilio": {**hab, ANO_BASE: hab25},
         "pesos": pesos,
@@ -145,7 +148,8 @@ def main() -> int:
             f"tendencia) ou desde {INICIO_BAIXO} (baixo). O cenário alto é o PIB do PDE 2035.",
             "População: pirâmide de 2026 da revisão 2024 do IBGE, sobrevivência da revisão 2018 e "
             f"nascimentos por mulher vezes {fator:.4f}, para dar o pico publicado de 2041.",
-            "Nível de 2025 da população: o da calibração (PDE); a variação é a desta projeção.",
+            "Regiões: a mudança das participações de 2010 (censo) a 2025 (estimativas do IBGE) "
+            "continua até 2035 (hipótese).",
             f"Habitantes por domicílio: {100 * g_hab:.2f}% ao ano, como entre os censos de "
             f"{CENSOS[0]} e {CENSOS[1]}, com piso de {PISO_HABITANTES:.1f} (hipótese).",
             f"Petróleo e gás: {f_pet:.3f} da extrativa; derivados: {f_ref:.3f} da transformação "
@@ -161,6 +165,13 @@ def main() -> int:
         for g in s["grupos"].values():
             g["tendencia"] = [0.0]
     gas = yaml.safe_load((RAIZ / "dados/parametros/calibracao_gas_fase5.yaml").read_text("utf-8"))
+    dem["atividade"]["populacao_ano_base"] = _r(pop25 / 1e6)
+    dem["atividade"]["habitantes_por_domicilio_ano_base"] = hab25
+    transporte = RAIZ / "dados/parametros/calibracao_transporte_fase5.yaml"
+    transporte = yaml.safe_load(transporte.read_text("utf-8"))
+    dem["energetico"]["etanol_ano_base"] = transporte["demanda_etanol_ano_base"]
+    for k in ("gas_termico_pde_ano_base", "gas_indice_termico_pde"):
+        dem["ligacoes"].pop(k)
     dem["ligacoes"].update(  # DEM-8 no balanço de gás do BEN
         gas_demanda_mercado_ano_base=gas["demanda_mercado"],
         gas_termico_ano_base=gas["demanda_termica"],

@@ -156,8 +156,8 @@ erro-padrão 0,16). Não há série pública longa de toneladas-quilômetro por 
 3,6%). O ganho seguro é sobre a TDM-6. O que os setores acrescentam é a resposta à composição do PIB. A parcela das rodovias
 fica constante: a produção das ferrovias (ANTT) cresceu de 2006 a 2025 quase no ritmo da atividade, e manter a última parcela erra metade do que erra a tendência (0,9 ponto contra
 1,8). A do PDE, que cai de 69,9% para 66,7% até 2035, virou cenário (`ferrovia: pde`). Novas ferrovias entrariam por aí, mas nenhuma obra é modelada. A parcela vale para os
-caminhões, 83% do diesel rodoviário (o PDE em 2025, só no ano base). A entrada `ganho_caminhoes` põe eficiência além do ritmo histórico, que no
-agregado é nulo: o diesel por unidade de PIB subiu 16% desde 2010. Com 1% ao ano, o diesel dos caminhões de 2035 fica 8% menor. Caminhões a gás e elétricos (1,7% da energia de carga em
+caminhões, 78% do diesel rodoviário em 2024 (inventário de emissões veiculares do MMA). A entrada `ganho_caminhoes` põe eficiência além do ritmo histórico, que no
+agregado é nulo: o diesel por unidade de PIB subiu 16% desde 2010. Com 1% ao ano, o diesel rodoviário de 2035 fica 7% menor. Caminhões a gás e elétricos (1,7% da energia de carga em
 2035, no PDE) ficam de fora. O preço do diesel não afeta a demanda, como na TDM-6.
 
 **(f) Elasticidade da oferta de etanol.** 0,75, de Costa, Burnquist, Valdes e Souza (2015),

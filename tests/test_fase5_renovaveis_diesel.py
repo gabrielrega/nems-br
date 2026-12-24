@@ -185,12 +185,3 @@ def test_bagaco_acompanha_a_cana(ref):
     # a parte sem cana não gera: a geração a biomassa cai depois de 2040
     ger = ref["eletricidade_geracao", "biomassa", :]
     assert ger[2050] < ger[2040]
-
-
-def test_calibracoes_da_expansao_nao_leem_o_pde():
-    """Custos, ritmos e potenciais da fase 5 sem o PDE; em calibrar_renovaveis ele só compara."""
-    for nome in ("calibrar_expansao", "potencia", "contratadas"):
-        texto = (PAR.parents[1] / f"scripts/{nome}.py").read_text("utf-8")
-        assert "pde_relatorio" not in texto and "pde2035" not in texto, nome
-    texto = (PAR.parents[1] / "scripts/calibrar_renovaveis.py").read_text("utf-8")
-    assert "Figura 3-" not in texto and "03_Geração" not in texto

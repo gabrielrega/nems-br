@@ -9,6 +9,6 @@ classe: nemsbr.tdm.modulos:OfertaEtanol
 le: [etanol_demanda, preco_etanol, etanol_oferta_referencia, etanol_producao]
 grava: [preco_etanol, etanol_oferta_referencia, etanol_producao, etanol_cana_razao]
 parametros:
-  calibracao: dados/parametros/calibracao_fase2.yaml
+  calibracao: dados/parametros/calibracao_transporte_fase5.yaml
   parametros: dados/parametros/tdm_br.yaml
   calibracao_etanol: dados/parametros/calibracao_etanol.yaml

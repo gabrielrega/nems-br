@@ -2,11 +2,12 @@
 
 Emissão = consumo × fator, como no Emissions Policy Module do NEMS. Fatores padrão do IPCC 2006
 (volume 2, tabelas 2.2 a 2.5 e 3.2.1 a 3.6.5) e GWP de 100 anos do AR5. A composição de cada grupo
-de fontes do modelo é a do BEN no ano base. Lê as emissões do PDE de
-scripts/montar_base_emissoes.py. Gera:
+de fontes do modelo é a do BEN no ano base. Fugitivas do inventário nacional e diesel dos sistemas
+isolados da EPE e do ONS (dados/base/emissoes). Não lê o PDE. Gera:
 
   dados/parametros/calibracao_emissoes.yaml
   config/variaveis_emissoes.yaml e config/dimensoes_emissoes.yaml
+  docs/estimacao/fugitivas.md
 
     python scripts/calibrar_emissoes.py
 """
@@ -16,6 +17,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -116,11 +118,81 @@ def mt(ktep: float, kg_tj: dict[str, float]) -> dict[str, float]:
     return {g: float(ktep) * TJ * v * GWP[g] / 1e9 for g, v in kg_tj.items()}
 
 
+def isolados_indice() -> dict[int, float]:
+    """EMI-3: diesel dos sistemas isolados, 2025 = 1. 2026 e 2027 pela carga do ONS, com a parte do
+    diesel de 2027; constante depois."""
+    s = yaml.safe_load((RAIZ / "dados/base/emissoes/sistemas_isolados.yaml").read_text("utf-8"))
+    g = s["geracao_2027"]
+    parte = 1 - (g["gas"] + g["biomassa"]) / g["total"]
+    ind = {ANO_BASE: 1.0}
+    for a, mw in s["carga_mwmed"].items():
+        ind[int(a)] = round(mw * 8.76 * parte / s["diesel_2025"], 6)
+    ultimo = max(ind)
+    return ind | {a: ind[ultimo] for a in range(ultimo + 1, 2051)}
+
+
+def fugitivas() -> dict:
+    """EMI-6: ln(emissão) contra ln(produção de petróleo), nos anos do inventário desde 2005."""
+    inv = pd.read_csv(RAIZ / "dados/base/emissoes/fugitivas_inventario.csv").set_index("ano")
+    ep = pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet")
+    q = ep[ep.variavel == "petroleo_m3"].groupby("ano").valor.sum()
+    e = inv.mil_t_co2e[inv.index >= 2005] / 1e3
+    x, y = np.log(q[e.index]), np.log(e)
+    eps = float(np.polyfit(x, y, 1)[0])
+    erros = {"constante": [], "proporcional": [], "elasticidade": []}
+    for a in e.index[1:]:
+        antes = max(k for k in e.index if k < a)
+        fora = [k for k in e.index if k != a]
+        b = float(np.polyfit(x[fora], y[fora], 1)[0])  # sem o ano previsto
+        for nome, k in (("constante", 0.0), ("proporcional", 1.0), ("elasticidade", b)):
+            erros[nome].append(100 * abs(e[antes] * (q[a] / q[antes]) ** k / e[a] - 1))
+    ult = int(e.index.max())
+    return {
+        "elasticidade": round(eps, 4),
+        "ano": ult,
+        "observado": float(e[ult]),
+        "ano_base": float(e[ult] * (q[ANO_BASE] / q[ult]) ** eps),
+        "erros": {k: float(np.mean(v)) for k, v in erros.items()},
+        "intensidade": (e / q[e.index] * 1e9 / 6.2898).to_dict(),  # kg por barril
+        "emissao": e.to_dict(),
+    }
+
+
+def documentar_fugitivas(f: dict) -> None:
+    def n(x: float, casas: int = 1) -> str:
+        return f"{x:.{casas}f}".replace(".", ",")
+
+    L = [
+        "# Emissões fugitivas (gerado)",
+        "",
+        "Gerado por `scripts/calibrar_emissoes.py`. Inventário nacional (petróleo, gás e carvão) e "
+        "produção de petróleo da ANP.",
+        "",
+        "| ano | milhões de t de CO2 equivalente | kg por barril |",
+        "|---:|---:|---:|",
+        *(f"| {a} | {n(v)} | {n(f['intensidade'][a])} |" for a, v in f["emissao"].items()),
+        "",
+        f"A emissão sobe {n(f['elasticidade'], 2)}% para cada 1% de petróleo a mais. De "
+        f"{f['ano']} a {ANO_BASE}, isso leva {n(f['observado'])} a "
+        f"{n(f['ano_base'])} milhões de t.",
+        "",
+        "Erro ao prever cada ano do inventário a partir do anterior, com a elasticidade estimada "
+        "sem ele:",
+        "",
+        "| regra | erro médio |",
+        "|---|---:|",
+        f"| emissão constante | {n(f['erros']['constante'])}% |",
+        f"| proporcional ao petróleo | {n(f['erros']['proporcional'])}% |",
+        f"| com a elasticidade (adotada) | {n(f['erros']['elasticidade'])}% |",
+        "",
+        "São só quatro anos de inventário: o número é frágil.",
+    ]
+    (RAIZ / "docs/estimacao/fugitivas.md").write_text("\n".join(L) + "\n", "utf-8")
+
+
 def main() -> int:
     ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
     b = ben[ben.ano == ANO_BASE].set_index(["conta_id", "fonte_id"]).valor.abs()
-    pde = pd.read_parquet(RAIZ / "dados/base/pde2035/emissoes.parquet")
-    pde = pde.set_index(["figura", "setor", "ano"]).valor
     dem = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
     ele = yaml.safe_load(
         (RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8")
@@ -205,7 +277,7 @@ def main() -> int:
     item("transportes", "outros_derivados", indice, "oleo_combustivel", 1.0, emi)
 
     # EMI-3: geração elétrica. As centrais de serviço público do BEN seguem o despacho; o diesel é
-    # dos sistemas isolados e segue o PDE
+    # dos sistemas isolados
     ger25 = {
         g: sum(sum(v["geracao_termica"][g]) / 12 for v in ele["subsistemas"].values())
         for g in ("gas", "carvao", "oleo")
@@ -218,11 +290,7 @@ def main() -> int:
             emi = {k: emi[k] + x[k] for k in emi}
         item("eletrico_sin", fonte_saida(f), "eletricidade_geracao", g, ger25[g], emi)
     isolados = mt(cp["oleo_diesel"], fatores("oleo_diesel", "industria"))
-    razao = pde["10-2", "isolados", 2035] / pde["10-2", "isolados", 2025]
-    serie = {
-        a: round(float(1 + (razao - 1) * min(a - ANO_BASE, 10) / 10), 6)
-        for a in range(ANO_BASE, 2051)
-    }
+    serie = isolados_indice()
 
     # EMI-4: autoprodução. O gás segue o consumo final de gás, como na DEM-8; o resto, a indústria
     au = b["centrais_eletricas_autoprodutoras"]
@@ -249,10 +317,12 @@ def main() -> int:
     emi = mt(b["outras_transformacoes", "gas_natural"], {"co2": CO2["gas_natural"]})
     item("setor_energetico", "gas_natural", "refino_carga", "total", carga, emi)
 
-    # EMI-6: fugitivas, do PDE no ano base, com a produção de petróleo
-    fug = {"co2": float(pde["10-1", "fugitivas", ANO_BASE])}  # em CO2 equivalente
-    prod = dem["energetico"]["producao_petroleo_ano_base"]
-    item("fugitivas", "fugitivas", "producao_petroleo", "total", prod, fug)
+    # EMI-6: fugitivas, do inventário nacional, com a produção de petróleo
+    fug = fugitivas()
+    prod, eps = dem["energetico"]["producao_petroleo_ano_base"], fug["elasticidade"]
+    emi = {"co2": fug["ano_base"]}  # em CO2 equivalente
+    item("fugitivas", "fugitivas", "producao_petroleo", "total", prod**eps, emi, expoente=eps)
+    documentar_fugitivas(fug)
 
     fase2 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
     cal = {

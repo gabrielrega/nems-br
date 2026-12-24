@@ -234,7 +234,10 @@ class Frota(Modulo):
             raise ValueError(f"vendas_leves deve ser 'equacao' ou 'realizadas': {modo}")
         ultimo = int(cal["ano_base"]) if modo == "equacao" else int(hist.ano.max())
         alvo = self.entradas.get("eletrificados_alvo")
-        e_alvo = float(alvo) if alvo not in (None, "") else float(cal["eletrificados_alvo"])
+        if "calibracao_eletrificados" in self.p:
+            e_alvo = math.nan  # a FRT-6 dá todos os anos; se faltar um, o erro aparece
+        else:
+            e_alvo = float(alvo) if alvo not in (None, "") else float(cal["eletrificados_alvo"])
         self.modelo = ModeloFrota(cal, hist, ultimo, e_alvo)
         self.cal = cal
         self.eletr = None
