@@ -1,10 +1,12 @@
 """Calibra a eletricidade (fase 4, etapa 1: EMM-BR) no ano base e monta as premissas.
 
-Baixa os dados abertos do ONS de 2025 para build/fontes/ e gera:
+Baixa os dados abertos do ONS de 2025 para build/fontes/ e lê a série desde 2006 de
+dados/base/ons (scripts/montar_base_eletricidade.py; rode antes). Gera:
   dados/parametros/calibracao_eletricidade.yaml  por subsistema e mês: carga, geração por
                                                  fonte, ENA e MLT, armazenamento; capacidade e
                                                  custo variável por grupo térmico; limites de
-                                                 intercâmbio
+                                                 intercâmbio; parcela da afluência que as
+                                                 usinas usam, piso térmico e afluência recente
   dados/espelhos/premissas_eletricidade.parquet  índice de carga e de capacidade por fonte (PDE
                                                  2035), 2025–2050
   config/variaveis_eletricidade.yaml e config/dimensoes_eletricidade.yaml
@@ -30,6 +32,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
 from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.emm import calibracao as ec  # noqa: E402
 
 ANO_BASE = 2025
 ANOS = list(range(2025, 2051))
@@ -238,14 +241,19 @@ def main() -> int:
             "armazenamento_final": round(float(ear_g.loc[s, "final"]), 3),
             "capacidade": {f: round(float(capac.loc[s].get(f, 0.0)), 3) for f in capac.columns},
             "fator_capacidade": fc[s],
-            # geração de 2025 por grupo térmico (geração por usina): piso do despacho e, na
-            # biomassa, a própria geração (não despachável)
+            # geração de 2025 por grupo térmico (geração por usina); na biomassa, a própria geração
+            # do modelo (não despachável)
             "geracao_termica": {
                 g: [round(float(ger_termica.get((s, g, m), 0.0)), 3) for m in range(1, 13)]
                 for g in ["nuclear", "carvao", "gas", "oleo", "biomassa"]
             },
             "limite_intercambio_com_se": limites.get(s),
         }
+    # água não usada, piso térmico e afluência média desde 2013 (ELE-4, ELE-8 e ELE-9)
+    serie = ec.ler_mensal(RAIZ)
+    ec.corrigir(sub, serie, ANO_BASE)
+    for s, x in ec.afluencia_relativa(serie, ANO_BASE).items():
+        sub[s]["afluencia_relativa"] = x
     with open(RAIZ / "dados/parametros/calibracao_eletricidade.yaml", "w", encoding="utf-8") as f:
         f.write(
             AVISO

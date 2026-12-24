@@ -12,13 +12,15 @@ Um problema linear por ano, 4 subsistemas × 12 meses (MWmédios; armazenamento 
 
 g ∈ {nuclear, carvão, gás, óleo}. Ren = geração mensal de 2025 de eólica e solar × índice de
 capacidade; R é o corte (R ≤ Ren). Bio = geração mensal de 2025 da biomassa × índice de
-capacidade (cogeração, não despachável). O piso de cada grupo térmico é a geração de 2025 no
-mesmo mês; no gás, mais 70% da capacidade acrescentada, até 8.000 MW (térmicas inflexíveis da
-Lei 14.182/2021); a nuclear opera na base, na disponibilidade. A carga vem das demandas (fase 4,
-etapa 2), as capacidades do PDE 2035 e o custo do combustível dos preços do gás e do óleo (etapa
-3). A hidrologia é a MLT (padrão), a de 2025 ou um fator sobre a MLT (entrada `hidrologia`). No
-teste retroativo ela pode ser a `realizada` em cada ano, e a entrada `armazenamento: realizado`
-põe os reservatórios no nível observado no começo e no fim do ano. Equações e notas em
+capacidade (cogeração, não despachável). ENA é a afluência bruta vezes a parcela que as usinas
+usam (ELE-8). O piso de cada grupo térmico é a menor geração do mês em 2021–2025; no gás, mais
+70% da capacidade acrescentada, até 8.000 MW (térmicas inflexíveis da Lei 14.182/2021); a
+nuclear opera na base, na disponibilidade. A carga vem das demandas (fase 4, etapa 2), as
+capacidades do PDE 2035 e o custo do combustível dos preços do gás e do óleo (etapa 3). A
+hidrologia (entrada `hidrologia`) é a `recente` (padrão: a MLT vezes a razão média entre a
+afluência e a MLT desde 2013, ELE-9), a `mlt`, a de `2025` ou um fator sobre a MLT. No teste
+retroativo ela pode ser a `realizada` em cada ano, e a entrada `armazenamento: realizado` põe os
+reservatórios no nível observado no começo e no fim do ano. Equações e notas em
 docs/rastreabilidade/emm.md.
 """
 
@@ -163,7 +165,7 @@ class Despacho(Modulo):
 
     def configurar(self, calibracao: dict) -> None:
         self.cal = calibracao
-        self.hidrologia = str(self.entradas.get("hidrologia", "mlt"))
+        self.hidrologia = str(self.entradas.get("hidrologia", "recente"))
         self.armazenamento = str(self.entradas.get("armazenamento", "modelo"))
         if self.armazenamento not in ("modelo", "realizado"):
             raise ValueError(f"entrada armazenamento inválida: {self.armazenamento}")
@@ -172,13 +174,22 @@ class Despacho(Modulo):
             self.cal.get("capacidade_inflexivel_max", CAPACIDADE_INFLEXIVEL_MAX)
         )
 
-    def _piso(self, s: str, idx: dict) -> dict:
-        """ELE-4: piso de cada grupo térmico = geração de 2025 no mês; no gás, mais 70% da
-        capacidade a gás acrescentada desde 2025, até 8.000 MW no SIN (térmicas inflexíveis
-        da Lei 14.182/2021), repartida pelos subsistemas na proporção do acréscimo."""
+    def _piso(self, s: str, idx: dict, base: bool) -> dict:
+        """ELE-4: piso de cada grupo térmico = `piso_termico` da calibração (sem ele, e no ano
+        base, a geração observada no mês); no gás, mais 70% da capacidade a gás
+        acrescentada desde 2025, até 8.000 MW no SIN (térmicas inflexíveis da Lei 14.182/2021),
+        repartida pelos subsistemas na proporção do acréscimo."""
         subs = self.cal["subsistemas"]
         c = subs[s]
-        piso = {g: list(c.get("piso_termico", c["geracao_termica"]).get(g) or []) for g in TERMICAS}
+        piso = {
+            g: list(
+                (c["geracao_termica"] if base else c.get("piso_termico", c["geracao_termica"])).get(
+                    g
+                )
+                or []
+            )
+            for g in TERMICAS
+        }
         delta = {
             k: max(0.0, v["capacidade"].get("gas", 0.0) * (idx["gas"] - 1)) for k, v in subs.items()
         }
@@ -198,17 +209,20 @@ class Despacho(Modulo):
         return estado.tem("eletricidade_indice_combustivel", "BR", g)
 
     def _ena(self, s: str, ano: int) -> list[float]:
-        """Afluência do mês vezes a parcela que as usinas conseguem usar (`aproveitamento_ena` na
-        calibração; sem ela, toda a afluência bruta, como na projeção)."""
+        """Afluência do mês vezes a parcela que as usinas conseguem usar (ELE-8,
+        `aproveitamento_ena`). O ano base fica com toda a água, para reproduzir o observado."""
         c = self.cal["subsistemas"][s]
-        fator = c.get("aproveitamento_ena", 1.0)
+        fator = 1.0 if ano == self.cal["ano_base"] else c.get("aproveitamento_ena", 1.0)
         if self.hidrologia == "realizada":
             serie = c["ena_realizada"][ano]
         elif self.hidrologia == "2025":
             serie = c["ena"]
         else:
             serie = c["mlt"]
-            fator *= 1.0 if self.hidrologia == "mlt" else float(self.hidrologia)
+            if self.hidrologia == "recente":
+                fator *= c["afluencia_relativa"]
+            elif self.hidrologia != "mlt":
+                fator *= float(self.hidrologia)
         return [x * fator for x in serie]
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
@@ -235,10 +249,12 @@ class Despacho(Modulo):
             cap = c["capacidade"]
             if base:
                 e0 = c["armazenamento_inicial"]
-            elif estado.tem("eletricidade_armazenamento", reg, ano=ano - 1):
+            elif ano - 1 > cal["ano_base"] and estado.tem(
+                "eletricidade_armazenamento", reg, ano=ano - 1
+            ):
                 e0 = estado.valor("eletricidade_armazenamento", reg, ano=ano - 1)
             else:
-                e0 = c["armazenamento_final"]
+                e0 = c["armazenamento_final"]  # depois do ano base, o nível observado nele
             e_fim = c["armazenamento_final"] if base else e0
             e_max = c["armazenamento_max"]
             if self.armazenamento == "realizado":
@@ -258,7 +274,7 @@ class Despacho(Modulo):
                 "eol": eol,
                 "cap_hidro": cap.get("hidro", 0.0) * idx["hidro"],
                 "cap_termica": {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS},
-                "piso": self._piso(s, idx),
+                "piso": self._piso(s, idx, base),
                 "e_max": e_max,
                 "e0": e0,
                 "e_fim_min": e_fim,

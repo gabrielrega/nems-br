@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 import yaml
 
+from nemsbr.emm import calibracao as ec
 from nemsbr.retro import eletricidade as el
 from nemsbr.retro import gas as rg
 from nucleo.rodada import Rodada
@@ -71,12 +72,14 @@ def test_balanco_de_gas_fecha_com_os_usos(balanco):
 
 def test_consumo_de_gas_por_mwh_e_estavel(ons, balanco):
     """DEM-8 supõe consumo térmico proporcional à geração a gás: a razão BEN/ONS fica estável, e a
-    calibração da projeção (12 milhões m³/d do PDE para 4,3 GW médios) não cabe nela."""
+    calibração da projeção (BEN) cabe nela; o número do PDE (12 milhões m³/d) não cabia."""
     razao = (balanco.termico / (el.anual(ons[0]).gas / 1e3)).dropna()
     assert razao.loc[2015:].between(4.4, 5.0).all()
     lig = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
     lig = lig["ligacoes"]
-    assert lig["gas_termico_ano_base"] / lig["geracao_gas_ano_base"] * 1e3 < 3
+    geracao = lig["geracao_gas_ano_base"] / 1e3
+    assert lig["gas_termico_ano_base"] / geracao == pytest.approx(razao[2025], rel=0.01)
+    assert lig["gas_termico_pde_ano_base"] / geracao < 3
 
 
 @pytest.mark.parametrize("ab", [2010, 2012])
@@ -92,40 +95,53 @@ def test_portao_ano_base(ab, ons, balanco, tmp_path):
 
 
 def test_reservatorios_do_modelo_nunca_baixam(ons, tmp_path):
-    """O resultado principal, para não mudar sem aviso: ELE-3 impede o esvaziamento de 2012 a 2014,
-    e com o nível observado o modelo gera água demais e deixa o gás no piso."""
-    m = _rodar("retro2010_eletricidade", tmp_path / "m", renovaveis="geracao")
+    """Pendência conhecida, para não mudar sem aviso: ELE-3 impede o esvaziamento de 2012 a 2014."""
+    m = _rodar("retro2010_eletricidade", tmp_path, renovaveis="geracao")
     arm = m["eletricidade_armazenamento", "BR", "total"]
-    assert (arm.diff().dropna() > -1).all()
-    assert el.armazenamento_final(ons[0])[2014] < 0.4 * arm[2014]
-    o = _rodar(
-        "retro2010_eletricidade", tmp_path / "o", renovaveis="geracao", armazenamento="realizado"
-    )["eletricidade_geracao", "BR"]
-    y = el.anual(ons[0])
-    assert o["hidro"][2017] > 1.1 * y.hidro[2017]
-    assert o["gas"][2017] < 0.5 * y.gas[2017]
+    assert (arm.loc[2011:].diff().dropna() > -1).all()  # 2011 parte do nível observado em 2010
+    assert el.armazenamento_final(ons[0])[2014] < 0.6 * arm[2014]
 
 
-def test_desconto_da_agua_so_usa_o_passado(ons):
-    from avaliar_despacho import aproveitamento
+def test_parametros_do_despacho_so_usam_o_passado(ons):
+    m = ons[0]
+    futuro = m.index.get_level_values("ano") > 2018
+    x = m.copy()
+    x[futuro] *= 3
+    for f in (
+        lambda y: ec.aproveitamento(ec.agua_nao_usada(y), 2018),
+        lambda y: ec.piso_minimo(y, "SE", 2018),
+        lambda y: ec.afluencia_relativa(y, 2018),
+    ):
+        assert f(x) == f(m)
+    with pytest.raises(ValueError, match="faltam anos"):
+        ec.aproveitamento(ec.agua_nao_usada(m), 2008)
 
-    perda = el.agua_nao_usada(ons[0])
-    x = perda.copy()
-    x.loc[2019:] = 0.9
-    assert aproveitamento(x, 2018) == aproveitamento(perda, 2018)
-    assert perda.sum(axis=1).notna().all() and (perda.loc[2013:].mean() > 0.1).all()
+
+def test_projecao_usa_as_correcoes(ons):
+    """A calibração da projeção tem os parâmetros que o histórico dá para 2025."""
+    m = ons[0]
+    cal = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8")
+    )
+    usa, rel = ec.aproveitamento(ec.agua_nao_usada(m), 2025), ec.afluencia_relativa(m, 2025)
+    for s, c in cal["subsistemas"].items():
+        assert c["aproveitamento_ena"] == usa[s] < 0.9
+        assert c["afluencia_relativa"] == rel[s]
+        assert c["piso_termico"] == ec.piso_minimo(m, s, 2025)
+        for g, piso in c["piso_termico"].items():
+            assert all(a <= b + 1e-2 for a, b in zip(piso, c["geracao_termica"][g], strict=True))
 
 
-def test_correcoes_reduzem_o_erro_das_termicas():
-    """Partindo de 2016 e de 2019, só com o que se sabia na partida."""
-    from avaliar_despacho import DESPACHAVEIS, VERSOES, realizado, simulacoes
+def test_correcoes_reduzem_o_erro_por_origem_movel():
+    """O resultado que justificou a mudança, com todas as partidas."""
+    from avaliar_despacho import DESPACHAVEIS, VERSOES, avaliar, realizado, simulacoes
 
-    nomes = ["equação da projeção", "água não usada e piso mínimo"]
-    sim = simulacoes({n: VERSOES[n] for n in nomes}, [2016, 2019])
-    y = realizado().termica
-    for b in (2016, 2019):
-        e = [(sim[n][b][DESPACHAVEIS].sum(axis=1) - y).loc[b + 1 :].abs().mean() for n in nomes]
-        assert e[1] < e[0]
+    nomes = ["anterior", "projeção"]
+    sim, y = simulacoes({n: VERSOES[n] for n in nomes}), realizado()
+    termicas = avaliar(sim, y.termica, DESPACHAVEIS).iloc[:, 0]
+    hidro = avaliar(sim, y.hidro, ["hidro"]).iloc[:, 0]
+    assert termicas["projeção"] < 0.7 * termicas["anterior"]
+    assert hidro["projeção"] < 0.7 * hidro["anterior"]
 
 
 def test_rodada_completa_liga_despacho_e_gas(tmp_path):

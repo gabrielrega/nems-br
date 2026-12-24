@@ -1451,8 +1451,9 @@ ligacoes:
     2050: 1.031134
   gas_tep_por_milhao_m3_dia: 362.3355
   gas_consumo_final_ano_base: 15037.38
-  gas_nao_termico_ano_base: 53.735
-  gas_termico_ano_base: 12.0
+  gas_nao_termico_ano_base: 45.1053
+  gas_termico_ano_base: 20.6297
+  gas_termico_pde_ano_base: 12.0
   gas_demanda_mercado_ano_base: 65.735
   gas_indice_termico_pde:
     2025: 1.0
@@ -1499,7 +1500,7 @@ notas:
   1 (óleo diesel: 0) e sem tendência.'
 - 'Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do PDE (geração distribuída,
   perdas e autoprodução), fixa depois de 2035.'
-- 'Gás: a parte térmica parte da do PDE em 2025 (figura 7-6) e acompanha a geração a gás do despacho do
-  EMM-BR; a não térmica (o resto da demanda de mercado de 2025, com cogeração e autoprodução) cresce com
-  o consumo final de gás.'
+- 'Gás: a parte térmica parte da do BEN em 2025 (serviço público) e acompanha a geração a gás do despacho
+  do EMM-BR; a não térmica (o resto da demanda de mercado de 2025, com cogeração e autoprodução) cresce
+  com o consumo final de gás.'
 - PIB das premissas em 2035 difere do caminho das taxas do PDE em +0.0000%.

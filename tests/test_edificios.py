@@ -19,7 +19,7 @@ ANOS = [2025, 2026, 2027, 2028]
 
 
 def _rodar(destino, pib_delta):
-    entradas = {"cenario_brent": "referencia", "pib_delta": pib_delta, "hidrologia": "mlt"}
+    entradas = {"cenario_brent": "referencia", "pib_delta": pib_delta, "hidrologia": "recente"}
     r = Rodada("config/rodadas/fase4.yaml", RAIZ, entradas)
     r.anos = ANOS
     x = pd.read_parquet(r.executar(destino) / "estado.parquet")

@@ -52,7 +52,7 @@ não há preço público ao consumidor industrial, então o preço é a própria
 importação; serve para a troca entre óleo e gás na indústria.
 
 **(e) Preços de referência.** As demandas respondem à razão entre o preço do ano e o da
-rodada de referência (Brent de referência, PIB do PDE, MLT), gravado em
+rodada de referência (Brent de referência, PIB do PDE, afluência padrão), gravado em
 `dados/espelhos/precos_referencia.parquet` por scripts/calibrar_precos_referencia.py. O
 teste `test_precos_de_referencia_estao_atualizados` avisa quando a calibração muda e o
 arquivo precisa ser refeito. O Brent dos três cenários do repositório tem 2025 igual ao
@@ -75,21 +75,21 @@ Setor Elétrico 2025, MME, tabela 7, R$/MWh): residencial 746,42; comercial 828,
 distribuidoras em 2025: 271,69 R$/MWh (gráficos 4 e 5: leilões, bilaterais, Angra, cotas,
 Itaipu, Proinfa). A energia existente fica nesse custo, constante em reais, e se dilui quando
 a carga cresce; transmissão, distribuição e encargos ficam constantes por MWh; a variação do
-custo médio passa inteira a todas as classes. A tarifa não usa o CMO, que é zero na MLT por
-falta de valor da água; o próprio PDE projeta CMO médio mensal do SE/CO entre 12 e 47 R$/MWh em 2026 e 2030
-(figura 3-28).
+custo médio passa inteira a todas as classes. A tarifa não usa o CMO, que no EMM-BR passa de zero, com
+água sobrando, a mais de R$ 600/MWh quando ela falta, por falta de valor da água. O PDE projeta CMO
+médio mensal do SE/CO entre 12 e 47 R$/MWh em 2026 e 2030 (figura 3-28).
 
 ## Resultados da tarifa
 
-Na referência, o custo médio da energia vai de 272 R$/MWh em 2025 a 327 em 2030, 331 em 2035 e
-351 em 2050. Em 2035: energia existente 196, custo variável +50 (térmicas a gás inflexíveis
-e gás mais caro), capacidade nova 84. A tarifa residencial passa de 746 a 805 R$/MWh em 2035
-(+8%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 842 R$/MWh, e o consumo de
-eletricidade cai 0,8% na indústria, 0,7% no comércio e 0,4% nas residências.
+Na referência, o custo médio da energia vai de 272 R$/MWh em 2025 a 308 em 2030, 359 em 2035 e
+380 em 2050. Em 2035: energia existente 196, custo variável +78 (mais térmicas, com a afluência
+média desde 2013, e gás mais caro), capacidade nova 84. A tarifa residencial passa de 746 a 833
+R$/MWh em 2035 (+12%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 876 R$/MWh, e o
+consumo de eletricidade cai 0,9% na indústria, 0,7% no comércio e 0,4% nas residências.
 
 ## Resultados (referência e Brent 50% acima)
 
-Na referência, o custo de suprimento do gás vai de 10,1 US$/MMBtu em 2025 a 12,7 em 2035, com
-o Brent de 69 para 82 US$/bbl. Com o Brent 50% acima, em 2035: suprimento 18,9 US$/MMBtu,
-industrial 29,8 (21,9 na referência), residencial 50,2 (42,3); o CVU das térmicas a gás sobe
-49% em relação à referência.
+Na referência, o custo de suprimento do gás vai de 10,1 US$/MMBtu em 2025 a 13,0 em 2035, com
+o Brent de 69 para 82 US$/bbl. Com o Brent 50% acima, em 2035: suprimento 19,3 US$/MMBtu,
+industrial 30,4 (22,4 na referência), residencial 50,7 (42,7); o custo do combustível das
+térmicas a gás sobe 48% em relação à referência.

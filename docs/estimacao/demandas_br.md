@@ -92,4 +92,4 @@ Média pesada pelo consumo de 2025: +2,7% ao ano, contra +2,6% do valor adiciona
 ## 5. Ano base e ligações
 
 Consumo de eletricidade fora do TDM em 2025: 57,434 mil tep. Razão carga/consumo do PDE em 2035 (2025 = 1): 1.0311.
-Gás natural em 2025, milhões m³/d: consumo final do BEN 41.50; demanda de mercado 65.73, dos quais térmica 12.00 (PDE, figura 7-6) e não térmica 53.73 (inclui cogeração e autoprodução, que o BEN conta como transformação).
+Gás natural em 2025, milhões m³/d: consumo final do BEN 41.50; demanda de mercado 65.73, dos quais térmica 20.63 (serviço público, BEN) e não térmica 45.11 (inclui cogeração e autoprodução, que o BEN conta como transformação).

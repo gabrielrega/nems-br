@@ -65,7 +65,7 @@ def test_portao_eletricidade_ano_base_contra_o_ons(raiz):
 
 
 def test_hidrologia_seca_aumenta_termica_e_cmo(raiz):
-    mlt = _rodar(raiz, (2026, 2027), {"hidrologia": "mlt"}, "mlt")
+    mlt = _rodar(raiz, (2026, 2027), {"hidrologia": "recente"}, "mlt")
     seca = _rodar(raiz, (2026, 2027), {"hidrologia": "0.5"}, "seca")
     for ano in (2026, 2027):
         assert _v(seca, "eletricidade_geracao", "termica", ano) > _v(
@@ -78,7 +78,7 @@ def test_hidrologia_seca_aumenta_termica_e_cmo(raiz):
 
 
 def test_fase4_sem_deficit_ate_2050(raiz):
-    e = _rodar(raiz, (2026, 2050), {"hidrologia": "mlt"}, "longo")
+    e = _rodar(raiz, (2026, 2050), {"hidrologia": "recente"}, "longo")
     for ano in range(2026, 2051):
         carga = _v(e, "eletricidade_geracao", "carga", ano)
         assert _v(e, "eletricidade_geracao", "deficit", ano) <= 1e-3 * carga, ano

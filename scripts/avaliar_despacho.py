@@ -4,11 +4,11 @@ De cada ano de partida b (2010 a 2024), calibra o EMM-BR em b e roda até 2025 c
 afluência, a capacidade e a geração de eólica, solar e biomassa realizadas. Mede a geração
 hidráulica e a das térmicas despacháveis (gás, carvão e óleo). Versões:
 
-- a equação da projeção;
+- a versão anterior: usa toda a afluência e tem como piso a geração térmica do ano de partida;
 - com a água não usada: a afluência perde, em cada subsistema, a mediana da parcela que não virou
-  geração nem armazenamento nos até cinco anos terminados em b;
-- a anterior e o piso térmico no menor valor do mês nos até cinco anos terminados em b, em vez do
-  ano de partida;
+  geração nem armazenamento nos cinco anos terminados em b;
+- a anterior e o piso térmico no menor valor do mês nos cinco anos terminados em b, em vez do
+  ano de partida (**a equação da projeção**);
 - a primeira e a última com os reservatórios no nível observado, que não é previsão: separa o erro
   do uso da água no ano do erro do nível de um ano para o outro.
 
@@ -32,17 +32,17 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 from avaliar_edificios import FIM, PARTIDAS, _n, _tabela, medir  # noqa: E402
 from avaliar_refino import _ar1_nivel  # noqa: E402
 
+from nemsbr.emm import calibracao as ec  # noqa: E402
+from nemsbr.emm.calibracao import DESPACHAVEIS  # noqa: E402
 from nemsbr.retro import eletricidade as el  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 
-JANELA = 5
-DESPACHAVEIS = ["gas", "carvao", "oleo"]
 VERSOES = {  # nome: (desconta a água não usada, piso mínimo, reservatórios observados)
-    "equação da projeção": (False, False, False),
-    "água não usada": (True, False, False),
-    "água não usada e piso mínimo": (True, True, False),
-    "equação da projeção, reservatórios observados": (False, False, True),
-    "água não usada e piso mínimo, reservatórios observados": (True, True, True),
+    "anterior": (False, False, False),
+    "só a água não usada": (True, False, False),
+    "projeção": (True, True, False),
+    "anterior, reservatórios observados": (False, False, True),
+    "projeção, reservatórios observados": (True, True, True),
 }
 
 
@@ -57,33 +57,22 @@ def combustivel_reais() -> pd.Series:
     return brent * fx * h.deflator(_ler("ibge/ipca_mensal.parquet"), FIM)
 
 
-def aproveitamento(perda: pd.DataFrame, b: int) -> dict[str, float]:
-    """1 − mediana da água não usada nos até cinco anos terminados em b."""
-    return (1 - perda.loc[b - JANELA + 1 : b].median().clip(lower=0)).to_dict()
-
-
 def simulacoes(versoes: dict = VERSOES, partidas=PARTIDAS) -> dict[str, dict[int, pd.DataFrame]]:
     m, cap, cvu = el.ler(RAIZ)
     defl = h.deflator(_ler("ibge/ipca_mensal.parquet"), FIM)
     proj = yaml.safe_load(
         (RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8")
     )
-    carga, comb, perda = el.anual(m).carga, combustivel_reais(), el.agua_nao_usada(m)
+    carga, comb = el.anual(m).carga, combustivel_reais()
     out: dict[str, dict[int, pd.DataFrame]] = {n: {} for n in versoes}
     for b in partidas:
         anos = list(range(b, FIM + 1))
         idx = el.indices_capacidade(m, cap, b, anos, "geracao")
-        usa = aproveitamento(perda, b)
         for nome, (desconta, minimo, observado) in versoes.items():
-            cal = el.calibrar(m, cap, cvu, defl, proj, b, anos)
-            if desconta:
-                for s, c in cal["subsistemas"].items():
-                    c["aproveitamento_ena"] = usa[s]
-            if minimo:
-                for s, c in cal["subsistemas"].items():
-                    for g in DESPACHAVEIS:
-                        x = m[g, s].loc[max(b - JANELA + 1, 2010) : b].groupby("mes").min()
-                        c["piso_termico"] = {**c.get("piso_termico", {}), g: x.tolist()}
+            cal = el.calibrar(m, cap, cvu, defl, proj, b, anos, corrigida=desconta)
+            if not minimo:
+                for c in cal["subsistemas"].values():
+                    c.pop("piso_termico", None)
             entradas = {"armazenamento": "realizado" if observado else "modelo"}
             out[nome][b] = el.simular(cal, idx, carga / carga[b], comb / comb[b], entradas)
     return out
@@ -111,7 +100,7 @@ def avaliar(sim: dict, y: pd.Series, colunas: list[str]) -> pd.DataFrame:
 def main() -> int:
     y, sim = realizado(), simulacoes()
     m = el.ler(RAIZ)[0]
-    perda, a = el.agua_nao_usada(m), el.anual(m)
+    perda, a = ec.agua_nao_usada(m), el.anual(m)
     th, tt = avaliar(sim, y.hidro, ["hidro"]), avaliar(sim, y.termica, DESPACHAVEIS)
     anos = [2010, 2012, 2014, 2016, 2018, 2020, 2021, 2022, 2023, 2024, 2025]
     media = perda.loc[2013:].mean()
@@ -142,7 +131,7 @@ Gerado por `scripts/avaliar_despacho.py`. De cada ano de partida ({PARTIDAS[0]} 
 capacidade e a geração de eólica, solar e biomassa realizadas. RMSE relativo ao passeio
 aleatório (PA) e ao AR(1) (AR), em log; entre parênteses, o p-valor do Diebold-Mariano (perda
 quadrática, Newey-West). A oito anos sobram 8 previsões, que se sobrepõem: esses p-valores dizem
-pouco. Antes de 2013 o AR(1) não tem amostra e é o passeio aleatório.
+pouco.
 As versões do modelo conhecem a afluência e a carga do futuro; o passeio aleatório, não. Um RMSE
 relativo perto de 1 é, portanto, um resultado ruim.
 

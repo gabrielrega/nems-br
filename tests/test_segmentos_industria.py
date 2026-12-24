@@ -14,7 +14,7 @@ from nucleo.rodada import Rodada
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-ENTRADAS = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "mlt"}
+ENTRADAS = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "recente"}
 
 
 def _cal(nome="calibracao_demandas.yaml"):

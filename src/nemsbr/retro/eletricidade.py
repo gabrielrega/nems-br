@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from nemsbr.emm import calibracao as ec
 from nemsbr.emm.despacho import SUBSISTEMAS, TERMICAS, Despacho
 
 FOLGA_INTERCAMBIO = 1.2  # ELE-5
@@ -24,8 +25,7 @@ ANO_PERFIL_SOLAR = 2018
 def ler(raiz: Path) -> tuple[pd.Series, pd.DataFrame, pd.DataFrame]:
     """Série mensal (índice: variavel, subsistema, ano, mes), capacidade e CVU."""
     d = raiz / "dados/base/ons"
-    m = pd.read_parquet(d / "sin_mensal.parquet")
-    m = m.set_index(["variavel", "subsistema", "ano", "mes"])["valor"].sort_index()
+    m = ec.ler_mensal(raiz)
     return (
         m,
         pd.read_parquet(d / "capacidade_anual.parquet"),
@@ -116,13 +116,18 @@ def calibrar(
     projecao: dict,
     ano: int,
     anos: list[int],
+    corrigida: bool = True,
 ) -> dict:
-    """Calibração do EMM-BR em `ano`; da projeção vêm só o déficit e a disponibilidade."""
+    """Calibração do EMM-BR em `ano`; da projeção vêm só o déficit e a disponibilidade. Sem
+    `corrigida`, é a versão anterior: toda a água e o piso do ano base."""
     custo = cvu[cvu.ano == ano].set_index("grupo").cvu * deflator[ano]
+    sub = subsistemas(m, capacidade, ano, anos)
+    if corrigida:
+        ec.corrigir(sub, m, ano)
     return {
         "ano_base": ano,
         "unidades": projecao["unidades"],
-        "subsistemas": subsistemas(m, capacidade, ano, anos),
+        "subsistemas": sub,
         "custo_variavel": {**{g: round(float(custo[g]), 3) for g in TERMICAS}, "biomassa": 0.0},
         "custo_deficit": projecao["custo_deficit"],
         "disponibilidade": projecao["disponibilidade"],
@@ -148,19 +153,6 @@ def indices_capacidade(
     elif renovaveis != "capacidade":
         raise ValueError(f"variante desconhecida: {renovaveis}")
     return t
-
-
-def agua_nao_usada(m: pd.Series) -> pd.DataFrame:
-    """Parcela da ENA bruta que não virou geração nem armazenamento, por subsistema (colunas) e
-    ano: vertimento, perdas e água abaixo do mínimo das usinas a fio d'água."""
-
-    def media(var: str) -> pd.DataFrame:
-        return m[var].groupby(["ano", "subsistema"]).mean().unstack()
-
-    ganho = (m["ear_final"].xs(12, level="mes") - m["ear_inicial"].xs(1, level="mes")).unstack(
-        "subsistema"
-    ) / 12
-    return 1 - (media("hidro") + ganho) / media("ena")
 
 
 class _Estado:

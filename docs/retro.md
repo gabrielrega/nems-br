@@ -20,13 +20,13 @@ python scripts/montar_base_pde_ep.py    # edições passadas do PDE: petróleo, 
 python scripts/calibrar_retro_ep.py     # E&P em 2010 com o PDE da época
 python scripts/comparar_ep.py           # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py            # o PDE como referência, edição por edição
-python scripts/montar_base_eletricidade.py    # balanço, afluência e reservatórios do ONS (660 MB)
+python scripts/montar_base_eletricidade.py    # balanço, afluência e reservatórios do ONS (730 MB)
 python scripts/montar_base_gas.py             # importação de gás por origem (Anuário da ANP)
 python scripts/calibrar_retro_eletricidade.py # despacho e balanço de gás em 2010
 python scripts/comparar_eletricidade.py       # despacho isolado contra o ONS
 python scripts/comparar_gas.py                # gás isolado e rodada completa contra o BEN
 python scripts/avaliar_despacho.py            # despacho por origem móvel, com as correções
-python scripts/sensibilidade_despacho.py      # o que as correções mudariam na projeção
+python scripts/sensibilidade_despacho.py      # o peso das correções na projeção
 ```
 
 ## Desenho
@@ -480,53 +480,75 @@ Escolhas de medida:
 ## Despacho (etapa 5.3)
 
 O EMM-BR foi calibrado em 2010 e em 2012 (ONS) e rodado até 2025 com a carga, a capacidade, a afluência e o
-custo do combustível realizados. Só saiu o piso das térmicas inflexíveis, que é de uma lei de 2021. Os números
-estão em `docs/comparacao/retro2010_eletricidade.md` e `retro2012_eletricidade.md`.
+custo do combustível realizados. Só saiu o piso das térmicas inflexíveis, que é de uma lei de 2021. O teste
+achou quatro problemas e mudou a projeção.
 
-| erro médio | desde 2010: modelo | renováveis observadas | passeio aleatório | desde 2012: modelo | renováveis observadas | passeio aleatório |
-|---|---:|---:|---:|---:|---:|---:|
-| hidráulica | 6,4% | 5,0% | 5,2% | 8,7% | 5,3% | 8,0% |
-| gás, carvão e óleo | 36,9% | 33,9% | 49,9% | 39,7% | 33,7% | 39,4% |
-| eólica | 25,4% | 2,8% | 97,0% | 30,9% | 2,9% | 94,4% |
+**O que estava errado.** Mesmo conhecendo a chuva e a carga, a versão anterior errava a geração hidráulica tanto
+quanto o passeio aleatório:
 
-**Conhecendo a chuva e a carga, o modelo empata com o passeio aleatório na hidráulica.** São três problemas, e
-os dois primeiros se escondem um ao outro:
-
-1. **Água demais.** O modelo usa toda a energia afluente bruta. De 2013 a 2025, entre 12% (Sul) e 31%
+1. **Água demais.** O modelo usava toda a energia afluente bruta. De 2013 a 2025, entre 12% (Sul) e 31%
    (Nordeste) dela não virou geração nem armazenamento: verteu ou passou por usinas a fio d'água sem
-   poder ser usada. Com os reservatórios no nível observado, o modelo gera 5 GW médios a mais que o
-   realizado em 2015 e em 2017. Em 2017 o gás fica no piso de 2010, e gerou mais que o dobro.
-2. **Reservatórios que nunca baixam.** A ELE-3 exige terminar o ano no nível em que ele começou, e guardar
-   mais não custa nada. O nível só sobe: em 2014 o modelo tem 231 GW mês e o SIN tinha 63. Em 2014 isso
-   compensa o primeiro erro e as térmicas saem certas por acaso (12,3 contra 12,5 GW médios).
-3. **Piso térmico alto demais.** As térmicas não podem gerar menos que no ano base. De 2022 a 2024 elas
+   poder ser usada.
+2. **Piso térmico alto demais.** As térmicas não podiam gerar menos que no ano base. De 2022 a 2024 elas
    geraram menos que em 2012.
+3. **Afluência padrão otimista.** De 2013 a 2025 a realizada ficou em média em 86% da média de longo termo
+   (MLT), e só em 2013 e 2023 chegou a 100%.
+4. **Reservatórios que nunca baixam.** A ELE-3 exige terminar o ano no nível em que ele começou. O SIN foi de
+   168 GW mês no fim de 2011 para 63 no fim de 2014; o modelo não consegue fazer isso.
 
-Além disso, **a afluência padrão da projeção é otimista**: de 2013 a 2025 a realizada ficou em média em 86% da
-MLT, e só em 2013 e 2023 chegou a 100%. O teste não diz se isso é um ciclo seco ou uma mudança permanente.
+**O que mudou na projeção** (24/12/2026). Os três primeiros foram tratados; o quarto, não:
 
-**Duas correções resolvem boa parte** (`docs/estimacao/despacho.md`): descontar a água não usada e pôr o piso
-no menor valor de cada mês, as duas só com os cinco anos até a partida.
+- **ELE-8, água não usada:** a afluência perde, em cada subsistema, a mediana da parcela não usada nos cinco
+  anos até o ano base.
+- **ELE-4, piso térmico:** o menor valor de cada mês nos mesmos cinco anos.
+- **ELE-9, afluência padrão:** a MLT vezes a razão média desde 2013. A MLT virou cenário (`hidrologia: mlt`).
+  O teste não diz se a seca é um ciclo ou uma mudança permanente.
+- O ano base continua com a água e o piso observados, e o ano seguinte parte sempre do nível observado dos
+  reservatórios.
 
-| por origem móvel | hidráulica, erro médio | térmicas, erro médio | térmicas, 5 anos: RMSE relativo ao passeio aleatório |
-|---|---:|---:|---:|
-| passeio aleatório | 6,3% | 61,5% | 1 |
-| equação da projeção | 6,7% | 66,9% | 0,84 (p = 0,39) |
-| só a água não usada | 7,5% | 73,7% | 0,81 (p = 0,45) |
-| água não usada e piso mínimo | 4,6% | 40,3% | 0,54 (p = 0,06) |
+**Por origem móvel, o ganho é claro** (15 partidas, parâmetros só do passado; `docs/estimacao/despacho.md`):
 
-- As duas funcionam juntas; o desconto da água sozinho piora.
-- A comparação favorece o modelo, que conhece a afluência e a carga futuras. A um ano o ganho não é
-  significativo (0,78; p = 0,38).
-- **O excesso muda de lado em parte dos anos:** partindo de 2012, as térmicas saem em 16,8 GW médios em 2014
-  (foram 12,5) e em 11,7 em 2025 (foram 5,5). A ELE-3 continua: o modelo enche o reservatório onde o
-  ONS o esvaziou.
+| versão | hidráulica, erro médio | térmicas, erro médio | hidráulica, 5 anos: RMSE relativo ao passeio aleatório | térmicas, 5 anos |
+|---|---:|---:|---:|---:|
+| passeio aleatório | 6,3% | 61,5% | 1 | 1 |
+| anterior | 6,7% | 65,8% | 1,52 (p = 0,08) | 0,97 (p = 0,77) |
+| só a água não usada | 6,9% | 70,8% | 1,27 (p = 0,38) | 0,79 (p = 0,44) |
+| projeção (água e piso) | 4,1% | 38,6% | 0,64 (p = 0,02) | 0,50 (p = 0,06) |
 
-**O que mudaria na projeção** (`docs/estimacao/despacho_projecao.md`; **ainda não foi incluído**). Hoje sobram de
-15 a 24 GW médios de água e de corte, e o CMO é zero até 2035. Com as correções e a afluência de 2013–2025 não
-sobra nada, e o CMO vai a R$ 609/MWh em 2030 e R$ 862 em 2035: a expansão do PDE deixa de bastar. A
-geração a gás cai de 9,9 para 7,3 GW médios em 2030, pelo piso menor, e fica em 10,5 em 2035. **Uma
-expansão da capacidade (ECP) ligada ao despacho de hoje não veria razão para construir nada.**
+- As duas correções funcionam juntas; o desconto da água sozinho não ajuda.
+- A comparação favorece o modelo, que conhece a afluência e a carga futuras. A um ano ele não bate o passeio
+  aleatório (1,20 na hidráulica; 0,95 nas térmicas).
+- As correções foram escolhidas olhando esses mesmos anos. Os parâmetros só usam o passado; a escolha, não.
+
+**Partindo só de 2010 ou de 2012, o ganho não aparece** (`docs/comparacao/retro2010_eletricidade.md` e
+`retro2012_eletricidade.md`). Com as renováveis observadas:
+
+| erro médio | desde 2010 | com os reservatórios observados | passeio aleatório | desde 2012 | com os reservatórios observados | passeio aleatório |
+|---|---:|---:|---:|---:|---:|---:|
+| hidráulica | 5,6% | 3,3% | 5,2% | 5,6% | 5,1% | 8,0% |
+| gás, carvão e óleo | 37,7% | 24,3% | 49,9% | 36,2% | 33,6% | 39,4% |
+
+O modelo agora gera térmica demais nos anos em que o ONS esvaziou os reservatórios (13,6 GW médios em 2012, contra
+5,2) e em 2024 e 2025 (cerca de 10 contra 5). Com o nível observado o erro cai: **o que falta é a regra dos
+reservatórios.**
+
+**O efeito na projeção** (`docs/estimacao/despacho_projecao.md`):
+
+| | 2030, antes | 2030, agora | 2035, antes | 2035, agora |
+|---|---:|---:|---:|---:|
+| água vertida e corte, GW médios | 24,3 | 0,0 | 17,1 | 0,0 |
+| CMO, R$ de 2025/MWh | 0 | 608 | 0 | 879 |
+| geração a gás, GW médios | 9,9 | 7,3 | 9,9 | 10,8 |
+| demanda de gás, milhões de m³/d | 92,0 | 88,8 | 104,0 | 115,6 |
+| GNL importado, milhões de m³/d | 11,1 | 7,9 | 7,8 | 19,4 |
+
+- O CMO zero escondia que a expansão do PDE, com a chuva dos últimos treze anos, não sobra. A ECP agora tem
+  um sinal, ainda grosseiro, para investir. Com a afluência na MLT o CMO continua zero em 2030 e vai a R$ 638 em 2035.
+- **O nível do CMO não é confiável.** O PDE projeta de R$ 12 a 47/MWh em 2026 e 2030 (figura 3-28). O modelo é
+  determinístico, repete a mesma chuva todo ano e não pode usar o estoque dos reservatórios, então o CMO salta
+  de zero para o custo de uma térmica. Serve como sinal de aperto, não como preço.
+- **Em 2049 e 2050 falta gás** (6 e 16 milhões de m³/d): a demanda passa do limite de regaseificação do PDE,
+  que fica parado depois de 2035. É limite da extrapolação, não previsão de escassez.
 
 Escolhas de medida:
 
@@ -537,40 +559,37 @@ Escolhas de medida:
 - **Solar.** Não existia em 2010 e 2012: entra com o perfil de 2018 e o nível observado, como as refinarias
   novas.
 - **Meta de armazenamento.** Com os reservatórios observados a ELE-3 pode ser impossível de cumprir. A falta
-  agora custa o dobro do déficit em vez de tornar o problema inviável; a projeção não muda, fora 10 MW
-  médios que trocam de subsistema em 2050.
-- **Revisões.** O ONS revisou a afluência de 2025 entre a calibração da projeção e esta base (menos de 1% no
-  SE, 10% no NE).
+  agora custa o dobro do déficit em vez de tornar o problema inviável.
+- **Revisões.** O ONS revisou a afluência de 2025 em dezembro de 2026 (menos de 1% no SE, 10% no NE); a
+  projeção foi recalibrada com a versão nova.
 
 ## Balanço de gás (etapa 5.3)
 
 O NGMM-BR foi calibrado em 2010 e 2012. O BEN e a ANP fecham: a demanda pela oferta e pela soma dos usos difere
 no máximo 1,2 milhão de m³/d. Os números estão em `docs/comparacao/retro2010_gas.md` e `retro2012_gas.md`.
 
-| erro médio desde 2010 | gás isolado | rodada completa | completa, com o E&P do modelo | passeio aleatório |
-|---|---:|---:|---:|---:|
-| demanda do mercado | – | 15,1% | 14,5% | 21,5% |
-| demanda térmica | – | 33,0% | 31,1% | 48,3% |
-| oferta nacional | 4,4% | 4,4% | 22,2% | 39,4% |
-| importação total | 6,8% | 32,5% | 66,8% | 30,8% |
-| importação por gasoduto | 26,7% | 28,1% | 60,8% | 29,0% |
+| erro médio | gás isolado, desde 2010 | completa, desde 2010 | passeio aleatório | gás isolado, desde 2012 | completa, desde 2012 | passeio aleatório |
+|---|---:|---:|---:|---:|---:|---:|
+| demanda do mercado | – | 17,3% | 21,5% | – | 9,1% | 13,9% |
+| demanda térmica | – | 45,0% | 48,3% | – | 27,8% | 35,4% |
+| oferta nacional | 4,4% | 4,4% | 39,4% | 1,6% | 1,6% | 17,1% |
+| importação total | 6,8% | 38,2% | 30,8% | 2,5% | 24,9% | 35,6% |
 
 - **Isolado, o total fecha e a origem não.** A fração absorvida nas UPGNs mudou pouco (de 17% a 23%), e a
   importação total erra 7%. Mas o modelo esgota o gasoduto antes de trazer GNL, e a Bolívia passou a
   entregar menos que o contrato desde 2016: em 2025 o modelo dá 17,8 milhões de m³/d por gasoduto e
   nenhum GNL, contra 10,8 e 6,1.
-- **Na rodada completa, o erro vem do despacho.** De 2015 a 2021 o modelo deixa o gás perto do piso, e a
-  importação sai em 16,6 milhões de m³/d em 2015, contra 44,7. A carga também ajuda: o consumo de
-  eletricidade do modelo é baixo, e a carga fica 6,4% abaixo na média (12% em 2025, parte pelas quebras
-  do ONS).
-- **Com o E&P do modelo, o país para de importar em 2021.** É o gás a mais que o PDE previa.
+- **Na rodada completa, o erro vem do despacho.** As correções da seção anterior melhoram o teste desde 2012 (a
+  importação errava 31,2%) e pioram o de 2010 (errava 32,5%), pela térmica a mais de 2012 e 2013. A carga
+  também ajuda: o consumo de eletricidade do modelo é baixo, e a carga fica 6,4% abaixo na média desde
+  2010 (12% em 2025, parte pelas quebras do ONS).
+- **Com o E&P do modelo, o país para de importar** entre 2019 e 2022. É o gás a mais que o PDE previa.
 - **O consumo final quase não sente:** o consumo coberto continua em 1,0%.
 
-**A projeção usa gás de menos por MWh.** Desde 2015 as térmicas de serviço público consumiram de 4,5 a 4,9 milhões
-de m³/d por GW médio de geração a gás (BEN sobre ONS). A projeção parte de 12 milhões de m³/d para 4,3 GW
-médios em 2025, o número do PDE, ou 2,8: exigiria uma eficiência de 75%, contra 44% com os dados do BEN. O BEN de 2025 dá 20,6. Com ele,
-e a mesma demanda total em 2025, a demanda de gás de 2030 sobe de 92 para 101 milhões de m³/d. **Ainda não foi
-incluído.**
+**O gás por MWh foi corrigido na projeção.** Desde 2015 as térmicas de serviço público consumiram de 4,5 a 4,9
+milhões de m³/d por GW médio de geração a gás (BEN sobre ONS). A projeção partia de 12 milhões de m³/d para 4,3 GW
+médios em 2025, o número do PDE, ou 2,8: exigiria uma eficiência de 75%, contra 44% com os dados do BEN.
+Desde 24/12/2026 ela parte dos 20,6 do BEN, com a mesma demanda total em 2025.
 
 ## Limites
 
@@ -621,12 +640,11 @@ Pendências do petróleo e do gás (etapa 5.3):
 2. Uma faixa de incerteza para a produção de petróleo e gás, tirada dos erros das edições passadas, no lugar
    de um desconto fixo.
 
-Pendências do despacho e do balanço de gás (etapa 5.3), antes da ECP:
+Pendências do despacho e do balanço de gás (etapa 5.3):
 
-1. Levar à projeção a água não usada e o piso térmico mínimo.
-2. Escolher a afluência padrão: a MLT, a média recente ou um conjunto de anos.
-3. Partir do gás térmico do BEN, e não do PDE.
-4. Um valor para a água guardada, no lugar da meta fixa da ELE-3.
-5. Um limite para o gasoduto que acompanhe a produção da Bolívia (o PDE 2035 já o reduz na projeção).
-
-Faltam na oferta o balanço de gás e o despacho, com as capacidades realizadas.
+1. ~~Levar à projeção a água não usada, o piso térmico mínimo, a afluência recente e o gás térmico do BEN~~
+   (feito, acima).
+2. **Antes da ECP:** um valor para a água guardada, no lugar da meta fixa da ELE-3. É o maior erro que sobra
+   e define o CMO que a ECP vai usar.
+3. Estender depois de 2035 o limite de regaseificação e a expansão, que hoje são extrapolação.
+4. Um limite para o gasoduto que acompanhe a produção da Bolívia (o PDE 2035 já o reduz na projeção).

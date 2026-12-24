@@ -96,19 +96,17 @@ carrega essas diferenças; depois de 2035 fica fixa. Em 2035, a carga fica a 0,2
 
 **(g) Gás e GLP.** O consumo final de gás do BEN (41,5 milhões m³/d em 2025) não inclui a
 cogeração e a autoprodução, que o BEN conta como transformação e o PDE põe na demanda não
-térmica (53,7 milhões m³/d). A parte térmica parte dos 12 milhões m³/d de 2025 do PDE
-(figura 7-6) e, desde a etapa 3, acompanha a geração a gás do despacho do EMM-BR (4,3 GWmédios
-em 2025, da geração por usina do ONS); a razão implícita, 2,8 milhões m³/d por GWmédio, é
-baixa para o rendimento das usinas, porque parte das térmicas a GNL tem terminal próprio e o
-PDE conta esse gás de outra forma; fica como calibração. Em 2030 a demanda fica 7% abaixo do
-PDE, que prevê novas fábricas de fertilizantes e mais gás nas refinarias; em 2035, 1,5%
-abaixo. Depois de 2035, as tendências levam a demanda acima da extrapolação do PDE, com mais
-GNL.
+térmica. A parte térmica é a das centrais de serviço público do BEN (20,6 milhões m³/d em 2025) e
+acompanha a geração a gás do despacho do EMM-BR (4,3 GWmédios em 2025, da geração por usina do
+ONS); a não térmica é o resto da demanda de mercado (45,1). Até dezembro de 2026 a térmica partia
+dos 12 milhões m³/d do PDE (figura 7-6), ou 2,8 por GWmédio, o que exigiria 75% de eficiência; o
+BEN dá 4,8, dentro da faixa de 4,5 a 4,9 observada desde 2015 (`docs/retro.md`). Em 2035 a parte não
+térmica fica a menos de 3% do PDE; a térmica segue o despacho e difere dele.
 O GLP segue o consumo final residencial, comercial, público e industrial; os demais
 derivados fora do transporte continuam com os índices do PDE.
 
 **(h) Preços.** Os preços vêm do módulo de preços (docs/rastreabilidade/precos.md). O pivô é
-a rodada de referência (Brent de referência, PIB do PDE, MLT): seus preços ficam em
+a rodada de referência (Brent de referência, PIB do PDE, afluência padrão): seus preços ficam em
 `dados/espelhos/precos_referencia.parquet` (scripts/calibrar_precos_referencia.py), e nessa
 rodada as demandas seguem o PDE. Em outro cenário, cada demanda responde à razão entre o
 preço do ano e o de referência, com a defasagem do RDM. Elasticidades de longo prazo:

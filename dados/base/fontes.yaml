@@ -1007,3 +1007,104 @@ ons_geracao_usina_2025_12:
   sha256: 6eab1db070c3ea962a65bee8f18b53409ec0909e49d43ff4fb19e270099d1be7
   baixado_em: '2026-12-23'
   uso: geração horária por usina, 2025 (ONS)
+# Entradas do ONS para o teste retroativo: scripts/montar_base_eletricidade.py.
+ons_balanco_2006:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2006.csv
+  sha256: de20808d3695d447296fb313e684724dd563ede5852248c32ef6972661c294aa
+  baixado_em: '2026-12-24'
+  uso: balanço horário, 2006 (ONS)
+ons_ena_2006:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2006.csv
+  sha256: c315a15f7f38911b546b47f57e68bc5c25ce594f08f80fb75b6c92e53bdc28b9
+  baixado_em: '2026-12-24'
+  uso: energia afluente diária, 2006 (ONS)
+ons_ear_2006:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2006.csv
+  sha256: 04e979d9674fb3b01af4f47d2e9695cbd1ea6ea270d83444ca6901d8610dc970
+  baixado_em: '2026-12-24'
+  uso: energia armazenada diária, 2006 (ONS)
+ons_cmo_2006:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2006.csv
+  sha256: b9072011a530a48b586fc4f003554061b8c5cc0d7be1797095923635adc02e88
+  baixado_em: '2026-12-24'
+  uso: custo marginal de operação semanal, 2006 (ONS)
+ons_geracao_usina_2006:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2006.parquet
+  sha256: 0079f5c7ad2188a0d6ed84182c2103fe1098e59c3977b5e83bbf16ed26595951
+  baixado_em: '2026-12-24'
+  uso: geração horária por usina, 2006 (ONS)
+ons_balanco_2007:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2007.csv
+  sha256: e8afc4edd8d04de27b4cccebbd436fe9672dd95c49c39be0c5bb92c1c774adac
+  baixado_em: '2026-12-24'
+  uso: balanço horário, 2007 (ONS)
+ons_ena_2007:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2007.csv
+  sha256: 962c4328499989f9bc30641649531e62896e7e0eaf6d8c1c965e6bb18d89b329
+  baixado_em: '2026-12-24'
+  uso: energia afluente diária, 2007 (ONS)
+ons_ear_2007:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2007.csv
+  sha256: 0d458addaf12a04f701898634d28311c95048e8a5a2f96bb6d027fba09471e9b
+  baixado_em: '2026-12-24'
+  uso: energia armazenada diária, 2007 (ONS)
+ons_cmo_2007:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2007.csv
+  sha256: 00adc978fe8f2abb08da5aec07bfa24e453b64175b09c57e7d17a2b0f034a821
+  baixado_em: '2026-12-24'
+  uso: custo marginal de operação semanal, 2007 (ONS)
+ons_geracao_usina_2007:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2007.parquet
+  sha256: f3eaa3a0349078b778d8cd87c82dd9a25e11e576f1123aaad7f0ee183ee7bec5
+  baixado_em: '2026-12-24'
+  uso: geração horária por usina, 2007 (ONS)
+ons_balanco_2008:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2008.csv
+  sha256: 9e419a60f575a17d953fda1778386ff3fb453319059a122f4385d5e3be33bf2e
+  baixado_em: '2026-12-24'
+  uso: balanço horário, 2008 (ONS)
+ons_ena_2008:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2008.csv
+  sha256: 4e7004bb59deefb8bf474da2fdc5806552ab3a7300d9def3fa7e437a93a3ce5c
+  baixado_em: '2026-12-24'
+  uso: energia afluente diária, 2008 (ONS)
+ons_ear_2008:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2008.csv
+  sha256: c8a8dada65143cffb9bd6cc3c28152c22020cb37249b0827aab7d516608685b9
+  baixado_em: '2026-12-24'
+  uso: energia armazenada diária, 2008 (ONS)
+ons_cmo_2008:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2008.csv
+  sha256: 40e61fa008c73045c2d9c9db4ac16cbc60fc728251a45d464daa6b540684891a
+  baixado_em: '2026-12-24'
+  uso: custo marginal de operação semanal, 2008 (ONS)
+ons_geracao_usina_2008:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2008.parquet
+  sha256: b203912b4e7bd692a9792a9ca7ab38eaa18b76c7deef26dec166b395ec4e8521
+  baixado_em: '2026-12-24'
+  uso: geração horária por usina, 2008 (ONS)
+ons_balanco_2009:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2009.csv
+  sha256: 7c904ba51dfe709a7c4d086e11974ad2646d41e66e0ef0b4e7879e5b785119dd
+  baixado_em: '2026-12-24'
+  uso: balanço horário, 2009 (ONS)
+ons_ena_2009:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2009.csv
+  sha256: 4f9d9946efadc025ad7fc51de1094eebb46394a16f9ea9f1270427bd3b6faf63
+  baixado_em: '2026-12-24'
+  uso: energia afluente diária, 2009 (ONS)
+ons_ear_2009:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2009.csv
+  sha256: d2018b3e962ba615b8824a107e600e107304fcb95017ab861e00bb589478570b
+  baixado_em: '2026-12-24'
+  uso: energia armazenada diária, 2009 (ONS)
+ons_cmo_2009:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_se/CMO_SEMANAL_2009.csv
+  sha256: 4bd2f61a34f94630988d7b93fc17d86adfaca75dc7de8e8221e05ab8d780f7dc
+  baixado_em: '2026-12-24'
+  uso: custo marginal de operação semanal, 2009 (ONS)
+ons_geracao_usina_2009:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2009.parquet
+  sha256: 845f89751de4cfe4fdf6bad9b1643ca8e9f805401d032209d7a392d08eccdf6e
+  baixado_em: '2026-12-24'
+  uso: geração horária por usina, 2009 (ONS)

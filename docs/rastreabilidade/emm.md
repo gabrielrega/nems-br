@@ -23,10 +23,12 @@ pelo modelo: segue o PDE 2035 (existente, contratada e indicativa).
 | ELE-1 | Balanço por subsistema e mês; o dual é o custo marginal de operação (CMO) | balanço de carga por região e bloco no EFD | adaptada (meses em vez de blocos) | `resolver_despacho` | `test_portao_eletricidade_ano_base_contra_o_ons` |
 | ELE-2 | Armazenamento: E(m) = E(m−1) + ENA − geração hidráulica − vertimento, com limite máximo | sem equivalente (hidrelétricas no EFD têm energia sazonal fixa) | nativa | idem | `test_hidrologia_seca_aumenta_termica_e_cmo` |
 | ELE-3 | Armazenamento no fim do ano ≥ início (no ano base, = o observado); a falta custa o dobro do déficit | sem equivalente | nativa (nota a) | idem | idem |
-| ELE-4 | Limites de geração: hidráulica e térmica ≤ 90% da capacidade; piso por grupo térmico (nuclear, carvão, gás, óleo) = geração de 2025 no mesmo mês, mais 70% da capacidade a gás nova até 8.000 MW; nuclear na base; biomassa fixa | disponibilidade das unidades e geração mínima | adaptada (nota b) | `Despacho._piso` | `test_fase4_sem_deficit_ate_2050` |
+| ELE-4 | Limites de geração: hidráulica e térmica ≤ 90% da capacidade; piso por grupo térmico (nuclear, carvão, gás, óleo) = menor geração do mês nos cinco anos até 2025 (no ano base, a observada), mais 70% da capacidade a gás nova até 8.000 MW; nuclear na base; biomassa fixa | disponibilidade das unidades e geração mínima | adaptada (nota b) | `Despacho._piso` | `test_fase4_sem_deficit_ate_2050` |
 | ELE-5 | Intercâmbio de cada subsistema com o SE/CO ≤ limite (1,2 × o maior intercâmbio mensal de 2025, crescendo com a carga) | transmissão entre regiões no EFD | adaptada (nota c) | `Despacho.rodar` | idem |
 | ELE-6 | Custo variável por grupo térmico (média de 2025, ponderada pela potência) | custos variáveis por usina no EFD | adaptada (nota d) | `calibrar_eletricidade.py` | — |
 | ELE-7 | CVU do gás e do óleo = CVU de 2025 · (0,1 + 0,9 · índice do custo do combustível), com o índice dos preços (PRE-5) | preço dos combustíveis das usinas vindo dos módulos de oferta | adaptada (nota d) | `Despacho.rodar` | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
+| ELE-8 | Afluência usada = afluência bruta × (1 − mediana da água não usada nos cinco anos até 2025), por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.aproveitamento` | `test_correcoes_reduzem_o_erro_por_origem_movel` |
+| ELE-9 | Afluência padrão = MLT × média da razão ENA/MLT desde 2013, por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.afluencia_relativa` | `test_projecao_usa_as_correcoes` |
 
 ## Notas
 
@@ -34,20 +36,19 @@ pelo modelo: segue o PDE 2035 (existente, contratada e indicativa).
 que atribuem valor futuro à água armazenada. O EMM-BR é determinístico e olha só o próprio ano;
 a restrição ELE-3 impede esvaziar os reservatórios no fim do ano. Por isso o CMO sai zero nos
 anos de MLT com sobra de água, quando o ONS ainda veria um valor positivo pelo risco. A
-hidrologia é uma entrada da rodada: `mlt` (padrão), `2025` (a observada) ou um fator sobre a
-MLT (por exemplo, `0.8`). O teste retroativo (`docs/retro.md`, seção "Despacho") mostrou que esta
-restrição faz o nível só subir, que a afluência bruta tem de 12% a 31% de água que as usinas não
-usam e que a afluência de 2013 a 2025 foi 86% da MLT. A calibração aceita `aproveitamento_ena`
-e `piso_termico` por subsistema para tratar isso; a projeção ainda não os usa.
+hidrologia é uma entrada da rodada: `recente` (padrão, ELE-9), `mlt`, `2025` (a observada) ou um
+fator sobre a MLT (por exemplo, `0.8`). O teste retroativo (`docs/retro.md`, seção "Despacho")
+mostrou que de 12% a 31% da afluência bruta não é usada (ELE-8), que a afluência de 2013 a 2025 foi
+86% da MLT (ELE-9) e que a ELE-3 impede o esvaziamento plurianual, o que ainda não foi tratado.
 
 **(b) Térmica mínima.** A geração de cada grupo térmico (gás, carvão, óleo) em cada
 subsistema e mês de 2025, da geração por usina do ONS (inflexibilidade, razões elétricas e
-segurança energética), é o piso do despacho em todos os anos. Na etapa 1 o piso era só o
+segurança energética), era o piso do despacho em todos os anos; desde o teste retroativo, o
+piso é o menor valor do mês em 2021–2025, e a geração de 2025 vale só no ano base. Na etapa 1 o piso era só o
 total térmico, e a biomassa, de custo zero, ocupava o lugar do gás e da nuclear: em 2025 o
 modelo dava 1,4 GWmédio de gás contra 4,3 do ONS. O gás tem um piso a mais: 70% da capacidade
 a gás acrescentada pelo PDE desde 2025, até 8.000 MW no SIN, a contratação de térmicas
-inflexíveis da Lei 14.182/2021; com isso, o consumo térmico de gás vai de 12 para cerca de 27
-milhões m³/d até 2030, perto do PDE (figura 7-6). A nuclear opera na base (90% da
+inflexíveis da Lei 14.182/2021; a hipótese é a da contratação prevista em lei. A nuclear opera na base (90% da
 capacidade, com Angra 3 quando o PDE a põe). A biomassa (cana, resíduos industriais e as
 pequenas térmicas de cogeração) não é despachável: entra com a geração mensal de 2025 vezes o
 índice de capacidade. O teste de hidrologia seca usa 50% da MLT, porque com esses pisos 70%

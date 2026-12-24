@@ -21,7 +21,7 @@ def _rodar(raiz, anos, entradas, saida):
     cfg = raiz / "config/rodadas/fase4.yaml"
     d = yaml.safe_load(cfg.read_text(encoding="utf-8"))
     d["anos"] = {"inicio": anos[0], "fim": anos[1]}
-    d["entradas"].update({"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "mlt"})
+    d["entradas"].update({"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "recente"})
     d["entradas"].update(entradas)
     cfg.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
     pasta = Rodada("config/rodadas/fase4.yaml", raiz).executar(raiz / saida)

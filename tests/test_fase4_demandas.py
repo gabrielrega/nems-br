@@ -64,7 +64,7 @@ def raiz(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def referencia(raiz):
-    return _rodar(raiz, (2026, 2035), {"pib_delta": 0, "hidrologia": "mlt"}, "ref")
+    return _rodar(raiz, (2026, 2035), {"pib_delta": 0, "hidrologia": "recente"}, "ref")
 
 
 def test_ano_base_reproduz_o_ben(raiz):
@@ -92,7 +92,8 @@ def test_portao_demandas_seguem_o_pde_2035(referencia):
 
 
 def test_ligacoes_com_a_oferta_perto_do_pde(referencia):
-    """Carga do SIN e GLP a menos de 2% do PDE em 2035; gás a menos de 3%."""
+    """Carga do SIN e GLP a menos de 2% do PDE em 2035; gás fora das térmicas a menos de 3%. O
+    térmico parte do BEN e segue o despacho, e difere do PDE."""
     esp = pd.read_parquet(RAIZ / "dados/espelhos/premissas_eletricidade.parquet")
     carga = esp[esp.variavel == "eletricidade_indice_carga"].set_index("ano")["valor"]
     gas = pd.read_parquet(RAIZ / "dados/espelhos/premissas_gas.parquet")
@@ -106,11 +107,19 @@ def test_ligacoes_com_a_oferta_perto_do_pde(referencia):
     assert _v(referencia, "derivados_indice_demanda", "glp", ano=2035) == pytest.approx(
         glp.loc[2035], rel=0.02
     )
-    assert _v(referencia, "gas_indice_demanda", ano=2035) == pytest.approx(gas.loc[2035], rel=0.03)
+    lig = CAL["ligacoes"]
+    mercado, termico = lig["gas_demanda_mercado_ano_base"], lig["gas_termico_ano_base"]
+    pde25 = lig["gas_termico_pde_ano_base"]
+    pde = (mercado * gas.loc[2035] - pde25 * lig["gas_indice_termico_pde"][2035]) / (
+        mercado - pde25
+    )
+    geracao = _v(referencia, "eletricidade_geracao", "gas", ano=2035) / lig["geracao_gas_ano_base"]
+    nao_termico = mercado * _v(referencia, "gas_indice_demanda", ano=2035) - termico * geracao
+    assert nao_termico / (mercado - termico) == pytest.approx(pde, rel=0.03)
 
 
 def test_pib_maior_aumenta_demandas_e_carga(raiz, referencia):
-    alto = _rodar(raiz, (2026, 2035), {"pib_delta": 1.0, "hidrologia": "mlt"}, "pib_alto")
+    alto = _rodar(raiz, (2026, 2035), {"pib_delta": 1.0, "hidrologia": "recente"}, "pib_alto")
     fator_pib = 1.01 ** (2035 - ANO)
     assert _v(alto, "pib_indice", ano=2035) == pytest.approx(
         _v(referencia, "pib_indice", ano=2035) * fator_pib, rel=1e-9

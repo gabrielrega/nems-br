@@ -2,14 +2,14 @@ nome: fase4
 descricao: 'Fase 4, etapas 1 a 3: a fase 3 mais as demandas setoriais (análogos do RDM, CDM e IDM),
   os preços do gás, do GLP, do óleo combustível e a tarifa de eletricidade ao consumidor, com resposta
   das demandas, e o despacho hidrotérmico mensal do SIN (EMM-BR), que usa o gás do NGMM-BR. A hidrologia
-  é a MLT, salvo a entrada hidrologia; o PIB é o do PDE, salvo a entrada pib_delta (pontos percentuais
+  é a média desde 2013, salvo a entrada hidrologia; o PIB é o do PDE, salvo a entrada pib_delta (pontos percentuais
   ao ano).'
 anos:
   inicio: 2026
   fim: 2050
 entradas:
   cenario_brent: referencia
-  hidrologia: mlt
+  hidrologia: recente
   pib_delta: 0
 convergencia:
   tolerancia: 0.001

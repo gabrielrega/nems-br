@@ -53,6 +53,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 from nemsbr.dados import mercado  # noqa: E402
 from nemsbr.demanda import edificios as ed  # noqa: E402
 from nemsbr.demanda import segmentos as sg  # noqa: E402
+from nemsbr.retro import gas as rg  # noqa: E402
 
 ANO_BASE = 2025
 ANOS = list(range(2025, 2051))
@@ -704,11 +705,13 @@ def main() -> int:  # noqa: PLR0915
     razao = carga_pde.reindex(ANOS) / (c_el / c_el.loc[ANO_BASE])
     razao = pd.Series({t: float(razao.loc[min(t, 2035)]) for t in ANOS})
 
-    # gás: demanda de mercado = não térmica (deste módulo) + térmica (PDE, até a etapa 3)
+    # gás: demanda de mercado = não térmica (deste módulo) + térmica (BEN)
     # O consumo final de gás do BEN (41,5 milhões m³/d em 2025) não inclui a cogeração e a
     # autoprodução, que o BEN conta como transformação e o PDE põe na demanda não térmica.
-    # Por isso a parte térmica é a do PDE (figura 7-6) e a não térmica é o resto da demanda
-    # de mercado de 2025, que cresce com o consumo final de gás deste módulo.
+    # Por isso a parte térmica é a das centrais de serviço público do BEN e a não térmica é o
+    # resto da demanda de mercado de 2025, que cresce com o consumo final de gás deste módulo. O
+    # PDE dá 12 milhões m³/d para as térmicas em 2025, o que exigiria 75% de eficiência para a
+    # geração a gás do ONS; dele fica só o índice das rodadas sem o despacho.
     c_gas = consumo_ref("gas_natural")
     fator = cg["tep_por_mil_m3_ben"] * 365  # 10³ tep/ano por milhão m³/d
     term = _coluna(f76, "Demanda Total Média") - (
@@ -720,7 +723,14 @@ def main() -> int:  # noqa: PLR0915
     term_i = pd.Series(
         {t: float(term.loc[min(t, 2035)]) * taxa_t ** max(t - 2035, 0) for t in ANOS}
     ) / float(term.loc[ANO_BASE])
-    termica25 = float(term.loc[ANO_BASE])
+    termica25 = float(
+        rg.balanco(
+            ben,
+            pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet"),
+            pd.read_parquet(RAIZ / "dados/base/anp/gas_importacao_anual.parquet"),
+            [ANO_BASE],
+        ).termico[ANO_BASE]
+    )
     nao_termica25 = cg["demanda_mercado"] - termica25
     final_gas25 = float(c_gas.loc[ANO_BASE]) / fator
 
@@ -757,6 +767,7 @@ def main() -> int:  # noqa: PLR0915
             "gas_consumo_final_ano_base": round(float(c_gas.loc[ANO_BASE]), 3),
             "gas_nao_termico_ano_base": round(nao_termica25, 4),
             "gas_termico_ano_base": round(termica25, 4),
+            "gas_termico_pde_ano_base": round(float(term.loc[ANO_BASE]), 4),
             "gas_demanda_mercado_ano_base": cg["demanda_mercado"],
             "gas_indice_termico_pde": {t: round(float(term_i.loc[t]), 6) for t in ANOS},
             "geracao_gas_ano_base": round(gas_eletrico25, 3),
@@ -778,7 +789,7 @@ def main() -> int:  # noqa: PLR0915
             "etanol de cana), com elasticidade 1 (óleo diesel: 0) e sem tendência.",
             "Carga do SIN: consumo de eletricidade do modelo vezes a razão carga/consumo do "
             "PDE (geração distribuída, perdas e autoprodução), fixa depois de 2035.",
-            "Gás: a parte térmica parte da do PDE em 2025 (figura 7-6) e acompanha a geração "
+            "Gás: a parte térmica parte da do BEN em 2025 (serviço público) e acompanha a geração "
             "a gás do despacho do EMM-BR; a não térmica (o resto da demanda de mercado de "
             "2025, com cogeração e autoprodução) cresce com o consumo final de gás.",
             f"PIB das premissas em 2035 difere do caminho das taxas do PDE em {desvio_pib:+.4%}.",
@@ -1035,9 +1046,9 @@ def main() -> int:  # noqa: PLR0915
         f"Consumo de eletricidade fora do TDM em 2025: {c_el.loc[ANO_BASE]:,.0f} mil tep. "
         f"Razão carga/consumo do PDE em 2035 (2025 = 1): {razao.loc[2035]:.4f}.",
         f"Gás natural em 2025, milhões m³/d: consumo final do BEN {final_gas25:.2f}; demanda "
-        f"de mercado {cg['demanda_mercado']:.2f}, dos quais térmica {termica25:.2f} (PDE, "
-        f"figura 7-6) e não térmica {nao_termica25:.2f} (inclui cogeração e autoprodução, "
-        f"que o BEN conta como transformação).",
+        f"de mercado {cg['demanda_mercado']:.2f}, dos quais térmica {termica25:.2f} "
+        f"(serviço público, BEN) e não térmica {nao_termica25:.2f} (inclui cogeração "
+        f"e autoprodução, que o BEN conta como transformação).",
         "",
     ]
     (RAIZ / "docs/estimacao/demandas_br.md").write_text("\n".join(t), "utf-8")

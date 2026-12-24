@@ -257,12 +257,13 @@ aba_rodar = ui.nav_panel(
                 "r_hidrologia",
                 "Hidrologia (fase 4)",
                 choices={
+                    "recente": "Média desde 2013",
                     "mlt": "MLT (média de longo termo)",
                     "2025": "Observada em 2025",
                     "0.8": "Seca: 80% da MLT",
                     "1.2": "Úmida: 120% da MLT",
                 },
-                selected="mlt",
+                selected="recente",
             ),
             ui.input_numeric(
                 "r_pib_delta", "Crescimento do PIB além do PDE (p.p. ao ano, fase 4)", 0, step=0.5

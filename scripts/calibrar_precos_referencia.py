@@ -1,6 +1,6 @@
 """Gera os preços e as tarifas de referência das demandas (fase 4, etapa 3).
 
-Roda a fase 4 de 2025 a 2050 com o Brent de referência, o PIB do PDE e a hidrologia MLT,
+Roda a fase 4 de 2025 a 2050 com o Brent de referência, o PIB do PDE e a hidrologia padrão,
 sem o espelho de preços de referência (as demandas não respondem a preço nessa rodada), e
 grava os preços ao consumidor em dados/espelhos/precos_referencia.parquet. Nas rodadas
 seguintes, as demandas respondem à razão entre o preço do ano e esse preço, então a rodada
@@ -26,7 +26,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 from nucleo.rodada import Rodada  # noqa: E402
 
 ESPELHO = "contratos/espelhos/precos_referencia.yaml"
-ENTRADAS = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "mlt"}
+ENTRADAS = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "recente"}
 
 
 def main() -> int:

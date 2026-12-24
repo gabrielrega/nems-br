@@ -28,10 +28,10 @@ usam os anos do teste. Com os preços calculados pelo modelo no lugar dos realiz
 coberto erra o mesmo (0,9%), mas gasolina e etanol erram perto do dobro ou mais, e as equações de preço não
 batem o passeio aleatório de forma significativa. No refino, o diesel erra 2% quando a carga é a
 realizada, mas a utilização fixa erra a carga total mais do que o passeio aleatório (9% contra
-7%). No despacho, o modelo usa água que não existe e nunca esvazia os reservatórios: mesmo
-conhecendo a afluência e a carga, empata com o passeio aleatório na hidráulica. Descontar a água
-não usada e baixar o piso das térmicas corta o erro delas de 67% para 40% por origem móvel; ainda não
-está na projeção. Desenho, resultado e próximos passos em
+7%). No despacho, o teste mostrou que o modelo usava água
+que as usinas não aproveitam, com um piso térmico alto demais; a correção, já na projeção, corta o erro
+das térmicas de 66% para 39% por origem móvel. Falta a regra dos reservatórios, que o modelo nunca
+esvazia. Desenho, resultado e próximos passos em
 `docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
 `docs/comparacao/retro2012.md` (por etapa: `retro<ano>_precos.md`,
 `_refino.md`, `_ep.md`, `_eletricidade.md` e `_gas.md`, na mesma pasta).
@@ -63,7 +63,7 @@ da rodada (`pib_delta`, em pontos percentuais ao ano sobre o PDE).
 com energia afluente, armazenamento, térmicas por custo variável, eólica, solar e
 intercâmbio; o custo marginal de operação sai do dual do balanço
 (`docs/rastreabilidade/emm.md`). As capacidades seguem o PDE 2035, e a hidrologia é uma
-entrada da rodada (`mlt`, `2025` ou um fator sobre a MLT).
+entrada da rodada: `recente` (padrão, média desde 2013), `mlt`, `2025` ou um fator sobre a MLT.
 
 **Situação: fase 3 concluída (petróleo e gás).** Ao laço da fase 2 (IEM-BR, preços ao
 consumidor, transporte rodoviário e mercado de etanol) somaram-se o HSM-BR, que dá a produção
@@ -368,13 +368,13 @@ python scripts/montar_base_pde_ep.py  # petróleo, gás e Brent nas edições do
 python scripts/calibrar_retro_ep.py   # etapa 3: E&P em 2010 com o PDE da época
 python scripts/comparar_ep.py         # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py          # o PDE como referência contra passeio aleatório e AR(1)
-python scripts/montar_base_eletricidade.py     # etapa 3: séries do ONS desde 2010 (baixa 660 MB)
+python scripts/montar_base_eletricidade.py     # etapa 3: séries do ONS desde 2006 (baixa 730 MB)
 python scripts/montar_base_gas.py              # importação de gás por origem (Anuário da ANP)
 python scripts/calibrar_retro_eletricidade.py  # despacho e balanço de gás em 2010
 python scripts/comparar_eletricidade.py        # despacho isolado contra o ONS
 python scripts/comparar_gas.py                 # gás isolado e rodada completa contra o BEN
 python scripts/avaliar_despacho.py             # despacho por origem móvel, com as correções
-python scripts/sensibilidade_despacho.py       # efeito das correções na projeção
+python scripts/sensibilidade_despacho.py       # o peso das correções na projeção
 ```
 
 A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do

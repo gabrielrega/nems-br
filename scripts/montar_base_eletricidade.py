@@ -1,6 +1,6 @@
-"""Monta a base mensal da eletricidade (ONS, 2010–2025) para o teste retroativo do despacho.
+"""Monta a base mensal da eletricidade (ONS, 2006–2025) do despacho e do teste retroativo dele.
 
-Baixa os dados abertos do ONS para build/fontes/ (cerca de 660 MB, quase tudo geração horária por
+Baixa os dados abertos do ONS para build/fontes/ (cerca de 730 MB, quase tudo geração horária por
 usina) e gera:
 
   dados/base/ons/sin_mensal.parquet        por subsistema e mês (MWmédios; armazenamento em MWmês):
@@ -37,7 +37,8 @@ from calibrar_eletricidade import (  # noqa: E402
 )
 from montar_base_precos import registrar  # noqa: E402
 
-ANOS = range(2010, 2026)
+ANOS = range(2006, 2026)  # cinco anos até o primeiro ano base do teste retroativo (2010)
+ANOS_CVU = range(2010, 2026)
 CSV = {  # nome: (caminho no ONS, uso)
     "balanco": ("balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA", "balanço horário"),
     "ena": ("ena_subsistema_di/ENA_DIARIO_SUBSISTEMA", "energia afluente diária"),
@@ -182,6 +183,8 @@ def main() -> int:
     for ano in ANOS:
         arq = {}
         for k, (caminho, uso) in CSV.items():
+            if k == "cvu" and ano not in ANOS_CVU:
+                continue
             nome, url = f"ons_{k}_{ano}", f"{S3}/{caminho}_{ano}.csv"
             try:
                 arq[k], _ = _baixar(nome, url)
@@ -189,7 +192,8 @@ def main() -> int:
                 raise SystemExit(f"{url}: {e}") from None
             arquivos[nome], fontes[nome] = arq[k], {"url": url, "uso": f"{uso}, {ano} (ONS)"}
         sin.append(mensal(ano, arq, _usinas(ano, arquivos, fontes)))
-        custos.append(cvu(ano, arq["cvu"], cad))
+        if ano in ANOS_CVU:
+            custos.append(cvu(ano, arq["cvu"], cad))
     destino = RAIZ / "dados/base/ons"
     destino.mkdir(parents=True, exist_ok=True)
     m = pd.concat(sin, ignore_index=True)[["ano", "mes", "subsistema", "variavel", "valor"]]

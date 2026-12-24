@@ -17,7 +17,7 @@ CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_t
 
 @pytest.fixture(scope="module")
 def estado(tmp_path_factory):
-    entradas = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "mlt"}
+    entradas = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "recente"}
     r = Rodada("config/rodadas/fase4.yaml", RAIZ, entradas)
     r.anos = [2025, 2026, 2027, 2028]
     return pd.read_parquet(r.executar(tmp_path_factory.mktemp("se")) / "estado.parquet")
