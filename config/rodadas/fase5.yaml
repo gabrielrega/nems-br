@@ -17,6 +17,7 @@ entradas:
   cenario_recursos: tendencia  # entrada nas reservas de petróleo: tendencia, alto ou baixo
   cenario_bolivia: declinio  # excedente de gás da Bolívia: declinio ou mantida
   cenario_projetos_gas: todos  # Raia e Sergipe: todos, raia ou nenhum
+  cenario_hidraulica: seca  # hidrelétricas na hora crítica: seca, media ou crise (2021)
   custo_renovaveis: conservador  # constante, conservador ou moderado (ATB 2025)
   mercado_gd: referencia  # telhado próprio; ou amplo, com a geração remota
   eletrificados: referencia  # lento, referencia, rapido ou parado
@@ -58,6 +59,7 @@ modulos:
     calibracao_gas: dados/parametros/calibracao_gas_fase5.yaml
 - contrato: contratos/saldo_externo.yaml
 - contrato: contratos/espelhos/premissas_expansao.yaml
+- contrato: contratos/espelhos/potencia.yaml
 - contrato: contratos/fase5/renovaveis.yaml
 - contrato: contratos/fase5/expansao.yaml
 - contrato: contratos/fase5/eletricidade.yaml

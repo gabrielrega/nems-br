@@ -1647,3 +1647,364 @@ ons_ear_2026:
   sha256: 61938eeb6c3ad7ef9bd87aedbba9678d2c096d43c831ada21c6d9d6de7c94c46
   baixado_em: '2026-12-24'
   uso: energia armazenada diária, 2026 (ONS)
+# Ponta por mês: scripts/montar_base_ponta.py.
+ons_disponibilidade_2021_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_01.csv
+  sha256: 5678a27c5cb6c1b0ab9b90a815a32ab3684e0a4162da2cc2789c30f8fed57324
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 01/2021 (ONS)
+ons_disponibilidade_2021_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_02.csv
+  sha256: fdbe3cb4a88205e76173f6e33241bb2eed52d749449c8e9d888f20834126f2ed
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 02/2021 (ONS)
+ons_disponibilidade_2021_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_03.csv
+  sha256: dd7dc3935605d02ff4938707cd45d313a7f379a8cbc02045c9a2f0203e513cce
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 03/2021 (ONS)
+ons_disponibilidade_2021_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_04.csv
+  sha256: 1d01477e3338fe7fe872b9eaab8644970359bd74a48300d05b911d5a426f46cf
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 04/2021 (ONS)
+ons_disponibilidade_2021_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_05.csv
+  sha256: 0f7fa736df611c030f6311e36b95fb062070dd00bd2eb7eec0bcffca1bf907db
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 05/2021 (ONS)
+ons_disponibilidade_2021_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_06.csv
+  sha256: 45513b37f7039764429a4bb305528cc8e44ccd1b6f2840647cf64c57f6490e61
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 06/2021 (ONS)
+ons_disponibilidade_2021_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_07.csv
+  sha256: 3929d54f68dd653876b3e1b7bf59dbc1d23f70544e93fa8eac11727c31fdf4f0
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 07/2021 (ONS)
+ons_disponibilidade_2021_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_08.csv
+  sha256: f8822680a36ee7bd75b16336f217dde83c81665389d4012301aace9ef02dd132
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 08/2021 (ONS)
+ons_disponibilidade_2021_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_09.csv
+  sha256: 6bed53df190cfe6dcde2cf2b11bedc7d738b6189683c1183c95bbc930c8162ab
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 09/2021 (ONS)
+ons_disponibilidade_2021_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_10.csv
+  sha256: fe35de7060cec8ebeb20f561f23ce34401459e8fd5f7c68cff589ca4585e5b6a
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 10/2021 (ONS)
+ons_disponibilidade_2021_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_11.csv
+  sha256: f723f39123010377fbded278ecc07040c2fd6bf3b2744ba13d25a448472c6b18
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 11/2021 (ONS)
+ons_disponibilidade_2021_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2021_12.csv
+  sha256: c5e67f3e799f61423381fafd9cdd74c6cf155cf4a5e4f76e9c8b2fcda7d39940
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 12/2021 (ONS)
+ons_disponibilidade_2022_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_01.csv
+  sha256: e471fa109c3d33bd718b3c5fee36d6c3815a0276febfb927b161286dee839f73
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 01/2022 (ONS)
+ons_disponibilidade_2022_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_02.csv
+  sha256: f6a36ec67943893d6d91befd8f847fca9dd5ce08491ab56e93cf020ff3434271
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 02/2022 (ONS)
+ons_disponibilidade_2022_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_03.csv
+  sha256: 4398ba8f14dcda96876bb769220787bbd8a99019427334ec8974cf3a08db03bc
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 03/2022 (ONS)
+ons_disponibilidade_2022_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_04.csv
+  sha256: 43153b747f512d3dac6490dc70f80e963144c00f1fc29f9ce72e716675c961f5
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 04/2022 (ONS)
+ons_disponibilidade_2022_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_05.csv
+  sha256: a9a2e091e0e5ea6338ab085298c6c840b48cf886b8fa77175bc504409bcd408a
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 05/2022 (ONS)
+ons_disponibilidade_2022_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_06.csv
+  sha256: 1ea2e9e7c5f7ce07284ad42ac4ff8869bc333199629afc3a982d35d667d5d59a
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 06/2022 (ONS)
+ons_disponibilidade_2022_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_07.csv
+  sha256: 65ffbacab331d469e245ec216b54372df6bebfa0afa70cf6e875e164a3a76c9e
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 07/2022 (ONS)
+ons_disponibilidade_2022_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_08.csv
+  sha256: 7af26ca05bbf748c3144bd400799da5628f9b0d05e6f19d2298720b7d1d23111
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 08/2022 (ONS)
+ons_disponibilidade_2022_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_09.csv
+  sha256: ac3230de29c4b42a3f19e02df7f05649437cff9e2514b6b4f2fb3fb39e2eafb0
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 09/2022 (ONS)
+ons_disponibilidade_2022_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_10.csv
+  sha256: 0ef6e5b727280e711775e3adc0eedd71185295286e6594f43618b2bfa2adc927
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 10/2022 (ONS)
+ons_disponibilidade_2022_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_11.csv
+  sha256: 181f02b79ef3d9c41d7d41196f671fce7ada2030459f73c7ca6996c461672420
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 11/2022 (ONS)
+ons_disponibilidade_2022_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2022_12.csv
+  sha256: 73cf69dee442f6e2db15fda431db1cee2c43e2af7b75db461cf8a9a6e8a50fb4
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 12/2022 (ONS)
+ons_disponibilidade_2023_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_01.parquet
+  sha256: 07d13158d1498fee5e667d9339d82829e90a146492ef4fcaaa2af9ebd28267f6
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 01/2023 (ONS)
+ons_disponibilidade_2023_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_02.parquet
+  sha256: ca6a62ac98dcc14b978d36cf145424ed4cdcd471fc38f19735ff0ee89f6ab334
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 02/2023 (ONS)
+ons_disponibilidade_2023_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_03.parquet
+  sha256: 6a873e26e5e787063b1649e879e075ae9a8979b714a7f8c1d7bdd15f75acf459
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 03/2023 (ONS)
+ons_disponibilidade_2023_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_04.parquet
+  sha256: 6615b51efff9ac07c9a2683884744fab72fe75ec671b2041e9b726e342f88e96
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 04/2023 (ONS)
+ons_disponibilidade_2023_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_05.parquet
+  sha256: 058ac1c7a5b50b63231620af3d307816f94ba41c9d44fc07443ef8a73eb33cdb
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 05/2023 (ONS)
+ons_disponibilidade_2023_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_06.parquet
+  sha256: 323aeebc23d493e3e1d2ef5c60eeea465513473c4ebd1d64deb84793a23fd942
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 06/2023 (ONS)
+ons_disponibilidade_2023_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_07.parquet
+  sha256: 7ba53eb1e5d1beba65f5aaf43388dbf85fab1a0574bfd7293585ee8b4cc60f16
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 07/2023 (ONS)
+ons_disponibilidade_2023_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_08.parquet
+  sha256: b266d469b09d35608b1ed635822207c0454b22b7d8730976efe3e3ca69079dbd
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 08/2023 (ONS)
+ons_disponibilidade_2023_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_09.parquet
+  sha256: 49594f6b5974d038b797f26b6370299b87e75a1b23c0a602d857334f99240cbf
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 09/2023 (ONS)
+ons_disponibilidade_2023_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_10.parquet
+  sha256: 9aff46aab7c543f63f8d916afe636f4dc5b3b48ed33e36edd56d98ff7743c673
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 10/2023 (ONS)
+ons_disponibilidade_2023_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_11.parquet
+  sha256: df0abe7aff87c98c5914e8140042b63f8a4af3ceb2aa4791af153bd9423af798
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 11/2023 (ONS)
+ons_disponibilidade_2023_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2023_12.parquet
+  sha256: 0bd67cab7e96576f6150cf6957a5529844dff491b72d52377f6f84663289d2a9
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 12/2023 (ONS)
+ons_disponibilidade_2024_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_01.parquet
+  sha256: ab5087de83d14de3640f49d29582de4294b9cc28857ddefa58112aba7222d03f
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 01/2024 (ONS)
+ons_disponibilidade_2024_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_02.parquet
+  sha256: c2d15e310df493b53964fbb9ab97705a4651d4ce2807168a0e2c858030412b8f
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 02/2024 (ONS)
+ons_disponibilidade_2024_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_03.parquet
+  sha256: 00563c7c1b817efbea0534f4b218a8fa3f422bc4840873cd01c2effc3c0095ad
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 03/2024 (ONS)
+ons_disponibilidade_2024_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_04.parquet
+  sha256: 1af8c6e7db3f02b5718369ad6bdd6b1c733bf6f134ca539ca4408728838be32a
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 04/2024 (ONS)
+ons_disponibilidade_2024_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_05.parquet
+  sha256: c2b7b3c9b4301543c4f78cb601ae643d824949cd63709ca69871640f2e363015
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 05/2024 (ONS)
+ons_disponibilidade_2024_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_06.parquet
+  sha256: ac08036d585577ba11bcfbbc45d7378b9a5737b298bdafbf0e8aca6d67b088ff
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 06/2024 (ONS)
+ons_disponibilidade_2024_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_07.parquet
+  sha256: 4ae31987d8fc28f94570bdacffe35ca0c8c3cdb391d2eda7de9834302be5e254
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 07/2024 (ONS)
+ons_disponibilidade_2024_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_08.parquet
+  sha256: 75f838e392c57e7c9f020bc3de30c879570393f2e634468ecf02a4c2351a5edc
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 08/2024 (ONS)
+ons_disponibilidade_2024_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_09.parquet
+  sha256: 45c2ba71d89daee0243e5174d95fedcf3f329fa4afa5fe4eb758b96a7ed6718d
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 09/2024 (ONS)
+ons_disponibilidade_2024_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_10.parquet
+  sha256: 12906fabef8db5efa337d41abd92cbadd66412a2ad28f31dd8438a2cadc514d2
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 10/2024 (ONS)
+ons_disponibilidade_2024_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_11.parquet
+  sha256: d409b7b54f095dc9cfea98663b2487a921d1e78cadbd85b86206eca93105cbce
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 11/2024 (ONS)
+ons_disponibilidade_2024_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2024_12.parquet
+  sha256: 46fa59a44e98a78fa9957e3a5d96142ba503cef235be5e655ead3c2dd22d950d
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 12/2024 (ONS)
+ons_disponibilidade_2025_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_01.parquet
+  sha256: 2c83e936f675693e45d6125fb7205eec27addc0f104a7ac3b4d12bdbc0bbb070
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 01/2025 (ONS)
+ons_disponibilidade_2025_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_02.parquet
+  sha256: 11b8d7c86daf9379865753be3552f979d99ba456f1ae1e2e82c124219a9c2ecd
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 02/2025 (ONS)
+ons_disponibilidade_2025_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_03.parquet
+  sha256: 2fa4a857b0b296274521fc320a29baec807e8cbb518cfd8f4fdcee25942ff484
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 03/2025 (ONS)
+ons_disponibilidade_2025_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_04.parquet
+  sha256: a6f4e22e854aa5b2f418588c5cd96f0c57712c5b20bf3783d369692ad3a0de78
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 04/2025 (ONS)
+ons_disponibilidade_2025_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_05.parquet
+  sha256: 84f7393985db88821cb46888c0d89a565d94c8c4154af9d37665c06bb87f7bfc
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 05/2025 (ONS)
+ons_disponibilidade_2025_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_06.parquet
+  sha256: a7f1b51f2dede6a2611abb4f38defaba28cc1233a946261a2fc20dcee44c56c2
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 06/2025 (ONS)
+ons_disponibilidade_2025_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_07.parquet
+  sha256: a81dea2ddd72cc0d23c605470248d8d0dd11625fada791ad330fe794af7745ae
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 07/2025 (ONS)
+ons_disponibilidade_2025_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_08.parquet
+  sha256: 8cb3b7de02384b511a96a9c83e25901821e3e541a6a292f0dfe64d7f81abec90
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 08/2025 (ONS)
+ons_disponibilidade_2025_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_09.parquet
+  sha256: f078b0028a393b1f879ded70cf518ad9f8d3d65a0f2fffac36c7d0b4e3f81afd
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 09/2025 (ONS)
+ons_disponibilidade_2025_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_10.parquet
+  sha256: 89f03147cf8751fc0ce5fa145f5efa70fc8d5612381e143ee374bb40ffa090c3
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 10/2025 (ONS)
+ons_disponibilidade_2025_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_11.parquet
+  sha256: 29d6ab4778ec9604d31c15eb539d2f47195a58f8831da1d3d0e94a587f6a0ded
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 11/2025 (ONS)
+ons_disponibilidade_2025_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2025_12.parquet
+  sha256: ea35dd54ce6a48e5bb5e5e54429d9dd320718751106a50f0033a182530791ada
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 12/2025 (ONS)
+ons_disponibilidade_2026_01:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_01.parquet
+  sha256: 4ce2f0682d6c61c883af9a2a91bbe644ce840f1a22b4244a667dd95f90ae3095
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 01/2026 (ONS)
+ons_disponibilidade_2026_02:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_02.parquet
+  sha256: bae05c34717dec00c73ac722731e497a253f8147aad336297328c8c0420086c2
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 02/2026 (ONS)
+ons_disponibilidade_2026_03:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_03.parquet
+  sha256: 486486cf1ab07dfc3bbc57876300d7be8f869db6a8e4926ba552095d2b13342b
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 03/2026 (ONS)
+ons_disponibilidade_2026_04:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_04.parquet
+  sha256: ad687c17f53fd1b47dbe4b096001c15169cd7bf9a81060678efe1040cc902294
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 04/2026 (ONS)
+ons_disponibilidade_2026_05:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_05.parquet
+  sha256: 5975f572db828a11c553bbe99be44a08b69e3cbd23090a9d83d7a601542465db
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 05/2026 (ONS)
+ons_disponibilidade_2026_06:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_06.parquet
+  sha256: be6ca5c9db8addf2b4bb4e629e6433c4396c9737a7976294d3a1c9d97f44f1c4
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 06/2026 (ONS)
+ons_disponibilidade_2026_07:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_07.parquet
+  sha256: 0e45be6d67a91dfd045a8a19d93befead857ac35fca995d6ebbc95450d7b7e82
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 07/2026 (ONS)
+ons_disponibilidade_2026_08:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_08.parquet
+  sha256: c660f3a57021df7deff4a5017a5aeb6c005c27a70c6c5087b8b806345cc57a91
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 08/2026 (ONS)
+ons_disponibilidade_2026_09:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_09.parquet
+  sha256: a12ecc04f2e71d4af4b156c1c01387df25dcf369bc0a7be5952769cf53dd2fd2
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 09/2026 (ONS)
+ons_disponibilidade_2026_10:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_10.parquet
+  sha256: a862fcc375acca3fb5122b9904bb6ab6b7146bfbadccf3017d2c88bf5e75e5a1
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 10/2026 (ONS)
+ons_disponibilidade_2026_11:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_11.parquet
+  sha256: a85a0d97b5244f80ff9a398b081559fe4c3bd3582c713f400997b92e16056ea4
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 11/2026 (ONS)
+ons_disponibilidade_2026_12:
+  url: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/disponibilidade_usina_ho/DISPONIBILIDADE_USINA_2026_12.parquet
+  sha256: b6cfb7af3310fbe24b13560cda0bdfd931305de4a291642b0d246062fe8e1cc8
+  baixado_em: '2026-12-24'
+  uso: potência disponível por usina e hora, 12/2026 (ONS)

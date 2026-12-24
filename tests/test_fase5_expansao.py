@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 import yaml
 
+from nemsbr.emm.despacho import SUBSISTEMAS
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -55,9 +56,49 @@ def test_atende_a_carga_e_a_ponta_ate_2050(ref):
     assert ref["eletricidade_geracao", "BR", "deficit", :].max() < 1
     falta = ref["eletricidade_potencia", "BR", "falta", :]
     assert falta[falta.index >= 2028].max() < 1  # antes de 2028 só o retrofit pode entrar
+    # em cada mês, o que há de contratado mais a capacidade nova cobre a carga da hora crítica
     for ano in (2030, 2035, 2050):
-        firme = sum(ref[NOVA, "BR", f, ano] * c["credito_ponta"] for f, c in CAL["fontes"].items())
-        assert firme >= ref["eletricidade_potencia", "BR", "requisito", ano] - 1
+        ic = ref["eletricidade_indice_carga", "BR", "total", ano]
+        for i in range(12):
+            mes = f"mes_{i + 1:02d}"
+            firme = ref["eletricidade_firme_contratada", "BR", mes, ano]
+            for s, reg in SUBSISTEMAS.items():
+                for f, perfil in CAL["perfil"][s].items():
+                    c = CAL["fontes"][f].get("credito_ponta", perfil)
+                    firme += ref[NOVA, reg, f, ano] * (c[i] if isinstance(c, list) else c)
+            carga = ref["eletricidade_ponta_por_carga", "BR", mes, ano] * ic
+            assert firme >= carga * 0.999, (ano, mes)  # 0,1%: a tolerância da rodada
+
+
+def test_hidreletrica_pior_pede_mais_potencia(raiz, ref):
+    e = _rodar(raiz, "crise", cenario_hidraulica="crise")
+    req = ("eletricidade_potencia", "BR", "requisito", 2035)
+    assert e[req] > ref[req] + 5000
+    termica = [e[NOVA, "BR", f, 2035] - ref[NOVA, "BR", f, 2035] for f in ("gas", "gas_retrofit")]
+    assert sum(termica) > 3000
+
+
+def test_potencia_medida_na_hora_critica():
+    """Confere a base da ponta com os dados por hora do ONS e o cálculo do requisito."""
+    p = pd.read_parquet(RAIZ / "dados/base/ons/ponta_mensal.parquet")
+    p = p.set_index(["ano", "mes", "variavel"]).valor.unstack()
+    # a ponta da carga líquida saiu da tarde para a noite
+    assert p.hora[2016, 2] <= 16 and p.hora[2025, 2] >= 18
+    # nas horas críticas, hidrelétrica, térmica, eólica e solar somam a carga, a menos da troca
+    # com os vizinhos e do erro de medição
+    j = p.loc[2021:]
+    assert ((j.hidro + j.termica) / j.liquida).between(0.9, 1.06).all()
+    pico = (
+        1.05
+        * j.carga.loc[2023:]
+        .unstack("mes")
+        .div(j.carga_media.loc[2023:].groupby("ano").mean(), axis=0)
+        .mean()
+        * p.carga_media[2025].mean()
+    )
+    e = pd.read_parquet(RAIZ / "dados/espelhos/potencia_hidro_seca.parquet")
+    e = e[(e.variavel == "eletricidade_ponta_por_carga") & (e.ano == 2030)].set_index("setor").valor
+    assert e["mes_02"] == pytest.approx(pico[2], rel=1e-6)
 
 
 def test_capacidade_nova_nao_diminui_e_respeita_ritmo_e_potencial(ref):

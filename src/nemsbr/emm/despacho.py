@@ -56,8 +56,9 @@ CUSTO_CORTE = 1.0  # cortar eólica ou solar custa mais que verter água: o vent
 def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     """Despacho de um ano e, com `expansao`, também a capacidade nova (ver `expansao.py`).
     `expansao`: `candidatas` {(s, fonte): custo em R$/MW.ano, minimo em MW, perfil mensal ou None,
-    credito}, `limite` {fonte: MW no SIN}, `requisito` (MW firmes), `penalidade` (R$/MW.ano) e,
-    opcional, `degraus` {(s, fonte): [(MW ou None, custo extra em R$/MW.ano)]}, em custo crescente.
+    credito (lista de 12)}, `limite` {fonte: MW no SIN}, `requisito` (MW firmes, lista de 12),
+    `penalidade` (R$/MW.ano) e, opcional, `degraus` {(s, fonte): [(MW ou None, custo extra em
+    R$/MW.ano)]}, em custo crescente.
 
     `dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
     piso {g: lista de 12}, e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
@@ -231,7 +232,11 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
             rule=lambda m, f: sum(m.N[k] for k in novas if k[1] == f) <= expansao["limite"][f],
         )
         m.potencia = pyo.Constraint(
-            expr=sum(novas[k]["credito"] * m.N[k] for k in novas) + m.P >= expansao["requisito"]
+            M,
+            rule=lambda m, t: (
+                sum(novas[k]["credito"][t - 1] * m.N[k] for k in novas) + m.P
+                >= expansao["requisito"][t - 1]
+            ),
         )
     m.custo = pyo.Objective(
         expr=(
@@ -258,7 +263,7 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     if expansao:
         out["_novas"] = {k: v(m.N[k]) for k in novas}
         out["_falta_potencia"] = v(m.P)
-        out["_preco_potencia"] = dual.get(m.potencia.name, 0.0) * HORAS_MES
+        out["_preco_potencia"] = sum(dual.get(m.potencia[t].name, 0.0) for t in M) * HORAS_MES
     for s in S:
         out[s] = {
             "hidro": [v(m.H[s, t]) for t in M],

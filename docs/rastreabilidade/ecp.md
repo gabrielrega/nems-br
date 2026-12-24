@@ -15,7 +15,7 @@ e acrescenta a capacidade nova como decisão. Rodada: `config/rodadas/fase5.yaml
 | Nº | Equação no ECP-BR | Origem no ECP | Status | Implementação | Teste |
 |---|---|---|---|---|---|
 | ECP-1 | min custo do despacho + Σ anuidade_f · N_sf + penalidade · P | função objetivo: investimento e operação a valor presente | adaptada (nota a) | `resolver_despacho` | `test_solar_mais_barata_entra_mais` |
-| ECP-2 | Σ crédito_f · N_sf + P ≥ ponta − potência firme contratada; o dual é o preço da potência | margem de reserva e crédito de capacidade | adaptada (nota b) | idem | `test_atende_a_carga_e_a_ponta_ate_2050` |
+| ECP-2 | Em cada mês m: Σ crédito_fm · N_sf + P ≥ carga na hora crítica com reserva − potência contratada; a soma dos duais é o preço da potência | margem de reserva e crédito de capacidade | adaptada (nota b) | idem | `test_atende_a_carga_e_a_ponta_ate_2050` |
 | ECP-3 | N_sf(t) ≥ N_sf(t−1) | capacidade construída não volta | igual, sem aposentadoria (nota c) | `Expansao.rodar` | `test_capacidade_nova_nao_diminui_e_respeita_ritmo_e_potencial` |
 | ECP-4 | Σ_s N_sf(t) ≤ Σ_s N_sf(t−1) + ritmo_f · carga(t)/carga(2025), a partir do primeiro ano de cada fonte | encarecimento de curto prazo quando a construção acelera | adaptada (nota d) | idem | idem |
 | ECP-5 | Σ_s N_sf ≤ potencial_f: PCH, bagaço e térmicas recontratadas | curvas de oferta de recurso por fonte | adaptada (nota e; eólica e solar, `rfm.md`) | idem | idem |
@@ -29,13 +29,22 @@ que seja a da rodada; a entrada `hidrologia_plano` muda isso. É uma chuva só, 
 investimento, O&M fixo e encargos do PDE 2035 (figuras 3-19 a 3-21), a 8% ao ano real (hipótese). Eólica e solar
 partem do custo da faixa 2, sobem de faixa conforme gastam o recurso e ficam mais baratas com o tempo (`rfm.md`).
 
-**(b) Potência.** A ponta cresce com a carga do modelo. A potência firme contratada é a ponta do PDE menos o
-requisito que ele publica até 2032 (figura 3-15). Depois muda só com as usinas contratadas que entram ou saem, porque o
-requisito do PDE passa a incluir a falta de energia, que a ECP já vê no despacho. O crédito da eólica (0,22) e o da solar (0,03)
-são a geração média nas 100 horas de maior carga líquida de 2023 a 2025 (ONS); o da biomassa e o da PCH, o pior mês de janeiro
-a março. O das térmicas, 0,95, é o menor com que a expansão do próprio PDE atende em 2026 o requisito que ele calcula. A falta custa
-R$ 5.000/kW.ano (hipótese alta, para só faltar quando nada pode entrar). Em 2026 faltam 0,6 GW:
-a tarifa do modelo cai nesse ano, a carga fica 0,5% acima da do PDE e só o retrofit pode entrar.
+**(b) Potência.** Medida nos dados por hora do ONS, sem o PDE (`docs/estimacao/ponta.md`). O aperto está na hora de maior carga
+líquida, a carga menos a eólica e a solar. Com as placas nos telhados, ela passou das 15h para as 18h às 21h. Para cada mês:
+
+- carga: a razão média de 2023 a 2026 entre a carga dessa hora e a média do ano, vezes a carga do modelo, mais 5% de reserva operativa
+  ([EPE, NT DEE 035/17](https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-40/topico-67/NT%20DEE%20035_17.pdf));
+- hidrelétricas: a maior potência em operação em uma hora do mês, no pior ano de 2023 a 2026. A entrada `cenario_hidraulica` troca por
+  `media` ou por `crise` (2021). É um piso, porque máquina parada por falta de carga não aparece;
+- térmicas: a potência contratada vezes a disponibilidade medida (gás 0,81, carvão 0,85, nuclear 0,85, óleo 0,76), que vale também
+  para o gás novo e o recontratado. Antes, 0,95, tirado do PDE;
+- eólica e solar: a geração nas 10 horas críticas do mês sobre a potência (eólica de 0,17 em abril a 0,50 em setembro; solar até 0,05);
+- PCH e bagaço: a média do mês. Bateria: 0,866, a potência contratada sobre a injetada no leilão de 2/12/2026
+  ([CCEE](https://www.ccee.org.br/documents/80415/37727269/resumo_vendedor_6LRCAP.pdf/970f7630-51f3-a7f7-6602-a67205b19cae)).
+
+A mesma conta feita para trás dá falta de 1 a 5 GW entre junho e outubro de 2021, o ano da crise, antes de somar PCH e bagaço, e folga
+pequena em novembro e dezembro de 2023 e em setembro e outubro de 2024. A falta custa R$ 5.000/kW.ano (hipótese alta, para só faltar
+quando nada pode entrar).
 
 **(c) Sistema existente.** Contratadas, térmicas inflexíveis da Lei 14.182/2021 e Angra 3
 vêm do PDE e ficam constantes depois de 2035. A geração distribuída é do RFM-BR (`rfm.md`) e segue crescendo.
@@ -72,23 +81,27 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica | 0,0 | 0,0 | 13,6 | 25,9 | 14,6 | 149,7 |
-| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 68,7 |
+| eólica | 0,0 | 0,0 | 13,6 | 26,8 | 17,0 | 151,1 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 65,5 |
 | PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 0,0 | 7,5 | 8,2 | 8,2 | 8,2 |
-| biomassa | 0,0 | 0,0 | 3,7 | 7,5 | 5,8 | 7,5 |
-| gás recontratado | 0,7 | 6,5 | 7,3 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 0,0 | 0,0 | 11,7 | 18,0 | 10,0 | 86,7 |
-| bateria | 0,0 | 0,0 | 6,6 | 0,0 | 0,0 | 0,0 |
+| biomassa | 0,0 | 0,0 | 3,7 | 7,5 | 6,8 | 7,5 |
+| gás recontratado | 0,4 | 5,3 | 7,3 | 7,3 | 7,3 | 7,3 |
+| gás novo flexível | 0,0 | 0,0 | 11,7 | 9,6 | 2,5 | 79,1 |
+| bateria | 0,0 | 0,0 | 6,6 | 0,0 | 0,0 | 0,2 |
 
-- **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 21% maior que a de 2025; com o do PDE, 37%. O que já está
+- **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 21% maior que a de 2025; com o do PDE, 38%. O que já está
   contratado e a geração distribuída cobrem a energia nova até meados da década de 2030.
-- O custo marginal de expansão fica abaixo de R$ 30/MWh de 2029 a 2032, com sobra de energia.
-- Com o PIB do PDE, o gás de 2035 fica perto do gás do PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE
-  e um crédito térmico tirado dele. Não é uma confirmação independente.
+- **A ponta medida pede menos gás que a do PDE.** O gás novo de 2050 cai de 18,0 para 9,6 GW; com o PIB do PDE, o de 2035 cai de 10,0
+  para 2,5. A potência só começa a faltar em 2034 (2,1 GW; 4,3 em 2035).
+- **A hidrelétrica na seca é a incerteza maior.** Com a potência de 2021, o requisito de 2035 vai a 13,3 GW e entram 6,7 GW de gás novo.
+- **Os leilões de capacidade de 2026 contrataram bem mais**: 19,5 GW em março
+  ([CCEE](https://www.ccee.org.br/documents/80415/31119355/InfoLeil%C3%A3o_04-05_LRC.pdf/36409d58-087d-706d-222e-76460e883baa)), dos quais
+  8,9 GW de térmicas novas, e 3,0 GW de baterias em dezembro. O modelo não os conhece. A diferença vem da carga menor, do critério (o pior
+  de quatro anos, e não um risco calculado) e das térmicas da lei e da resposta da demanda, que ele já conta como contratadas.
+- O custo marginal de expansão fica abaixo de R$ 30/MWh por volta de 2030, com sobra de energia.
 - O modelo só compara custos: não vê transmissão, corte por hora nem leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 30,3 GW, e a eólica cai
-  de 25,9 a 8,1.
-- O gás novo de 2050 quase só dá potência: gera quase o mesmo que o de 2035 (7,8 e 7,7 GW médios).
+- Gás novo e bateria quase empatam no custo da potência: com crédito 1,0 para a bateria, em 2050 entrariam 7,8 GW dela e nenhum gás novo.
+- A solar entra pouco mesmo 30% mais barata (2,3 GW em 2050), porque a eólica passou a valer mais na ponta. A eólica cai de 26,8 a 25,3.
 
 ## Limites
 
@@ -97,4 +110,7 @@ Capacidade nova desde 2026, GW:
 3. Sem hora do dia: bateria e corte subestimados.
 4. A tarifa não repassa aos demais consumidores a rede que o dono da geração distribuída deixa de pagar. Desde o RFM-BR ela já não
    cobra a anuidade dessas placas (na fase 4 ainda cobra).
-5. A ponta ainda acompanha a carga pela razão do PDE.
+5. A razão entre a carga da hora crítica e a carga média fica parada. Ela caiu até 2023, e as regras testadas superestimam (viés de 2% a
+   4%): baterias, tarifa por horário e novas cargas podem mudá-la.
+6. A potência das hidrelétricas é a que esteve em operação, no pior de quatro anos. Não é um cálculo de risco como o da EPE e o do ONS.
+7. As usinas contratadas, as térmicas da lei e a resposta da demanda ainda são as do PDE, sem os leilões de capacidade de 2026.

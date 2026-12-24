@@ -1,0 +1,11 @@
+modulo: premissas_potencia
+tipo: espelho
+descricao: >
+  Potência na hora crítica de cada mês, a de maior carga líquida: carga com reserva por unidade do
+  índice de carga e potência do sistema contratado (ONS, por hora). Entrada: cenario_hidraulica, a
+  potência das hidrelétricas nessa hora: seca (pior de 2023 a 2026), media ou crise (2021). Gerado
+  por scripts/calibrar_expansao.py; escolhas em docs/estimacao/ponta.md.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/potencia_hidro_{cenario_hidraulica}.parquet
+le: []
+grava: [eletricidade_ponta_por_carga, eletricidade_firme_contratada]

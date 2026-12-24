@@ -1,13 +1,14 @@
 """Calibra a expansão da capacidade elétrica (fase 5: ECP-BR) e monta as premissas.
 
 Do PDE 2035: capacidade existente e contratada (figura 3-6), térmicas inflexíveis da Lei
-14.182/2021, retrofits e resposta da demanda (3-23 e 3-24), demanda máxima (3-7), requisito de
-potência do sistema contratado (3-15) e custos por fonte (3-19 a 3-21). Do ONS: fatores de
-capacidade mensais das usinas centralizadas em 2024 e 2025, crédito na ponta (100 horas de maior
-carga líquida de 2023 a 2025) e ritmo máximo de entrada por ano. Gera:
+14.182/2021, retrofits e resposta da demanda (3-23 e 3-24) e custos por fonte (3-19 a 3-21). Do
+ONS: fatores de capacidade mensais das usinas centralizadas em 2024 e 2025, ritmo máximo de entrada
+por ano e, na hora crítica de cada mês (potencia.py), a carga, a potência das hidrelétricas, a
+disponibilidade das térmicas e o crédito da eólica e da solar. Gera:
 
   dados/parametros/calibracao_expansao.yaml
   dados/espelhos/premissas_expansao.parquet
+  dados/espelhos/potencia_hidro_{seca,media,crise}.parquet
   config/variaveis_expansao.yaml e config/dimensoes_expansao.yaml
 
 Lê os arquivos do ONS em build/fontes (scripts/montar_base_eletricidade.py; rode antes).
@@ -28,18 +29,27 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 from calibrar_eletricidade import PDE_FONTES, SUBSISTEMAS, _figura  # noqa: E402
 from calibrar_precos import CUSTO_CAPACIDADE, TAXA_DESCONTO  # noqa: E402
+from potencia import (  # noqa: E402
+    CENARIOS,
+    JANELA,
+    RESERVA,
+    TERMICAS,
+    credito,
+    disponibilidade,
+    hidro_firme,
+    ler,
+    razao_ponta,
+)
 
 from nemsbr.dados import mercado  # noqa: E402
 
 ANO_BASE, FIM_PDE = 2025, 2035
 ANOS = list(range(2025, 2051))
+MESES = range(1, 13)
 AVISO = "# Gerado por scripts/calibrar_expansao.py. Não edite à mão.\n"
-# Até este ano o requisito de potência do PDE cresce como a demanda máxima. Depois ele salta, porque
-# falta energia e os reservatórios baixam (figura 3-11b); essa parte a ECP já vê no despacho.
-ULTIMO_REQUISITO = 2032
-# Crédito das térmicas na ponta: o menor com que a expansão indicativa do PDE atende em 2026 o
-# requisito do próprio PDE (2.668 MW de gás e 520 de biocombustível para 3.322 − 300 MW)
-TERMICA_FIRME = 0.95
+# Bateria: disponibilidade contratada sobre a potência injetada, 2.172,574 / 2.508,296 MW, nos 69
+# projetos do leilão de reserva de capacidade de 2/12/2026 (resumo da CCEE)
+BATERIA_FIRME = 0.866
 # Potencial total de PCH, MW (PNE 2050, em apresentação do MME à Câmara dos Deputados, 13/9/2023)
 POTENCIAL_PCH = 16000.0
 # (investimento R$/kW, O&M fixo e encargos R$/kW.ano, vida em anos), figuras 3-19 a 3-21
@@ -104,21 +114,30 @@ def perfis_centralizados(cap: pd.DataFrame) -> dict[tuple[str, str], list[float]
     }
 
 
-def credito_na_ponta(cap: pd.DataFrame) -> dict[str, float]:
-    """Geração sobre a potência nas 100 horas de maior carga líquida, média de 2023 a 2025."""
-    sin = cap.groupby(["fonte", "ano"]).mw.sum()
-    out = {"eolica": [], "solar": []}
-    for ano in (2023, 2024, 2025):
-        b = pd.read_csv(RAIZ / f"build/fontes/ons_balanco_{ano}.csv", sep=";")
-        b = b[b.id_subsistema.str.strip() == "SIN"].copy()
-        for x in ("val_carga", "val_gereolica", "val_gersolar"):
-            b[x] = pd.to_numeric(b[x], errors="coerce")
-        b["liquida"] = b.val_carga - b.val_gereolica - b.val_gersolar
-        topo = b.nlargest(100, "liquida")
-        out["eolica"].append(topo.val_gereolica.mean() / sin["eolica", ano])
-        # inclui a geração distribuída no numerador: é um teto para a solar
-        out["solar"].append(topo.val_gersolar.mean() / sin["solar", ano])
-    return {f: round(float(sum(v) / len(v)), 3) for f, v in out.items()}
+def firme_contratada(
+    existente: pd.DataFrame,
+    politica: pd.DataFrame,
+    disp: dict[str, float],
+    pch: list[float],
+    bagaco: list[float],
+    vento: list[float],
+    hidro: pd.Series,
+) -> pd.DataFrame:
+    """Potência na hora crítica de cada mês (MW; linhas ano, colunas mês) do sistema contratado e
+    das entradas por política. `pch` é o fator mensal; `bagaco`, a geração mensal em 2025; `vento`,
+    a eólica de 2025 na hora crítica."""
+    fixa = sum(disp[g] * existente[col] for col, g in TERMICAS.items())
+    fixa = fixa + politica.sum(axis=1)
+    return pd.DataFrame(
+        {
+            m: fixa
+            + hidro[m] * existente["UHE"] / existente["UHE"][ANO_BASE]
+            + pch[m - 1] * existente["PCH"]
+            + bagaco[m - 1]
+            + vento[m - 1] * existente["EOLICA"] / existente["EOLICA"][ANO_BASE]
+            for m in range(1, 13)
+        }
+    )
 
 
 def main() -> int:
@@ -127,11 +146,11 @@ def main() -> int:
     existente = _figura(ger, "Figura 3-6") * 1e3
     indicativa = _figura(ger, "Figura 3-23").drop(columns="Total (MW)")
     termicas = _figura(ger, "Figura 3-24")
-    ponta = _figura(ger, "Figura 3-7")["Demanda Máxima - SIN (MW)"]
-    requisito = _figura(ger, "Figura 3-15").iloc[:, 0]
     cap = pd.read_parquet(RAIZ / "dados/base/ons/capacidade_anual.parquet")
     m = pd.read_parquet(RAIZ / "dados/base/ons/sin_mensal.parquet")
     m = m.set_index(["variavel", "subsistema", "ano", "mes"]).valor.sort_index()
+    p = ler(RAIZ)
+    disp = disponibilidade(p)
 
     # --- candidatas -----------------------------------------------------------------------
     perfil: dict[str, dict] = {s: {} for s in SUBSISTEMAS}
@@ -162,14 +181,13 @@ def main() -> int:
         "gas_retrofit": 1e4,  # limitado pelas usinas disponíveis
         "bateria": 2 * passo["Armazenamento (MW)"],
     }
-    credito = {
-        **credito_na_ponta(cap),
-        "gas": TERMICA_FIRME,
-        "gas_retrofit": TERMICA_FIRME,
-        # a ponta líquida cai de janeiro a março: o fator desses meses, na pior das três
-        "biomassa": round(min(perfil["SE"]["biomassa"][:3]), 3),
-        "hidro": round(min(perfil["S"]["hidro"][:3]), 3),
-        "bateria": 1.0,
+    # fração da potência na hora crítica de cada mês; PCH e biomassa valem o próprio perfil mensal
+    na_ponta = {
+        "eolica": credito(p, cap, "eolica"),
+        "solar": credito(p, cap, "solar"),  # inclui os telhados no numerador: é um teto
+        "gas": disp["gas"],
+        "gas_retrofit": disp["gas"],
+        "bateria": BATERIA_FIRME,
     }
     fontes = {}
     for f, (capex, om, enc, vida) in CUSTOS.items():
@@ -177,7 +195,7 @@ def main() -> int:
         fontes[f] = {
             "anuidade": round(capex * crf + om + enc, 3),
             "investimento_anual": round(capex * crf, 3),  # a parte que cai com o custo (RFM-3)
-            "credito_ponta": float(credito[f]),
+            **({"credito_ponta": na_ponta[f]} if f in na_ponta else {}),
             "primeiro_ano": PRIMEIRO_ANO[f],
             "ritmo_anual": round(float(ritmo[f]), 1),
         }
@@ -201,6 +219,8 @@ def main() -> int:
             "Perfis de eólica e solar: usinas centralizadas do ONS, 2024 e 2025, depois do corte.",
             "Potencial novo: PCH até 16 GW no total (PNE 2050); bagaço até o potencial técnico de "
             "2035 (PDE, figura 8-13).",
+            f"Crédito na ponta: 10 horas de maior carga líquida de cada mês, {JANELA[0]} a "
+            f"{JANELA[-1]} (ONS); sem crédito escrito, vale o perfil mensal.",
             f"PCH: fator médio de {FATOR_PCH} (hipótese), com a sazonalidade da MLT.",
         ],
     }
@@ -225,32 +245,50 @@ def main() -> int:
             t = t + inflexivel
         add("eletricidade_indice_capacidade", f, ate_2050(t / t[ANO_BASE]))
     add("eletricidade_gas_inflexivel", "total", ate_2050(inflexivel))
-    carga = pd.read_parquet(RAIZ / "dados/espelhos/premissas_eletricidade.parquet")
-    carga = carga[carga.variavel == "eletricidade_indice_carga"].set_index("ano").valor
-    por_carga = ate_2050(ponta / carga.reindex(ponta.index))
-    add("eletricidade_ponta_por_carga", "total", por_carga)
-    # ponta que o sistema contratado atende = demanda máxima − requisito; depois de 2032 muda só com
-    # a potência contratada que entra ou sai
-    firme_ex = TERMICA_FIRME * existente[
-        ["BIOMASSA", "CARVAO", "DIESEL / ÓLEO", "GAS", "NUCLEAR"]
-    ].sum(axis=1)
-    firme = ponta - requisito
-    for a in range(ULTIMO_REQUISITO + 1, FIM_PDE + 1):
-        firme[a] = firme[a - 1] + firme_ex[a] - firme_ex[a - 1]
-    # o que entra por política: térmicas da lei, óleo convertido a biocombustível, lixo e resposta
-    # da demanda
-    politica = (
-        TERMICA_FIRME
-        * termicas[["Gás Natural Inflexível (MW)", "Retrofit Biocombustível (MW)", "RSU (MW)"]].sum(
-            axis=1
-        )
-        + indicativa["RD (MW)"]
-    )
-    add("eletricidade_firme_contratada", "total", ate_2050(firme + politica))
     pd.DataFrame(linhas, columns=["variavel", "regiao", "setor", "ano", "valor"]).to_parquet(
         RAIZ / "dados/espelhos/premissas_expansao.parquet", index=False
     )
 
+    # --- potência na hora crítica ---------------------------------------------------------
+    # carga da hora crítica com a reserva, por unidade do índice de carga (2025 = 1)
+    carga25 = p.carga_media.groupby("ano").mean()[ANO_BASE]
+    pico = (1 + RESERVA) * razao_ponta(p).loc[list(JANELA)].mean() * carga25
+    # o que entra por política: térmicas da lei, óleo convertido a biocombustível, lixo e resposta
+    # da demanda
+    politica = pd.DataFrame(
+        {
+            "lei": disp["gas"] * termicas["Gás Natural Inflexível (MW)"],
+            "bio": disp["oleo"] * termicas["Retrofit Biocombustível (MW)"],
+            "lixo": disp["oleo"] * termicas["RSU (MW)"],
+            "rd": indicativa["RD (MW)"],
+        }
+    ).reindex(existente.index, fill_value=0.0)
+    pch = [
+        (perfil["SE"]["hidro"][i] + perfil["S"]["hidro"][i]) / 2  # metade em cada (hipótese)
+        for i in range(12)
+    ]
+    bagaco_mes = m["biomassa"].groupby(["ano", "mes"]).sum()[ANO_BASE].tolist()
+    mw = cap[cap.ano == ANO_BASE].groupby("fonte").mw.sum()
+    vento = [x * mw["eolica"] for x in na_ponta["eolica"]]
+    for cenario in CENARIOS:
+        firme = firme_contratada(
+            existente, politica, disp, pch, bagaco_mes, vento, hidro_firme(p, cenario)
+        )
+        linhas = []
+        for x in MESES:
+            serie = ate_2050(firme[x])
+            for a in ANOS:
+                linhas += [
+                    ("eletricidade_ponta_por_carga", "BR", f"mes_{x:02d}", a, float(pico[x])),
+                    ("eletricidade_firme_contratada", "BR", f"mes_{x:02d}", a, float(serie[a])),
+                ]
+        pd.DataFrame(linhas, columns=["variavel", "regiao", "setor", "ano", "valor"]).to_parquet(
+            RAIZ / f"dados/espelhos/potencia_hidro_{cenario}.parquet", index=False
+        )
+        print(cenario, (firme / 1e3).round(1).loc[[2025, 2028, 2030, 2035]].to_string())
+    print("ponta com reserva, GW por unidade de carga", (pico / 1e3).round(1).tolist())
+
+    meses = [f"mes_{x:02d}" for x in MESES]
     regioes = [*SUBSISTEMAS.values(), "BR"]
     var = {
         "eletricidade_capacidade_nova": (
@@ -275,21 +313,21 @@ def main() -> int:
             1.0,
         ),
         "eletricidade_ponta_por_carga": (
-            "Demanda máxima do SIN por unidade do índice de carga (PDE 2035)",
+            "Carga da hora crítica do mês, com reserva, por unidade do índice de carga (ONS)",
             "MW",
             ["BR"],
-            ["total"],
+            meses,
             1.0,
         ),
         "eletricidade_firme_contratada": (
-            "Ponta que o sistema contratado e as entradas por política atendem (PDE 2035)",
+            "Potência do sistema contratado e das entradas por política na hora crítica do mês",
             "MW",
             ["BR"],
-            ["total"],
+            meses,
             1.0,
         ),
         "eletricidade_potencia": (
-            "Demanda máxima, requisito de potência nova e potência que falta",
+            "Carga da hora crítica com reserva, requisito de potência nova e potência que falta",
             "MW",
             ["BR"],
             ["ponta", "requisito", "falta"],
@@ -331,9 +369,10 @@ def main() -> int:
                 "setores": {
                     "gas_retrofit": "Térmica a gás existente recontratada",
                     "bateria": "Bateria",
-                    "ponta": "Demanda máxima",
+                    "ponta": "Carga da hora crítica, com reserva",
                     "requisito": "Requisito de potência nova",
                     "falta": "Potência que falta",
+                    **{x: f"Mês {i}" for i, x in enumerate(meses, 1)},
                 }
             },
             allow_unicode=True,
@@ -345,7 +384,6 @@ def main() -> int:
         fc = {s: round(sum(p[f]) / 12, 3) for s, p in perfil.items() if p.get(f)}
         custo = {s: round(x["anuidade"] * 1000 / 8760 / v) for s, v in fc.items()}
         print(f, x, "fator", fc, "R$/MWh", custo)
-    print(pd.DataFrame({"ponta": ponta, "requisito": requisito, "firme": firme + politica}).round())
     return 0
 
 

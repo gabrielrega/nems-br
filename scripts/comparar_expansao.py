@@ -98,6 +98,7 @@ def main() -> int:
         "planejamento e chuva na MLT": rodar(
             "fase5", {"hidrologia": "mlt", "hidrologia_plano": "mlt"}
         ),
+        "hidrelétricas na ponta como em 2021": rodar("fase5", {"cenario_hidraulica": "crise"}),
         f"solar {pct} mais barata": rodar("fase5", custo={"solar": 1 - REDUCAO_SOLAR}),
         "PIB 1 p.p. ao ano maior": rodar("fase5", {"pib_delta": 1.0}),
         "PIB do PDE (cenário alto)": rodar("fase5", {"cenario_pib": "alto"}),

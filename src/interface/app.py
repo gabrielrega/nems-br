@@ -296,6 +296,15 @@ aba_rodar = ui.nav_panel(
                 },
             ),
             ui.input_select(
+                "r_hidraulica",
+                "Potência das hidrelétricas na hora crítica (fase 5)",
+                choices={
+                    "seca": "Pior ano de 2023 a 2026",
+                    "media": "Média de 2023 a 2026",
+                    "crise": "Como em 2021",
+                },
+            ),
+            ui.input_select(
                 "r_projetos_gas",
                 "Projetos novos de gás (fase 5)",
                 choices={
@@ -664,6 +673,7 @@ def server(input, output, session):
             "cenario_recursos": input.r_recursos(),
             "cenario_bolivia": input.r_bolivia(),
             "cenario_projetos_gas": input.r_projetos_gas(),
+            "cenario_hidraulica": input.r_hidraulica(),
         }
         aceitas = yaml.safe_load((RAIZ / cfg).read_text(encoding="utf-8")).get("entradas") or {}
         if "cenario_brent" in aceitas and not tela["cenario_brent"]:

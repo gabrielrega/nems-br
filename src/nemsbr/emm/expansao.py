@@ -7,7 +7,7 @@ minimiza o custo anual do investimento mais o da operação daquele ano, no mesm
 despacho (ELE-1 a ELE-9):
 
     min  custo do despacho + Σ a_f · N_sf + penalidade · P                       (ECP-1)
-    s.a. Σ c_f · N_sf + P ≥ ponta(t) − firme contratada(t)                       (ECP-2)
+    s.a. Σ c_fm · N_sf + P ≥ ponta_m(t) − firme contratada_m(t), em cada mês m   (ECP-2)
          N_sf(t) ≥ N_sf(t−1)                                                     (ECP-3)
          Σ_s N_sf(t) ≤ Σ_s N_sf(t−1) + ritmo_f · carga(t)/carga(2025)            (ECP-4)
          Σ_s N_sf ≤ potencial_f (PCH, bagaço e retrofit)                         (ECP-5)
@@ -17,7 +17,8 @@ despacho (ELE-1 a ELE-9):
 A eólica e a solar sobem uma escada de custo conforme gastam o recurso de cada subsistema, e o
 investimento delas e da bateria cai com o tempo (RFM-2 e RFM-3, módulo de renováveis).
 
-a_f é a anuidade do PDE 2035 (investimento, O&M fixo e encargos), c_f o crédito na ponta. O sistema
+a_f é a anuidade do PDE 2035 (investimento, O&M fixo e encargos), c_fm a fração da potência que a
+fonte entrega na hora crítica do mês (a de maior carga líquida; ONS, 2023 a 2026). O sistema
 contratado, as térmicas inflexíveis da lei e Angra 3 vêm de fora. O planejamento usa a afluência
 padrão, qualquer que seja a da rodada (entrada `hidrologia_plano`). Equações e notas em
 docs/rastreabilidade/ecp.md.
@@ -34,6 +35,7 @@ from .despacho import SUBSISTEMAS, Despacho, resolver_despacho
 
 NOVA = "eletricidade_capacidade_nova"
 ANUIDADE = "eletricidade_anuidade_nova"
+MESES_PONTA = [f"mes_{m:02d}" for m in range(1, 13)]
 
 
 def custo_degraus(mw: float, degraus: list[tuple[float | None, float]]) -> float:
@@ -92,11 +94,12 @@ class Expansao(Despacho):
                 antes = self._anterior(estado, reg, f, ano)
                 total += antes
                 if f in cal["perfil"][s]:
+                    credito = c.get("credito_ponta", cal["perfil"][s][f])  # PCH e biomassa: perfil
                     candidatas[s, f] = {
                         "custo": anuidade[f] * 1000,  # R$/kW.ano -> R$/MW.ano
                         "minimo": antes,
                         "perfil": cal["perfil"][s][f],
-                        "credito": c["credito_ponta"],
+                        "credito": credito if isinstance(credito, list) else [credito] * 12,
                     }
             ritmo = c["ritmo_anual"] * max(ic, 1.0) if ano >= c["primeiro_ano"] else 0.0
             limite[f] = total + ritmo
@@ -104,8 +107,11 @@ class Expansao(Despacho):
             if f in cal["disponivel"]:  # retrofit: só as usinas que perdem contrato
                 serie = cal["disponivel"][f]
                 limite[f] = max(total, min(limite[f], serie.get(min(ano, max(serie)), 0.0)))
-        ponta = estado.valor("eletricidade_ponta_por_carga", "BR") * ic
-        requisito = max(0.0, ponta - estado.valor("eletricidade_firme_contratada", "BR"))
+        ponta = [estado.valor("eletricidade_ponta_por_carga", "BR", m) * ic for m in MESES_PONTA]
+        requisito = [
+            max(0.0, x - estado.valor("eletricidade_firme_contratada", "BR", m))
+            for x, m in zip(ponta, MESES_PONTA, strict=True)
+        ]
         r = resolver_despacho(
             dados,
             {
@@ -138,8 +144,8 @@ class Expansao(Despacho):
                 cmo, num = cmo + c * q, num + q
         linhas += [
             self.linha("eletricidade_custo_expansao", "BR", cmo / num),
-            self.linha("eletricidade_potencia", "BR", ponta, "ponta"),
-            self.linha("eletricidade_potencia", "BR", requisito, "requisito"),
+            self.linha("eletricidade_potencia", "BR", max(ponta), "ponta"),
+            self.linha("eletricidade_potencia", "BR", max(requisito), "requisito"),
             self.linha("eletricidade_potencia", "BR", r["_falta_potencia"], "falta"),
             self.linha("eletricidade_preco_potencia", "BR", r["_preco_potencia"] / 1000),
         ]

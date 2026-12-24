@@ -2,14 +2,12 @@ modulo: premissas_expansao
 tipo: espelho
 descricao: >
   Premissas da ECP (PDE 2035): capacidade existente e contratada por fonte, com as térmicas
-  inflexíveis da Lei 14.182/2021 e sem a expansão indicativa; demanda máxima por unidade de carga; e
-  ponta que o sistema contratado atende. Constantes depois de 2035. Gerado por
+  inflexíveis da Lei 14.182/2021 e sem a expansão indicativa. Constantes depois de 2035. Gerado por
   scripts/calibrar_expansao.py.
 classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/premissas_expansao.parquet
 le: []
-grava: [eletricidade_indice_capacidade, eletricidade_gas_inflexivel, eletricidade_ponta_por_carga,
-        eletricidade_firme_contratada]
+grava: [eletricidade_indice_capacidade, eletricidade_gas_inflexivel]
 parametros:
   excluir_setores:  # a solar soma a contratada à geração distribuída, que é do RFM-BR
     eletricidade_indice_capacidade: [solar]

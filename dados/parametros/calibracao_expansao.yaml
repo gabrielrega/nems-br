@@ -7,45 +7,67 @@ fontes:
   eolica:
     anuidade: 775.233
     investimento_anual: 515.233
-    credito_ponta: 0.22
+    credito_ponta:
+    - 0.262
+    - 0.233
+    - 0.179
+    - 0.167
+    - 0.295
+    - 0.344
+    - 0.369
+    - 0.452
+    - 0.498
+    - 0.367
+    - 0.353
+    - 0.367
     primeiro_ano: 2028
     ritmo_anual: 4871.5
   solar:
     anuidade: 517.876
     investimento_anual: 327.876
-    credito_ponta: 0.034
+    credito_ponta:
+    - 0.001
+    - 0.013
+    - 0.013
+    - 0.008
+    - 0.023
+    - 0.014
+    - 0.008
+    - 0.012
+    - 0.047
+    - 0.006
+    - 0.01
+    - 0.024
     primeiro_ano: 2028
     ritmo_anual: 5442.3
   gas:
     anuidade: 851.555
     investimento_anual: 421.555
-    credito_ponta: 0.95
+    credito_ponta: 0.814
     primeiro_ano: 2028
     ritmo_anual: 3048.8
   biomassa:
     anuidade: 661.555
     investimento_anual: 421.555
-    credito_ponta: 0.193
     primeiro_ano: 2029
     ritmo_anual: 898.8
     potencial: 7495.7
   hidro:
     anuidade: 1009.447
     investimento_anual: 799.447
-    credito_ponta: 0.417
     primeiro_ano: 2029
     ritmo_anual: 2000.3
     potencial: 8203.2
   gas_retrofit:
     anuidade: 430.0
     investimento_anual: 0.0
-    credito_ponta: 0.95
+    credito_ponta: 0.814
     primeiro_ano: 2026
     ritmo_anual: 10000.0
   bateria:
     anuidade: 1032.562
     investimento_anual: 642.562
-    credito_ponta: 1.0
+    credito_ponta: 0.866
     primeiro_ano: 2028
     ritmo_anual: 2000.0
 disponivel:
@@ -171,4 +193,6 @@ notas:
 - 'Perfis de eólica e solar: usinas centralizadas do ONS, 2024 e 2025, depois do corte.'
 - 'Potencial novo: PCH até 16 GW no total (PNE 2050); bagaço até o potencial técnico de 2035 (PDE, figura
   8-13).'
+- 'Crédito na ponta: 10 horas de maior carga líquida de cada mês, 2023 a 2026 (ONS); sem crédito escrito,
+  vale o perfil mensal.'
 - 'PCH: fator médio de 0.55 (hipótese), com a sazonalidade da MLT.'

@@ -41,24 +41,36 @@ variaveis:
     - total
     piso: 1.0
   eletricidade_ponta_por_carga:
-    descricao: Demanda máxima do SIN por unidade do índice de carga (PDE 2035)
+    descricao: Carga da hora crítica do mês, com reserva, por unidade do índice de
+      carga (ONS)
     unidade: MW
     regioes:
     - BR
-    setores:
-    - total
+    setores: &id001
+    - mes_01
+    - mes_02
+    - mes_03
+    - mes_04
+    - mes_05
+    - mes_06
+    - mes_07
+    - mes_08
+    - mes_09
+    - mes_10
+    - mes_11
+    - mes_12
     piso: 1.0
   eletricidade_firme_contratada:
-    descricao: Ponta que o sistema contratado e as entradas por política atendem (PDE
-      2035)
+    descricao: Potência do sistema contratado e das entradas por política na hora
+      crítica do mês
     unidade: MW
     regioes:
     - BR
-    setores:
-    - total
+    setores: *id001
     piso: 1.0
   eletricidade_potencia:
-    descricao: Demanda máxima, requisito de potência nova e potência que falta
+    descricao: Carga da hora crítica com reserva, requisito de potência nova e potência
+      que falta
     unidade: MW
     regioes:
     - BR

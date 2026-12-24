@@ -37,7 +37,7 @@ agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (
 **Fase 5, carros eletrificados.** As vendas de elétricos e híbridos plug-in partem das observadas no Brasil (14,6% em 2026) e seguem o ritmo médio de 32 países, com
 desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ritmos lento e rápido (`docs/estimacao/eletrificados.md`). A frota dá a eletricidade que eles consomem.
 
-**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. Ainda entra na ponta do sistema, nas usinas já contratadas e em parte do refino; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
+**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. A ponta do sistema vem da carga por hora do ONS (`docs/estimacao/ponta.md`). Ainda entra nas usinas já contratadas e em parte do refino; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
@@ -386,12 +386,15 @@ elasticidade e a defasagem.
 ## Expansão da capacidade elétrica (fase 5)
 
 ```bash
-python scripts/calibrar_expansao.py   # custos, créditos, ritmos, potenciais e requisito de potência (PDE 2035)
+python scripts/montar_base_ponta.py   # ponta e potência disponível por mês, dos dados por hora do ONS
+python scripts/avaliar_ponta.py       # teste da razão da ponta e balanço de 2021 a 2026
+python scripts/calibrar_expansao.py   # custos, créditos, ritmos, potenciais e potência na hora crítica
 python scripts/montar_base_difusao.py   # cadastro de MMGD da ANEEL e tarifa do IPCA
 python scripts/calibrar_eletrificados.py # ritmo dos carros elétricos, painel de países
 python scripts/calibrar_renovaveis.py # geração distribuída, recurso e custo das renováveis (depois da anterior)
 python scripts/comparar_expansao.py   # contra o PDE 2035 e cenários
 nems rodar config/rodadas/fase5.yaml --entrada custo_renovaveis=moderado                       # ou constante
+nems rodar config/rodadas/fase5.yaml --entrada cenario_hidraulica=crise                     # ou media
 nems rodar config/rodadas/fase5.yaml --entrada eletrificados=lento                          # ou rapido, parado
 nems rodar config/rodadas/fase5.yaml --entrada mercado_gd=amplo                             # geração distribuída
 nems rodar config/rodadas/fase5.yaml --entrada ferrovia=constante --entrada ganho_caminhoes=1  # diesel

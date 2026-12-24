@@ -2,6 +2,18 @@
 setores:
   gas_retrofit: Térmica a gás existente recontratada
   bateria: Bateria
-  ponta: Demanda máxima
+  ponta: Carga da hora crítica, com reserva
   requisito: Requisito de potência nova
   falta: Potência que falta
+  mes_01: Mês 1
+  mes_02: Mês 2
+  mes_03: Mês 3
+  mes_04: Mês 4
+  mes_05: Mês 5
+  mes_06: Mês 6
+  mes_07: Mês 7
+  mes_08: Mês 8
+  mes_09: Mês 9
+  mes_10: Mês 10
+  mes_11: Mês 11
+  mes_12: Mês 12
