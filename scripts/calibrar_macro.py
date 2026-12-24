@@ -7,7 +7,8 @@ Gera:
   config/variaveis_macro.yaml e config/dimensoes_macro.yaml
 
 As escolhas estão em docs/estimacao/macro.md (scripts/avaliar_macro.py). Rode depois de
-calibrar_demandas.py e antes de `calibrar_precos_referencia.py --rodada fase5`.
+calibrar_demandas.py e calibrar_gas_fase5.py e antes de
+`calibrar_precos_referencia.py --rodada fase5`.
 
     python scripts/calibrar_macro.py
 """
@@ -159,6 +160,12 @@ def main() -> int:
     for s in dem["setores"].values():
         for g in s["grupos"].values():
             g["tendencia"] = [0.0]
+    gas = yaml.safe_load((RAIZ / "dados/parametros/calibracao_gas_fase5.yaml").read_text("utf-8"))
+    dem["ligacoes"].update(  # DEM-8 no balanço de gás do BEN
+        gas_demanda_mercado_ano_base=gas["demanda_mercado"],
+        gas_termico_ano_base=gas["demanda_termica"],
+        gas_nao_termico_ano_base=_r(gas["demanda_mercado"] - gas["demanda_termica"], 4),
+    )
     dem["notas"] = [
         "Cópia de calibracao_demandas.yaml sem a tendência ajustada ao PDE 2035: τ = 0, a regra "
         "que menos erra no teste de origem móvel (docs/estimacao/macro.md).",

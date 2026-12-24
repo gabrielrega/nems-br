@@ -1,0 +1,11 @@
+# Gerado por scripts/calibrar_gas_fase5.py. Não edite à mão.
+variaveis:
+  gas_projetos:
+    descricao: Gás de projetos novos entregue à malha, já tratado
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - raia
+    - seap
+    piso: 0.001

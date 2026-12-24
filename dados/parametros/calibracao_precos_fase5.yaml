@@ -1,0 +1,90 @@
+# Gerado por scripts/calibrar_gas_fase5.py. Não edite à mão.
+ano_base: 2025
+unidades:
+  gas: US$ de 2025/MMBtu
+  preco_energia: R$ de 2025/GJ
+  paridade: R$ de 2025/bbl
+brent_ano_base: 69.14
+cambio_ano_base: 5.587892
+gas:
+  preco_origem_ano_base:
+    nacional: 10.769
+    gasoduto: 6.42
+    gnl: 13.49
+  oferta_ano_base:
+    nacional: 47.0834
+    gasoduto: 10.8431
+    gnl: 6.0965
+  suprimento_ano_base: 10.291546
+  segmento_ano_base:
+    industrial: 18.6
+    comercial: 29.3266
+    residencial: 38.9777
+    gnv: 22.2322
+  repasse: 1.27
+derivados:
+  glp:
+    preco_ano_base: 181.2354
+    paridade_ano_base: 223.237
+    gj_por_bbl: 4.078245
+    repasse: 1.0
+  oleo_combustivel:
+    preco_ano_base: 64.0816
+    paridade_ano_base: 409.054
+    gj_por_bbl: 6.383328
+    repasse: 1.0
+eletricidade:
+  tarifa_ano_base:
+    residencial: 746.42
+    comercial: 828.28
+    industrial: 785.53
+    rural: 836.09
+    publico: 788.58
+  custo_energia_ano_base: 271.692
+  carga_ano_base: 79667.953
+  geracao_termica_ano_base:
+    nuclear: 1805.049
+    carvao: 1154.673
+    gas: 4328.876
+    oleo: 25.594
+  custo_variavel_ano_base:
+    biomassa: 0.0
+    carvao: 114.455
+    gas: 694.695
+    oleo: 548.968
+    nuclear: 25.645
+  capacidade_pde_ano_base:
+    hidro: 116870.9
+    eolica: 35062.1
+    solar: 60270.3
+    gas: 15122.6
+    carvao: 2900.4
+    oleo: 2307.6
+    nuclear: 1990.0
+    biomassa: 17006.7
+  anuidade_capacidade:
+    solar: 517.876
+    eolica: 775.233
+    gas: 851.555
+    biomassa: 661.555
+    hidro: 1009.447
+    nuclear: 4515.106
+    carvao: 2605.182
+    oleo: 0.0
+  taxa_desconto: 0.08
+fontes:
+  informativo_tarifario_mme: https://www.gov.br/mme/pt-br/assuntos/secretarias/secretaria-nacional-energia-eletrica/informativo-tarifario-do-setor-eletrico/informativo-tarifario-do-setor-eletrico-ano-2025.pdf
+  boletim_mme_gas: https://www.gov.br/mme/pt-br/assuntos/secretarias/petroleo-gas-natural-e-biocombustiveis/publicacoes-1/boletim-mensal-de-acompanhamento-da-industria-de-gas-natural/2025/09-boletim-de-acompanhamento-da-industria-de-gas-natural-setembro-de-2025.pdf
+  anp_precos: build/fontes/anp_precos_2013.xlsx (média de 2025 ponderada por postos)
+  anp_glp_r_por_13kg: 109.4861
+  anp_gnv_r_por_m3: 4.6338
+notas:
+- Gás por origem indexado ao Brent (contratos nacionais, Bolívia e GNL de longo prazo); o GNL spot não
+  é modelado.
+- 'Preço do gás nacional: contratos do Novo Mercado de Gás com as distribuidoras (molécula e transporte).
+  Bolívia na fronteira e GNL FOB, sem transporte nem regaseificação.'
+- 'Repasse do gás 1,27: tributos sobre o valor; margens de distribuição fixas em reais de 2025.'
+- 'Óleo combustível: sem preço público ao consumidor industrial, o preço é a paridade de importação.'
+- 'Eletricidade: tarifa por custo médio. A energia existente fica no custo médio de compra das distribuidoras
+  em 2025, constante em reais; somam-se a variação do custo variável das térmicas e a anuidade da capacidade
+  nova do PDE; transmissão, distribuição e encargos ficam constantes por MWh.'

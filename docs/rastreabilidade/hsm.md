@@ -80,7 +80,8 @@ variam muito, e a média inclui a descoberta do pré-sal. A resposta ao preço u
 EIA e é hipótese para o Brasil.
 
 **(h) Gás.** O expoente 0,5 é o que errou menos entre três valores redondos. De 2026 a 2029, dá +2,4%; a previsão das
-empresas para o gás não reinjetado dá +2,7%. Depois de 2029 não há nada na regra sobre novas rotas de escoamento.
+empresas para o gás não reinjetado dá +2,7%. Raia e Sergipe Águas
+Profundas entram à parte, no balanço de gás (`ngmm.md`, nota e).
 
 ### Resultados
 
@@ -98,7 +99,8 @@ empresas para o gás não reinjetado dá +2,7%. Depois de 2029 não há nada na 
 - O pico é em 2028, com 4,7 milhões de barris por dia.
 - Em 2050, 73% da produção vem de reservas que ainda não existem. De 2026 a 2050 saem 39 bilhões de barris, dos quais 23
   dos 29 bilhões das reservas de 2025.
-- O gás é a maior diferença em relação ao PDE, que supõe muito menos reinjeção. O efeito no GNL está em `ngmm.md`, nota e.
+- O gás é a maior diferença em relação ao PDE, que supõe muito menos reinjeção. A
+  linha do modelo não inclui Raia nem Sergipe, que somam 27 em 2035 (`ngmm.md`, nota e).
 
 ## Teste retroativo
 

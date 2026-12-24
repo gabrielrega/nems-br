@@ -526,10 +526,10 @@ ligacoes:
     2050: 1.031134
   gas_tep_por_milhao_m3_dia: 362.3355
   gas_consumo_final_ano_base: 15037.38
-  gas_nao_termico_ano_base: 45.1053
+  gas_nao_termico_ano_base: 43.3933
   gas_termico_ano_base: 20.6297
   gas_termico_pde_ano_base: 12.0
-  gas_demanda_mercado_ano_base: 65.735
+  gas_demanda_mercado_ano_base: 64.023
   gas_indice_termico_pde:
     2025: 1.0
     2026: 0.833333

@@ -287,6 +287,23 @@ aba_rodar = ui.nav_panel(
                     "baixo": "Baixa: 0,8 bilhão de barris por ano",
                 },
             ),
+            ui.input_select(
+                "r_bolivia",
+                "Gás da Bolívia (fase 5)",
+                choices={
+                    "declinio": "Acaba em 2032, com as reservas provadas",
+                    "mantida": "Fica no nível de 2026",
+                },
+            ),
+            ui.input_select(
+                "r_projetos_gas",
+                "Projetos novos de gás (fase 5)",
+                choices={
+                    "todos": "Raia e Sergipe Águas Profundas",
+                    "raia": "Só Raia",
+                    "nenhum": "Nenhum",
+                },
+            ),
             ui.input_action_button("r_rodar", "Rodar", class_="btn-primary"),
             ui.p(
                 "A rodada corre num processo separado do Python, com o mesmo comando do "
@@ -645,6 +662,8 @@ def server(input, output, session):
             "cenario_pib": input.r_pib(),
             "pib_delta": input.r_pib_delta() or 0,
             "cenario_recursos": input.r_recursos(),
+            "cenario_bolivia": input.r_bolivia(),
+            "cenario_projetos_gas": input.r_projetos_gas(),
         }
         aceitas = yaml.safe_load((RAIZ / cfg).read_text(encoding="utf-8")).get("entradas") or {}
         if "cenario_brent" in aceitas and not tela["cenario_brent"]:

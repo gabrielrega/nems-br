@@ -1,0 +1,22 @@
+# Gerado por scripts/calibrar_gas_fase5.py. Não edite à mão.
+ano_base: 2025
+unidade: milhões m³/d, na energia por m³ do gás produzido
+producao_liquida: 59.8435
+fracao_upgn_e_indisponivel: 0.213224
+absorcao_upgn: 12.7601
+oferta_nacional_mercado: 47.0834
+importacao: 16.9396
+importacao_gasoduto: 10.8431
+importacao_gnl: 6.0965
+demanda_mercado: 64.023
+demanda_termica: 20.6297
+conversao_gas_seco: 0.88471
+custo_relativo:
+  nacional: 1.0
+  gasoduto: 2.0
+  gnl: 3.0
+  deficit: 1000.0
+notas:
+- 'UPGNs: plantas de gás do BEN sobre o gás disponível da ANP.'
+- 'Importação: BEN, com a divisão entre gasoduto e GNL do Anuário da ANP.'
+- Custos relativos só ordenam as fontes; não são preços.

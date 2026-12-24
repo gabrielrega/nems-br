@@ -7,7 +7,8 @@
 
 L é a produção líquida do E&P, u a fração absorvida nas UPGNs ou indisponível, D a demanda
 (ano base × índice do PDE). Os custos só ordenam as fontes. O gás absorvido nas UPGNs
-(GAS-4) vai ao refino, que escala o GLP das plantas de gás. Notas em
+(GAS-4) vai ao refino, que escala o GLP das plantas de gás. Na fase 5, o gás dos projetos novos
+soma-se à oferta nacional (GAS-5). Notas em
 docs/rastreabilidade/ngmm.md.
 """
 
@@ -19,6 +20,8 @@ import yaml
 from nucleo import Modulo, VisaoEstado
 
 from ..otimizacao import resolver_highs
+
+PROJETOS = ("raia", "seap")
 
 
 def resolver_gas(
@@ -53,6 +56,8 @@ class BalancoGas(Modulo):
         liquida = estado.valor("producao_gas_liquida", "BR", "total")
         u = estado.valor("gas_fracao_upgn", "BR")
         oferta_nac = liquida * (1 - u)
+        if "gas_projetos" in self.contrato.le:  # GAS-5: já tratado, não passa pelas UPGNs
+            oferta_nac += sum(estado.valor("gas_projetos", "BR", p) for p in PROJETOS)
         demanda = self.cal["demanda_mercado"] * estado.valor("gas_indice_demanda", "BR")
         q = resolver_gas(
             oferta_nac,

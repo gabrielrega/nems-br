@@ -1,0 +1,9 @@
+modulo: premissas_gas
+tipo: espelho
+descricao: >
+  Limites de importação (excedente da Bolívia e terminais de GNL) e gás absorvido nas UPGNs, sem o
+  PDE. Entrada: cenario_bolivia (declinio ou mantida). Escolhas em docs/estimacao/oferta_gas.md.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/gas_bolivia_{cenario_bolivia}.parquet
+le: []
+grava: [gas_limite_importacao, gas_fracao_upgn]

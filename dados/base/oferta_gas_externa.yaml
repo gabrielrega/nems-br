@@ -1,0 +1,45 @@
+# Séries transcritas à mão para a oferta de gás da fase 5 (scripts/calibrar_gas_fase5.py).
+# Milhões de m³ por dia. Consulta em 24/12/2026.
+
+bolivia:
+  fonte: YPFB, Rendición Pública de Cuentas Inicial 2026 (15/4/2026)
+  url: https://www.ypfb.gob.bo/sites/default/files/2026-04/RPC%20INICIAL-2026-V5-15.4.26.pdf
+  descricao: >
+    Produção de gás, realizada até 2025 e projetada só com as reservas provadas (1P, janeiro de
+    2026), e exportação total, realizada até 2025 e prevista em 2026. Valores lidos na ordem em que
+    aparecem nos gráficos; o servidor da YPFB não aceita o download pelo script.
+  producao: {2010: 39.94, 2011: 43.47, 2012: 49.46, 2013: 56.48, 2014: 59.64, 2015: 59.17, 2016: 56.64,
+    2017: 55.11, 2018: 51.54, 2019: 45.36, 2020: 43.42, 2021: 45.12, 2022: 41.30, 2023: 35.97,
+    2024: 31.79, 2025: 27.34, 2026: 26.66, 2027: 24.17, 2028: 21.22, 2029: 18.79, 2030: 16.62,
+    2031: 14.84, 2032: 12.99, 2033: 11.54, 2034: 10.29, 2035: 9.21, 2036: 8.07, 2037: 7.13,
+    2038: 6.22, 2039: 5.59, 2040: 4.74}
+  exportacao: {2010: 31.63, 2011: 34.20, 2012: 39.91, 2013: 46.41, 2014: 48.28, 2015: 47.51, 2016: 43.51,
+    2017: 41.74, 2018: 37.94, 2019: 32.38, 2020: 32.75, 2021: 32.83, 2022: 28.07, 2023: 21.83,
+    2024: 17.46, 2025: 13.11, 2026: 9.11}
+
+terminais_gnl:
+  fonte: ANP, Terminais de GNL autorizados (página atualizada em 3/9/2026)
+  url: https://www.gov.br/anp/pt-br/assuntos/movimentacao-estocagem-e-comercializacao-de-gas-natural/terminais-de-gas-natural-liquefeito-1/terminais-de-gas-natural-liquefeito
+  descricao: Capacidade de regaseificação autorizada. O Terminal Gás Sul está sem navio regaseificador.
+  capacidade: {baia_de_guanabara: 20, porto_do_acu: 21, bahia: 20, sao_paulo: 14, gas_sul: 15,
+    barra_dos_coqueiros: 21, barcarena: 15}
+  sem_navio: [gas_sul]
+
+projetos:
+  descricao: >
+    Projetos de gás com investimento já decidido e gasoduto próprio até a malha. A previsão que as
+    empresas entregaram à ANP acaba em 2029, antes de Sergipe, e não parece incluir Raia: o gás não
+    reinjetado de Campos cai de 20 milhões de m³ por dia em 2026 para 13 em 2029.
+  raia:
+    capacidade: 16
+    inicio: 2028
+    fonte: Equinor
+    url: https://www.equinor.com.br/noticias/projeto-raia-avanca-com-novos-marcos-em-um-dos-principais-desenvolvimentos-de-gas-natural-do-brasil
+  seap:
+    capacidade: 18
+    inicio: 2030
+    fonte: Petrobras, pela imprensa (decisões de investimento de dezembro de 2025 e abril de 2026)
+    url: https://eixos.com.br/newsletters/newsletter-gas-week/gasoduto-de-sergipe-em-2030-e-os-planos-da-petrobras-para-o-mercado-de-gas/
+    nota: >
+      Em novembro de 2026 a empresa avaliava trocar o gasoduto por uma unidade flutuante de liquefação,
+      sem decisão (clickpetroleoegas.com.br).

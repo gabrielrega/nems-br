@@ -1,0 +1,10 @@
+modulo: gas
+tipo: real
+descricao: >
+  NGMM-BR da fase 5: o balanço da fase 3 com o ano base do BEN, limites de importação sem o PDE e o
+  gás dos projetos novos (GAS-5). Equações em docs/rastreabilidade/ngmm.md.
+classe: nemsbr.ngmm.gas:BalancoGas
+le: [producao_gas_liquida, gas_fracao_upgn, gas_indice_demanda, gas_limite_importacao, gas_projetos]
+grava: [gas_oferta, gas_demanda, gas_upgn]
+parametros:
+  calibracao: dados/parametros/calibracao_gas_fase5.yaml

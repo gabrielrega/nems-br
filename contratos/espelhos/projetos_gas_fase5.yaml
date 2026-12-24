@@ -1,0 +1,9 @@
+modulo: projetos_gas
+tipo: espelho
+descricao: >
+  Gás de Raia e de Sergipe Águas Profundas entregue à malha. Entrada: cenario_projetos_gas (todos,
+  raia ou nenhum). Hipóteses em docs/estimacao/oferta_gas.md.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/gas_projetos_{cenario_projetos_gas}.parquet
+le: []
+grava: [gas_projetos]
