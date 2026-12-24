@@ -1,0 +1,9 @@
+modulo: etanol_outros_usos
+tipo: espelho
+descricao: >
+  Etanol fora dos carros (indústria e uso não energético), parado no nível de 2025. Gerado por
+  scripts/calibrar_etanol.py.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/etanol_outros_usos.parquet
+le: []
+grava: [etanol_outros_usos]

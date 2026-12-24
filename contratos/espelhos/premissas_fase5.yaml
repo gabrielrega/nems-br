@@ -2,11 +2,9 @@ modulo: premissas_fase2
 tipo: espelho
 descricao: >
   O que resta de premissa externa do transporte na fase 5: câmbio real constante, teores de mistura
-  (E30 e B15) e etanol para outros usos. PIB, população e atividade vêm do módulo macro. O PIB do
-  PDE 2035 (pib_referencia) só entra no cenário alto. A trajetória de transporte do PDE fica no
-  barramento para o mercado de etanol.
+  (E30 e B15). PIB, população e atividade vêm do módulo macro. O PIB do
+  PDE 2035 (pib_referencia) só entra no cenário alto.
 classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/premissas_fase2.parquet
 le: []
-grava: [pib_referencia, cambio, mistura_anidro, mistura_biodiesel, referencia_transporte,
-        etanol_outros_usos]
+grava: [pib_referencia, cambio, mistura_anidro, mistura_biodiesel]

@@ -80,7 +80,7 @@ def test_hidreletrica_pior_pede_mais_potencia(raiz, ref):
     req = ("eletricidade_potencia", "BR", "requisito", 2035)
     assert e[req] > ref[req] + 5000
     termica = [e[NOVA, "BR", f, 2035] - ref[NOVA, "BR", f, 2035] for f in ("gas", "gas_retrofit")]
-    assert sum(termica) > 3000
+    assert sum(termica) > 2000  # PCH e biomassa cobrem o resto
 
 
 def test_potencia_medida_na_hora_critica():

@@ -1,0 +1,12 @@
+# Gerado por scripts/calibrar_etanol.py. Não edite à mão.
+variaveis:
+  etanol_producao:
+    descricao: Produção de etanol por matéria-prima
+    unidade: mil m³/ano
+    regioes:
+    - BR
+    setores:
+    - cana
+    - milho
+    - total
+    piso: 0.01

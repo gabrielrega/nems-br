@@ -13,7 +13,7 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, os leilões de capacidade de 2026 cobrem a potência até 2036, e em 2035 entram
-5,9 GW de eólica e nenhum gás novo, contra 13,6 e 11,7 no PDE. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
+5,3 GW de eólica e nenhum gás novo, contra 13,6 e 11,7 no PDE. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
@@ -37,11 +37,11 @@ agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (
 **Fase 5, carros eletrificados.** As vendas de elétricos e híbridos plug-in partem das observadas no Brasil (14,6% em 2026) e seguem o ritmo médio de 32 países, com
 desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ritmos lento e rápido (`docs/estimacao/eletrificados.md`). A frota dá a eletricidade que eles consomem.
 
-**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. A ponta do sistema vem da carga por hora do ONS (`docs/estimacao/ponta.md`). As usinas contratadas vêm da ANEEL, do ONS e dos leilões (`docs/estimacao/contratadas.md`). O refino segue a ANP e o plano de negócios da Petrobras (`docs/estimacao/refino.md`). Ainda entra na oferta de etanol e em custos e ritmos da expansão elétrica; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
+**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. A ponta do sistema vem da carga por hora do ONS (`docs/estimacao/ponta.md`). As usinas contratadas vêm da ANEEL, do ONS e dos leilões (`docs/estimacao/contratadas.md`). O refino segue a ANP e o plano de negócios da Petrobras (`docs/estimacao/refino.md`). A oferta de etanol segue o preço (`docs/estimacao/etanol.md`). Ainda entra na parcela das rodovias na carga e em custos e ritmos da expansão elétrica; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 445 em 2035 (PDE: 516) e 432 em 2050. Ainda não há preço de carbono
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 447 em 2035 (PDE: 516) e 442 em 2050. Ainda não há preço de carbono
 (`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -310,6 +310,7 @@ preço sobem, e a gasolina C e a importação de gasolina A caem.
 ```bash
 python scripts/montar_base_fase3.py   # baixa refino, produção de derivados e E&P (ANP)
 python scripts/calibrar_refino.py     # rendimentos, capacidades e premissas do refino
+python scripts/calibrar_etanol.py     # oferta de etanol sem o PDE (fase 5)
 python scripts/calibrar_refino_fase5.py  # premissas do refino sem o PDE (fase 5)
 python scripts/comparar_pde_fase3.py  # compara a última rodada com o PDE 2035
 ```

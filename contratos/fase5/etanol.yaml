@@ -1,0 +1,14 @@
+modulo: mercado_etanol
+tipo: nativo
+descricao: >
+  Fecha o mercado interno de etanol sem o PDE: a oferta de um ano para o outro cresce ou encolhe
+  conforme o preço fique acima ou abaixo do de longo prazo, e dentro do ano responde com elasticidade
+  de 0,75. Divide a produção entre cana, com limite, e milho. Equações ETN-2 a ETN-4 em
+  docs/rastreabilidade/tdm.md; escolhas em docs/estimacao/etanol.md.
+classe: nemsbr.tdm.modulos:OfertaEtanol
+le: [etanol_demanda, preco_etanol, etanol_oferta_referencia, etanol_producao]
+grava: [preco_etanol, etanol_oferta_referencia, etanol_producao, etanol_cana_razao]
+parametros:
+  calibracao: dados/parametros/calibracao_fase2.yaml
+  parametros: dados/parametros/tdm_br.yaml
+  calibracao_etanol: dados/parametros/calibracao_etanol.yaml

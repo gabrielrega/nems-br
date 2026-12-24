@@ -1,0 +1,15 @@
+# Gerado por scripts/calibrar_etanol.py. Não edite à mão.
+ano_base: 2025
+preco_longo_prazo: 4.0766
+persistencia_preco: 0.3609
+ajuste_oferta: 0.4793
+oferta_referencia:
+  2025: 34064.2
+  2026: 38059.2
+cana_ano_base: 27330.9
+cana_limite: 28101.8
+exportacao_liquida: 1171.6
+producao_ano_base: 38205.2
+notas:
+- Preço em R$ de 2025 por litro de hidratado ao consumidor; volumes em mil m³ por ano.
+- 'oferta_referencia: o que se produz para o mercado interno ao preço de longo prazo.'

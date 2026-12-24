@@ -2034,3 +2034,9 @@ aneel_leiloes:
   sha256: cb60139208de004647954695230574eeab3f5a1dbd415555e7710ac81476fe14
   baixado_em: '2026-12-24'
   uso: resultado dos leilões de energia desde 2005, ANEEL
+# Oferta de etanol: scripts/calibrar_etanol.py.
+anp_etanol_producao:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-producao-de-biocombustiveis/producao-etanol-anidro-hidratado-m3-2012-2026.csv
+  sha256: 234bb3437465de38ccf3e7667dfb00baba3cebec3efe0e17f1a500af9ebff60d
+  baixado_em: '2026-12-24'
+  uso: produção mensal de etanol por UF (ANP)

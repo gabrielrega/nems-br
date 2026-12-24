@@ -33,7 +33,7 @@ relaxacao:
 modulos:
 - contrato: contratos/brent.yaml
 - contrato: contratos/espelhos/premissas_fase5.yaml
-- contrato: contratos/espelhos/etanol_cana.yaml
+- contrato: contratos/espelhos/etanol_outros_usos.yaml
 - contrato: contratos/fase5/macro.yaml
 - contrato: contratos/espelhos/precos_referencia_fase5.yaml
 - contrato: contratos/espelhos/premissas_refino_fase5.yaml
@@ -53,7 +53,7 @@ modulos:
 - contrato: contratos/fase2/precos_consumidor.yaml
 - contrato: contratos/fase5/frota.yaml
 - contrato: contratos/fase5/transporte.yaml
-- contrato: contratos/fase2/mercado_etanol.yaml
+- contrato: contratos/fase5/etanol.yaml
 - contrato: contratos/fase3/refino.yaml
   parametros:
     calibracao_gas: dados/parametros/calibracao_gas_fase5.yaml

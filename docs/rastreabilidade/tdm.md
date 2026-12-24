@@ -49,6 +49,7 @@ do PDE 2035. O diesel B ainda segue a referência do PDE, com desvios de renda.
 | PRC-1 | Gasolina C: `P = F_r + (1−m)·paridade_gA + m·P_etanol` | preços ao consumidor do LFMM | nativa, até a fase 3 | `PrecosConsumidor.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-2 | Etanol hidratado: `P_r = P_etanol + δ_r` | idem | nativa, até a fase 3 | `PrecosConsumidor.rodar` | idem |
 | PRC-3 | Diesel B: `P = G_r + (1−b)·paridade_dA` | idem | nativa, até a fase 3 | `PrecosConsumidor.rodar` | idem |
+| ETN-2 a ETN-4 | Fase 5: `P = P_lp · (D/S)^(1/ε)`; `S(t) = S(t−1) · (P(t−1)/P_lp)^φ`; cana ≤ limite e parcela que não sobe | oferta de etanol no LFMM | nativa (nota m) | `OfertaEtanol` | `tests/test_fase5_etanol.py` |
 | ETN-1 | Mercado de etanol: `P = P_2025 · (D/S_ref)^(1/ε)`, `S_ref = D_2025 · R_etanol(t)`, `ε = 0,75` | oferta de etanol no LFMM | nativa, até a fase 3 | `preco_etanol_mercado` | `test_mercado_de_etanol_inverte_a_oferta`, `test_resposta_brent_alto` |
 | BAL-1 | Comércio de gasolina A e diesel A: produção fixa em 2025; a variação da demanda muda primeiro a importação e, se ela zerar, a exportação | importações e exportações do LFMM | nativa, até a fase 3 | `BalancoDerivados.rodar` | `test_resposta_brent_alto` |
 
@@ -160,6 +161,22 @@ agregado é nulo: o diesel por unidade de PIB subiu 16% desde 2010. Com 1% ao an
 **(f) Elasticidade da oferta de etanol.** 0,75, de Costa, Burnquist, Valdes e Souza (2015),
 *Economia Aplicada* 19(4), estimada para o preço ao produtor; aqui aplicada ao preço ao
 consumidor. Para mudá-la, edite a constante no script e gere de novo os parâmetros.
+
+**(m) Etanol na fase 5** (`scripts/calibrar_etanol.py`, `docs/estimacao/etanol.md`). Até a fase 4, a oferta da ETN-1 cresce como a demanda do
+PDE. Na fase 5, isso punha oferta crescente contra uma demanda que os carros elétricos encolhem, e o etanol caía a R$ 1,94 por litro em 2050.
+Agora a oferta segue o preço: o de longo prazo é a média real de 2001 a 2025, R$ 4,08, e a oferta cresce 0,48% para cada 1% acima dele. A
+de 2026 vem da produção medida pela ANP. A cana fica no máximo na média de cinco anos, 28 bilhões de litros, e o milho cobre o resto.
+
+| | 2026 | 2030 | 2035 | 2040 | 2050 |
+|---|---:|---:|---:|---:|---:|
+| preço do hidratado, R$ de 2025/l | 4,21 | 4,15 | 4,02 | 3,70 | 3,51 |
+| preço, com a oferta do PDE | 4,33 | 4,07 | 3,87 | 3,21 | 1,94 |
+| demanda de etanol, bilhões de l | 39,0 | 41,1 | 40,4 | 34,0 | 21,2 |
+| demanda, com a oferta do PDE | 37,8 | 42,0 | 43,6 | 40,8 | 32,6 |
+| etanol de milho, bilhões de l | 13,7 | 16,0 | 15,9 | 13,5 | 8,8 |
+
+Com a demanda em queda, a cana de 2050 fica pouco acima da metade da de hoje. O modelo não a leva para açúcar, exportação ou combustível de aviação, e o
+bagaço para eletricidade (`ecp.md`) não vê essa queda.
 
 ## Estimação
 

@@ -335,6 +335,51 @@ class MercadoEtanol(Modulo):
         )
 
 
+class OfertaEtanol(Modulo):
+    """Mercado de etanol na fase 5: a oferta segue o preço, e não uma trajetória (ETN-2 a ETN-4).
+
+    P(t) = P_lp · (D(t) / S(t))^(1/ε)                       preço que fecha o mercado (ETN-2)
+    S(t) = S(t−1) · (P(t−1) / P_lp)^φ                      oferta ao preço de longo prazo (ETN-3)
+    cana(t) = min(parcela da cana em t−1, limite / produção(t)) · produção(t)          (ETN-4)
+    """
+
+    def preparar(self, anos: list[int]) -> None:
+        _carregar(self)
+        self.et = yaml.safe_load((self.raiz / self.p["calibracao_etanol"]).read_text("utf-8"))
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        c, p_lp = self.et, self.et["preco_longo_prazo"]
+        demanda = estado.valor("etanol_demanda", "BR", "total")
+        if ano in c["oferta_referencia"]:  # ano base e o ano em curso, medidos
+            oferta = c["oferta_referencia"][ano]
+        else:
+            antes = estado.valor("preco_etanol", "BR", ano=ano - 1) / p_lp
+            oferta = estado.valor("etanol_oferta_referencia", "BR", ano=ano - 1)
+            oferta *= antes ** c["ajuste_oferta"]
+        p = preco_etanol_mercado(p_lp, demanda, oferta, self.par["etanol"]["elasticidade_oferta"])
+
+        d25 = self.cal["demanda_etanol_ano_base"]
+        producao = c["producao_ano_base"] + demanda - d25
+        parcela = c["cana_ano_base"] / c["producao_ano_base"]
+        if estado.tem("etanol_producao", "BR", "cana", ano=ano - 1):
+            parcela = estado.valor("etanol_producao", "BR", "cana", ano=ano - 1) / estado.valor(
+                "etanol_producao", "BR", "total", ano=ano - 1
+            )
+        cana = min(parcela, c["cana_limite"] / producao) * producao
+        return pd.DataFrame(
+            [
+                self.linha("preco_etanol", "BR", p),
+                self.linha("etanol_oferta_referencia", "BR", oferta),
+                self.linha("etanol_producao", "BR", cana, "cana"),
+                self.linha("etanol_producao", "BR", producao - cana, "milho"),
+                self.linha("etanol_producao", "BR", producao, "total"),
+                self.linha(
+                    "etanol_cana_razao", "BR", (cana / c["cana_ano_base"]) / (demanda / d25)
+                ),
+            ]
+        )
+
+
 class BalancoDerivados(Modulo):
     """Importação e exportação de gasolina A e diesel A pela variação da demanda (BAL-1)."""
 

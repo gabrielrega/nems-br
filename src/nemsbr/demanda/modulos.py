@@ -114,7 +114,7 @@ class DemandaSetorial(Modulo):
         if nome == "etanol_cana":  # demanda de etanol × etanol de cana por unidade de demanda
             base = e["etanol_ano_base"]
             demanda = self._recente(estado, "etanol_demanda", "total", base) / base
-            return demanda * estado.valor("etanol_cana_razao", "BR")
+            return demanda * self._recente(estado, "etanol_cana_razao", "total", 1.0)
         if nome == "energetico_composto":
             return sum(p * self._oferta(estado, k) for k, p in e["pesos_composto"].items())
         return estado.valor("atividade_indice", "BR", nome)
