@@ -257,9 +257,11 @@ def main() -> int:
         ),
         "",
         "Nenhuma regra com a própria série presta: todas erram perto de 40%, para cima. A fase 5 "
-        "usa o que sobra na Bolívia: a produção que a YPFB projeta com as reservas provadas menos o "
+        "usa o que sobra na Bolívia: a produção que a YPFB projeta com as reservas provadas "
+        "menos o "
         f"consumo interno ({_n(consumo)}, média de {ANO_BASE - JANELA_CONSUMO + 1} a {ANO_BASE}), "
-        "sem passar da exportação prevista para 2026. Não há edições antigas da projeção para testar.",
+        "sem passar da exportação prevista para 2026. Não há edições antigas da "
+        "projeção para testar.",
         "",
         *cab,
         linha("declinio (referência)", limites["declinio"]),
@@ -268,14 +270,15 @@ def main() -> int:
         "## 4. GNL",
         "",
         f"Limite: a capacidade dos terminais autorizados que têm navio, {_n(regas, 0)} milhões de "
-        "m³ por dia de gás seco. Parte deles não está ligada à malha. O limite não aperta na média do "
-        "ano.",
+        "m³ por dia de gás seco. Parte deles não está ligada à malha. O limite não aperta na "
+        "média do ano.",
         "",
         "## 5. Projetos novos",
         "",
         "Raia e Sergipe Águas Profundas (SEAP) têm investimento decidido e entram à parte do gás "
-        "que acompanha o petróleo. A previsão que as empresas entregaram à ANP acaba em 2029, antes de "
-        "Sergipe, e não parece incluir Raia: o gás não reinjetado de Campos cai de 2026 a 2029.",
+        "que acompanha o petróleo. A previsão que as empresas entregaram à ANP acaba em 2029, "
+        "antes de Sergipe, e não parece incluir Raia: o gás não reinjetado de Campos cai de "
+        "2026 a 2029.",
         "",
         *cab,
         *[linha(rot[p], s) for p, s in curvas.items()],
