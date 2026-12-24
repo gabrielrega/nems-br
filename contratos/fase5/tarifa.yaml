@@ -1,0 +1,12 @@
+modulo: tarifa
+tipo: real
+descricao: >
+  EFP-BR: a tarifa de contratos/fase4/tarifa.yaml com a anuidade da capacidade que a ECP constrói,
+  além da contratada. Equações TAR em docs/rastreabilidade/precos.md.
+classe: nemsbr.emm.tarifa:TarifaEletricidade
+le: [eletricidade_geracao, eletricidade_indice_combustivel, eletricidade_indice_capacidade,
+     eletricidade_capacidade_nova]
+grava: [eletricidade_custo, eletricidade_tarifa]
+parametros:
+  calibracao: dados/parametros/calibracao_precos.yaml
+  calibracao_expansao: dados/parametros/calibracao_expansao.yaml

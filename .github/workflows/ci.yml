@@ -27,6 +27,7 @@ jobs:
           nems rodar config/rodadas/fase2.yaml
           nems rodar config/rodadas/fase3.yaml
           nems rodar config/rodadas/fase4.yaml
+          nems rodar config/rodadas/fase5.yaml
 
   weps:
     # Trilha WEPS: precisa do pacote público do IEO2023 (cerca de 470 MB, guardado em cache)

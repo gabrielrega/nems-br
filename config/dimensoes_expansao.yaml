@@ -1,0 +1,7 @@
+# Gerado por scripts/calibrar_expansao.py. Não edite à mão.
+setores:
+  gas_retrofit: Térmica a gás existente recontratada
+  bateria: Bateria
+  ponta: Demanda máxima
+  requisito: Requisito de potência nova
+  falta: Potência que falta

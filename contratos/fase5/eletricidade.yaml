@@ -1,0 +1,12 @@
+modulo: eletricidade
+tipo: real
+descricao: >
+  EMM-BR: o despacho de contratos/fase4/eletricidade.yaml com a capacidade nova decidida pela ECP.
+  O piso das térmicas inflexíveis é só o das contratadas pela Lei 14.182/2021.
+classe: nemsbr.emm.despacho:Despacho
+le: [eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel,
+     eletricidade_gas_inflexivel, eletricidade_capacidade_nova]
+grava: [eletricidade_geracao, eletricidade_cmo, eletricidade_armazenamento]
+parametros:
+  calibracao: dados/parametros/calibracao_eletricidade.yaml
+  calibracao_expansao: dados/parametros/calibracao_expansao.yaml

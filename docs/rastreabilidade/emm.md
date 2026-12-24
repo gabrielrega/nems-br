@@ -14,7 +14,8 @@ decide, com antecedência de vários anos, quanta capacidade de cada tecnologia 
 No Brasil, o que define o despacho é a água: o SIN é hidrotérmico, com grandes reservatórios
 e vazões sazonais. O EMM-BR desta etapa é um despacho hidrotérmico mensal determinístico em
 quatro subsistemas, com balanço de energia armazenada em cada um. A capacidade não é decidida
-pelo modelo: segue o PDE 2035 (existente, contratada e indicativa).
+pelo modelo: segue o PDE 2035 (existente, contratada e indicativa). Na fase 5, a ECP-BR (`ecp.md`) decide
+a expansão no lugar da parte indicativa.
 
 ## Matriz
 
@@ -39,7 +40,8 @@ anos de MLT com sobra de água, quando o ONS ainda veria um valor positivo pelo 
 hidrologia é uma entrada da rodada: `recente` (padrão, ELE-9), `mlt`, `2025` (a observada) ou um
 fator sobre a MLT (por exemplo, `0.8`). O teste retroativo (`docs/retro.md`, seção "Despacho")
 mostrou que de 12% a 31% da afluência bruta não é usada (ELE-8), que a afluência de 2013 a 2025 foi
-86% da MLT (ELE-9) e que a ELE-3 impede o esvaziamento plurianual, o que ainda não foi tratado.
+86% da MLT (ELE-9) e que a ELE-3 impede o esvaziamento plurianual, o que ainda não foi
+tratado: é um erro conhecido, aceito em 24/12/2026 para seguir com a ECP (`ecp.md`).
 
 **(b) Térmica mínima.** A geração de cada grupo térmico (gás, carvão, óleo) em cada
 subsistema e mês de 2025, da geração por usina do ONS (inflexibilidade, razões elétricas e
@@ -73,7 +75,7 @@ verter água no objetivo.
 
 **(f) Depois de 2035.** O PDE vai até 2035. A carga segue a taxa de 2030–2035; eólica e solar
 crescem até a energia nova cobrir o aumento da carga; gás e biomassa crescem com a carga; as
-demais fontes ficam constantes. É uma extrapolação até existir a expansão da capacidade (ECP).
+demais fontes ficam constantes. Vale só na fase 4; na fase 5 quem expande é a ECP-BR (`ecp.md`).
 
 ## Portão (ano base)
 

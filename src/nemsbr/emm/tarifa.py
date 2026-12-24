@@ -12,9 +12,10 @@ encargos e tributos. O EFP-BR segue essa estrutura (TAR-1 a TAR-3):
     tarifa da classe = tarifa de 2025 + (custo médio − c_2025)
 
 E é a energia da carga do SIN; c_2025, o custo médio da energia comprada pelas distribuidoras
-em 2025; T, a geração térmica do despacho; ΔCap, a capacidade acrescentada pelo PDE desde
-2025 (MW); a anuidade vem do investimento, do O&M fixo e dos encargos do PDE 2035. Transmissão,
-distribuição e encargos ficam constantes por MWh. Equações em docs/rastreabilidade/precos.md.
+em 2025; T, a geração térmica do despacho; ΔCap, a capacidade acrescentada desde
+2025 (MW), pelo PDE ou pela ECP; a anuidade vem do investimento, do O&M fixo e dos encargos do PDE
+2035. Transmissão, distribuição e encargos ficam constantes por MWh. Equações em
+docs/rastreabilidade/precos.md.
 """
 
 from __future__ import annotations
@@ -33,6 +34,10 @@ class TarifaEletricidade(Modulo):
     def preparar(self, anos: list[int]) -> None:
         cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
         self.e = cal["eletricidade"]
+        self.fontes_novas = {}
+        if "calibracao_expansao" in self.p:
+            ecp = yaml.safe_load((self.raiz / self.p["calibracao_expansao"]).read_text("utf-8"))
+            self.fontes_novas = ecp["fontes"]
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         e = self.e
@@ -52,6 +57,9 @@ class TarifaEletricidade(Modulo):
         for f, cap25 in e["capacidade_pde_ano_base"].items():
             ind = estado.valor("eletricidade_indice_capacidade", "BR", f)
             nova += max(0.0, cap25 * (ind - 1)) * e["anuidade_capacidade"][f] * 1000
+        # com a ECP, também a capacidade que ela construiu
+        for f, c in self.fontes_novas.items():
+            nova += estado.valor("eletricidade_capacidade_nova", "BR", f) * c["anuidade"] * 1000
         energia = carga * HORAS
         existente = e["carga_ano_base"] * HORAS * e["custo_energia_ano_base"]
         custo = (existente + variavel + nova) / energia

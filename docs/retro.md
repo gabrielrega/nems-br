@@ -536,18 +536,20 @@ reservatórios.**
 
 | | 2030, antes | 2030, agora | 2035, antes | 2035, agora |
 |---|---:|---:|---:|---:|
-| água vertida e corte, GW médios | 24,3 | 0,0 | 17,1 | 0,0 |
-| CMO, R$ de 2025/MWh | 0 | 608 | 0 | 879 |
-| geração a gás, GW médios | 9,9 | 7,3 | 9,9 | 10,8 |
-| demanda de gás, milhões de m³/d | 92,0 | 88,8 | 104,0 | 115,6 |
-| GNL importado, milhões de m³/d | 11,1 | 7,9 | 7,8 | 19,4 |
+| água vertida e corte, GW médios | 24,3 | 0,0 | 15,5 | 0,0 |
+| CMO, R$ de 2025/MWh | 0 | 608 | 0 | 888 |
+| geração a gás, GW médios | 9,9 | 7,3 | 9,9 | 12,1 |
+| demanda de gás, milhões de m³/d | 92,0 | 88,8 | 104,1 | 121,7 |
+| GNL importado, milhões de m³/d | 11,1 | 7,9 | 7,8 | 25,4 |
+
+Números refeitos em 24/12/2026, depois de corrigir Angra 3, que a projeção contava duas vezes a partir de 2033.
 
 - O CMO zero escondia que a expansão do PDE, com a chuva dos últimos treze anos, não sobra. A ECP agora tem
   um sinal, ainda grosseiro, para investir. Com a afluência na MLT o CMO continua zero em 2030 e vai a R$ 638 em 2035.
 - **O nível do CMO não é confiável.** O PDE projeta de R$ 12 a 47/MWh em 2026 e 2030 (figura 3-28). O modelo é
   determinístico, repete a mesma chuva todo ano e não pode usar o estoque dos reservatórios, então o CMO salta
   de zero para o custo de uma térmica. Serve como sinal de aperto, não como preço.
-- **Em 2049 e 2050 falta gás** (6 e 16 milhões de m³/d): a demanda passa do limite de regaseificação do PDE,
+- **Em 2049 e 2050 falta gás na fase 4** (12 e 22 milhões de m³/d): a demanda passa do limite de regaseificação do PDE,
   que fica parado depois de 2035. É limite da extrapolação, não previsão de escassez.
 
 Escolhas de medida:
@@ -644,7 +646,8 @@ Pendências do despacho e do balanço de gás (etapa 5.3):
 
 1. ~~Levar à projeção a água não usada, o piso térmico mínimo, a afluência recente e o gás térmico do BEN~~
    (feito, acima).
-2. **Antes da ECP:** um valor para a água guardada, no lugar da meta fixa da ELE-3. É o maior erro que sobra
-   e define o CMO que a ECP vai usar.
+2. Um valor para a água guardada, no lugar da meta fixa da ELE-3. É o maior erro que sobra. Em 24/12/2026
+   decidiu-se construir a ECP antes, com o erro conhecido; a diferença e o efeito dela na expansão estão em
+   `docs/rastreabilidade/ecp.md`.
 3. Estender depois de 2035 o limite de regaseificação e a expansão, que hoje são extrapolação.
 4. Um limite para o gasoduto que acompanhe a produção da Bolívia (o PDE 2035 já o reduz na projeção).

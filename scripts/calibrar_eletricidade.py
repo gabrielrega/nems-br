@@ -88,7 +88,8 @@ PDE_FONTES = {
     "gas": (["GAS"], ["UTE Flex (MW)", "UTE Inflex (MW)"]),
     "carvao": (["CARVAO"], []),
     "oleo": (["DIESEL / ÓLEO"], []),
-    "nuclear": (["NUCLEAR"], ["Nuclear (MW)"]),
+    # Angra 3 já está na capacidade contratada (3-6) desde 2033; a 3-23 a repete
+    "nuclear": (["NUCLEAR"], []),
     "biomassa": (["BIOMASSA", "PCT"], ["UTE Bio (MW)"]),
 }
 CUSTO_DEFICIT = 10_000.0  # R$/MWh: penalidade do modelo, não o custo de déficit regulatório

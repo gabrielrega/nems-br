@@ -1,0 +1,98 @@
+"""ECP-BR: expansão da capacidade elétrica (fase 5).
+
+No NEMS, o ECP minimiza o valor presente do investimento e da operação em 30 anos, em três
+períodos, com previsão perfeita, margem de reserva fixa por região e crédito de capacidade por
+fonte. O ECP-BR faz a versão de um ano: a cada ano t escolhe a capacidade nova acumulada N que
+minimiza o custo anual do investimento mais o da operação daquele ano, no mesmo problema linear do
+despacho (ELE-1 a ELE-9):
+
+    min  custo do despacho + Σ a_f · N_sf + penalidade · P                       (ECP-1)
+    s.a. Σ c_f · N_sf + P ≥ ponta(t) − firme contratada(t)                       (ECP-2)
+         N_sf(t) ≥ N_sf(t−1)                                                     (ECP-3)
+         Σ_s N_sf(t) ≤ Σ_s N_sf(t−1) + ritmo_f · carga(t)/carga(2025)            (ECP-4)
+         Σ_s N_sf ≤ potencial_f (PCH, bagaço e retrofit)                         (ECP-5)
+         geração nova = N_sf · perfil mensal (eólica, solar, PCH, biomassa);
+         gás novo despacha como o existente                                      (ECP-6)
+
+a_f é a anuidade do PDE 2035 (investimento, O&M fixo e encargos), c_f o crédito na ponta. O sistema
+contratado, as térmicas inflexíveis da lei e Angra 3 vêm de fora. O planejamento usa a afluência
+padrão, qualquer que seja a da rodada (entrada `hidrologia_plano`). Equações e notas em
+docs/rastreabilidade/ecp.md.
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+
+from nucleo import VisaoEstado
+
+from .despacho import SUBSISTEMAS, Despacho, resolver_despacho
+
+NOVA = "eletricidade_capacidade_nova"
+
+
+class Expansao(Despacho):
+    def configurar(self, calibracao: dict) -> None:
+        super().configurar(calibracao)
+        self.hidrologia = str(self.entradas.get("hidrologia_plano", "recente"))
+
+    def _anterior(self, estado: VisaoEstado, reg: str, f: str, ano: int) -> float:
+        if estado.tem(NOVA, reg, f, ano=ano - 1):
+            return estado.valor(NOVA, reg, f, ano=ano - 1)
+        return 0.0
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        cal = self.cal_novas
+        ic = estado.valor("eletricidade_indice_carga", "BR")
+        dados = self.montar(estado, ano, com_novas=False)
+        candidatas, limite = {}, {}
+        for f, c in cal["fontes"].items():
+            total = 0.0
+            for s, reg in SUBSISTEMAS.items():
+                antes = self._anterior(estado, reg, f, ano)
+                total += antes
+                if f in cal["perfil"][s]:
+                    candidatas[s, f] = {
+                        "custo": c["anuidade"] * 1000,  # R$/kW.ano -> R$/MW.ano
+                        "minimo": antes,
+                        "perfil": cal["perfil"][s][f],
+                        "credito": c["credito_ponta"],
+                    }
+            ritmo = c["ritmo_anual"] * max(ic, 1.0) if ano >= c["primeiro_ano"] else 0.0
+            limite[f] = total + ritmo
+            limite[f] = max(total, min(limite[f], c.get("potencial", float("inf"))))
+            if f in cal["disponivel"]:  # retrofit: só as usinas que perdem contrato
+                serie = cal["disponivel"][f]
+                limite[f] = max(total, min(limite[f], serie.get(min(ano, max(serie)), 0.0)))
+        ponta = estado.valor("eletricidade_ponta_por_carga", "BR") * ic
+        requisito = max(0.0, ponta - estado.valor("eletricidade_firme_contratada", "BR"))
+        r = resolver_despacho(
+            dados,
+            {
+                "candidatas": candidatas,
+                "limite": limite,
+                "requisito": requisito,
+                "penalidade": cal["penalidade_potencia"] * 1000,
+            },
+        )
+        linhas = []
+        for f in cal["fontes"]:
+            soma = 0.0
+            for s, reg in SUBSISTEMAS.items():
+                if (s, f) in candidatas:
+                    mw = max(r["_novas"][s, f], candidatas[s, f]["minimo"])
+                    linhas.append(self.linha(NOVA, reg, mw, f))
+                    soma += mw
+            linhas.append(self.linha(NOVA, "BR", soma, f))
+        cmo = num = 0.0
+        for s in SUBSISTEMAS:
+            for c, q in zip(r[s]["cmo"], dados[s]["carga"], strict=True):
+                cmo, num = cmo + c * q, num + q
+        linhas += [
+            self.linha("eletricidade_custo_expansao", "BR", cmo / num),
+            self.linha("eletricidade_potencia", "BR", ponta, "ponta"),
+            self.linha("eletricidade_potencia", "BR", requisito, "requisito"),
+            self.linha("eletricidade_potencia", "BR", r["_falta_potencia"], "falta"),
+            self.linha("eletricidade_preco_potencia", "BR", r["_preco_potencia"] / 1000),
+        ]
+        return pd.DataFrame(linhas)

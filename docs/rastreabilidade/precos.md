@@ -23,7 +23,7 @@ estrutura. A tarifa de eletricidade segue o custo médio, como o EFP (`emm/tarif
 | PRE-4 | GLP (P13) e óleo combustível = preço de 2025 + variação da paridade de importação do IEM-BR em reais | preços dos derivados ao consumidor do LFMM | adaptada (nota d) | idem | idem |
 | PRE-5 | Índice do custo do combustível das térmicas: gás = custo de suprimento em reais / o de 2025; óleo = paridade do óleo combustível em reais / a de 2025 | preço dos combustíveis das usinas no EMM | adaptada | idem | idem |
 | TAR-1 | Custo variável: 8760 · Σ_g (CVU_g·T_g − CVU_g,2025·T_g,2025), com o CVU de ELE-7 e a geração térmica do despacho | custo de combustível na receita requerida do EFP | adaptada (nota f) | `TarifaEletricidade.rodar` | `test_brent_alto_encarece_a_eletricidade` |
-| TAR-2 | Capacidade nova: Σ_g ΔCap_g · (investimento · FRC(8%, vida) + O&M fixo + encargos), com a capacidade do PDE desde 2025 | custo de capital e O&M na receita requerida do EFP | adaptada (nota g) | idem | idem |
+| TAR-2 | Capacidade nova: Σ_g ΔCap_g · (investimento · FRC(8%, vida) + O&M fixo + encargos), com a capacidade acrescentada desde 2025 (do PDE na fase 4; contratada e da ECP na fase 5) | custo de capital e O&M na receita requerida do EFP | adaptada (nota g) | idem | idem |
 | TAR-3 | Custo médio = (E_2025 · c_2025 + TAR-1 + TAR-2) / E(t); tarifa da classe = tarifa de 2025 + (custo médio − c_2025) | preço médio = receita requerida / vendas (EFP) | adaptada (nota h) | idem | `test_tarifa_de_2025_e_a_do_informativo` |
 
 ## Notas
@@ -67,7 +67,7 @@ aparecem aqui.
 solar e eólica da faixa 2, gás 100% flexível, biomassa de bagaço da faixa 2, hidrelétrica
 como PCH da faixa 2, nuclear e carvão nacional. Taxa de 8% a.a. real e vidas úteis de 25
 anos (30 a hidrelétrica, 40 a nuclear) são hipóteses. A capacidade é a do PDE (figuras 3-6 e
-3-23), não decidida pelo modelo; quando a ECP existir, será a escolhida por ela.
+3-23) na fase 4. Na fase 5, a escolhida pela ECP-BR (`ecp.md`) entra no lugar da parte indicativa.
 
 **(h) Tarifa.** Tarifa média faturada por classe em dezembro de 2025 (Informativo Tarifário do
 Setor Elétrico 2025, MME, tabela 7, R$/MWh): residencial 746,42; comercial 828,28; industrial
@@ -81,11 +81,14 @@ médio mensal do SE/CO entre 12 e 47 R$/MWh em 2026 e 2030 (figura 3-28).
 
 ## Resultados da tarifa
 
-Na referência, o custo médio da energia vai de 272 R$/MWh em 2025 a 308 em 2030, 359 em 2035 e
-380 em 2050. Em 2035: energia existente 196, custo variável +78 (mais térmicas, com a afluência
-média desde 2013, e gás mais caro), capacidade nova 84. A tarifa residencial passa de 746 a 833
-R$/MWh em 2035 (+12%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 876 R$/MWh, e o
-consumo de eletricidade cai 0,9% na indústria, 0,7% no comércio e 0,4% nas residências.
+Na referência, o custo médio da energia vai de 272 R$/MWh em 2025 a 308 em 2030, 363 em 2035 e
+380 em 2050. Em 2035: energia existente 196, custo variável +89 (mais térmicas, com a afluência
+média desde 2013, e gás mais caro), capacidade nova 78. A tarifa residencial passa de 746 a 837
+R$/MWh em 2035 (+12%). Com o Brent 50% acima, a tarifa residencial de 2035 vai a 885 R$/MWh, e o
+consumo de eletricidade cai 1,1% na indústria, 0,8% no comércio e 0,4% nas residências.
+
+Na fase 5, com a expansão da ECP, o custo médio de 2035 é 299 R$/MWh (variável +24, capacidade nova 81) e a
+tarifa residencial, 773. Com o Brent 50% acima, vai a 798: o sistema depende menos do gás.
 
 ## Resultados (referência e Brent 50% acima)
 

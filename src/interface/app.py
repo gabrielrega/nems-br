@@ -70,7 +70,7 @@ def _rodadas() -> list[str]:
     )
 
 
-CONFIG_PADRAO = "config/rodadas/fase4.yaml"
+CONFIG_PADRAO = "config/rodadas/fase5.yaml"
 
 
 def _filtrar(sel: pd.DataFrame, setores, regioes) -> pd.DataFrame:

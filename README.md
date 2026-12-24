@@ -10,8 +10,13 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
-**Situação do NEMS-BR: fase 5 em andamento (etapa 3 concluída: teste
-retroativo da oferta).** As
+**Situação do NEMS-BR: fase 5 em andamento (expansão da capacidade elétrica pronta).** A ECP-BR escolhe a cada ano
+a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
+PDE 2035 (`config/rodadas/fase5.yaml`). Em 2035 ela põe o mesmo gás do PDE, mais eólica (20,6 GW contra 13,6) e
+biomassa, e nenhuma bateria. Limites conhecidos: o modelo não dá valor à água guardada, resolve um ano de cada vez e não vê a hora do dia;
+os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
+
+**Fase 5, etapa 3 (teste retroativo da oferta).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
 divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
@@ -76,8 +81,7 @@ O saldo externo de petróleo e derivados passa a sair do refino. Detalhes:
 `docs/rastreabilidade/lfmm.md` e a comparação com o PDE 2035 em
 `docs/comparacao/pde2035_refino.md`.
 
-Ainda são espelho ou hipótese simples: a expansão da capacidade elétrica (PDE 2035, até a
-ECP), a rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
+Ainda são espelho ou hipótese simples: a rede de gasodutos, os derivados fora do transporte além do GLP (PDE 2035) e a macro (PIB e
 população do PDE 2035, com o desvio `pib_delta`). As refinarias têm
 rendimentos fixos do ano base, então não mudam de perfil como no PDE. O preço de importação é
 o FOB implícito da ANP.
@@ -102,6 +106,7 @@ iteração ou ano. A versão que rodava no navegador (Shinylive, no GitHub Pages
 pip install -e ".[dev]"
 
 pytest -q                                              # testes
+nems rodar config/rodadas/fase5.yaml                  # fase 5 (o modelo decide a expansão elétrica)
 nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)
 nems rodar config/rodadas/fase4.yaml --entrada hidrologia=0.8
 nems rodar config/rodadas/fase4.yaml --entrada pib_delta=1   # PIB 1 p.p. ao ano acima do PDE
@@ -346,6 +351,18 @@ residencial, e a resposta segue a elasticidade com a defasagem; com hidrologia s
 geração a gás aumenta a demanda e a oferta de gás; a tarifa de 2025 é a do Informativo
 Tarifário do MME; com o Brent alto, a tarifa sobe e o consumo de eletricidade cai, com a
 elasticidade e a defasagem.
+
+## Expansão da capacidade elétrica (fase 5)
+
+```bash
+python scripts/calibrar_expansao.py   # custos, créditos, ritmos, potenciais e requisito de potência (PDE 2035)
+python scripts/comparar_expansao.py   # contra o PDE 2035 e cenários
+nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8                                  # seca só na operação
+nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8 --entrada hidrologia_plano=0.8   # e no plano
+```
+
+Portão (`tests/test_fase5_expansao.py`): o ano base não constrói nada e repete a fase 4; a carga e, desde 2028, a ponta
+são atendidas até 2050; a capacidade não diminui e respeita ritmo e potencial; com a solar mais barata entra mais solar.
 
 ## Teste retroativo (fase 5, etapas 1 a 3)
 

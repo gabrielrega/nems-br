@@ -1,0 +1,72 @@
+# Gerado por scripts/calibrar_expansao.py. Não edite à mão.
+variaveis:
+  eletricidade_capacidade_nova:
+    descricao: Capacidade nova acumulada desde 2026 decidida pela ECP
+    unidade: MW
+    regioes:
+    - SIN_SECO
+    - SIN_S
+    - SIN_NE
+    - SIN_N
+    - BR
+    setores:
+    - eolica
+    - solar
+    - gas
+    - biomassa
+    - hidro
+    - gas_retrofit
+    - bateria
+    piso: 1.0
+  eletricidade_gas_inflexivel:
+    descricao: Térmicas a gás inflexíveis da Lei 14.182/2021 (PDE 2035)
+    unidade: MW
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  eletricidade_ponta_por_carga:
+    descricao: Demanda máxima do SIN por unidade do índice de carga (PDE 2035)
+    unidade: MW
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  eletricidade_firme_contratada:
+    descricao: Ponta que o sistema contratado e as entradas por política atendem (PDE
+      2035)
+    unidade: MW
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  eletricidade_potencia:
+    descricao: Demanda máxima, requisito de potência nova e potência que falta
+    unidade: MW
+    regioes:
+    - BR
+    setores:
+    - ponta
+    - requisito
+    - falta
+    piso: 1.0
+  eletricidade_custo_expansao:
+    descricao: 'Custo marginal de expansão: dual do balanço na ECP, média ponderada
+      pela carga'
+    unidade: R$ de 2025/MWh
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  eletricidade_preco_potencia:
+    descricao: Preço da potência firme (dual do requisito)
+    unidade: R$ de 2025/kW.ano
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 0.1

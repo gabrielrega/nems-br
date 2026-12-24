@@ -42,11 +42,18 @@ INFLEXIBILIDADE_GAS_NOVA = 0.7
 CAPACIDADE_INFLEXIVEL_MAX = 8000.0
 MESES = range(1, 13)
 EPS = 0.01
+HORAS_MES = 8760.0 / 12
+VARIAVEIS_NOVAS = ("eolica", "solar", "hidro")  # entram com perfil mensal e podem ser cortadas
+GAS_NOVO = ("gas", "gas_retrofit")
 CUSTO_CORTE = 1.0  # cortar eólica ou solar custa mais que verter água: o vento não se guarda
 
 
-def resolver_despacho(dados: dict) -> dict:
-    """`dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
+def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
+    """Despacho de um ano e, com `expansao`, também a capacidade nova (ver `expansao.py`).
+    `expansao`: `candidatas` {(s, fonte): custo em R$/MW.ano, minimo em MW, perfil mensal ou None,
+    credito}, `limite` {fonte: MW no SIN}, `requisito` (MW firmes) e `penalidade` (R$/MW.ano).
+
+    `dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
     piso {g: lista de 12}, e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
     `['_disp']`. Devolve geração, armazenamento e CMO por subsistema e mês."""
     import pyomo.environ as pyo
@@ -61,6 +68,19 @@ def resolver_despacho(dados: dict) -> dict:
         within=pyo.NonNegativeReals,
         bounds=lambda m, s, t: (0, disp["hidro"] * dados[s]["cap_hidro"]),
     )
+    novas = expansao["candidatas"] if expansao else {}
+    m.N = pyo.Var(
+        list(novas),
+        within=pyo.NonNegativeReals,
+        bounds=lambda m, s, f: (novas[s, f]["minimo"], None),
+    )
+
+    def nova_gas(m, s):
+        return sum(m.N[s, f] for f in GAS_NOVO if (s, f) in novas)
+
+    def nova_energia(m, s, t, fontes):
+        return sum(m.N[s, f] * novas[s, f]["perfil"][t - 1] for f in fontes if (s, f) in novas)
+
     m.T = pyo.Var(
         S,
         TERMICAS,
@@ -68,13 +88,16 @@ def resolver_despacho(dados: dict) -> dict:
         within=pyo.NonNegativeReals,
         bounds=lambda m, s, g, t: (
             min(dados[s]["piso"][g][t - 1], disp["termica"] * dados[s]["cap_termica"][g]),
-            disp["termica"] * dados[s]["cap_termica"][g],
+            None if novas and g == "gas" else disp["termica"] * dados[s]["cap_termica"][g],
         ),
     )
     m.E = pyo.Var(S, M, within=pyo.NonNegativeReals, bounds=lambda m, s, t: (0, dados[s]["e_max"]))
     m.V = pyo.Var(S, M, within=pyo.NonNegativeReals)
     m.R = pyo.Var(
-        S, M, within=pyo.NonNegativeReals, bounds=lambda m, s, t: (0, dados[s]["ren"][t - 1])
+        S,
+        M,
+        within=pyo.NonNegativeReals,
+        bounds=lambda m, s, t: (0, None if novas else dados[s]["ren"][t - 1]),
     )
     m.D = pyo.Var(S, M, within=pyo.NonNegativeReals)
     fora = [s for s in S if s != "SE"]
@@ -104,6 +127,7 @@ def resolver_despacho(dados: dict) -> dict:
             + sum(m.T[s, g, t] for g in TERMICAS)
             + dados[s]["ren"][t - 1]
             + dados[s]["bio"][t - 1]
+            + nova_energia(m, s, t, (*VARIAVEIS_NOVAS, "biomassa"))
             - m.R[s, t]
             + liquido(m, s, t)
             + m.D[s, t]
@@ -124,6 +148,31 @@ def resolver_despacho(dados: dict) -> dict:
     # a falta no fim do ano custa mais que o déficit: só aparece quando a meta é impossível
     m.F = pyo.Var(S, within=pyo.NonNegativeReals)
     m.fim = pyo.Constraint(S, rule=lambda m, s: m.E[s, 12] + m.F[s] >= dados[s]["e_fim_min"])
+    m.P = pyo.Var(within=pyo.NonNegativeReals)  # potência que falta para o requisito
+    if expansao:
+        m.gas_novo = pyo.Constraint(
+            S,
+            M,
+            rule=lambda m, s, t: (
+                m.T[s, "gas", t]
+                <= disp["termica"] * (dados[s]["cap_termica"]["gas"] + nova_gas(m, s))
+            ),
+        )
+        m.corte = pyo.Constraint(
+            S,
+            M,
+            rule=lambda m, s, t: (
+                m.R[s, t] <= dados[s]["ren"][t - 1] + nova_energia(m, s, t, VARIAVEIS_NOVAS)
+            ),
+        )
+        fontes = list(expansao["limite"])
+        m.limite = pyo.Constraint(
+            fontes,
+            rule=lambda m, f: sum(m.N[k] for k in novas if k[1] == f) <= expansao["limite"][f],
+        )
+        m.potencia = pyo.Constraint(
+            expr=sum(novas[k]["credito"] * m.N[k] for k in novas) + m.P >= expansao["requisito"]
+        )
     m.custo = pyo.Objective(
         expr=(
             sum(cvu.get(g, 0.0) * m.T[s, g, t] for s in S for g in TERMICAS for t in M)
@@ -132,6 +181,9 @@ def resolver_despacho(dados: dict) -> dict:
                 cdef * m.D[s, t] + EPS * m.V[s, t] + CUSTO_CORTE * m.R[s, t] for s in S for t in M
             )
             + sum(EPS * (m.Fs[r, t] + m.Fe[r, t]) for r in fora for t in M)
+            # a energia está em MWmédio por mês: R$/MW.ano dividido pelas horas do mês
+            + sum(novas[k]["custo"] / HORAS_MES * m.N[k] for k in novas)
+            + (expansao["penalidade"] / HORAS_MES * m.P if expansao else 0.0)
         )
     )
     val, dual = resolver_highs(m)
@@ -140,6 +192,10 @@ def resolver_despacho(dados: dict) -> dict:
         return val.get(x.name, 0.0)
 
     out = {}
+    if expansao:
+        out["_novas"] = {k: v(m.N[k]) for k in novas}
+        out["_falta_potencia"] = v(m.P)
+        out["_preco_potencia"] = dual.get(m.potencia.name, 0.0) * HORAS_MES
     for s in S:
         out[s] = {
             "hidro": [v(m.H[s, t]) for t in M],
@@ -162,6 +218,10 @@ def resolver_despacho(dados: dict) -> dict:
 class Despacho(Modulo):
     def preparar(self, anos: list[int]) -> None:
         self.configurar(yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8")))
+        if "calibracao_expansao" in self.p:
+            self.cal_novas = yaml.safe_load(
+                (self.raiz / self.p["calibracao_expansao"]).read_text("utf-8")
+            )
 
     def configurar(self, calibracao: dict) -> None:
         self.cal = calibracao
@@ -174,7 +234,7 @@ class Despacho(Modulo):
             self.cal.get("capacidade_inflexivel_max", CAPACIDADE_INFLEXIVEL_MAX)
         )
 
-    def _piso(self, s: str, idx: dict, base: bool) -> dict:
+    def _piso(self, s: str, idx: dict, base: bool, inflexivel: float | None = None) -> dict:
         """ELE-4: piso de cada grupo térmico = `piso_termico` da calibração (sem ele, e no ano
         base, a geração observada no mês); no gás, mais 70% da capacidade a gás
         acrescentada desde 2025, até 8.000 MW no SIN (térmicas inflexíveis da Lei 14.182/2021),
@@ -196,6 +256,9 @@ class Despacho(Modulo):
         total = sum(delta.values())
         escala = min(1.0, self.inflexivel_max / total) if total > 0 else 0.0
         extra = INFLEXIBILIDADE_GAS_NOVA * delta[s] * escala
+        if inflexivel is not None:  # com a ECP: só as térmicas da lei, repartidas pela potência
+            gas = {k: v["capacidade"].get("gas", 0.0) for k, v in subs.items()}
+            extra = INFLEXIBILIDADE_GAS_NOVA * inflexivel * gas[s] / sum(gas.values())
         piso["gas"] = [x + extra for x in piso["gas"]]
         # nuclear: geração na base, na disponibilidade (inclui Angra 3 quando o PDE a põe)
         nuc = self.cal["disponibilidade"]["termica"] * c["capacidade"].get("nuclear", 0.0)
@@ -225,7 +288,17 @@ class Despacho(Modulo):
                 fator *= float(self.hidrologia)
         return [x * fator for x in serie]
 
-    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+    def _novas(self, estado: VisaoEstado, s: str, reg: str) -> dict[str, float]:
+        """Capacidade nova da ECP no subsistema, MW (vazio nas rodadas sem a ECP)."""
+        if "eletricidade_capacidade_nova" not in self.contrato.le:
+            return {}
+        return {
+            f: estado.valor("eletricidade_capacidade_nova", reg, f)
+            for f in self.cal_novas["perfil"][s]
+        }
+
+    def montar(self, estado: VisaoEstado, ano: int, com_novas: bool = True) -> dict:
+        """Os dados do problema do ano, com a capacidade nova já decidida se `com_novas`."""
         cal = self.cal
         base = ano == cal["ano_base"]
         ic = estado.valor("eletricidade_indice_carga", "BR")
@@ -233,6 +306,9 @@ class Despacho(Modulo):
             f: estado.valor("eletricidade_indice_capacidade", "BR", f)
             for f in ["hidro", "eolica", "solar", "biomassa"] + TERMICAS
         }
+        inflexivel = None
+        if "eletricidade_gas_inflexivel" in self.contrato.le:
+            inflexivel = estado.valor("eletricidade_gas_inflexivel", "BR")
         cvu = {}
         for g in TERMICAS:
             ind = 1.0
@@ -264,23 +340,39 @@ class Despacho(Modulo):
             # (geração distribuída e usinas atribuídas a outro subsistema).
             eol = [c["geracao"]["eolica"][i] * idx["eolica"] for i in range(12)]
             sol = [c["geracao"]["solar"][i] * idx["solar"] for i in range(12)]
-            ren = [a + b for a, b in zip(eol, sol, strict=True)]
+            pch = [0.0] * 12
             bio = [x * idx["biomassa"] for x in c["geracao_termica"]["biomassa"]]
+            cap_termica = {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS}
+            novas = self._novas(estado, s, reg) if com_novas else {}
+            for f, mw in novas.items():
+                if f in GAS_NOVO:
+                    cap_termica["gas"] += mw
+                perfil = self.cal_novas["perfil"][s][f]
+                serie = {"eolica": eol, "solar": sol, "hidro": pch, "biomassa": bio}.get(f)
+                if serie is not None:
+                    for i in range(12):
+                        serie[i] += mw * perfil[i]
+            ren = [sum(x) for x in zip(eol, sol, pch, strict=True)]
             dados[s] = {
                 "carga": [x * ic for x in c["carga"]],
                 "ena": self._ena(s, ano),
                 "ren": ren,
                 "bio": bio,
                 "eol": eol,
+                "pch": pch,
                 "cap_hidro": cap.get("hidro", 0.0) * idx["hidro"],
-                "cap_termica": {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS},
-                "piso": self._piso(s, idx, base),
+                "cap_termica": cap_termica,
+                "piso": self._piso(s, idx, base, inflexivel),
                 "e_max": e_max,
                 "e0": e0,
                 "e_fim_min": e_fim,
                 # a transmissão acompanha a carga (ELE-5)
                 "limite": (c["limite_intercambio_com_se"] or 0.0) * ic,
             }
+        return dados
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        dados = self.montar(estado, ano)
         r = resolver_despacho(dados)
         linhas, tot = [], {}
         cmo_num = cmo_den = 0.0
@@ -293,9 +385,11 @@ class Despacho(Modulo):
             ger["termica"] = sum(ger[g] for g in TERMICAS) + ger["biomassa"]
             ren = sum(d["ren"]) / 12
             corte = sum(o["ren_corte"]) / 12
-            eol = sum(d["eol"]) / 12
-            ger["eolica"] = eol - corte * (eol / ren if ren else 0)
-            ger["solar"] = ren - corte - ger["eolica"]
+            fica = 1 - corte / ren if ren else 0.0  # o corte se reparte pela geração
+            pch = sum(d["pch"]) / 12 * fica
+            ger["hidro"] += pch
+            ger["eolica"] = sum(d["eol"]) / 12 * fica
+            ger["solar"] = ren * fica - ger["eolica"] - pch
             ger["deficit"] = sum(o["deficit"]) / 12
             ger["vertimento"] = sum(o["vertimento"]) / 12 + corte
             ger["carga"] = sum(d["carga"]) / 12
