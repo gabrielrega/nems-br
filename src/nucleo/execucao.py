@@ -220,7 +220,14 @@ def acompanhar(pasta: str | Path) -> dict | None:
         dados = _ler(pasta)
         if dados is not None and dados.get("situacao") in ATIVAS:
             registrar_falha(pasta, RuntimeError(f"o processo saiu com código {proc.returncode}"))
-    return andamento(pasta)
+    dados = andamento(pasta)
+    if proc is not None and dados is not None and dados.get("situacao") not in ATIVAS:
+        # a situação final é gravada antes da última linha do log: espera o processo sair
+        try:
+            proc.wait(5)
+        except subprocess.TimeoutExpired:
+            pass
+    return dados
 
 
 def cancelar(pasta: str | Path, espera: float = 5.0) -> dict | None:
