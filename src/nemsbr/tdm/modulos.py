@@ -136,7 +136,7 @@ class Transporte(Modulo):
         if "calibracao_frete" in self.p:
             frete = yaml.safe_load((self.raiz / self.p["calibracao_frete"]).read_text("utf-8"))
             self.frete = frete
-            modal = str(self.entradas.get("ferrovia") or "pde")
+            modal = str(self.entradas.get("ferrovia") or "constante")
             if modal not in ("pde", "constante"):
                 raise ValueError(f"ferrovia deve ser 'pde' ou 'constante': {modal}")
             self.modal = frete["parcela_rodoviaria"] if modal == "pde" else None

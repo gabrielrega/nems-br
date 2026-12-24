@@ -160,12 +160,37 @@ def test_anuidade_e_a_do_ano_de_cada_safra(alto):
 
 def test_diesel_segue_a_atividade_e_a_ferrovia(raiz, ref):
     x = sum(w * ref["atividade_indice", s, 2035] for s, w in FRETE["pesos"].items())
-    rodovia = FRETE["parcela_rodoviaria"]
-    w = FRETE["parcela_caminhoes"]
-    fator = 1 - w + w * rodovia[2035] / rodovia[2025]
     vol = ref["transporte_volume", "diesel_b", :]
-    assert vol[2035] / vol[2025] == pytest.approx(x * fator, rel=1e-3)
-    sem = _rodar(raiz, "ferrovia", fim=2030, ferrovia="constante", ganho_caminhoes=0)
-    assert sem["transporte_volume", "diesel_b", 2030] > vol[2030]
+    assert vol[2035] / vol[2025] == pytest.approx(x, rel=1e-3)  # parcela das rodovias constante
+    # a queda da parcela no PDE é só cenário
+    pde = _rodar(raiz, "ferrovia", fim=2030, ferrovia="pde", ganho_caminhoes=0)
+    rodovia, w = FRETE["parcela_rodoviaria"], FRETE["parcela_caminhoes"]
+    fator = 1 - w + w * rodovia[2030] / rodovia[2025]
+    assert pde["transporte_volume", "diesel_b", 2030] == pytest.approx(vol[2030] * fator, rel=2e-3)
     efic = _rodar(raiz, "caminhoes", fim=2030, ganho_caminhoes=2)
     assert efic["transporte_volume", "diesel_b", 2030] < 0.95 * vol[2030]
+
+
+def test_bagaco_acompanha_a_cana(ref):
+    """RFM-4: menos etanol de cana, menos exportação das usinas e menos potência nova possível."""
+    b = REN["bagaco"]
+    w = b["parcela_etanol"]
+    for a in (2030, 2050):
+        etanol = ref["etanol_producao", "cana", a] / b["etanol_cana_ano_base"]
+        indice = w * etanol + (1 - w) * ref["atividade_indice", "ind_acucar", a]
+        assert ref["bagaco", "bagaco_indice", a] == pytest.approx(indice, rel=2e-3)
+        assert ref["bagaco", "bagaco_cana", a] == pytest.approx(673.2 * indice, rel=2e-3)
+    pot = ref["bagaco", "bagaco_potencial", :]
+    assert pot[2050] < pot[2035] < 1e4
+    # a parte sem cana não gera: a geração a biomassa cai depois de 2040
+    ger = ref["eletricidade_geracao", "biomassa", :]
+    assert ger[2050] < ger[2040]
+
+
+def test_calibracoes_da_expansao_nao_leem_o_pde():
+    """Custos, ritmos e potenciais da fase 5 sem o PDE; em calibrar_renovaveis ele só compara."""
+    for nome in ("calibrar_expansao", "potencia", "contratadas"):
+        texto = (PAR.parents[1] / f"scripts/{nome}.py").read_text("utf-8")
+        assert "pde_relatorio" not in texto and "pde2035" not in texto, nome
+    texto = (PAR.parents[1] / "scripts/calibrar_renovaveis.py").read_text("utf-8")
+    assert "Figura 3-" not in texto and "03_Geração" not in texto

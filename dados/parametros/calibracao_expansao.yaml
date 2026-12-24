@@ -1,12 +1,46 @@
 # Gerado por scripts/calibrar_expansao.py. Não edite à mão.
 ano_base: 2025
+carga_critica_ano_base: 103406.0
+bateria_contratada:
+  2025: 0.0
+  2026: 0.0
+  2027: 0.0
+  2028: 3460.5
+  2029: 3460.5
+  2030: 3460.5
+  2031: 3460.5
+  2032: 3460.5
+  2033: 3460.5
+  2034: 3460.5
+  2035: 3460.5
+  2036: 3460.5
+  2037: 3460.5
+  2038: 3460.5
+  2039: 3460.5
+  2040: 3460.5
+  2041: 3460.5
+  2042: 3460.5
+  2043: 3460.5
+  2044: 3460.5
+  2045: 3460.5
+  2046: 3460.5
+  2047: 3460.5
+  2048: 3460.5
+  2049: 3460.5
+  2050: 3460.5
+parcela_bagaco: 0.786
+capacidade_ano_base:
+  hidro: 110094.7
+  eolica: 33871.9
+  solar: 18383.7
+  biomassa: 17785.5
 unidades:
   anuidade: R$ de 2025/kW.ano
   ritmo_anual: MW no SIN
 fontes:
   eolica:
-    anuidade: 775.233
-    investimento_anual: 515.233
+    anuidade: 906.219
+    investimento_anual: 671.085
     credito_ponta:
     - 0.262
     - 0.233
@@ -20,11 +54,11 @@ fontes:
     - 0.367
     - 0.353
     - 0.367
-    primeiro_ano: 2028
-    ritmo_anual: 4871.5
+    primeiro_ano: 2029
+    ritmo_anual: 4925.6
   solar:
-    anuidade: 517.876
-    investimento_anual: 327.876
+    anuidade: 642.436
+    investimento_anual: 457.301
     credito_ponta:
     - 0.001
     - 0.013
@@ -39,37 +73,121 @@ fontes:
     - 0.01
     - 0.024
     primeiro_ano: 2028
-    ritmo_anual: 5442.3
+    ritmo_anual: 5664.8
   gas:
-    anuidade: 851.555
-    investimento_anual: 421.555
+    anuidade: 2027.206
+    investimento_anual: 0.0
     credito_ponta: 0.814
-    primeiro_ano: 2028
-    ritmo_anual: 3048.8
+    primeiro_ano: 2029
+    ritmo_anual: 5641.4
   biomassa:
-    anuidade: 661.555
-    investimento_anual: 421.555
+    anuidade: 645.533
+    investimento_anual: 420.398
     primeiro_ano: 2029
-    ritmo_anual: 898.8
-    potencial: 6360.2
+    ritmo_anual: 1602.6
   hidro:
-    anuidade: 1009.447
-    investimento_anual: 799.447
-    primeiro_ano: 2029
-    ritmo_anual: 2000.3
+    anuidade: 1445.884
+    investimento_anual: 1260.75
+    primeiro_ano: 2031
+    ritmo_anual: 687.1
     potencial: 8191.0
   gas_retrofit:
-    anuidade: 430.0
+    anuidade: 1746.344
     investimento_anual: 0.0
     credito_ponta: 0.814
     primeiro_ano: 2027
     ritmo_anual: 10000.0
   bateria:
-    anuidade: 1032.562
-    investimento_anual: 642.562
+    anuidade: 711.155
+    investimento_anual: 482.724
     credito_ponta: 0.866
     primeiro_ano: 2028
-    ritmo_anual: 2000.0
+    ritmo_anual: 3460.5
+    degraus_credito:
+    - ate: 0.05
+      credito:
+      - 0.866
+      - 0.866
+      - 0.866
+      - 0.866
+      - 0.866
+      - 0.866
+      - 0.866
+      - 0.866
+      - 0.811
+      - 0.85
+      - 0.823
+      - 0.866
+    - ate: 0.1
+      credito:
+      - 0.687
+      - 0.701
+      - 0.697
+      - 0.744
+      - 0.805
+      - 0.866
+      - 0.866
+      - 0.858
+      - 0.699
+      - 0.681
+      - 0.638
+      - 0.587
+    - ate: 0.15
+      credito:
+      - 0.439
+      - 0.434
+      - 0.493
+      - 0.497
+      - 0.622
+      - 0.718
+      - 0.7
+      - 0.655
+      - 0.587
+      - 0.472
+      - 0.475
+      - 0.443
+    - ate: 0.2
+      credito:
+      - 0.381
+      - 0.391
+      - 0.389
+      - 0.423
+      - 0.417
+      - 0.526
+      - 0.495
+      - 0.506
+      - 0.451
+      - 0.427
+      - 0.417
+      - 0.412
+    - ate: 0.3
+      credito:
+      - 0.295
+      - 0.325
+      - 0.32
+      - 0.383
+      - 0.352
+      - 0.402
+      - 0.404
+      - 0.404
+      - 0.397
+      - 0.39
+      - 0.385
+      - 0.356
+    - ate: 0.4
+      credito:
+      - 0.236
+      - 0.25
+      - 0.245
+      - 0.313
+      - 0.278
+      - 0.33
+      - 0.327
+      - 0.339
+      - 0.3
+      - 0.312
+      - 0.28
+      - 0.259
 disponivel:
   gas_retrofit:
     2025: 0.0
@@ -205,10 +323,10 @@ perfil:
     gas: null
     gas_retrofit: null
 notas:
-- 'Custos: PDE 2035, faixa 2 (gás 100% flexível), taxa de 8% a.a. real.'
+- 'Custos: leilões de 2026 (gás e bateria), IRENA (eólica, solar, PCH) e ANEEL (bagaço); 8% a.a. real.
+  Ver docs/estimacao/custos_eletricos.md.'
 - 'Perfis de eólica e solar: usinas centralizadas do ONS, 2024 e 2025, depois do corte.'
-- 'Potencial novo: PCH até 16 GW no total (PNE 2050); bagaço até o potencial técnico de 2035 (PDE, figura
-  8-13).'
+- 'Potencial novo: PCH até 16 GW no total (PNE 2050); o do bagaço vem do RFM-BR.'
 - 'Crédito na ponta: 10 horas de maior carga líquida de cada mês, 2023 a 2026 (ONS); sem crédito escrito,
   vale o perfil mensal.'
 - 'PCH: fator médio de 0.55 (hipótese), com a sazonalidade da MLT.'

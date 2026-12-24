@@ -5,7 +5,7 @@ descricao: >
   O piso das térmicas inflexíveis é só o das contratadas pela Lei 14.182/2021.
 classe: nemsbr.emm.despacho:Despacho
 le: [eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel,
-     eletricidade_gas_inflexivel, eletricidade_capacidade_nova]
+     eletricidade_gas_inflexivel, eletricidade_capacidade_nova, bagaco]
 grava: [eletricidade_geracao, eletricidade_cmo, eletricidade_armazenamento]
 parametros:
   calibracao: dados/parametros/calibracao_eletricidade.yaml

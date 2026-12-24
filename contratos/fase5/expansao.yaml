@@ -9,7 +9,7 @@ classe: nemsbr.emm.expansao:Expansao
 le: [eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel,
      eletricidade_gas_inflexivel, eletricidade_ponta_por_carga, eletricidade_firme_contratada,
      eletricidade_capacidade_nova, eletricidade_anuidade_nova, eletricidade_armazenamento,
-     renovaveis_custo]
+     renovaveis_custo, bagaco]
 grava: [eletricidade_capacidade_nova, eletricidade_potencia, eletricidade_preco_potencia,
         eletricidade_custo_expansao, eletricidade_anuidade_nova]
 parametros:

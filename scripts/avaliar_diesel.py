@@ -4,7 +4,8 @@ No TDM do NEMS, as toneladas-milha dos caminhões seguem a produção de cada se
 elasticidade 1.
 Aqui, sem série pública longa de toneladas-quilômetro, testa combinações dos valores adicionados da
 agropecuária, da transformação, da extrativa e dos serviços (com o comércio) contra o PIB e contra a
-equação da fase 2 (TDM-6), por origem móvel, no diesel rodoviário do BEN e no diesel B da ANP. Gera:
+equação da fase 2 (TDM-6), por origem móvel, no diesel rodoviário do BEN e no diesel B da ANP. A
+parcela das rodovias na carga é testada com a produção das ferrovias (ANTT, desde 2006). Gera:
 
   dados/parametros/calibracao_frete.yaml
   docs/estimacao/diesel_caminhoes.md
@@ -35,6 +36,9 @@ AVISO = "# Gerado por scripts/avaliar_diesel.py. Não edite à mão.\n"
 SETORES = ["agropecuaria", "transformacao", "extrativa", "servicos"]
 ORIGENS = range(2008, ANO_BASE)
 HORIZONTES = (1, 3, 5, 10)
+# Toneladas-quilômetro em 2021, por notas fiscais eletrônicas (ONTL, junho de 2026)
+ANO_MATRIZ, RODOVIA_2021, FERROVIA_2021 = 2021, 0.685, 0.151
+JANELA_TENDENCIA = 10
 PESOS = {"agropecuaria": 0.3, "servicos": 0.7}  # escolhidos na grade abaixo
 GRADE = [
     (a / 10, t / 10, e / 10, round(1 - (a + t + e) / 10, 1))
@@ -84,6 +88,29 @@ def erros_tdm6(y: pd.Series, pib: pd.Series, origens) -> dict[int, list]:
         for a in range(o + 1, ANO_BASE + 1):
             x = p.Intercept + p.y1 * x + p.z * d.z[a]
             out.setdefault(a - o, []).append(100 * abs(np.exp(x - d.y[a]) - 1))
+    return out
+
+
+def ferrovias(atividade: pd.Series) -> pd.DataFrame:
+    """Produção das ferrovias por unidade de atividade (2025 = 1) e parcelas de ferrovias e rodovias
+    na carga. A carga total segue a atividade e os demais modos ficam com a parcela de 2021."""
+    t = pd.read_csv(RAIZ / "dados/base/transporte/ferrovia_tku.csv").set_index("ano").bilhoes_tku
+    t = t.reindex(range(t.index.min(), t.index.max() + 1)).interpolate()
+    r = t / atividade.reindex(t.index)
+    ferro = FERROVIA_2021 * r / r[ANO_MATRIZ]
+    rodo = RODOVIA_2021 + FERROVIA_2021 - ferro
+    return pd.DataFrame({"tku": t, "relativa": r / r[ANO_BASE], "ferrovia": ferro, "rodovia": rodo})
+
+
+def testar_parcela(f: pd.DataFrame) -> dict[str, dict[int, list]]:
+    """Erro da parcela das ferrovias, em pontos: a última contra a tendência de 10 anos."""
+    out: dict[str, dict[int, list]] = {"constante": {}, "tendencia": {}}
+    x = f.ferrovia
+    for o in range(x.index.min() + JANELA_TENDENCIA, ANO_BASE):
+        passo = (x[o] - x[o - JANELA_TENDENCIA]) / JANELA_TENDENCIA
+        for a in range(o + 1, ANO_BASE + 1):
+            out["constante"].setdefault(a - o, []).append(100 * abs(x[o] - x[a]))
+            out["tendencia"].setdefault(a - o, []).append(100 * abs(x[o] + (a - o) * passo - x[a]))
     return out
 
 
@@ -147,6 +174,38 @@ def main() -> int:
             f"{_n(np.mean(frete_ante), 1)}%, contra {_n(np.mean(pib_ante), 1)}% do PIB.",
             "",
         ]
+    f = ferrovias(adotado)
+    erro = testar_parcela(f)
+    caminhoes = frete / ben
+    com = adotado.reindex(f.index) * (1 - caminhoes + caminhoes * f.rodovia / f.rodovia[ANO_BASE])
+    L += [
+        "## A parcela das rodovias",
+        "",
+        "A última medida do país é de 2021: rodovias com 68,5% das toneladas-quilômetro e "
+        "ferrovias com 15,1% (ONTL, notas fiscais). As de outros anos usam outros métodos e não "
+        "formam série. A produção das ferrovias existe por ano (ANTT); a carga total aqui segue a "
+        "atividade.",
+        "",
+        "| ano | ferrovias, bilhões de tku | por unidade de atividade, 2025 = 1 | parcela das "
+        "ferrovias |",
+        "|---:|---:|---:|---:|",
+    ]
+    for a in (2006, 2010, 2015, 2018, 2020, 2022, 2025):
+        v = f.loc[a]
+        L.append(f"| {a} | {_n(v.tku)} | {_n(v.relativa, 2)} | {_n(100 * v.ferrovia, 1)}% |")
+    L += [
+        "",
+        f"Partidas de {f.index.min() + JANELA_TENDENCIA} a 2024: manter a última parcela erra "
+        f"{_n(media(erro['constante']), 1)} ponto, e seguir a tendência de {JANELA_TENDENCIA} "
+        f"anos, {_n(media(erro['tendencia']), 1)}.",
+        "",
+        "| erro do diesel, partidas de 2008 a 2024 | parcela constante | parcela que se observou |",
+        "|---|---:|---:|",
+    ]
+    for nome, y in series.items():
+        a, b = (media(erros(y, z, ORIGENS)) for z in (adotado, com))
+        L.append(f"| {nome} | {_n(a, 1)}% | {_n(b, 1)}% |")
+    L += [""]
     y = series["BEN, rodoviário"]
     x = pd.DataFrame({"dy": np.log(y).diff(), "dz": np.log(adotado).diff()}).dropna()
     r = smf.ols("dy ~ dz - 1", x).fit(cov_type="HC1")
@@ -158,8 +217,9 @@ def main() -> int:
         f"{x.index.max()}: {_n(r.params.dz, 2)} (erro-padrão {_n(r.bse.dz, 2)}).",
         f"- O diesel por unidade de PIB subiu {_n(100 * (1 / razao[2010] - 1))}% de 2010 a 2025. "
         "Não há ganho de eficiência no agregado.",
-        f"- Parcela das rodovias na carga (PDE, figura 2-5): {_n(100 * rodovia[ANO_BASE], 1)}% em "
-        f"2025 e {_n(100 * rodovia[2035], 1)}% em 2035; constante depois. Vale para os caminhões, "
+        "- Parcela das rodovias na carga: constante. A entrada `ferrovia: pde` põe a do PDE 2035 "
+        f"(figura 2-5), que vai de {_n(100 * rodovia[ANO_BASE], 1)}% em 2025 a "
+        f"{_n(100 * rodovia[2035], 1)}% em 2035, e serve só de comparação. Vale para os caminhões, "
         f"{_n(100 * frete / ben)}% do diesel rodoviário.",
     ]
     (RAIZ / "docs/estimacao/diesel_caminhoes.md").write_text("\n".join(L) + "\n", "utf-8")

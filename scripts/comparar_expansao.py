@@ -100,6 +100,7 @@ def main() -> int:
         ),
         "hidrelétricas na ponta como em 2021": rodar("fase5", {"cenario_hidraulica": "crise"}),
         f"solar {pct} mais barata": rodar("fase5", custo={"solar": 1 - REDUCAO_SOLAR}),
+        "gás recontratado pela metade do preço": rodar("fase5", custo={"gas_retrofit": 0.5}),
         "PIB 1 p.p. ao ano maior": rodar("fase5", {"pib_delta": 1.0}),
         "PIB do PDE (cenário alto)": rodar("fase5", {"cenario_pib": "alto"}),
     }

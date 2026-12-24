@@ -14,6 +14,11 @@ dos módulos de demanda, por difusão conforme o retorno. O RFM-BR junta as trê
 - RFM-2, degraus do recurso de eólica e solar: vão da calibração direto para a ECP.
 - RFM-3, custo do investimento em relação ao da calibração da ECP, pelo cenário da entrada
   `custo_renovaveis`. É exógeno: o Brasil segue o preço mundial dos equipamentos.
+- RFM-4, bagaço: a cana moída segue o etanol de cana e o açúcar do modelo. As usinas atuais mandam
+  à rede energia na proporção dela, e a potência nova possível é o que falta para a tecnologia
+  de alta pressão:
+      cana(t) = cana(2025) · [w · etanol(t)/etanol(2025) + (1 − w) · açúcar(t)/açúcar(2025)]
+      potencial(t) = (exportável − exportado hoje) · cana(t) / horas / fator − contratada(t)
 
 O índice da capacidade solar do despacho soma as usinas contratadas à geração distribuída daqui,
 esta pela média do ano, que é o que gera energia.
@@ -46,6 +51,12 @@ def fator_fio_b(cobranca: dict, ano: int, peso: float) -> float:
 def mercado(potencial: float, consumo: float, retorno: float, sensibilidade: float) -> float:
     """MW que o retorno do ano atrai no longo prazo. `consumo`: índice, 2025 = 1."""
     return potencial * consumo * math.exp(-sensibilidade * retorno)
+
+
+def potencial_bagaco(c: dict, cana: float, ano: int) -> float:
+    """RFM-4: MW novos que `cana` (milhões de t) sustenta."""
+    mwm = (c["exportavel_por_t"] - c["exportado_por_t"]) * cana / 8.76
+    return max(0.0, mwm / c["fator_capacidade"] - _ano(c["contratada"], ano))
 
 
 def _ano(serie: dict, ano: int) -> float:
@@ -104,5 +115,15 @@ class Renovaveis(Modulo):
                 (central + (ant + n) / 2) / base_solar,
                 "solar",
             ),
+        ]
+        b = self.cal["bagaco"]
+        etanol = estado.valor("etanol_producao", "BR", "cana") / b["etanol_cana_ano_base"]
+        acucar = estado.valor("atividade_indice", "BR", "ind_acucar")
+        indice = b["parcela_etanol"] * etanol + (1 - b["parcela_etanol"]) * acucar
+        cana = b["cana_ano_base"] * indice
+        linhas += [
+            self.linha("bagaco", "BR", cana, "bagaco_cana"),
+            self.linha("bagaco", "BR", indice, "bagaco_indice"),
+            self.linha("bagaco", "BR", potencial_bagaco(b, cana, ano), "bagaco_potencial"),
         ]
         return pd.DataFrame(linhas)

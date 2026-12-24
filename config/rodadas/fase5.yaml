@@ -22,7 +22,7 @@ entradas:
   mercado_gd: referencia  # telhado próprio; ou amplo, com a geração remota
   eletrificados: referencia  # lento, referencia, rapido ou parado
   ganho_eficiencia: 1  # % ao ano nos carros novos
-  ferrovia: pde  # parcela das rodovias na carga: a do PDE 2035 ou constante
+  ferrovia: constante  # parcela das rodovias na carga: constante ou a do PDE 2035 (pde)
   ganho_caminhoes: 0  # % ao ano, além do ritmo histórico
 convergencia:
   tolerancia: 0.001

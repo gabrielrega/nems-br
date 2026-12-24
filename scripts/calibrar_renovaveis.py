@@ -18,7 +18,6 @@ calibrar_precos.py.
 
 from __future__ import annotations
 
-import io
 import sys
 from pathlib import Path
 
@@ -31,16 +30,16 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 import contratadas  # noqa: E402
+import custos_fontes  # noqa: E402
 from calibrar_eletricidade import _figura  # noqa: E402
-from calibrar_precos import TAXA_DESCONTO  # noqa: E402
+from custos_fontes import EXPORTADO_CANA  # noqa: E402
 
 from nemsbr.dados import mercado as dados_mercado  # noqa: E402
 from nemsbr.rfm.renovaveis import difundir, fator_fio_b  # noqa: E402
 
-ANO_BASE, FIM_PDE, FIM = 2025, 2035, 2050
+ANO_BASE, FIM_CONTRATOS, FIM = 2025, 2035, 2050
 ANOS = range(ANO_BASE, FIM + 1)
 AVISO = "# Gerado por scripts/calibrar_renovaveis.py. Não edite à mão.\n"
-VIDA = 25
 
 # --- geração distribuída ---
 SENSIBILIDADE = 0.3  # por ano de retorno (EPE, NT DEA-SEE 014/2022, modelo 4MD)
@@ -69,12 +68,13 @@ CUSTO = {
         "eolica": {2023: 1.0, 2035: 0.771, 2050: 0.771 * 0.86},
     },
 }
-# O custo de bateria da ECP (R$ 5.500/kW, faixa 2) é a faixa média do PDE de 2030 a 2033 (figura
-# 3-22): o índice da bateria vale 1 em 2032, e mais antes dele
-ANO_CUSTO_BATERIA = 2032
-COLUNA_BATERIA = {  # figura 3-22, projeção do NREL de 2025
-    "conservador": "Projeção NREL 2025 - Máximo (US$/kWh)",
-    "moderado": "Projeção NREL 2025 - Média (US$/kWh)",
+# Bateria de quatro horas: NREL, Cost Projections for Utility-Scale Battery Storage, 2025, casos
+# alto e médio (US$/kWh). O custo da ECP é o do leilão para entrega em 2028, em que o índice
+# vale 1
+ANO_CUSTO_BATERIA = 2028
+BATERIA = {
+    "conservador": {2025: 350, 2028: 360, 2030: 354, 2035: 339, 2050: 307},
+    "moderado": {2025: 321, 2028: 293, 2030: 279, 2035: 243, 2050: 178},
 }
 
 # --- recurso ---
@@ -85,17 +85,14 @@ EOLICA_MW = {"NE": 309e3 * VIAVEL, "S": 234.4e3 * VIAVEL}
 # Solar: 307 GWp só na melhor faixa de irradiação, em área já antropizada (EPE, NT PR 04/18,
 # tabela 30); a faixa seguinte tem 6.513 GWp com fator 2% menor. Corrente contínua por alternada
 SOLAR_MW = 307e3 / 1.3
-FAIXAS = {  # da figura 3-19; a faixa 1 fica com o que já existe
-    "eolica": [f"Eólica Onshore - Faixa {i}" for i in (2, 3, 4)],
-    "solar": [f"Fotovoltaica - Faixa {i}" for i in (2, 3)],
-}
-
-
-def _por_tipo(arquivo: bytes, aba: str) -> pd.Series:
-    """Tabela de duas colunas do PDE: tipo de usina e valor."""
-    t = pd.read_excel(io.BytesIO(arquivo), sheet_name=aba, header=None).iloc[:, :2].dropna()
-    t = t[pd.to_numeric(t.iloc[:, 1], errors="coerce").notna()]
-    return t.set_index(t.columns[0]).iloc[:, 0].astype(float)
+# --- bagaço (RFM-4) ---
+CANA_2025 = 673.2  # milhões de t, safra 2025/26 (Conab, 4º levantamento)
+ACUCAR_2025, ETANOL_2025 = 44.2, {"anidro": 10.12, "hidratado": 17.21}  # milhões de t e m³, idem
+# kg de ATR por kg de açúcar e por litro de etanol (Consecana)
+ATR_ACUCAR, ATR_ETANOL = 1.0495, {"anidro": 1.7651, "hidratado": 1.6913}
+# kWh por t de cana só com o bagaço, caldeira de alta pressão e turbina de condensação: 85,6
+# (Revista Processos Químicos, SENAI) e 87 (Revista Opiniões)
+EXPORTAVEL = 86.0
 
 
 def historico_gd() -> pd.DataFrame:
@@ -227,7 +224,6 @@ def documentar_gd(d, cal, avals, pde, por_potencial) -> None:
 
 def main() -> int:
     final = dados_mercado.ler_zip(RAIZ / "build/fontes/pde_relatorio_final.zip")
-    ger = dados_mercado._arquivo(final, "03_Geração Centralizada")
     red = dados_mercado._arquivo(final, "09_Efici")
     gd = _figura(red, "Figura 9-18") * 1e3  # MW
     gd.columns = ["inferior", "referencia", "superior"]
@@ -238,17 +234,15 @@ def main() -> int:
     central = contratadas.renovaveis(*contratadas.ler(RAIZ)).solar
 
     # RFM-3
-    bat = _figura(ger, "Figura 3-22")
     custo = {"constante": {f: {a: 1.0 for a in ANOS} for f in ("solar", "eolica", "bateria")}}
     for cen, fontes in CUSTO.items():
         custo[cen] = {}
         for f, pontos in fontes.items():
             s = np.interp(list(ANOS), list(pontos), list(pontos.values()))
             custo[cen][f] = {a: round(float(x / s[0]), 6) for a, x in zip(ANOS, s, strict=True)}
-        b = bat[COLUNA_BATERIA[cen]].dropna()
-        custo[cen]["bateria"] = {
-            a: round(float(b[min(a, FIM_PDE)] / b[ANO_CUSTO_BATERIA]), 6) for a in ANOS
-        }
+        b = np.interp(list(ANOS), list(BATERIA[cen]), list(BATERIA[cen].values()))
+        base = BATERIA[cen][ANO_CUSTO_BATERIA]
+        custo[cen]["bateria"] = {a: round(float(x / base), 6) for a, x in zip(ANOS, b, strict=True)}
 
     # RFM-1
     d = historico_gd()
@@ -294,32 +288,55 @@ def main() -> int:
     documentar_gd(d, cal_gd, avals, gd.referencia, perfil)
 
     # RFM-2
-    invest = _por_tipo(ger, "Figura 3-19")
-    encargos = _por_tipo(ger, "Figura 3-21")
-    crf = TAXA_DESCONTO / (1 - (1 + TAXA_DESCONTO) ** -VIDA)
+    ecp = yaml.safe_load((RAIZ / "dados/parametros/calibracao_expansao.yaml").read_text("utf-8"))
+    projetos = custos_fontes.leiloes(RAIZ)
     ele = yaml.safe_load(
         (RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8")
     )
     sub = ele["subsistemas"]
-    existente = _figura(ger, "Figura 3-6") * 1e3
-    cresce = float(existente["EOLICA"][FIM_PDE] / existente["EOLICA"][ANO_BASE])
+    eolica = contratadas.renovaveis(*contratadas.ler(RAIZ)).eolica
+    cresce = float(eolica[FIM_CONTRATOS] / eolica[ANO_BASE])
     recurso: dict[str, dict] = {"eolica": {}, "solar": {}}
 
-    def degrau(f: str, i: int, mw: float | None) -> dict:
-        a, b = FAIXAS[f][0], FAIXAS[f][i]
+    def degrau(f: str, tipo: str, s: str, i: int, mw: float | None) -> dict:
+        """Degrau 0: o lugar médio dos projetos que já foram a leilão; 1, o meio do terço pior; 2, o
+        décimo pior. A energia custa mais na razão dos fatores de capacidade."""
+        extra = 0.0 if i == 0 else custos_fontes.qualidade(projetos, tipo, s)[i - 1] - 1
+        c = ecp["fontes"][f]
         return {
             "mw": None if mw is None else round(mw, 1),
-            "investimento_anual_extra": round(float(invest[b] - invest[a]) * crf, 3),
-            "encargos_extra": round(float(encargos[b] - encargos[a]), 3),
+            "investimento_anual_extra": round(extra * c["investimento_anual"], 3),
+            "encargos_extra": round(extra * (c["anuidade"] - c["investimento_anual"]), 3),
         }
 
     for s, total in EOLICA_MW.items():
         livre = total - sub[s]["capacidade"].get("eolica", 0.0) * cresce
-        # um terço do recurso livre em cada faixa; a última segue aberta, no recurso menos viável
-        recurso["eolica"][s] = [degrau("eolica", i, livre / 3 if i < 2 else None) for i in range(3)]
-    livre = SOLAR_MW - float(central[FIM_PDE])
+        # um terço do recurso livre em cada degrau; o último segue aberto, no recurso menos viável
+        recurso["eolica"][s] = [
+            degrau("eolica", "EOL", s, i, livre / 3 if i < 2 else None) for i in range(3)
+        ]
+    livre = SOLAR_MW - float(central[FIM_CONTRATOS])
     for s in ("SE", "NE"):  # metade em cada subsistema (hipótese); não chega a limitar
-        recurso["solar"][s] = [degrau("solar", 0, livre / 2), degrau("solar", 1, None)]
+        recurso["solar"][s] = [
+            degrau("solar", "UFV", s, 0, livre / 2),
+            degrau("solar", "UFV", s, 1, None),
+        ]
+
+    # RFM-4
+    etanol = yaml.safe_load((RAIZ / "dados/parametros/calibracao_etanol.yaml").read_text("utf-8"))
+    atr_etanol = sum(ETANOL_2025[k] * ATR_ETANOL[k] for k in ETANOL_2025)
+    capacidade = contratadas.renovaveis(*contratadas.ler(RAIZ)).biomassa
+    bagaco = {
+        "cana_ano_base": CANA_2025,
+        "parcela_etanol": round(atr_etanol / (atr_etanol + ACUCAR_2025 * ATR_ACUCAR), 4),
+        "etanol_cana_ano_base": etanol["cana_ano_base"],
+        "exportado_por_t": round(1e3 * EXPORTADO_CANA / CANA_2025, 2),  # kWh por t
+        "exportavel_por_t": EXPORTAVEL,
+        "fator_capacidade": round(sum(ecp["perfil"]["SE"]["biomassa"]) / 12, 4),
+        "contratada": {
+            int(a): round(float(x - capacidade[ANO_BASE]), 1) for a, x in capacidade.items()
+        },
+    }
 
     cal = {
         "ano_base": ANO_BASE,
@@ -329,6 +346,7 @@ def main() -> int:
         },
         "custo": custo,
         "recurso": recurso,
+        "bagaco": bagaco,
     }
     (RAIZ / "dados/parametros/calibracao_renovaveis.yaml").write_text(
         AVISO + yaml.safe_dump(cal, allow_unicode=True, sort_keys=False), "utf-8"
@@ -345,6 +363,13 @@ def main() -> int:
             "MW",
             ["capacidade", "acrescimo", "mercado"],
             1.0,
+        ),
+        "bagaco": (
+            "Cana moída (milhões de t), índice da exportação das usinas atuais (2025 = 1) e "
+            "potência nova que o bagaço ainda sustenta (MW)",
+            "milhões de t, índice e MW",
+            ["bagaco_cana", "bagaco_indice", "bagaco_potencial"],
+            0.01,
         ),
         "solar_centralizada_contratada": (
             "Usinas solares contratadas que entram depois de 2025, fora da ECP",
@@ -367,6 +392,9 @@ def main() -> int:
         "capacidade": "Capacidade instalada",
         "acrescimo": "Acréscimo desde 2025",
         "mercado": "Mercado potencial ao retorno do ano",
+        "bagaco_cana": "Cana moída",
+        "bagaco_indice": "Exportação das usinas de cana atuais, 2025 = 1",
+        "bagaco_potencial": "Potência nova sustentada pelo bagaço",
     }
     for nome, d in (("variaveis", corpo), ("dimensoes", setores)):
         chave = "variaveis" if nome == "variaveis" else "setores"

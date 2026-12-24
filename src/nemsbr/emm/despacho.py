@@ -60,6 +60,9 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     `penalidade` (R$/MW.ano) e, opcional, `degraus` {(s, fonte): [(MW ou None, custo extra em
     R$/MW.ano)]}, em custo crescente.
 
+    `faixas_credito` {fonte: [(MW ou None, [crédito em cada mês])]}, em crédito decrescente, troca o
+    crédito único da fonte.
+
     `dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
     piso {g: lista de 12}, e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
     `['_disp']`. Devolve geração, armazenamento e CMO por subsistema e mês."""
@@ -210,6 +213,26 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
         com_degraus,
         rule=lambda m, s, f: m.N[s, f] == sum(m.Q[k] for k in degraus if k[:2] == (s, f)),
     )
+    # a bateria vale menos quanto mais baterias há: cada faixa tem o seu crédito em cada mês
+    faixas = (expansao.get("faixas_credito") or {}) if expansao else {}
+    m.B = pyo.Var(
+        [(f, i) for f, lista in faixas.items() for i in range(len(lista))],
+        within=pyo.NonNegativeReals,
+        bounds=lambda m, f, i: (0, faixas[f][i][0]),
+    )
+    m.faixas = pyo.Constraint(
+        list(faixas),
+        rule=lambda m, f: (
+            sum(m.N[k] for k in novas if k[1] == f) == sum(m.B[f, i] for i in range(len(faixas[f])))
+        ),
+    )
+
+    def potencia(m, t):
+        firme = sum(novas[k]["credito"][t - 1] * m.N[k] for k in novas if k[1] not in faixas)
+        return firme + sum(
+            c[t - 1] * m.B[f, i] for f, lista in faixas.items() for i, (_, c) in enumerate(lista)
+        )
+
     if expansao:
         m.gas_novo = pyo.Constraint(
             S,
@@ -233,10 +256,7 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
         )
         m.potencia = pyo.Constraint(
             M,
-            rule=lambda m, t: (
-                sum(novas[k]["credito"][t - 1] * m.N[k] for k in novas) + m.P
-                >= expansao["requisito"][t - 1]
-            ),
+            rule=lambda m, t: potencia(m, t) + m.P >= expansao["requisito"][t - 1],
         )
     m.custo = pyo.Objective(
         expr=(
@@ -433,11 +453,18 @@ class Despacho(Modulo):
                 nuclear = sum(c["observado"]["nuclear"][ano]) / 12
                 piso["nuclear"] = [nuclear] * 12
                 cap_termica["nuclear"] = nuclear / cal["disponibilidade"]["termica"]
+            if "bagaco" in self.contrato.le and not self._observado(ano) and not base:
+                # RFM-4: a parte da cana acompanha a moagem
+                k = self.cal_novas["parcela_bagaco"]
+                indice = estado.valor("bagaco", "BR", "bagaco_indice")
+                bio = [x * (1 - k + k * indice) for x in bio]
             novas = self._novas(estado, s, reg) if com_novas else {}
             for f, mw in novas.items():
                 if f in GAS_NOVO:
                     cap_termica["gas"] += mw
                 perfil = self.cal_novas["perfil"][s][f]
+                if f == "biomassa":
+                    mw *= self._combustivel_bagaco(estado, mw)
                 serie = {"eolica": eol, "solar": sol, "hidro": pch, "biomassa": bio}.get(f)
                 if serie is not None:
                     for i in range(12):
@@ -464,6 +491,12 @@ class Despacho(Modulo):
                 "limite": (c["limite_intercambio_com_se"] or 0.0) * ic,
             }
         return dados
+
+    def _combustivel_bagaco(self, estado: VisaoEstado, mw: float) -> float:
+        """RFM-4: parte da potência nova a bagaço que ainda tem cana para queimar."""
+        if mw <= 0 or "bagaco" not in self.contrato.le:
+            return 1.0
+        return min(1.0, estado.valor("bagaco", "BR", "bagaco_potencial") / mw)
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         dados = self.montar(estado, ano)

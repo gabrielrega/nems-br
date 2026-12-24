@@ -40,6 +40,13 @@ class TarifaEletricidade(Modulo):
         if "calibracao_expansao" in self.p:
             ecp = yaml.safe_load((self.raiz / self.p["calibracao_expansao"]).read_text("utf-8"))
             self.fontes_novas = ecp["fontes"]
+            # as contratadas pagam a mesma anuidade das que a ECP constrói; sem os números do PDE
+            anuidade = {f: ecp["fontes"][f]["anuidade"] for f in ecp["capacidade_ano_base"]}
+            self.e = {
+                **self.e,
+                "capacidade_pde_ano_base": ecp["capacidade_ano_base"],
+                "anuidade_capacidade": anuidade,
+            }
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         e = self.e

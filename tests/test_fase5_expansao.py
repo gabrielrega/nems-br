@@ -2,6 +2,7 @@
 
 import shutil
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 import pandas as pd
@@ -9,6 +10,7 @@ import pytest
 import yaml
 
 from nemsbr.emm.despacho import SUBSISTEMAS
+from nemsbr.emm.expansao import faixas_bateria
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -79,8 +81,9 @@ def test_hidreletrica_pior_pede_mais_potencia(raiz, ref):
     e = _rodar(raiz, "crise", cenario_hidraulica="crise")
     req = ("eletricidade_potencia", "BR", "requisito", 2035)
     assert e[req] > ref[req] + 5000
-    termica = [e[NOVA, "BR", f, 2035] - ref[NOVA, "BR", f, 2035] for f in ("gas", "gas_retrofit")]
-    assert sum(termica) > 2000  # PCH e biomassa cobrem o resto
+    firmes = ("gas", "gas_retrofit", "bateria")
+    potencia = [e[NOVA, "BR", f, 2035] - ref[NOVA, "BR", f, 2035] for f in firmes]
+    assert sum(potencia) > 2500  # eólica e biomassa cobrem o resto
 
 
 def test_potencia_medida_na_hora_critica():
@@ -116,8 +119,33 @@ def test_capacidade_nova_nao_diminui_e_respeita_ritmo_e_potencial(ref):
         assert (passo <= c["ritmo_anual"] * ic[passo.index].clip(lower=1) * 1.001 + 1).all(), f
         assert n[n.index < c["primeiro_ano"]].max() < 1e-3, f
         assert n.max() <= c.get("potencial", float("inf")) + 1, f
+    # o bagaço para de crescer quando a cana não sustenta mais (RFM-4)
+    bio, pot = ref[NOVA, "BR", "biomassa", :], ref["bagaco", "BR", "bagaco_potencial", :]
+    cresceu = bio.diff() > 1
+    assert (bio[cresceu] <= pot[bio.index][cresceu] * 1.001 + 1).all()
     for ano, mw in CAL["disponivel"]["gas_retrofit"].items():
         assert ref[NOVA, "BR", "gas_retrofit", int(ano)] <= mw + 1
+
+
+def test_bateria_vale_menos_quando_ha_muitas():
+    d = CAL["fontes"]["bateria"]["degraus_credito"]
+    for a, b in pairwise(d):
+        assert all(y <= x for x, y in zip(a["credito"], b["credito"], strict=True))
+    # as contratadas ocupam as primeiras faixas, e além da última não há crédito
+    f = faixas_bateria(d, 100e3, 6e3)
+    assert f[0] == (pytest.approx(d[1]["ate"] * 100e3 - 6e3), d[1]["credito"])
+    assert f[-1] == (None, [0.0] * 12)
+
+
+def test_custos_de_potencia_sao_os_dos_leiloes():
+    c = CAL["fontes"]
+    # R$ de 2026 por kW firme: perto de 2.570 no gás novo, 2.220 no existente e 870 na bateria
+    firme = {
+        f: c[f]["anuidade"] / c[f]["credito_ponta"] for f in ("gas", "gas_retrofit", "bateria")
+    }
+    assert 2350 < firme["gas"] < 2574
+    assert 2000 < firme["gas_retrofit"] < 2220
+    assert 780 < firme["bateria"] < 870
 
 
 def test_despacho_usa_a_capacidade_nova(ref):

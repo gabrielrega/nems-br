@@ -22,6 +22,17 @@ variaveis:
     - acrescimo
     - mercado
     piso: 1.0
+  bagaco:
+    descricao: Cana moída (milhões de t), índice da exportação das usinas atuais (2025
+      = 1) e potência nova que o bagaço ainda sustenta (MW)
+    unidade: milhões de t, índice e MW
+    regioes:
+    - BR
+    setores:
+    - bagaco_cana
+    - bagaco_indice
+    - bagaco_potencial
+    piso: 0.01
   solar_centralizada_contratada:
     descricao: Usinas solares contratadas que entram depois de 2025, fora da ECP
     unidade: MW
