@@ -135,6 +135,7 @@ def test_regioes_somam_a_populacao(ref):
 def test_demandas_da_fase_5_sem_tendencia_nem_atividade_do_pde(ref):
     for s in DEM["setores"].values():
         assert all(set(g["tendencia"]) == {0.0} for g in s["grupos"].values())
+    assert set(DEM["ligacoes"]["razao_carga_consumo"].values()) == {1.0}  # DEM-7
     cfg = yaml.safe_load((RAIZ / "config/rodadas/fase5.yaml").read_text("utf-8"))
     gravadas = set()
     for m in cfg["modulos"]:

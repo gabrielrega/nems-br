@@ -4,7 +4,7 @@ Gerado por `scripts/sensibilidade_despacho.py`. Fase 4 até 2050, com o Brent de
 
 | hidráulica, GW médios | 2026 | 2030 | 2035 | 2040 | 2050 |
 |---|---:|---:|---:|---:|---:|
-| projeção | 46,6 | 49,8 | 50,5 | 49,0 | 46,7 |
+| projeção | 46,5 | 49,8 | 50,5 | 49,0 | 46,7 |
 | projeção, afluência na MLT | 45,8 | 49,8 | 58,3 | 54,2 | 52,5 |
 | sem as correções | 43,4 | 47,4 | 53,9 | 51,6 | 53,4 |
 | sem as correções, afluência na MLT (até 23/12/2026) | 43,4 | 47,4 | 55,8 | 52,1 | 55,8 |
@@ -21,7 +21,7 @@ Gerado por `scripts/sensibilidade_despacho.py`. Fase 4 até 2050, com o Brent de
 | projeção | 0,0 | 0,4 | 0,0 | 1,4 | 20,7 |
 | projeção, afluência na MLT | 0,0 | 8,2 | 0,3 | 4,3 | 22,3 |
 | sem as correções | 7,8 | 13,8 | 7,3 | 11,1 | 25,8 |
-| sem as correções, afluência na MLT (até 23/12/2026) | 15,9 | 24,2 | 15,7 | 20,9 | 33,7 |
+| sem as correções, afluência na MLT (até 23/12/2026) | 15,8 | 24,2 | 15,7 | 20,9 | 33,7 |
 
 | CMO, R$ de 2025/MWh | 2026 | 2030 | 2035 | 2040 | 2050 |
 |---|---:|---:|---:|---:|---:|

@@ -36,7 +36,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-4 | τ calibrada: com a atividade de referência, D segue o PDE 2035 (total do setor da figura 2-2, composição pela razão de participação das figuras 2-4, 2-7, 2-9, 2-13 e 2-15); depois de 2035, inclinação de 2030–2035 | TPC (ind.f:9563, ind.f:12581) e calibração ao STEO | adaptada (nota d) | `calibrar_demandas.py` | `test_portao_demandas_seguem_o_pde_2035` |
 | DEM-5 | Setor energético: cada grupo acompanha a oferta que o consome (refino, produção de petróleo, etanol de cana), com ε = 1 (óleo diesel: 0) e τ = 0; etanol de cana = demanda de etanol · ρ(t) | consumo próprio nos módulos de oferta (LFMM, HSM) | adaptada (nota e) | `DemandaSetorial._oferta` | `test_bagaco_segue_o_etanol_de_cana` |
 | DEM-6 | Consumo por grupo de fontes = soma dos setores (fora do TDM-BR) | totais nacionais (`NATTOTAL`, ind.f:8741) | adaptada | `Consolidacao` | idem |
-| DEM-7 | Índice da carga do SIN = consumo de eletricidade / o de 2025 · razão carga/consumo do PDE | demanda de eletricidade passada ao EMM | adaptada (nota f) | `Consolidacao` | idem |
+| DEM-7 | Índice da carga do SIN = consumo de eletricidade / o de 2025 · razão carga/consumo (fase 4: PDE; fase 5: parada em 2025) | demanda de eletricidade passada ao EMM | adaptada (nota f) | `Consolidacao` | idem |
 | DEM-8 | Gás: demanda de mercado = não térmica de 2025 · (consumo final de gás / o de 2025) + térmica de 2025 · (geração a gás do EMM-BR / a de 2025); GLP: índice do consumo final de GLP, passado ao LFMM | demandas passadas ao NGMM e ao LFMM; consumo de combustível das usinas no EMM | adaptada (nota g) | `Consolidacao` | `test_gas_termico_segue_o_despacho` |
 | DEM-9 | Resposta ao preço: D · Π_k R_k^η[s,g,k], com ln R_k = Σ_i w_i · ln(P_k(t−i) / P_k,ref(t−i)), w = 0,5; 0,35; 0,15; P_ref = preços da rodada de referência | elasticidade-preço com defasagem distribuída do RDM (resd.f:4272) | adaptada (nota h) | `DemandaSetorial._ln_razao_preco` | `test_resposta_ao_preco_segue_a_elasticidade_com_defasagem` |
 | DEM-10 | Consumo industrial por segmento: D[s,t] = Σ_g D[g,t] · w[s,g] · A_s(t) / A_g(t) | consumo por indústria do IDM (`ind.f`) | adaptada (nota i) | `DemandaSetorial` | `test_consumo_por_segmento_soma_a_industria` |
@@ -97,6 +97,9 @@ que o BEN de 2025 não cobre por inteiro (a ANP registra 6,4 bilhões de m³).
 distribuída e inclui perdas. A razão carga/consumo do PDE (2035: 1,03 em relação a 2025)
 carrega essas diferenças; depois de 2035 fica fixa. Em 2035, a carga fica a 0,2% do PDE; em
 2050, 5% abaixo da extrapolação usada na etapa 1.
+
+Na fase 5, a razão fica parada em 2025, a regra de menor erro desde 2006 (`docs/estimacao/carga_consumo.md`). A do PDE subia
+3,1% até 2035. A regra supõe que a autoprodução fora da rede cresça como o consumo; se crescer menos, a carga será maior.
 
 **(g) Gás e GLP.** O consumo final de gás do BEN (41,5 milhões m³/d em 2025) não inclui a
 cogeração e a autoprodução, que o BEN conta como transformação e o PDE põe na demanda não

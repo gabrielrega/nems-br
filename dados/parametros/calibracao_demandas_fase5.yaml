@@ -499,31 +499,31 @@ ligacoes:
   eletricidade_consumo_ano_base: 57434.452
   razao_carga_consumo:
     2025: 1.0
-    2026: 1.003578
-    2027: 1.005189
-    2028: 1.009079
-    2029: 1.008928
-    2030: 1.00895
-    2031: 1.01092
-    2032: 1.013648
-    2033: 1.023759
-    2034: 1.026759
-    2035: 1.031134
-    2036: 1.031134
-    2037: 1.031134
-    2038: 1.031134
-    2039: 1.031134
-    2040: 1.031134
-    2041: 1.031134
-    2042: 1.031134
-    2043: 1.031134
-    2044: 1.031134
-    2045: 1.031134
-    2046: 1.031134
-    2047: 1.031134
-    2048: 1.031134
-    2049: 1.031134
-    2050: 1.031134
+    2026: 1.0
+    2027: 1.0
+    2028: 1.0
+    2029: 1.0
+    2030: 1.0
+    2031: 1.0
+    2032: 1.0
+    2033: 1.0
+    2034: 1.0
+    2035: 1.0
+    2036: 1.0
+    2037: 1.0
+    2038: 1.0
+    2039: 1.0
+    2040: 1.0
+    2041: 1.0
+    2042: 1.0
+    2043: 1.0
+    2044: 1.0
+    2045: 1.0
+    2046: 1.0
+    2047: 1.0
+    2048: 1.0
+    2049: 1.0
+    2050: 1.0
   gas_tep_por_milhao_m3_dia: 362.3355
   gas_consumo_final_ano_base: 15037.38
   gas_nao_termico_ano_base: 43.3933
@@ -562,7 +562,7 @@ ligacoes:
 notas:
 - 'Cópia de calibracao_demandas.yaml sem a tendência ajustada ao PDE 2035: τ = 0, a regra que menos erra
   no teste de origem móvel (docs/estimacao/macro.md).'
-- Ainda vem do PDE a razão entre a carga do SIN e o consumo (ligacoes).
+- A razão entre a carga do SIN e o consumo fica parada em 2025 (docs/estimacao/carga_consumo.md).
 - 'Edifícios: a eletricidade residencial segue também o estoque de eletrodomésticos por domicílio e a
   comercial, a área construída; na projeção, as vendas seguem a renda e a obra nova, o valor adicionado
   dos serviços.'

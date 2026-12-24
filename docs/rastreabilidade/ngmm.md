@@ -67,11 +67,10 @@ limites não vêm mais do PDE (`scripts/calibrar_gas_fase5.py`, `docs/estimacao/
 | GNL | 1 | 7 | 5 | 22 |
 | GNL, só com Raia | 1 | 11 | 19 | 30 |
 | GNL, sem projetos novos | 4 | 24 | 31 | 37 |
-| GNL, recursos baixos | 1 | 8 | 9 | 31 |
+| GNL, recursos baixos | 1 | 8 | 8 | 31 |
 
 O GNL depende quase só de os dois projetos entrarem no prazo. A média do ano também esconde os meses secos, em que as
 térmicas puxam GNL mesmo com o ano equilibrado.
 
-**(f) 2026.** O modelo dá uma demanda de 61 milhões de m³/d e importa 8,5. A ANP mediu 16 de importação de janeiro a outubro (14 na
-unidade do balanço), o que põe a demanda perto de 66. As térmicas a gás geram 3,6 GW médios, contra 4,3 do ONS até 22 de dezembro: a
-carga do modelo fica 0,7 abaixo da medida, e o ONS ainda exportou 0,3.
+**(f) 2026.** O modelo dá uma demanda de 65 milhões de m³/d e importa 13. A ANP mediu 16 de importação de janeiro a outubro (14 na
+unidade do balanço), o que põe a demanda perto de 66. As térmicas a gás geram 4,5 GW médios, contra 4,3 do ONS até 22 de dezembro.

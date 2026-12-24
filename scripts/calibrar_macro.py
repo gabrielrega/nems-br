@@ -166,10 +166,13 @@ def main() -> int:
         gas_termico_ano_base=gas["demanda_termica"],
         gas_nao_termico_ano_base=_r(gas["demanda_mercado"] - gas["demanda_termica"], 4),
     )
+    # DEM-7: razão entre a carga e o consumo parada em 2025 (scripts/avaliar_carga.py)
+    dem["ligacoes"]["razao_carga_consumo"] = dict.fromkeys(ANOS, 1.0)
     dem["notas"] = [
         "Cópia de calibracao_demandas.yaml sem a tendência ajustada ao PDE 2035: τ = 0, a regra "
         "que menos erra no teste de origem móvel (docs/estimacao/macro.md).",
-        "Ainda vem do PDE a razão entre a carga do SIN e o consumo (ligacoes).",
+        "A razão entre a carga do SIN e o consumo fica parada em 2025 "
+        "(docs/estimacao/carga_consumo.md).",
         *[n for n in dem["notas"] if n.startswith(("Edifícios", "Cocção", "Setor energ", "Gás"))],
     ]
     (RAIZ / "dados/parametros/calibracao_demandas_fase5.yaml").write_text(

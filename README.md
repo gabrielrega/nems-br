@@ -13,7 +13,7 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, põe em 2035 bem menos do que o PDE:
-2 GW de gás novo além do recontratado, contra 11,7, 0,6 GW de eólica contra 13,6, e nenhuma bateria. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
+nada além do gás recontratado, contra 11,7 GW de gás novo e 13,6 de eólica. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
@@ -37,11 +37,11 @@ agropecuária, os serviços e o comércio, com a parcela das rodovias em queda (
 **Fase 5, carros eletrificados.** As vendas de elétricos e híbridos plug-in partem das observadas no Brasil (14,6% em 2026) e seguem o ritmo médio de 32 países, com
 desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ritmos lento e rápido (`docs/estimacao/eletrificados.md`). A frota dá a eletricidade que eles consomem.
 
-**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás. Ainda entra na razão entre a carga do SIN e o consumo e em parte do refino; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
+**O PDE é comparação, e não alvo.** Na fase 5, saiu do PIB, da população, dos setores, das demandas, da produção de petróleo e gás e do balanço de gás e da razão entre carga e consumo. Ainda entra na ponta do sistema, nas usinas já contratadas e em parte do refino; a retirada é por etapas. A fase 4 continua a reproduzi-lo.
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 456 em 2035 (PDE: 516) e 457 em 2050. Ainda não há preço de carbono
+Na referência, o total vai de 432 Mt de CO2 equivalente em 2025 a 455 em 2035 (PDE: 516) e 457 em 2050. Ainda não há preço de carbono
 (`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -429,6 +429,7 @@ gasoduto no limite. Cenários: `cenario_bolivia` (`declinio`, `mantida`) e `cena
 
 ```bash
 python scripts/montar_base_macro.py      # contas nacionais, população por idade e PIB das edições do PDE
+python scripts/avaliar_carga.py          # da eletricidade consumida à carga do SIN
 python scripts/avaliar_macro.py          # teste retroativo do PIB, dos setores e da tendência das demandas
 python scripts/calibrar_macro.py         # depois de calibrar_demandas.py
 python scripts/calibrar_precos_referencia.py --rodada fase5   # sempre que a fase 5 mudar

@@ -44,8 +44,9 @@ reservatório de um ano para o outro.
 A curva supõe que a relação entre nível e custo não muda, embora a solar e a eólica a estejam mudando. A hidrologia é uma
 entrada da rodada: `recente` (padrão, ELE-9), `mlt`, `2025` (a observada) ou um fator sobre a MLT (por exemplo, `0.8`).
 
-**Ano em curso.** Com a afluência padrão, 2026 usa o que o ONS já mediu: água, reservatórios, vento, sol, nuclear e biomassa. A
-carga vem das demandas do modelo, e só gás, carvão e óleo são decididos.
+**Ano em curso.** Com a afluência padrão, 2026 usa o que o ONS já mediu: carga, água, reservatórios, vento, sol, nuclear e
+biomassa. Só gás, carvão e óleo são decididos: dão 5,3 GW médios, contra 5,4 medidos até 22 de dezembro. De 2027 em diante, a carga
+volta a ser a das demandas, e por isso quase não cresce de 2026 para 2027 (82,3 para 82,5).
 
 **(b) Térmica mínima.** O piso é o que o ONS registra fora da ordem de mérito: inflexibilidade, razões elétricas, unit
 commitment e reserva, em média de 2024 a 2026. No gás dá 2,6 GW médios, contra 1,7 do menor valor do mês, usado até

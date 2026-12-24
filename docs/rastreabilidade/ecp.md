@@ -58,11 +58,10 @@ põe 6,6 GW de armazenamento até 2035; a ECP, zero.
 Até 24/12/2026 o EMM-BR não dava valor à água dos reservatórios, e a ECP foi construída com esse erro conhecido. Agora dá
 (`emm.md`, nota a). Na referência:
 
-- o custo marginal do despacho deixa de saltar entre zero e o preço de uma térmica: R$ 82/MWh em 2027, 14 em 2030 e perto de
-  145 em 2035. Com o PIB do PDE, dá R$ 27 em 2030, dentro da faixa de 19 a 47 do PDE (figura 3-28); antes, 608;
+- o custo marginal do despacho deixa de saltar entre zero e o preço de uma térmica: R$ 82/MWh em 2027, 14 em 2030 e 62 em 2035. Com o PIB do PDE, dá R$ 27 em 2030, dentro da faixa de 19 a 47 do PDE (figura 3-28); antes, 608;
 - a sobra dos primeiros anos fica guardada: os reservatórios sobem até 2029 e baixam até 2035;
-- a ECP adia parte da energia nova. Em 2035, a PCH cai de 6,2 para 2,5 GW e a biomassa, de 3,5 para 1,1; entram 2 GW de gás novo
-  pela potência.
+- a ECP adia a energia nova. Com a razão entre carga e consumo parada (`demandas.md`, nota f), que tira 3% da carga de 2035, não
+  entra nada além do gás recontratado até 2035.
 
 O `eletricidade_custo_expansao` inclui o investimento e continua a ser a melhor medida nos anos em que há obra. A tarifa não usa
 nenhum dos dois (TAR-1 a TAR-3).
@@ -73,28 +72,29 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica | 0,0 | 0,6 | 13,6 | 36,3 | 20,9 | 156,7 |
-| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 82,3 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 2,5 | 7,5 | 8,2 | 8,2 | 8,2 |
-| biomassa | 0,0 | 1,1 | 3,7 | 7,5 | 6,9 | 7,5 |
-| gás recontratado | 1,1 | 7,3 | 7,3 | 7,3 | 7,3 | 7,3 |
-| gás novo flexível | 0,0 | 2,0 | 11,7 | 20,8 | 13,0 | 92,7 |
+| eólica | 0,0 | 0,0 | 13,6 | 25,9 | 14,6 | 149,7 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 68,7 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 0,0 | 7,5 | 8,2 | 8,2 | 8,2 |
+| biomassa | 0,0 | 0,0 | 3,7 | 7,5 | 5,8 | 7,5 |
+| gás recontratado | 0,7 | 6,5 | 7,3 | 7,3 | 7,3 | 7,3 |
+| gás novo flexível | 0,0 | 0,0 | 11,7 | 18,0 | 10,0 | 86,7 |
 | bateria | 0,0 | 0,0 | 6,6 | 0,0 | 0,0 | 0,0 |
 
-- **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 25% maior que a de 2025; com o do PDE, 42%. O que já está
-  contratado e a geração distribuída cobrem a energia nova até o começo da década de 2030.
+- **O PIB decide a expansão.** Com o da tendência, a carga de 2035 é 21% maior que a de 2025; com o do PDE, 37%. O que já está
+  contratado e a geração distribuída cobrem a energia nova até meados da década de 2030.
 - O custo marginal de expansão fica abaixo de R$ 30/MWh de 2029 a 2032, com sobra de energia.
 - Com o PIB do PDE, o gás de 2035 fica perto do gás do PDE porque os dois atendem ao mesmo requisito de potência, com custos do PDE
   e um crédito térmico tirado dele. Não é uma confirmação independente.
 - O modelo só compara custos: não vê transmissão, corte por hora nem leilões.
-- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 49,1 GW, e a eólica cai
-  de 36,3 a 6,3.
-- O gás novo de 2050 quase só dá potência: gera os mesmos 7,8 GW médios de 2035.
+- A escolha entre eólica e solar é sensível: com a solar 30% mais barata, a solar de 2050 vai de zero a 30,3 GW, e a eólica cai
+  de 25,9 a 8,1.
+- O gás novo de 2050 quase só dá potência: gera quase o mesmo que o de 2035 (7,8 e 7,7 GW médios).
 
 ## Limites
 
-1. Sem valor da água (acima), sem horizonte de 30 anos e com uma chuva só.
+1. O valor da água sai do histórico (acima); sem horizonte de 30 anos e com uma chuva só.
 2. Existentes e contratadas constantes depois de 2035, sem aposentadoria.
 3. Sem hora do dia: bateria e corte subestimados.
 4. A tarifa não repassa aos demais consumidores a rede que o dono da geração distribuída deixa de pagar. Desde o RFM-BR ela já não
    cobra a anuidade dessas placas (na fase 4 ainda cobra).
+5. A ponta ainda acompanha a carga pela razão do PDE.

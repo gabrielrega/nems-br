@@ -16,7 +16,7 @@ JANELA = 5  # anos até o ano base, para a água não usada (ELE-8) e o piso té
 INICIO_AFLUENCIA = 2013  # começo da média que dá a afluência padrão (ELE-9)
 DESPACHAVEIS = ["gas", "carvao", "oleo"]
 REAIS_DE = 2025
-FIXAS = ("eolica", "solar", "nuclear", "biomassa")  # medidas no ano em curso
+FIXAS = ("carga", "eolica", "solar", "nuclear", "biomassa")  # medidas no ano em curso
 INICIO_MOTIVO = 2013
 JANELA_PISO = 3  # anos da geração fora do mérito (ELE-4)
 DEGRAUS = 4  # do custo do gás em cada subsistema (ELE-11)
@@ -138,8 +138,8 @@ def ano_corrente(
     m: pd.Series, corrente: pd.DataFrame, geracao: pd.Series, ano: int
 ) -> dict[str, dict]:
     """Ano já observado: afluência de cada mês que virou geração ou armazenamento, o nível no
-    fim e a geração que o modelo não decide (eólica, solar, nuclear e biomassa), por subsistema. A
-    biomassa é o que sobra da térmica total."""
+    fim, a carga e a geração que o modelo não decide (eólica, solar, nuclear e biomassa), por
+    subsistema. A biomassa é o que sobra da térmica total."""
     t = corrente[corrente.ano == ano].pivot(index=["subsistema", "mes"], columns="variavel")[
         "valor"
     ]

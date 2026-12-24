@@ -335,7 +335,7 @@ class Despacho(Modulo):
         return estado.tem("eletricidade_indice_combustivel", "BR", g)
 
     def _observado(self, ano: int) -> bool:
-        """O ONS já mediu a água, o vento e o sol de `ano`, e a rodada usa a afluência padrão."""
+        """O ONS já mediu `ano` (carga, água, vento, sol), e a rodada usa a afluência padrão."""
         medidos = self.cal["subsistemas"]["SE"].get("observado", {}).get("ena", {})
         return self.hidrologia == "recente" and ano in medidos
 
@@ -421,7 +421,9 @@ class Despacho(Modulo):
             bio = [x * idx["biomassa"] for x in c["geracao_termica"]["biomassa"]]
             cap_termica = {g: cap.get(g, 0.0) * idx[g] for g in TERMICAS}
             piso = self._piso(s, idx, base, inflexivel)
+            carga = [x * ic for x in c["carga"]]
             if self._observado(ano):
+                carga = list(c["observado"]["carga"][ano])
                 bio = list(c["observado"]["biomassa"][ano])
                 nuclear = sum(c["observado"]["nuclear"][ano]) / 12
                 piso["nuclear"] = [nuclear] * 12
@@ -437,7 +439,7 @@ class Despacho(Modulo):
                         serie[i] += mw * perfil[i]
             ren = [sum(x) for x in zip(eol, sol, pch, strict=True)]
             dados[s] = {
-                "carga": [x * ic for x in c["carga"]],
+                "carga": carga,
                 "ena": self._ena(s, ano),
                 "ren": ren,
                 "bio": bio,

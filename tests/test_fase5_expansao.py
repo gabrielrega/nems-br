@@ -91,11 +91,12 @@ def test_solar_mais_barata_entra_mais(raiz, ref):
     d["fontes"]["solar"]["anuidade"] *= 0.7
     try:
         arq.write_text(yaml.safe_dump(d), encoding="utf-8")
-        e = _rodar(raiz, "solar")
+        e = _rodar(raiz, "solar", fim=2050)
     finally:
         arq.write_text(original, encoding="utf-8")
-    assert e[NOVA, "BR", "solar", 2035] > 2 * ref[NOVA, "BR", "solar", 2035]
-    assert e[NOVA, "BR", "eolica", 2035] < ref[NOVA, "BR", "eolica", 2035]
+    # com o PIB da tendência, a expansão de energia só começa depois de 2035
+    assert e[NOVA, "BR", "solar", 2050] > 1000 + 2 * ref[NOVA, "BR", "solar", 2050]
+    assert e[NOVA, "BR", "eolica", 2050] < ref[NOVA, "BR", "eolica", 2050]
 
 
 def test_mais_carga_pede_mais_capacidade(raiz, ref):

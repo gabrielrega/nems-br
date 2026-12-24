@@ -96,9 +96,16 @@ def test_2026_repete_o_que_o_ons_mediu(ref):
     sin = pd.read_parquet(RAIZ / "dados/base/ons/sin_ano_corrente.parquet")
     obs = sin.groupby(["variavel", "mes"]).valor.sum().groupby("variavel").mean()
     ger = ref["eletricidade_geracao"].xs(2026, level="ano")
-    for f in ("hidro", "eolica", "solar"):
+    for f in ("carga", "hidro", "eolica", "solar"):
         assert ger[f] == pytest.approx(obs[f], rel=0.01), f
-    assert ger["termica"] == pytest.approx(obs["termica"], rel=0.15)
+    assert ger["termica"] == pytest.approx(obs["termica"], rel=0.03)
     assert ref["eletricidade_armazenamento", "total", 2026] == pytest.approx(
         sin[(sin.variavel == "ear_final") & (sin.mes == 12)].valor.sum(), rel=0.02
     )
+
+
+def test_razao_parada_e_a_regra_de_menor_erro():
+    from avaliar_carga import ADOTADA, AMOSTRAS, erros, series
+
+    for ini, fim in AMOSTRAS.values():
+        assert erros(series(), ini, fim).medio.idxmin() == ADOTADA
