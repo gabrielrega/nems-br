@@ -9,7 +9,7 @@ import pandas as pd
 
 from nucleo.modulo import Modulo, VisaoEstado
 
-from . import REGIOES, wham, wham_dados, wham_entradas
+from . import REGIOES, wham, wham_dados, wham_entradas, wham_tetos
 from .wham_dados import PETROLEO
 
 MMBTU = {"gasoline": 5.222, "distillate": 5.77, "kerojet": 5.67, "lpg_rf": 3.4, "natgas": 1.037}
@@ -92,6 +92,8 @@ class Wham(Modulo):
         self.entradas_eia = wham_entradas.carregar(
             self.raiz, self.dados, list(range(2021, max(anos) + 1))
         )
+        if self.p.get("tetos", "publicos") == "publicos":
+            self.dados = wham_tetos.aplicar(self.raiz, self.dados, self.entradas_eia.gas_hist)
         self.fator = float(self.entradas.get("fator_brent") or 1.0)
         if self.fator != 1.0:  # como nos casos de preço da EIA, só 2022 segue o STEO
             self.entradas_eia = replace(self.entradas_eia, ate_steo=2022)

@@ -1,0 +1,33 @@
+# Tetos de produção do WHAM com dados públicos, no lugar dos fictícios do pacote da EIA.
+# Lidos por src/weps/wham_tetos.py. O bloco brasil é escrito por scripts/calibrar_tetos_wham.py.
+#
+# Gás, bilhões de m³ por ano. GECF: Global Gas Outlook 2050, 9ª edição (março de 2025), pelo resumo
+# https://www.gecf.org/Portals/0/xBlog/uploads/2025/10/14/eefd-expert-commentary---production-outlook-2025-ma-final.pdf
+# EI: Energy Institute, Statistical Review, produção de 2023, pela base do Our World in Data
+# (https://github.com/owid/energy-data), a 10 TWh por bilhão de m³.
+gas_paises:  # maior produção projetada pelo GECF (2050); Kuwait: sem projeção, produção de 2023 (EI)
+  sup_MID_OPEC: {Irã: 400, Arábia Saudita: 160, Emirados Árabes: 90, Iraque: 60, Kuwait: 14.8}
+gas_regioes:  # total da região do GECF, repartido pela produção de 2021 das regiões do WHAM
+  oriente_medio:
+    total: 1155  # GECF, 2050; o que não é dos cinco países acima fica com sup_MID_nOPEC
+    resto: sup_MID_nOPEC
+  africa:
+    total: 502  # GECF: 2023 mais 99%
+    regioes: [sup_AFR_N_OPEC, sup_AFR_W_OPEC, sup_AFR_nOPEC]
+  eurasia:
+    total: 1208  # GECF, 2050
+    regioes: [sup_RUS, sup_URA_ASIA, sup_URA_EUR]
+  asia_pacifico:
+    total: 788  # EI 2023 (691) mais 14% (GECF)
+    regioes: [sup_CHI, sup_IND, sup_OAS, sup_ANZ, sup_JPN, sup_SKO]
+  america_latina:
+    total: 246  # EI 2023 (162) mais 52% (GECF); a parte do Brasil é trocada pela do NEMS-BR
+    regioes: [sup_CSA_VEN, sup_CSA_nOPEC, sup_BRZ]
+  america_do_norte:
+    total: 1420  # GECF: pico por volta de 2040, 40 acima de 2050
+    regioes: [sup_USA, sup_CAN, sup_MXC]
+# A Europa cai 58% no GECF: o teto dela é a produção de 2021 (o WHAM já a faz cair).
+# Brasil: picos da rodada de referência do NEMS-BR (fase 5), pelo script calibrar_tetos_wham.py.
+brasil:
+  petroleo_mbd: 4.72  # 2028
+  gas_bcfd: 2.42  # 2028; líquida de reinjeção e consumo próprio

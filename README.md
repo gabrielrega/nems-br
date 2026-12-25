@@ -12,8 +12,9 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 
 **WEPS, etapa W2.** O WHAM, a oferta mundial de petróleo e gás da EIA, roda em código aberto
 (Pyomo e HiGHS), com o Brent dado de fora. A produção mundial de petróleo fica a até 3% da do IEO2023
-nos três casos de preço; por região a diferença é maior, em boa parte porque os tetos de produção do pacote
-são fictícios (`docs/comparacao/weps_wham.md`).
+nos três casos de preço. Os tetos fictícios de produção do gás e do Brasil deram lugar a dados do GECF e do
+próprio NEMS-BR; por região, a diferença média é de 7,5% no petróleo e 7,1% no gás
+(`docs/comparacao/weps_wham.md`).
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do

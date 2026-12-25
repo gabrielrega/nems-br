@@ -63,3 +63,8 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   passam a vir deles, e os preços do WHAM voltam para eles.
 - Comparação com o IEO2023 nos casos de referência, preço alto e preço baixo:
   `docs/comparacao/weps_wham.md`. Equações: `docs/rastreabilidade/weps_wham.md`.
+- **Tetos de produção.** Os do gás vêm do GECF e os do Brasil, do NEMS-BR
+  (`dados/parametros/weps_tetos_producao.yaml`), no lugar dos fictícios do pacote. A diferença
+  regional do gás em relação à EIA caiu de 11,5% para 7,1%. A do petróleo subiu de 6,7% para 7,5%,
+  porque o Brasil do NEMS-BR produz mais que o do IEO2023. O petróleo das outras regiões segue com
+  os tetos do pacote.

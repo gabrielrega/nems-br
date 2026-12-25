@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 from nucleo.rodada import Rodada
-from weps import wham, wham_dados, wham_entradas
+from weps import wham, wham_dados, wham_entradas, wham_tetos
 
 RAIZ = Path(__file__).resolve().parents[1]
 IMPORTADO = (RAIZ / "build/weps/barramento_wham_r.parquet").exists()
@@ -35,10 +35,30 @@ def test_ler_tabela_do_aimms(tmp_path):
     assert t.r_s.tolist() == ["a", "b"]
 
 
+def test_tetos_de_gas_somam_o_total_do_gecf():
+    p = yaml.safe_load((RAIZ / wham_tetos.ARQUIVO).read_text("utf-8"))
+    nomes = {r for g in p["gas_regioes"].values() for r in g.get("regioes", [])}
+    historia = pd.Series(range(1, len(nomes) + 1), sorted(nomes), dtype=float)
+    t = wham_tetos.tetos_gas(p, historia)
+    total = sum(g["total"] for g in p["gas_regioes"].values()) * wham_tetos.BCFD_POR_BCM
+    assert sum(t.values()) == pytest.approx(total)
+    assert t["sup_MID_OPEC"] == pytest.approx(70.1, abs=0.1)
+    assert t["sup_MID_nOPEC"] > 0
+
+
+@precisa
+def test_tetos_cobrem_o_que_ja_se_produz(dados):
+    """O defeito do pacote: o teto do gás da Opep do Oriente Médio era menor que a produção."""
+    d, e = dados
+    for r in ("sup_MID_OPEC", "sup_MID_nOPEC", "sup_BRZ", "sup_RUS", "sup_CHI"):
+        assert d.max_gas[r] > float(e.gas_hist[r])
+
+
 @pytest.fixture(scope="module")
 def dados():
     d = wham_dados.carregar(RAIZ)
-    return d, wham_entradas.carregar(RAIZ, d, list(range(2021, 2051)))
+    e = wham_entradas.carregar(RAIZ, d, list(range(2021, 2051)))
+    return wham_tetos.aplicar(RAIZ, d, e.gas_hist), e
 
 
 @pytest.fixture(scope="module")
@@ -90,7 +110,8 @@ def test_rodada_no_nucleo_da_o_mesmo_resultado(ate_2028, tmp_path):
     _, _, res, _, _ = ate_2028
     for pasta in ("config", "contratos"):
         shutil.copytree(RAIZ / pasta, tmp_path / pasta)
-    (tmp_path / "build").symlink_to(RAIZ / "build")
+    for pasta in ("build", "dados"):
+        (tmp_path / pasta).symlink_to(RAIZ / pasta)
     cfg = yaml.safe_load((tmp_path / "config/rodadas/weps_w2.yaml").read_text("utf-8"))
     cfg["anos"]["fim"] = 2025
     (tmp_path / "config/rodadas/t.yaml").write_text(yaml.safe_dump(cfg))

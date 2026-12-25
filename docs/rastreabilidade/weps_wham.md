@@ -49,6 +49,17 @@ Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas
 - **Capacidade de refino.** A tabela do pacote é fictícia (`crude_cap.txt`). A rodada usa a soma por
   país de outra tabela do mesmo pacote (`ref_proportion_cap.txt`, 90,5 milhões de b/d);
   `capacidade_refino: pacote`, no contrato, volta à fictícia.
+- **Tetos de produção.** Os do pacote (`max_prod.txt`, `max_ng_prod.txt`) são fictícios. O do gás passa a
+  ser a maior produção projetada pelo GECF (*Global Gas Outlook 2050*, 9ª edição): por país no
+  Oriente Médio e, no resto, o total da região repartido pela produção de 2021. A Europa fica com a
+  produção de 2021. Os do Brasil, de petróleo e gás, são os picos da rodada de referência do
+  NEMS-BR (`scripts/calibrar_tetos_wham.py`). O petróleo das outras regiões segue com os do pacote;
+  a Opep do Oriente Médio não tem teto no petróleo. Fontes e valores:
+  `dados/parametros/weps_tetos_producao.yaml`. `tetos: pacote`, no contrato, volta aos fictícios.
+- **O que esses tetos não são.** São projeções de produção de um cenário, e não capacidade. O GECF
+  reúne exportadores de gás e tende a projetar mais gás que outras fontes. O teto é fixo no
+  tempo: a queda do petróleo do Brasil depois do pico, que o NEMS-BR projeta, não passa para o
+  WHAM.
 - **Demanda.** Total de líquidos e de gás do restart, menos o consumo do próprio WHAM e os líquidos
   que não vêm do petróleo, repartido entre as sub-regiões pelo PIB (a EIA usa a Oxford Economics,
   paga).
@@ -71,5 +82,6 @@ Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas
 ## Dados fictícios do pacote
 
 A EIA trocou por valores fictícios o que é pago: capacidade das refinarias e das unidades, produção
-máxima de petróleo e de gás e razões de preço do gás. Por isso, a etapa não tem portão de ponto fixo:
+máxima de petróleo e de gás e razões de preço do gás. As capacidades das refinarias e os tetos do gás e
+do Brasil já foram trocados. Por isso, a etapa não tem portão de ponto fixo:
 o portão é a rastreabilidade e a explicação das diferenças (`docs/comparacao/weps_wham.md`).

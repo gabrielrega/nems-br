@@ -10,3 +10,4 @@ grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refin
         weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco]
 parametros:
   capacidade_refino: paises  # ou pacote (a fictícia da EIA)
+  tetos: publicos  # dados/parametros/weps_tetos_producao.yaml, ou pacote (os fictícios da EIA)

@@ -1,8 +1,9 @@
 """WHAM (W2) contra o IEO2023: três casos da EIA e a explicação das diferenças.
 
 Roda o WHAM com as demandas e o Brent dos casos de referência, preço alto e preço baixo do restart e
-compara com a produção e os preços que a EIA gravou. As tabelas de capacidade e de produção máxima
-do pacote são fictícias; por isso, há uma variante de **diagnóstico** em que o teto de cada região é
+compara com a produção e os preços que a EIA gravou. Os tetos de produção fictícios do
+pacote dão lugar aos públicos (src/weps/wham_tetos.py). Duas variantes medem o efeito dos tetos: a
+dos fictícios e uma de **diagnóstico**, em que o teto de cada região é
 a maior produção que a própria EIA projeta para ela. Ela usa a resposta da EIA e serve só para
 mostrar quanto da diferença vem dos tetos: nenhuma rodada do modelo a usa.
 
@@ -22,7 +23,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
-from weps import wham, wham_dados, wham_entradas  # noqa: E402
+from weps import wham, wham_dados, wham_entradas, wham_tetos  # noqa: E402
 from weps.wham_modulo import MMBTU, precos_ieo  # noqa: E402
 
 ANOS = list(range(2022, 2051))
@@ -88,9 +89,12 @@ def n(x: float, casas: int = 1) -> str:
 def main() -> int:
     d = wham_dados.carregar(RAIZ)
     ent = {c: wham_entradas.carregar(RAIZ, d, [2021, *ANOS], c) for c in CASOS}
+    pacote, historia = d, ent["R"].gas_hist
+    d = wham_tetos.aplicar(RAIZ, pacote, historia)
     res = {c: wham.rodar(d, ent[c], ANOS) for c in CASOS}
     diag = wham.rodar(tetos_da_eia(d, ent["R"]), ent["R"], ANOS)
-    ficticia = wham_dados.carregar(RAIZ, "pacote")
+    antigos = wham.rodar(pacote, ent["R"], ANOS)
+    ficticia = wham_tetos.aplicar(RAIZ, wham_dados.carregar(RAIZ, "pacote"), historia)
     fic = wham.rodar(ficticia, ent["R"], ANOS)
 
     doc = [
@@ -157,10 +161,12 @@ def main() -> int:
             + " |"
         )
         k, _ = f(ficticia, ent["R"], fic)
+        h, _ = f(pacote, ent["R"], antigos)
         doc += [
             "",
             f"Diferença regional média de 2025 a 2050 (soma das diferenças absolutas sobre "
-            f"a produção do mundo): **{n(100 * erro_regional(m, x))}%**; com os tetos da EIA, "
+            f"a produção do mundo): **{n(100 * erro_regional(m, x))}%**; com os "
+            f"tetos fictícios do pacote, {n(100 * erro_regional(h, x))}%; com os tetos da EIA, "
             f"{n(100 * erro_regional(g, x))}%; com a capacidade de refino fictícia do pacote, "
             f"{n(100 * erro_regional(k, x))}%.",
         ]
@@ -224,10 +230,15 @@ def main() -> int:
         "",
         "## O que explica as diferenças",
         "",
-        "- **Tetos de produção.** Os do pacote são fictícios, em poucos degraus iguais. No "
-        "gás, o da Opep do Oriente Médio fica abaixo do que ela já produz em 2022: a "
-        "produção dela congela e o aumento vai para as outras regiões. O teto fictício do "
-        "petróleo do Brasil é 4,0 milhões de b/d, e a EIA chega a 4,5.",
+        "- **Petróleo do Brasil.** O teto é o pico da rodada de referência do NEMS-BR, 4,7 "
+        "milhões de b/d. A EIA, de 2023, tem 3,2 em 2035, abaixo dos 3,8 que a ANP "
+        "registrou em 2025. Aqui o modelo se afasta da EIA porque o dado é mais novo.",
+        "- **Gás.** Os tetos vêm do GECF, que é de 2025. No Oriente Médio, eles somam 112 "
+        "bilhões de pés cúbicos por dia, sem as perdas, abaixo do que a EIA projeta para "
+        "2050; na Índia, a parcela da região dá menos do que a EIA espera. Na África, a "
+        "produção vai além da EIA.",
+        "- **Petróleo das outras regiões.** Segue com os tetos fictícios do pacote. O do "
+        "Canadá fica abaixo do que ele já produz, e a produção para no valor do STEO.",
         "- **Repartição do gás.** A regra da EIA divide o aumento por igual entre as "
         "regiões que não estão no teto; errar quem está no teto muda todas as outras.",
         "- **Preço do gás.** Vem do Brent dividido por uma razão por região, que no pacote "
