@@ -41,6 +41,7 @@ CALIBRACOES = [
     "calibrar_gas_fase5",
     "calibrar_macro",
     "calibrar_cambio",
+    "calibrar_volta_pib",
     "calibrar_eletrificados",
     "calibrar_etanol",
     "calibrar_expansao",

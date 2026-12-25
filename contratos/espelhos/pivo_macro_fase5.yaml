@@ -1,0 +1,10 @@
+modulo: pivo_macro
+tipo: espelho
+descricao: >
+  Produção de petróleo, preços e volumes do comércio de petróleo e derivados na rodada de referência da
+  fase 5, gerados por scripts/calibrar_precos_referencia.py --rodada fase5. São o pivô da volta da
+  energia ao PIB (MAC-7 e MAC-8): sem desvio da referência, o PIB é o do cenário macro.
+classe: nucleo.espelho:Espelho
+fonte: dados/espelhos/pivo_macro_fase5.parquet
+le: []
+grava: [pivo_producao_petroleo, pivo_preco, pivo_volume]

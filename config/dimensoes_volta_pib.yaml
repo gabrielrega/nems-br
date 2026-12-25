@@ -1,0 +1,5 @@
+# Gerado por scripts/calibrar_volta_pib.py. Não edite à mão.
+setores:
+  volta_ganho: Ganho de renda com o preço do petróleo e derivados
+  volta_preco: Efeito do preço no PIB
+  volta_volume: Efeito da produção de petróleo no PIB

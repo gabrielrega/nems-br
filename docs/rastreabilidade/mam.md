@@ -14,8 +14,9 @@ dele (dar ao resto do sistema o PIB e a atividade dos setores) e usa só dados p
 | MAC-3 | Cenários: `tendencia` (g desde 2000), `baixo` (g desde 2010), `alto` (PIB do PDE 2035); mais `pib_delta`, em p.p. ao ano | casos de crescimento alto e baixo do AEO | adaptada | `Macro._pib` | `test_cenarios_de_pib` |
 | MAC-4 | Setor livre: A(t) = PIB(t) · k(t) · exp(ρ · Σ_{i=1..n} φ^i), n = t − 2025, φ = 0,9; vale para o valor adicionado e para a produção dos 12 índices industriais | modelo de produção industrial da EIA, por insumo-produto | adaptada (nota c) | `Macro.rodar` | `test_funcoes_de_crescimento` |
 | MAC-5 | Setores de energia, da própria rodada: petróleo e gás = produção de petróleo; derivados = carga das refinarias; eletricidade = carga do SIN | setores de energia seguem as taxas do NEMS | adaptada (nota d) | `Macro._energia` | `test_setores_somam_o_pib_e_os_de_energia_vem_da_rodada` |
-| MAC-6 | k(t) faz Σ w_s · A_s(t) = PIB(t), com w a participação de 2025 | consistência com as contas nacionais | nativa (nota d) | `Macro.rodar` | `test_petroleo_muda_a_composicao_e_nao_o_pib` |
-| – | Efeito da energia sobre o PIB | preços e quantidades de energia voltam ao MAM | fora (nota e) | – | – |
+| MAC-6 | k(t) faz Σ w_s · A_s(t) = PIB(t), com w a participação de 2025 | consistência com as contas nacionais | nativa (nota d) | `Macro.rodar` | `test_sem_a_volta_petroleo_muda_a_composicao_e_nao_o_pib` |
+| MAC-7 | Preço: ln do efeito = 0,13 · S(t) + 0,08 · S(t−1), com S = câmbio · Σ ±Q_ref · (P − P_ref)/PIB, no comércio de petróleo e derivados | preços e quantidades de energia voltam ao MAM, por respostas em torno do caso de referência | adaptada (nota e) | `mam.volta` | `test_petroleo_desloca_o_pib` |
+| MAC-8 | Volume: PIB + w · (A − A_ref), com A a produção de petróleo e w o peso do setor em 2025 | idem | adaptada (nota e) | `mam.volta` | `test_petroleo_desloca_o_pib` |
 | CAM-1 | Câmbio real: ln e(t) = ln e(2025) + w(t) · [ln E − ln e(2025)], w de 0 em 2026 a 1 em 2030, com E do cenário | taxas de câmbio do MAM | adaptada: cenário, e não resultado (nota f) | `mam.cambio` | `test_cambio_move_precos_demanda_e_investimento` |
 | – | Juros, inflação, emprego e regiões | MAM | fora | – | – |
 
@@ -37,12 +38,24 @@ usa os trimestres já publicados do ano.
 relação ao PIB, que perde força com o tempo. A regra é a mesma para todos.
 
 **(d) Energia no PIB.** O peso do petróleo na extrativa (0,62) e o dos derivados na transformação (0,14) vêm do valor
-da transformação industrial da PIA de 2021 a 2023, anos de preço alto: são uma aproximação. O que os setores de
-energia ganham ou perdem é repartido entre os outros por k. Assim, menos petróleo muda a composição do PIB, e não o
-total. A atividade extrativa não move nenhuma demanda; a de transformação move o consumo não energético.
+da transformação industrial da PIA de 2021 a 2023, anos de preço alto: são uma aproximação. O que o refino e a
+eletricidade ganham ou perdem é repartido entre os outros por k. O petróleo também, com `volta_ao_pib: desligada`; com a volta ligada, ele muda o total (nota e). A atividade extrativa não move nenhuma demanda; a de transformação move o consumo não energético.
 
-**(e) Sem volta ao PIB.** Entre o Brent alto e o baixo, o saldo externo de petróleo e derivados de 2035 muda perto de
-US$ 30 bilhões, em torno de 1% do PIB. Fica para uma etapa seguinte.
+**(e) Volta da energia ao PIB.** O PIB do cenário macro vale para o petróleo da rodada de referência (`dados/espelhos/pivo_macro_fase5.parquet`). Fora dela:
+
+- **Preço.** O coeficiente é de Adler e Sosa ([FMI, WP/11/283](https://www.imf.org/external/pubs/ft/wp/2011/wp11283.pdf)), para choques negativos de termos de troca em % do PIB; aqui vale também para os
+  positivos (hipótese). Foi lido só no resumo de busca, porque o PDF não abriu. A história brasileira não mede o efeito: coeficiente de 3,3 com erro-padrão de 3,1 (`docs/estimacao/volta_ao_pib.md`).
+- **Volume.** O valor adicionado do petróleo entra por inteiro, sem multiplicador e sem tirar recursos dos outros setores.
+
+| desvio do PIB contra a referência, % | 2030 | 2035 | 2050 |
+|---|---:|---:|---:|
+| Brent alto | +0,01 | +0,12 | +0,18 |
+| Brent baixo | −0,17 | −0,21 | −0,16 |
+| recursos altos | +0,05 | +0,24 | +0,53 |
+| recursos baixos | −0,06 | −0,27 | −0,56 |
+
+O efeito nas demandas é menor que o do próprio preço do petróleo. Ficam de fora: o preço da eletricidade e do gás nacional, o investimento em energia, o canal fiscal, a parte do ganho que vai para
+fora como lucro, a inflação e os juros. A queda da produção na própria referência depois de 2030 também não puxa o PIB: a tendência já traz a média histórica.
 
 **(f) Câmbio real é cenário.** A entrada `cenario_cambio` aceita `referencia` (o nível de 2025, R$ 5,59 por US$, constante), `valorizado` (4,22, a média desde
 1999), `desvalorizado` (6,26, a de 2002) ou um número. História, regras testadas e níveis em `docs/estimacao/cambio.md`. A referência é constante porque o último nível erra

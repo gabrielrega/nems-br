@@ -1,0 +1,59 @@
+# Gerado por scripts/calibrar_volta_pib.py. Não edite à mão.
+variaveis:
+  pivo_producao_petroleo:
+    descricao: Produção de petróleo na rodada de referência
+    unidade: mil bbl/d
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  pivo_preco:
+    descricao: Preço do comércio exterior na rodada de referência
+    unidade: US$ de 2025/bbl
+    regioes:
+    - BR
+    setores: &id001
+    - petroleo_exportacao
+    - petroleo_importacao
+    - asfalto_exportacao
+    - asfalto_importacao
+    - coque_exportacao
+    - coque_importacao
+    - gasolina_a_exportacao
+    - gasolina_a_importacao
+    - glp_exportacao
+    - glp_importacao
+    - lubrificante_exportacao
+    - lubrificante_importacao
+    - nafta_exportacao
+    - nafta_importacao
+    - parafina_exportacao
+    - parafina_importacao
+    - querosene_de_aviacao_exportacao
+    - querosene_de_aviacao_importacao
+    - solvente_exportacao
+    - solvente_importacao
+    - oleo_combustivel_exportacao
+    - oleo_combustivel_importacao
+    - oleo_diesel_exportacao
+    - oleo_diesel_importacao
+    piso: 0.01
+  pivo_volume:
+    descricao: Volume do comércio exterior na rodada de referência
+    unidade: mil bbl/d
+    regioes:
+    - BR
+    setores: *id001
+    piso: 0.001
+  pib_energia:
+    descricao: 'Volta da energia ao PIB, em relação à rodada de referência: ganho de renda, efeito do
+      preço e efeito do volume'
+    unidade: fração do PIB
+    regioes:
+    - BR
+    setores:
+    - volta_ganho
+    - volta_preco
+    - volta_volume
+    piso: 0.001

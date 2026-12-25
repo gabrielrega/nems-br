@@ -288,6 +288,11 @@ aba_rodar = ui.nav_panel(
                 },
             ),
             ui.input_select(
+                "r_volta",
+                "Petróleo muda o PIB (fase 5)",
+                choices={"ligada": "Sim, fora da referência", "desligada": "Não"},
+            ),
+            ui.input_select(
                 "r_cambio",
                 "Câmbio real (fase 5)",
                 choices={
@@ -680,6 +685,7 @@ def server(input, output, session):
             "cenario_pib": input.r_pib(),
             "pib_delta": input.r_pib_delta() or 0,
             "cenario_recursos": input.r_recursos(),
+            "volta_ao_pib": input.r_volta(),
             "cenario_cambio": input.r_cambio(),
             "cenario_bolivia": input.r_bolivia(),
             "cenario_projetos_gas": input.r_projetos_gas(),

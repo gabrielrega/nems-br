@@ -31,6 +31,7 @@ LIMPOS = (
     "calibrar_macro",
     "calibrar_refino_fase5",
     "calibrar_reservas",
+    "calibrar_volta_pib",
     "contratadas",
     "custos_fontes",
     "potencia",
@@ -92,7 +93,12 @@ def test_lista_do_pde_esta_em_dia():
     assert set(ORIGEM) <= set(lidos)
     texto = "\n".join((RAIZ / f"scripts/{s}.py").read_text("utf-8") for s in CALIBRACOES)
     # precos_referencia vem da própria rodada; o IEM, da EIA e do câmbio
-    fora = {"precos_referencia_fase5.parquet", "iem_br.yaml", "iem_eia_aeo2025.yaml"}
+    fora = {
+        "precos_referencia_fase5.parquet",
+        "pivo_macro_fase5.parquet",
+        "iem_br.yaml",
+        "iem_eia_aeo2025.yaml",
+    }
     for nome in lidos:
         arq = Path(nome).name
         if arq in fora or arq.startswith(("gas_", "potencia_hidro_")):

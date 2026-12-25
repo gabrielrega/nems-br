@@ -11,11 +11,13 @@ import yaml
 
 from nemsbr.mam import crescimento as cr
 from nemsbr.mam.demografia import ATIVA, GRUPOS, projetar
+from nemsbr.mam.volta import ganho_de_renda
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAL = yaml.safe_load((RAIZ / "dados/parametros/calibracao_macro.yaml").read_text("utf-8"))
 DEM = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas_fase5.yaml").read_text("utf-8"))
+VOLTA = yaml.safe_load((RAIZ / "dados/parametros/calibracao_volta_pib.yaml").read_text("utf-8"))
 ENERGIA = ["va_petroleo_gas", "va_refino", "va_eletricidade"]
 
 
@@ -107,14 +109,54 @@ def test_setores_somam_o_pib_e_os_de_energia_vem_da_rodada(ref):
         )
 
 
-def test_petroleo_muda_a_composicao_e_nao_o_pib(raiz, ref):
-    a, b = _br(ref), _br(_rodar(raiz, "brent", fim=2035, cenario_brent="baixo"))
+def test_sem_a_volta_petroleo_muda_a_composicao_e_nao_o_pib(raiz, ref):
+    e = _rodar(raiz, "brent", fim=2035, cenario_brent="baixo", volta_ao_pib="desligada")
+    a, b = _br(ref), _br(e)
     assert b["pib_indice", "total", 2035] == pytest.approx(a["pib_indice", "total", 2035])
     assert (
         b["participacao_pib", "va_petroleo_gas", 2035]
         < a["participacao_pib", "va_petroleo_gas", 2035]
     )
     assert b["atividade_indice", "servicos", 2035] > a["atividade_indice", "servicos", 2035]
+
+
+def test_volta_nao_mexe_na_referencia(ref):
+    """Se falhar, rode scripts/calibrar_precos_referencia.py --rodada fase5."""
+    assert _br(ref)["pib_energia"].abs().max() < 2e-5
+
+
+def test_petroleo_desloca_o_pib(raiz, ref):
+    """MAC-7 e MAC-8: renda pelo preço, valor adicionado pela produção."""
+    a = _br(ref)
+    b = _br(_rodar(raiz, "volta_brent", fim=2035, cenario_brent="baixo"))
+    a0, a1 = VOLTA["resposta"]
+    s = b["pib_energia", "volta_ganho", :]
+    assert s[2035] < 0
+    preco = b["pib_energia", "volta_preco", :]
+    assert preco[2035] == pytest.approx(math.expm1(a0 * s[2035] + a1 * s[2034]), rel=5e-3)
+    w = CAL["pesos"]["va_petroleo_gas"]
+    q = (b["producao_petroleo", "total", 2035] - a["producao_petroleo", "total", 2035]) / DEM[
+        "energetico"
+    ]["producao_petroleo_ano_base"]
+    volume = b["pib_energia", "volta_volume", 2035]
+    assert volume == pytest.approx(w * q, rel=5e-3)
+    pib = a["pib_indice", "total", 2035] * (1 + preco[2035]) + volume
+    assert b["pib_indice", "total", 2035] == pytest.approx(pib, rel=1e-5)
+    # os setores continuam a somar o PIB, e o volume não tira nada dos outros
+    assert sum(b["participacao_pib", s_, 2035] for s_ in CAL["pesos"]) == pytest.approx(1)
+    r = _br(_rodar(raiz, "volta_recursos", fim=2035, cenario_recursos="alto"))
+    assert r["pib_indice", "total", 2035] > a["pib_indice", "total", 2035]
+    with pytest.raises(ValueError, match="volta_ao_pib"):
+        _rodar(raiz, "erro_volta", volta_ao_pib="talvez")
+
+
+def test_ganho_de_renda():
+    v = {"petroleo_exportacao": 1000.0, "oleo_diesel_importacao": 400.0}
+    p0 = {"petroleo_exportacao": 70.0, "oleo_diesel_importacao": 90.0}
+    p1 = {f: x + 10 for f, x in p0.items()}
+    # 600 mil bbl/d líquidos · 365 · US$ 10 = US$ 2,19 bilhões
+    assert ganho_de_renda(v, p1, p0, 5.0, 12e6) == pytest.approx(5 * 2190 / 12e6)
+    assert ganho_de_renda(v, p0, p0, 5.0, 12e6) == 0
 
 
 def test_cenarios_de_pib(raiz, ref, alto):

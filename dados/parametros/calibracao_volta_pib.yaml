@@ -1,0 +1,34 @@
+# Gerado por scripts/calibrar_volta_pib.py. Não edite à mão.
+ano_base: 2025
+resposta:
+- 0.13
+- 0.08
+pib_ano_base: 12817533.0
+fluxos:
+- petroleo_exportacao
+- petroleo_importacao
+- asfalto_exportacao
+- asfalto_importacao
+- coque_exportacao
+- coque_importacao
+- gasolina_a_exportacao
+- gasolina_a_importacao
+- glp_exportacao
+- glp_importacao
+- lubrificante_exportacao
+- lubrificante_importacao
+- nafta_exportacao
+- nafta_importacao
+- parafina_exportacao
+- parafina_importacao
+- querosene_de_aviacao_exportacao
+- querosene_de_aviacao_importacao
+- solvente_exportacao
+- solvente_importacao
+- oleo_combustivel_exportacao
+- oleo_combustivel_importacao
+- oleo_diesel_exportacao
+- oleo_diesel_importacao
+notas:
+- 'resposta: variação do PIB (log) por unidade de ganho de renda (fração do PIB), no ano e no seguinte;
+  FMI, WP/11/283. O volume entra pelo valor adicionado, sem multiplicador.'

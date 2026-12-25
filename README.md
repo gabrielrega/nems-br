@@ -395,10 +395,12 @@ python scripts/avaliar_contratadas.py  # contra as do PDE 2035
 python scripts/calibrar_expansao.py   # custos, créditos, ritmos, potenciais e potência na hora crítica
 python scripts/montar_base_difusao.py   # cadastro de MMGD da ANEEL e tarifa do IPCA
 python scripts/calibrar_cambio.py        # cenários de câmbio real
+python scripts/calibrar_volta_pib.py     # efeito do petróleo no PIB
 python scripts/calibrar_eletrificados.py # ritmo dos carros elétricos, painel de países
 python scripts/calibrar_renovaveis.py # geração distribuída, recurso e custo das renováveis (depois da anterior)
 python scripts/comparar_expansao.py   # contra o PDE 2035 e cenários
 nems rodar config/rodadas/fase5.yaml --entrada custo_renovaveis=moderado                       # ou constante
+nems rodar config/rodadas/fase5.yaml --entrada cenario_brent=baixo --entrada volta_ao_pib=desligada  # sem efeito do petróleo no PIB
 nems rodar config/rodadas/fase5.yaml --entrada cenario_cambio=valorizado                    # desvalorizado ou um número, como 4.8
 nems rodar config/rodadas/fase5.yaml --entrada cenario_hidraulica=crise                     # ou media
 nems rodar config/rodadas/fase5.yaml --entrada eletrificados=lento                          # ou rapido, parado
@@ -445,7 +447,7 @@ python scripts/calibrar_precos_referencia.py --rodada fase5   # sempre que a fas
 ```
 
 Portão (`tests/test_fase5_macro.py`): a população reproduz a revisão 2024 do IBGE; os setores somam o PIB; os de energia
-vêm da rodada; o Brent muda a composição do PIB, e não o total; nenhuma demanda usa a calibração do PDE.
+vêm da rodada; o petróleo desloca o PIB quando o preço ou a produção saem da referência (`volta_ao_pib`, `docs/estimacao/volta_ao_pib.md`); nenhuma demanda usa a calibração do PDE.
 
 ## Emissões (fase 5)
 

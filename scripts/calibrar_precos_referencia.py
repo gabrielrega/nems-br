@@ -7,7 +7,8 @@ seguintes, as demandas respondem à razão entre o preço do ano e esse preço, 
 de referência reproduz o PDE 2035. Rode de novo sempre que mudar a calibração da fase 4
 (o teste test_precos_de_referencia_estao_atualizados avisa).
 
-Na fase 5, o PIB é o da tendência e o arquivo é o precos_referencia_fase5.parquet.
+Na fase 5, o PIB é o da tendência e o arquivo é o precos_referencia_fase5.parquet. A mesma
+rodada dá o pivô da volta da energia ao PIB, dados/espelhos/pivo_macro_fase5.parquet.
 
     python scripts/calibrar_precos_referencia.py [--rodada fase5]
 """
@@ -28,8 +29,22 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from nucleo.rodada import Rodada  # noqa: E402
 
+PIVO_MACRO = "contratos/espelhos/pivo_macro_fase5.yaml"
 SUFIXO = {"fase4": "", "fase5": "_fase5"}
 ENTRADAS = {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "recente"}
+
+
+def pivo_macro(e: pd.DataFrame) -> None:
+    fluxos = e.setor.str.endswith(("_exportacao", "_importacao"))
+    precos = e.variavel.isin(["iem_preco_petroleo", "iem_preco_derivado"]) & fluxos
+    partes = {
+        "pivo_producao_petroleo": (e.variavel == "producao_petroleo") & (e.setor == "total"),
+        "pivo_preco": precos,
+        "pivo_volume": (e.variavel == "comercio_volume") & fluxos,
+    }
+    d = pd.concat([e[m & (e.regiao == "BR")].assign(variavel=v) for v, m in partes.items()])
+    d = d[["variavel", "regiao", "setor", "ano", "valor"]].sort_values(["variavel", "setor", "ano"])
+    d.to_parquet(RAIZ / "dados/espelhos/pivo_macro_fase5.parquet", index=False)
 
 
 def main() -> int:
@@ -47,7 +62,9 @@ def main() -> int:
         cfg["entradas"].update(ENTRADAS)
         if "cenario_cambio" in cfg["entradas"]:
             cfg["entradas"]["cenario_cambio"] = "referencia"
-        cfg["modulos"] = [m for m in cfg["modulos"] if m["contrato"] != espelho]
+            cfg["entradas"]["volta_ao_pib"] = "desligada"
+        fora = (espelho, PIVO_MACRO)
+        cfg["modulos"] = [m for m in cfg["modulos"] if m["contrato"] not in fora]
         (raiz / "config/rodadas/ref.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True))
         pasta = Rodada("config/rodadas/ref.yaml", raiz).executar(raiz / "saida")
         conv = pd.read_parquet(pasta / "convergencia.parquet")
@@ -58,6 +75,8 @@ def main() -> int:
     p["variavel"] = p["variavel"] + "_referencia"
     p = p[["variavel", "regiao", "setor", "ano", "valor"]].sort_values(["setor", "ano"])
     p.to_parquet(RAIZ / f"dados/espelhos/{nome}.parquet", index=False)
+    if rodada == "fase5":
+        pivo_macro(e)
     piv = p.pivot_table(index="ano", columns=["variavel", "setor"], values="valor")
     print(piv.loc[[2025, 2030, 2035, 2050]].round(2).to_string())
     return 0
