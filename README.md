@@ -19,7 +19,8 @@ sai do próprio NEMS-BR (`docs/comparacao/weps_wham_brasil.md`). A rodada `nems_
 modelos, nos dois sentidos (`docs/comparacao/nems_weps.md`), e a `nems_weps_brent` também acha o Brent pela
 capacidade da Opep do Oriente Médio (`docs/comparacao/brent_endogeno.md`).
 O Brasil está virando uma região inteiramente própria no WEPS: o refino já sai do NEMS-BR nas rodadas ligadas. O plano está em
-`docs/weps_brasil.md`.
+`docs/weps_brasil.md`, e a tabela de
+definições, em `docs/comparacao/fronteira_brasil.md`.
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do

@@ -1,0 +1,231 @@
+# Fronteira única do Brasil entre o NEMS-BR (região BR) e o WEPS (região BRZ).
+# Lida por src/weps/fronteira.py; conferida por tests/test_fronteira_brasil.py. Plano: docs/weps_brasil.md.
+#
+# itens: cada grandeza que atravessa a fronteira.
+#   nems: somas de variável/setor do barramento do NEMS-BR, com o fator para a unidade do item
+#   weps: variável/setor da rodada mundial (BRZ), quando a trilha já tem o módulo
+#   eia:  séries do restart do IEO2023, com o fator
+#   ligacao: igual (as rodadas ligadas têm de dar o mesmo valor nos dois modelos),
+#            diferenca (ligado, com diferença de definição conhecida), separado (ainda sem ligação)
+#            ou sem_modulo (o WEPS desta trilha ainda não calcula)
+#   indice: compara a variação desde 2026, e não o nível
+itens:
+  pib:
+    nome: PIB
+    unidade: 2026 = 100
+    indice: true
+    nems: [{variavel: pib_indice, setor: total}]
+    eia: [{serie: gdp_ppp}]
+    variaveis_weps: [weps_pib_ppp, weps_renda_disponivel_ppp, weps_producao_bruta_ppp]
+    ligacao: separado
+    definicao: PIB real. No WEPS, em dólares de 2015 por paridade de poder de compra; no NEMS-BR, um índice.
+    tratamento: Comparar a variação. O nível do WEPS só entra em razões entre regiões.
+  populacao:
+    nome: População
+    unidade: milhões
+    nems: [{variavel: populacao, setor: total}]
+    eia: [{serie: pop}]
+    variaveis_weps: [weps_populacao]
+    ligacao: separado
+    definicao: População residente nos dois. O NEMS-BR usa a projeção do IBGE; a EIA parte de uma população maior.
+    tratamento: Vale a do NEMS-BR quando a região for ligada.
+  petroleo_producao:
+    nome: Produção de petróleo
+    unidade: milhões de b/d
+    nems: [{variavel: producao_petroleo, setor: total, fator: 0.001}]
+    weps: [{variavel: weps_petroleo_producao, setor: total}]
+    eia: [{serie: svregionalproduction/*, regiao: BRZ}]
+    variaveis_weps: [weps_petroleo_producao]
+    ligacao: igual
+    definicao: Petróleo e condensado. Sem líquidos de gás natural e sem biocombustíveis.
+    tratamento: O NEMS-BR manda o total; o WHAM o distribui entre os tipos de petróleo.
+  petroleo_importacao_liquida:
+    nome: Importação líquida de petróleo
+    unidade: milhões de b/d
+    nems:
+    - {variavel: comercio_volume, setor: petroleo_importacao, fator: 0.001}
+    - {variavel: comercio_volume, setor: petroleo_exportacao, fator: -0.001}
+    weps: [{variavel: weps_petroleo_importacao_liquida, setor: total}]
+    variaveis_weps: [weps_petroleo_importacao_liquida]
+    ligacao: igual
+    definicao: Só petróleo cru.
+    tratamento: O NEMS-BR manda os volumes; o WHAM escolhe os parceiros.
+  refino_carga:
+    nome: Carga do refino
+    unidade: milhões de b/d
+    nems: [{variavel: refino_carga, setor: total, fator: 0.001}]
+    weps: [{variavel: weps_refino_carga, setor: total}]
+    variaveis_weps: [weps_refino_carga]
+    ligacao: diferenca
+    definicao: Petróleo processado. No NEMS-BR, inclui outras cargas, que não são petróleo.
+    tratamento: >-
+      No WHAM, a carga é o que fecha o balanço de petróleo e inclui o resíduo do balanço da ANP,
+      0,13 milhão de b/d.
+  derivados_demanda:
+    nome: Demanda de derivados, sem coque
+    unidade: milhões de b/d
+    nems:
+    - {variavel: derivados_demanda, setor: gasolina_a, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: oleo_diesel, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: glp, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: querosene_de_aviacao, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: oleo_combustivel, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: nafta, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: solvente, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: asfalto, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: lubrificante, fator: 0.0000172324}
+    - {variavel: derivados_demanda, setor: parafina, fator: 0.0000172324}
+    weps:
+    - {variavel: weps_wham_demanda, setor: gasoline}
+    - {variavel: weps_wham_demanda, setor: distillate}
+    - {variavel: weps_wham_demanda, setor: lpg_rf}
+    - {variavel: weps_wham_demanda, setor: kerojet}
+    - {variavel: weps_wham_demanda, setor: resid}
+    - {variavel: weps_wham_demanda, setor: pet_other_x}
+    - {variavel: weps_wham_demanda, setor: pet_seq}
+    variaveis_weps: [weps_wham_demanda]
+    ligacao: diferenca
+    definicao: >-
+      Derivados de petróleo, sem etanol e sem biodiesel. A EIA inclui o que abastece navios e aviões em
+      rota internacional; o NEMS-BR o conta como exportação.
+    tratamento: >-
+      Nas rodadas ligadas, a diferença de 2026 em querosene e óleo combustível (0,20 milhão de b/d) e em
+      outros derivados (0,06) fica constante na demanda do WHAM.
+  derivados_importacao_liquida:
+    nome: Importação líquida de derivados, sem coque
+    unidade: milhões de b/d
+    nems:
+    - {variavel: comercio_volume, setor: "*_importacao", exceto: [petroleo, coque], fator: 0.001}
+    - {variavel: comercio_volume, setor: "*_exportacao", exceto: [petroleo, coque], fator: -0.001}
+    weps: [{variavel: weps_derivados_importacao_liquida, setor: total}]
+    variaveis_weps: [weps_derivados_importacao_liquida, weps_lgn_producao, weps_wham_preco]
+    ligacao: diferenca
+    definicao: Derivados e líquidos de gás natural.
+    tratamento: >-
+      O WHAM fica 0,20 milhão de b/d acima, pelo consumo em rota internacional. Diesel e gasolina são iguais.
+  gas_oferta_nacional:
+    nome: Gás nacional entregue
+    unidade: bilhões de pés cúbicos por dia
+    nems: [{variavel: gas_oferta, setor: nacional, fator: 0.0353147}]
+    weps: [{variavel: weps_gas_producao, setor: total}]
+    eia: [{serie: svngas, fator: 2.739726}]
+    variaveis_weps: [weps_gas_producao]
+    ligacao: diferenca
+    definicao: >-
+      No NEMS-BR, o gás já tratado que chega ao mercado, sem reinjeção, queima, consumo das plataformas e
+      líquidos. No WEPS, a produção seca, com as perdas de transporte.
+    tratamento: Nas rodadas ligadas, o entregue do NEMS-BR é a oferta do WHAM, que soma as perdas por cima.
+  gas_demanda:
+    nome: Demanda de gás
+    unidade: bilhões de pés cúbicos por dia
+    nems: [{variavel: gas_demanda, setor: total, fator: 0.0353147}]
+    weps: [{variavel: weps_wham_demanda, setor: natgas}]
+    eia: [{serie: totnatgastcf, fator: 2.739726}]
+    variaveis_weps: []
+    ligacao: igual
+    definicao: >-
+      Consumo final, térmicas e refinarias. A EIA também soma o consumo do campo e dos dutos.
+    tratamento: O gás das refinarias já está na demanda do NEMS-BR, e a refinaria do WHAM não pede mais.
+  gas_importacao_liquida:
+    nome: Importação líquida de gás
+    unidade: bilhões de pés cúbicos por dia
+    nems:
+    - {variavel: gas_oferta, setor: gasoduto, fator: 0.0353147}
+    - {variavel: gas_oferta, setor: gnl, fator: 0.0353147}
+    weps: [{variavel: weps_gas_importacao_liquida, setor: total}]
+    eia: [{serie: svnetimpngas, fator: 2.739726}]
+    variaveis_weps: [weps_gas_importacao_liquida]
+    ligacao: igual
+    definicao: Gasoduto mais GNL.
+    tratamento: O gás nacional não sai do país no WHAM, e a importação cobre o resto da demanda.
+  carvao_demanda:
+    nome: Consumo de carvão mineral e derivados
+    unidade: trilhões de Btu
+    nems:
+    - {variavel: demanda_final_fonte, setor: carvao, fator: 0.0396832}
+    - {variavel: eletricidade_geracao, setor: carvao, fator: 0.0854}
+    eia: [{serie: qclin}, {serie: qclpg}, {serie: qclun}]
+    variaveis_weps: []
+    ligacao: sem_modulo
+    definicao: >-
+      Carvão a vapor e metalúrgico, com o coque. No NEMS-BR, pelo poder calorífico inferior; na EIA, pelo
+      superior, cerca de 5% maior. O carvão das usinas é estimado aqui com rendimento de 35%.
+    tratamento: >-
+      O NEMS-BR não separa produção nacional e importação. A importação sai por diferença quando o módulo
+      de carvão for ligado.
+  eletricidade_geracao:
+    nome: Geração de eletricidade
+    unidade: TWh
+    nems:
+    - {variavel: eletricidade_geracao, setor: hidro, fator: 0.00876}
+    - {variavel: eletricidade_geracao, setor: termica, fator: 0.00876}
+    - {variavel: eletricidade_geracao, setor: eolica, fator: 0.00876}
+    - {variavel: eletricidade_geracao, setor: solar, fator: 0.00876}
+    eia:
+    - {serie: "sugn??/1"}
+    - {serie: "sugn??/2"}
+    variaveis_weps: []
+    ligacao: sem_modulo
+    definicao: >-
+      No NEMS-BR, a geração que atende a carga do SIN. Na EIA, a de usinas e de cogeração, sem o calor. O
+      total é parecido em 2026, mas a EIA tem bem menos solar.
+    tratamento: Falta conciliar Itaipu e a solar de telhado antes de ligar.
+  eletricidade_importacao_liquida:
+    nome: Importação líquida de eletricidade
+    unidade: TWh
+    eia:
+    - {serie: suimports/*, regiao: BRZ}
+    - {serie: suexports/*, regiao: BRZ, fator: -1}
+    variaveis_weps: []
+    ligacao: sem_modulo
+    definicao: >-
+      O IEO2023 público traz zero para todo o comércio de eletricidade da região. O NEMS-BR também não o
+      calcula: a parte paraguaia de Itaipu não aparece separada da hidráulica.
+    tratamento: Separar a parte paraguaia de Itaipu no NEMS-BR antes de ligar a eletricidade.
+  emissoes_co2:
+    nome: CO2 da queima de combustíveis
+    unidade: milhões de t
+    nems:
+    - {variavel: emissoes_gas, setor: co2}
+    - {variavel: emissoes, setor: coque_siderurgia}
+    eia:
+    - {serie: "ec????", exceto: [ecbm, ecel]}
+    variaveis_weps: []
+    ligacao: sem_modulo
+    definicao: >-
+      Só CO2 fóssil. Metano, óxido nitroso e fugitivas do NEMS-BR ficam fora, e o coque da siderurgia, que
+      ele mostra à parte, entra. A EIA inclui as rotas internacionais.
+    tratamento: Biomassa e biocombustíveis ficam fora nos dois.
+  consumo_edificios:
+    nome: Residências e comércio
+    unidade: trilhões de Btu
+    nems:
+    - {variavel: demanda_residencial, setor: "*", fator: 0.0396832}
+    - {variavel: demanda_comercial, setor: "*", fator: 0.0396832}
+    eia:
+    - {serie: "q??rs", exceto: [qel]}
+    - {serie: "q??cm", exceto: [qel]}
+    - {serie: qelrs}
+    - {serie: qelcm}
+    variaveis_weps: [weps_consumo, weps_preco]
+    ligacao: separado
+    definicao: Residencial e comercial. O setor público está no comercial da EIA e à parte no NEMS-BR.
+    tratamento: É o passo 4 do plano.
+
+# Variáveis da trilha que não têm o Brasil como região própria e não atravessam a fronteira.
+fora: [weps_brent, weps_henry_hub]
+
+# Dados do Brasil que ainda saem de uma parcela da América do Sul e Central. O teste falha se aparecer
+# um que não esteja aqui, ou se um daqui deixar de sair de parcela.
+parcelas:
+  restart:  # o próprio IEO2023 publica a razão fixa com a região vizinha
+    qelrf: Eletricidade das refinarias
+    qngrf: Gás das refinarias
+    qpcrf: Coque queimado nas refinarias
+    svrefinerygain: Ganho de volume do refino
+  wham:  # o porte do WHAM
+    capacidade_unidade: Capacidade das unidades de refino, fictícia no pacote (WHM-22)
+    expansao: Expansão anual do refino, fictícia no pacote (WHM-22)
+    frete_vizinhos: Frete entre o Brasil e os vizinhos, o do resto da região aos Estados Unidos (WHM-22)
+  edificios:
+    mg: Gasolina do comércio em 2021, 3,9 trilhões de Btu; o histórico do IEO2023 traz zero e a EIA preenche

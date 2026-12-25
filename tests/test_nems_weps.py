@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from nucleo.rodada import Rodada
-from weps import wham_dados, wham_entradas
+from weps import fronteira, wham_dados, wham_entradas
 
 RAIZ = Path(__file__).resolve().parents[1]
 IMPORTADO = (RAIZ / "build/weps/barramento_wham_r.parquet").exists()
@@ -151,3 +151,14 @@ def test_navios_e_avioes_nao_contam_duas_vezes(ligada):
     demanda = t["weps_wham_demanda", "BRZ", "resid", 2028]
     assert demanda > nems
     assert sai + demanda == pytest.approx(exporta + nems, abs=1e-3)
+
+
+def test_fronteira_igual_nos_dois_modelos(ligada):
+    """Todo item marcado como `igual` em config/fronteira_brasil.yaml."""
+    f = fronteira.ler(RAIZ)
+    tabela = ligada[0].unstack("ano")
+    nems, weps = (fronteira.do_barramento(f, tabela, lado) for lado in ("nems", "weps"))
+    iguais = [k for k, i in f["itens"].items() if i["ligacao"] == "igual"]
+    assert len(iguais) >= 4
+    for k in iguais:
+        assert (nems[k] - weps[k]).abs().max() < 2e-3, k

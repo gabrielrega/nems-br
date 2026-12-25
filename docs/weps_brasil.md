@@ -26,7 +26,7 @@ Sul e Central e, depois, deixar o NEMS-BR ocupar a região.
 |---|---|---|---|
 | 1 | Separar o refino no WHAM | A soma fica perto da refinaria única e o resto do mundo quase não muda | Feito |
 | 2 | Refino do Brasil vindo do NEMS-BR: carga, produção e comércio de derivados | Comércio igual nos dois modelos | Feito |
-| 3 | Fronteira única da região (petróleo, derivados, gás, eletricidade, carvão, PIB, emissões) e tabela de definições | Teste acusa dado do Brasil calculado por parcela da região | A fazer |
+| 3 | Fronteira única da região (petróleo, derivados, gás, eletricidade, carvão, PIB, emissões) e tabela de definições | Teste acusa dado do Brasil calculado por parcela da região | Feito |
 | 4 | Demandas do Brasil vindas do NEMS-BR: residencial e comercial primeiro; as outras já nascem separadas na W3 | Definições conciliadas | A fazer |
 | 5 | Balanço mundial = NEMS-BR + 15 regiões | Nada contado duas vezes | A fazer |
 
@@ -70,3 +70,21 @@ contrato, volta a deixar o WHAM decidir o refino do Brasil. A rodada `weps_w2` n
 
 Tomar a diferença entre a EIA e o NEMS-BR em 2026 como consumo de rota internacional é uma
 aproximação: nela também cabe diferença entre as duas fontes.
+
+## Passo 3: fronteira única
+
+- **A tabela é `config/fronteira_brasil.yaml`:** 15 grandezas (PIB, população, petróleo, derivados, gás,
+  carvão, eletricidade, emissões e edifícios), cada uma com a definição, a conta em cada modelo e a
+  situação da ligação. `src/weps/fronteira.py` a lê; `docs/comparacao/fronteira_brasil.md` mostra os
+  valores.
+- **O teste** (`tests/test_fronteira_brasil.py`) falha em três casos: variável do WEPS sem definição na
+  tabela; item marcado como igual que diverge entre os modelos; dado do Brasil calculado por parcela
+  da região que não esteja na lista de exceções. Para achar parcelas, ele procura razões fixas entre o
+  Brasil e a região vizinha no IEO2023 e aumenta em 10% os dados dos vizinhos no WHAM e nos edifícios.
+- **Ainda sai de parcela:** no IEO2023 publicado, eletricidade, gás, coque e ganho de volume do refino, na
+  razão fixa de 0,597 com a região vizinha (37,4% da soma). No porte, as unidades e a expansão do
+  refino, o frete com os vizinhos e a gasolina do comércio.
+- **Nas rodadas ligadas, isso pesa pouco:** o refino e a demanda do Brasil vêm do NEMS-BR. Sobra o
+  frete com os vizinhos e um efeito pequeno do coque do refino na diferença de 2026 entre a EIA e o NEMS-BR.
+- **Só o que tem módulo está ligado.** Carvão, eletricidade e emissões têm definição e comparação, mas a
+  trilha do WEPS ainda não os calcula. Itaipu precisa ser separada no NEMS-BR antes da eletricidade.
