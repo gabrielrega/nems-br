@@ -23,16 +23,40 @@ from .wham_modulo import BCFD_POR_MM3D, PRODUTOS_DEMANDA, Wham
 BASE = 2025
 REFINO_BRASIL = "ref_BRZ"
 MBD_POR_MIL_M3 = BBL_POR_M3 / 365 / 1000
-# mesma definição nos dois modelos (derivado de petróleo, sem o biocombustível): entra o nível
-NIVEL = {"gasoline": ["gasolina_a"], "distillate": ["oleo_diesel"], "lpg_rf": ["glp"]}
-# definições diferentes (a da EIA inclui navios e aviões em rota internacional): entra a variação
-INDICE = {
+# produto do WHAM: produtos do NEMS-BR. O coque fica fora: o WHAM não o transporta.
+PRODUTOS_BR = {
+    "gasoline": ["gasolina_a"],
+    "distillate": ["oleo_diesel"],
+    "lpg_rf": ["glp"],
     "kerojet": ["querosene_de_aviacao"],
     "resid": ["oleo_combustivel"],
     "pet_other_x": ["nafta", "solvente"],
     "pet_seq": ["asfalto", "lubrificante", "parafina"],
 }
+# A EIA conta como demanda do Brasil o que abastece navios e aviões em rota internacional; no
+# NEMS-BR, isso está na exportação. O que a EIA tem a mais no primeiro ano volta para a demanda.
+ROTA_INTERNACIONAL = ("kerojet", "resid")
+# parte da demanda da EIA que o NEMS-BR não tem (outros derivados do refino): fica constante
+SO_NA_EIA = ("pet_other_x",)
 TOLERANCIA = 2e-4  # entradas do Brasil que mudam menos que isso não refazem o ano
+
+
+def valores(brasil: dict[str, float], refino: wham_entradas.RefinoBrasil) -> list[float]:
+    return [
+        *brasil.values(),
+        refino.petroleo_nacional,
+        refino.petroleo_importado,
+        *refino.exportacao.values(),
+        *refino.importacao.values(),
+    ]
+
+
+def mudou(chave: np.ndarray, antes, velho: tuple | None) -> bool:
+    """Se as entradas do ano mudaram o bastante para resolver de novo."""
+    if velho is None or velho[1] is not antes:
+        return True
+    folga = TOLERANCIA * np.abs(velho[0]) + 1e-6
+    return bool(np.any(np.abs(chave - velho[0]) > folga))
 
 
 class WhamLigado(Wham):
@@ -67,23 +91,46 @@ class WhamLigado(Wham):
             antes = wham.resolver_passadas(self.dados, e, a, wham.demanda_do_ano(e, a), antes)
             self.passadas[a] = antes
         self.margem_base = wham.margem_refino_mundial(self.dados, e, antes.resultado, REFINO_BRASIL)
-        self.indices: dict[str, float] = {}
 
     def _mundo(self, ano: int, brent_2025: float) -> wham_entradas.Entradas:
         b = pd.Series({ano: brent_2025 / self.conversao})
         return wham_entradas.interpolar(self.casos, b)
 
-    def _demanda_brasil(self, estado: VisaoEstado, ano: int) -> dict[str, float]:
-        def mil_m3(produtos: list[str], a: int) -> float:
-            return sum(estado.valor("derivados_demanda", "BR", p, ano=a) for p in produtos)
-
-        x = {c: mil_m3(ps, ano) * MBD_POR_MIL_M3 for c, ps in NIVEL.items()}
+    def _a_mais_na_eia(self, estado: VisaoEstado, c: str) -> float:
+        """Demanda do Brasil que a EIA tem a mais que o NEMS-BR no primeiro ano da rodada."""
         eia = self.casos["R"].demanda
-        eia = eia[(eia.ieo == "BRZ") & (eia.ano == self.primeiro)].set_index("produto").valor
-        for c, ps in INDICE.items():
-            x[c] = float(eia[c]) * mil_m3(ps, ano) / mil_m3(ps, self.primeiro)
-        x["natgas"] = estado.valor("gas_demanda", "BR") * BCFD_POR_MM3D
-        return x
+        eia = eia[(eia.ieo == "BRZ") & (eia.ano == self.primeiro) & (eia.produto == c)].valor
+        nems = sum(
+            estado.valor("derivados_demanda", "BR", p, ano=self.primeiro) for p in PRODUTOS_BR[c]
+        )
+        return max(float(eia.iloc[0]) - nems * MBD_POR_MIL_M3, 0.0)
+
+    def _brasil(self, estado: VisaoEstado) -> tuple[dict[str, float], wham_entradas.RefinoBrasil]:
+        """Demanda, refino e comércio de derivados do Brasil, nas definições do WHAM (WHM-23)."""
+
+        def comercio(produtos: list[str], op: str) -> float:
+            return sum(estado.valor("comercio_volume", "BR", f"{p}_{op}") for p in produtos) / 1000
+
+        dem, exp, imp = {}, {}, {}
+        for c, ps in PRODUTOS_BR.items():
+            dem[c] = sum(estado.valor("derivados_demanda", "BR", p) for p in ps) * MBD_POR_MIL_M3
+            exp[c], imp[c] = comercio(ps, "exportacao"), comercio(ps, "importacao")
+            if c in ROTA_INTERNACIONAL:
+                rota = min(self._a_mais_na_eia(estado, c), exp[c])
+                dem[c] += rota
+                exp[c] -= rota
+            elif c in SO_NA_EIA:
+                dem[c] += self._a_mais_na_eia(estado, c)
+        dem["natgas"] = estado.valor("gas_demanda", "BR") * BCFD_POR_MM3D
+        nacional = estado.valor("producao_petroleo", "BR") / 1000 - comercio(
+            ["petroleo"], "exportacao"
+        )
+        return dem, wham_entradas.RefinoBrasil(
+            petroleo_nacional=nacional,
+            petroleo_importado=comercio(["petroleo"], "importacao"),
+            exportacao=exp,
+            importacao=imp,
+        )
 
     def _oferta_brasil(self, estado: VisaoEstado) -> tuple[float, float]:
         return (
@@ -93,25 +140,23 @@ class WhamLigado(Wham):
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         brent = estado.valor("brent", "MUNDO")
-        brasil, oferta = self._demanda_brasil(estado, ano), self._oferta_brasil(estado)
-        chave = np.array([brent, *brasil.values(), *oferta])
+        (brasil, refino), oferta = self._brasil(estado), self._oferta_brasil(estado)
+        chave = np.array([brent, *valores(brasil, refino), *oferta])
         antes = self.passadas[ano - 1]
         velho = self.usadas.get(ano)
-        igual = (
-            velho is not None
-            and velho[1] is antes
-            and np.all(np.abs(chave - velho[0]) <= TOLERANCIA * np.abs(velho[0]))
-        )
-        if not igual:
-            passadas, e, ieo = self._resolver(ano, brent, brasil, oferta, antes)
+        if mudou(chave, antes, velho):
+            passadas, e, ieo = self._resolver(ano, brent, brasil, refino, oferta, antes)
             self.passadas[ano] = passadas
             self.usadas[ano] = (chave, antes, self._linhas_ligadas(ano, passadas, e, ieo))
         return pd.DataFrame(self.usadas[ano][2])
 
-    def _resolver(self, ano, brent, brasil, oferta, antes):
+    def _resolver(self, ano, brent, brasil, refino, oferta, antes):
         """O WHAM de um ano com o Brent (US$ de 2025) e o Brasil dados."""
         e = replace(
-            self._mundo(ano, brent), brasil={ano: oferta}, gas_refino_brasil_na_demanda=True
+            self._mundo(ano, brent),
+            brasil={ano: oferta},
+            gas_refino_brasil_na_demanda=True,
+            refino_brasil={ano: refino} if self.p.get("refino") == "nems_br" else None,
         )
         x = e.demanda[(e.demanda.ano == ano) & e.demanda.produto.isin(PRODUTOS_DEMANDA)]
         ieo = dict(zip(zip(x.ieo, x.produto, strict=True), x.valor, strict=True))

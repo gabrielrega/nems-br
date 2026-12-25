@@ -33,6 +33,17 @@ BARRIL_POR_TONELADA_COQUE = 1 / 0.18144
 
 
 @dataclass
+class RefinoBrasil:
+    """Refino e comércio do Brasil dados por outro modelo, milhões de b/d. Os derivados usam os
+    nomes do WHAM, com o óleo combustível num grupo só (`resid`)."""
+
+    petroleo_nacional: float  # produção que fica no país
+    petroleo_importado: float
+    exportacao: dict[str, float]
+    importacao: dict[str, float]
+
+
+@dataclass
 class Entradas:
     demanda: pd.DataFrame  # região do IEO × produto × ano (longo): valor
     parcela: dict[str, tuple[str, float]]  # região de demanda do WHAM: (região do IEO, parcela)
@@ -56,6 +67,7 @@ class Entradas:
     brasil: dict[int, tuple[float, float]] | None = None
     # a demanda de gás do Brasil já inclui a das refinarias (a do NEMS-BR inclui; a da EIA, não)
     gas_refino_brasil_na_demanda: bool = False
+    refino_brasil: dict[int, RefinoBrasil] | None = None  # do NEMS-BR (WHM-23)
 
 
 def _pib(d: Dados, dat: RestartWEPS) -> pd.DataFrame:

@@ -16,7 +16,7 @@ from scipy.optimize import brentq
 from nucleo.espelho import Espelho
 from nucleo.modulo import VisaoEstado
 
-from .ligacao import TOLERANCIA, WhamLigado
+from .ligacao import WhamLigado, mudou, valores
 
 OPEP = "sup_MID_OPEC"
 
@@ -86,20 +86,16 @@ class WhamBrent(WhamLigado):
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         cenario = estado.valor("brent_cenario", "MUNDO")
-        brasil, oferta = self._demanda_brasil(estado, ano), self._oferta_brasil(estado)
-        chave = np.array([cenario, *brasil.values(), *oferta])
+        (brasil, refino), oferta = self._brasil(estado), self._oferta_brasil(estado)
+        chave = np.array([cenario, *valores(brasil, refino), *oferta])
         antes = self.passadas[ano - 1]
         velho = self.usadas.get(ano)
-        if (
-            velho is None
-            or velho[1] is not antes
-            or np.any(np.abs(chave - velho[0]) > TOLERANCIA * np.abs(velho[0]))
-        ):
+        if mudou(chave, antes, velho):
             contas: dict[float, tuple] = {}
 
             def chamada(p: float) -> float:
                 if p not in contas:
-                    contas[p] = self._resolver(ano, p, brasil, oferta, antes)
+                    contas[p] = self._resolver(ano, p, brasil, refino, oferta, antes)
                 return contas[p][0].resultado.memoria.petroleo.get(OPEP, 0.0)
 
             maximo = float(self.casos["HP"].brent[ano]) * self.conversao

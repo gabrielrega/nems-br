@@ -147,6 +147,9 @@ def importar_wham() -> int:
         "weps_refino_carga": var("Carga de petróleo do refino", mbd, um),
         "weps_gas_importacao_liquida": var("Importação líquida de gás", bcfd, um, piso=0.1),
         "weps_petroleo_importacao_liquida": var("Importação líquida de petróleo", mbd, um),
+        "weps_derivados_importacao_liquida": var(
+            "Importação líquida de derivados e líquidos de gás natural", mbd, um
+        ),
         "weps_wham_preco": var(
             "Preço ao transporte (líquidos) e no atacado (gás)",
             "US$ de 2015 por milhão de Btu",

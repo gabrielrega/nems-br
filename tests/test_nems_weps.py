@@ -110,3 +110,44 @@ def test_brent_sobe_so_quando_a_capacidade_aperta(tmp_path):
         t["brent_cenario", "MUNDO", "total", 2027]
     )
     assert t[(*chave, 2027)] < 18.0
+
+
+def test_comercio_do_brasil_igual_nos_dois_modelos(ligada):
+    """WHM-23: petróleo e cada derivado entram e saem do Brasil no WHAM como no NEMS-BR."""
+    t, _, wham = ligada
+    for ano in (2026, 2028):
+        res = wham.passadas[ano].resultado
+        assert not [k for k in res.folgas if k.startswith("brasil")]
+        fluxo = res.fluxo
+
+        def vol(p, op, ano=ano):
+            return t["comercio_volume", "BR", f"{p}_{op}", ano] / 1000
+
+        cru = t["weps_petroleo_importacao_liquida", "BRZ", "total", ano]
+        esperado = vol("petroleo", "importacao") - vol("petroleo", "exportacao")
+        assert cru == pytest.approx(esperado, abs=1e-3)
+        for c, p in (("distillate", "oleo_diesel"), ("gasoline", "gasolina_a")):
+            entra = sum(
+                x for k, x in fluxo.items() if k[2] == c and k[1] == "dem_BRZ" and k[0] != "ref_BRZ"
+            )
+            sai = sum(
+                x for k, x in fluxo.items() if k[2] == c and k[0] == "ref_BRZ" and k[1] != "dem_BRZ"
+            )
+            assert entra == pytest.approx(vol(p, "importacao"), abs=1e-3)
+            assert sai == pytest.approx(vol(p, "exportacao"), abs=1e-3)
+
+
+def test_navios_e_avioes_nao_contam_duas_vezes(ligada):
+    """O que sai da exportação do NEMS-BR volta para a demanda do Brasil no WHAM."""
+    t, _, wham = ligada
+    fluxo = wham.passadas[2028].resultado.fluxo
+    sai = sum(
+        x
+        for k, x in fluxo.items()
+        if k[0] == "ref_BRZ" and k[1] != "dem_BRZ" and k[2].startswith("resid")
+    )
+    nems = t["derivados_demanda", "BR", "oleo_combustivel", 2028] * 6.28981 / 365 / 1000
+    exporta = t["comercio_volume", "BR", "oleo_combustivel_exportacao", 2028] / 1000
+    demanda = t["weps_wham_demanda", "BRZ", "resid", 2028]
+    assert demanda > nems
+    assert sai + demanda == pytest.approx(exporta + nems, abs=1e-3)

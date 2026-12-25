@@ -7,37 +7,37 @@ Gerado por `scripts/comparar_brent_endogeno.py`. O cenário de Brent do NEMS-BR 
 | Capacidade | 2030 | 2035 | 2040 | 2045 | 2050 |
 |---|---:|---:|---:|---:|---:|
 | Sem limite (cenário de referência) | 77 | 82 | 66 | 63 | 57 |
-| Constante em 27,9 (AIE, 2025) | 77 | 82 | 67 | 94 | 122 |
-| Cresce 1% ao ano | 77 | 82 | 66 | 63 | 79 |
-| 25 milhões de b/d | 77 | 82 | 84 | 109 | 155 |
-| Constante em 27,9, piso no Brent alto | 87 | 96 | 93 | 91 | 123 |
+| Constante em 27,9 (AIE, 2025) | 77 | 82 | 66 | 94 | 121 |
+| Cresce 1% ao ano | 77 | 82 | 66 | 63 | 78 |
+| 25 milhões de b/d | 77 | 82 | 83 | 111 | 156 |
+| Constante em 27,9, piso no Brent alto | 87 | 96 | 93 | 92 | 127 |
 
 ## Petróleo da Opep do Oriente Médio, milhões de b/d
 
 | Capacidade | 2030 | 2035 | 2040 | 2045 | 2050 |
 |---|---:|---:|---:|---:|---:|
-| Sem limite (cenário de referência) | 19,2 | 21,8 | 28,2 | 33,6 | 39,1 |
-| Constante em 27,9 (AIE, 2025) | 19,2 | 21,8 | 27,9 | 27,9 | 27,9 |
-| Cresce 1% ao ano | 19,2 | 21,8 | 28,2 | 33,6 | 35,8 |
-| 25 milhões de b/d | 19,2 | 21,8 | 25,0 | 25,0 | 25,0 |
-| Constante em 27,9, piso no Brent alto | 17,9 | 19,7 | 23,5 | 27,9 | 27,9 |
+| Sem limite (cenário de referência) | 19,2 | 21,6 | 28,0 | 33,4 | 39,1 |
+| Constante em 27,9 (AIE, 2025) | 19,2 | 21,6 | 27,9 | 27,9 | 27,9 |
+| Cresce 1% ao ano | 19,2 | 21,6 | 28,0 | 33,5 | 35,8 |
+| 25 milhões de b/d | 19,2 | 21,6 | 25,0 | 25,0 | 25,0 |
+| Constante em 27,9, piso no Brent alto | 17,9 | 19,7 | 23,3 | 27,9 | 27,9 |
 
 ## Petróleo dos Estados Unidos, milhões de b/d
 
 | Capacidade | 2030 | 2035 | 2040 | 2045 | 2050 |
 |---|---:|---:|---:|---:|---:|
 | Sem limite (cenário de referência) | 11,8 | 11,6 | 9,7 | 9,0 | 7,9 |
-| Constante em 27,9 (AIE, 2025) | 11,8 | 11,6 | 9,9 | 11,6 | 13,3 |
+| Constante em 27,9 (AIE, 2025) | 11,8 | 11,6 | 9,8 | 11,6 | 13,3 |
 | Cresce 1% ao ano | 11,8 | 11,6 | 9,7 | 9,0 | 10,2 |
-| 25 milhões de b/d | 11,8 | 11,6 | 11,2 | 12,6 | 13,9 |
-| Constante em 27,9, piso no Brent alto | 12,3 | 12,5 | 11,8 | 11,4 | 13,3 |
+| 25 milhões de b/d | 11,8 | 11,6 | 11,1 | 12,8 | 13,9 |
+| Constante em 27,9, piso no Brent alto | 12,3 | 12,5 | 11,8 | 11,5 | 13,4 |
 
 ## Petróleo do Brasil, milhões de b/d
 
 | Capacidade | 2030 | 2035 | 2040 | 2045 | 2050 |
 |---|---:|---:|---:|---:|---:|
 | Sem limite (cenário de referência) | 4,54 | 4,36 | 4,23 | 4,11 | 4,01 |
-| Constante em 27,9 (AIE, 2025) | 4,54 | 4,36 | 4,23 | 4,13 | 4,12 |
+| Constante em 27,9 (AIE, 2025) | 4,54 | 4,36 | 4,23 | 4,12 | 4,12 |
 | Cresce 1% ao ano | 4,54 | 4,36 | 4,23 | 4,11 | 4,02 |
 | 25 milhões de b/d | 4,54 | 4,36 | 4,24 | 4,17 | 4,21 |
 | Constante em 27,9, piso no Brent alto | 4,54 | 4,41 | 4,33 | 4,26 | 4,22 |
@@ -47,10 +47,10 @@ Gerado por `scripts/comparar_brent_endogeno.py`. O cenário de Brent do NEMS-BR 
 | Capacidade | 2030 | 2035 | 2040 | 2045 | 2050 |
 |---|---:|---:|---:|---:|---:|
 | Sem limite (cenário de referência) | 440 | 457 | 465 | 455 | 449 |
-| Constante em 27,9 (AIE, 2025) | 440 | 457 | 464 | 442 | 427 |
+| Constante em 27,9 (AIE, 2025) | 440 | 457 | 465 | 442 | 428 |
 | Cresce 1% ao ano | 440 | 457 | 465 | 455 | 444 |
-| 25 milhões de b/d | 440 | 457 | 456 | 433 | 416 |
-| Constante em 27,9, piso no Brent alto | 440 | 442 | 445 | 437 | 426 |
+| 25 milhões de b/d | 440 | 457 | 456 | 432 | 415 |
+| Constante em 27,9, piso no Brent alto | 440 | 442 | 445 | 437 | 425 |
 
 ## Primeiro ano em que a capacidade aperta
 

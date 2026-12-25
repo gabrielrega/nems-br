@@ -5,12 +5,14 @@ descricao: >
   margem do refino mundial. O resto do mundo são os três casos de preço do IEO2023, interpolados
   para o Brent da rodada. Equações WHM-17 a WHM-20 em docs/rastreabilidade/weps_wham.md.
 classe: weps.ligacao:WhamLigado
-le: [brent, producao_petroleo, gas_oferta, gas_demanda, derivados_demanda]
+le: [brent, producao_petroleo, gas_oferta, gas_demanda, derivados_demanda, comercio_volume]
 grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
-        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco,
+        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida,
+        weps_derivados_importacao_liquida, weps_wham_preco,
         weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida]
 parametros:
   capacidade_refino: paises
   refino_brasil: separado  # ou junto, a refinaria única do original
+  refino: nems_br  # refino e comércio do Brasil dados pelo NEMS-BR; ou wham
   tetos: publicos
   calibracao_reservas: dados/parametros/calibracao_reservas.yaml

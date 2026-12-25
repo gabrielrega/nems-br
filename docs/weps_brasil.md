@@ -25,12 +25,12 @@ Sul e Central e, depois, deixar o NEMS-BR ocupar a região.
 | Passo | O que é | Critério | Situação |
 |---|---|---|---|
 | 1 | Separar o refino no WHAM | A soma fica perto da refinaria única e o resto do mundo quase não muda | Feito |
-| 2 | Refino do Brasil vindo do NEMS-BR: carga, produção e comércio de derivados | Comércio igual nos dois modelos | A fazer |
+| 2 | Refino do Brasil vindo do NEMS-BR: carga, produção e comércio de derivados | Comércio igual nos dois modelos | Feito |
 | 3 | Fronteira única da região (petróleo, derivados, gás, eletricidade, carvão, PIB, emissões) e tabela de definições | Teste acusa dado do Brasil calculado por parcela da região | A fazer |
 | 4 | Demandas do Brasil vindas do NEMS-BR: residencial e comercial primeiro; as outras já nascem separadas na W3 | Definições conciliadas | A fazer |
 | 5 | Balanço mundial = NEMS-BR + 15 regiões | Nada contado duas vezes | A fazer |
 
-## Passo 1: refino (WHM-22)
+## Passo 1: refino separado (WHM-22)
 
 - **Capacidade:** 2,18 milhões de b/d para o Brasil e 3,33 para o resto, da tabela por país do pacote.
 - **Unidades e expansão:** divididas pela mesma parcela da destilação (39,6%). As capacidades das
@@ -47,3 +47,26 @@ Sul e Central e, depois, deixar o NEMS-BR ocupar a região.
 - **Volta ao original:** `refino_brasil: junto`, no contrato.
 - **Resultado:** `docs/comparacao/weps_refino_brasil.md`. A separação corrige as rotas e o comércio, mas
   não o nível: a carga continua acima da observada em 2022 a 2025 e abaixo da do NEMS-BR depois.
+
+## Passo 2: refino vindo do NEMS-BR (WHM-23)
+
+Vale nas rodadas ligadas (`nems_weps` e `nems_weps_brent`), de 2026 em diante. `refino: wham`, no
+contrato, volta a deixar o WHAM decidir o refino do Brasil. A rodada `weps_w2` não muda.
+
+- **O que vem do NEMS-BR:** petróleo nacional que fica no país, petróleo importado e, por derivado,
+  demanda, importação e exportação. A produção de cada derivado é o que fecha o balanço.
+- **O que o WHAM decide:** de quem o Brasil compra, para quem vende e como o resto do mundo se
+  ajusta. A refinaria do Brasil no WHAM perde rendimentos, unidades e limites de utilização, e as
+  rotas do Brasil saem do limite de variação anual.
+- **Resultado:** petróleo e cada derivado entram e saem do Brasil nas mesmas quantidades nos dois
+  modelos (`docs/comparacao/nems_weps.md`; teste em `tests/test_nems_weps.py`).
+
+| Diferença de definição | Tratamento | Milhões de b/d |
+|---|---|---:|
+| Navios e aviões em rota internacional: demanda do Brasil na EIA, exportação no NEMS-BR | Saem da exportação e entram na demanda do WHAM, constantes no valor de 2026 | 0,20 |
+| Outros derivados do refino, que o NEMS-BR não acompanha | Entram na demanda do WHAM, atendidos pela refinaria do Brasil | 0,06 |
+| Resíduo do balanço de petróleo da ANP no NEMS-BR | Fica na carga do WHAM, que sai acima da do NEMS-BR | 0,13 |
+| Coque | Fora: o WHAM não o transporta | – |
+
+Tomar a diferença entre a EIA e o NEMS-BR em 2026 como consumo de rota internacional é uma
+aproximação: nela também cabe diferença entre as duas fontes.

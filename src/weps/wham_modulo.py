@@ -10,7 +10,7 @@ import pandas as pd
 from nucleo.modulo import Modulo, VisaoEstado
 
 from . import REGIOES, wham, wham_dados, wham_entradas, wham_tetos
-from .wham_dados import PETROLEO
+from .wham_dados import PETROLEO, PRODUTOS
 
 MMBTU = {"gasoline": 5.222, "distillate": 5.77, "kerojet": 5.67, "lpg_rf": 3.4, "natgas": 1.037}
 MARGEM_GAS = 0.517  # do preço na chegada ao atacado, US$/MMBtu (a da EIA, igual em toda região)
@@ -50,10 +50,16 @@ def balancos(
             "weps_refino_carga",
             "weps_gas_importacao_liquida",
             "weps_petroleo_importacao_liquida",
+            "weps_derivados_importacao_liquida",
         )
     }
     for (a, b, c, _), x in res.fluxo.items():
         destinos = refino[b] if b in refino else [(ieo[b], 1.0)]
+        if c in PRODUTOS or c == "ngpl":
+            for i, p in refino[a] if a in refino else [(ieo[a], 1.0)]:
+                out["weps_derivados_importacao_liquida"][i, "total"] -= x * p
+            for i, p in destinos:
+                out["weps_derivados_importacao_liquida"][i, "total"] += x * p
         if c in PETROLEO:
             out["weps_petroleo_producao"][a[4:], c] += x
             out["weps_petroleo_producao"][a[4:], "total"] += x

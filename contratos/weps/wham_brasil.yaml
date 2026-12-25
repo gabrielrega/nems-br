@@ -6,7 +6,8 @@ descricao: >
 classe: weps.wham_modulo:Wham
 le: [weps_wham_demanda, weps_brent, producao_petroleo, producao_gas_liquida]
 grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
-        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco]
+        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida,
+        weps_derivados_importacao_liquida, weps_wham_preco]
 parametros:
   capacidade_refino: paises
   refino_brasil: separado  # ou junto, a refinaria única do original

@@ -4,14 +4,16 @@ descricao: >
   O WHAM de contratos/weps/wham_ligado.yaml, que também acha o Brent: o do cenário ou, se a produção
   pedida à Opep do Oriente Médio passar da capacidade, o menor preço em que ela cabe (WHM-21).
 classe: weps.brent_endogeno:WhamBrent
-le: [brent_cenario, producao_petroleo, gas_oferta, gas_demanda, derivados_demanda]
+le: [brent_cenario, producao_petroleo, gas_oferta, gas_demanda, derivados_demanda, comercio_volume]
 grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
-        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco,
+        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida,
+        weps_derivados_importacao_liquida, weps_wham_preco,
         weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida, brent_equilibrio,
         opep_capacidade, opep_excesso]
 parametros:
   capacidade_refino: paises
   refino_brasil: separado  # ou junto, a refinaria única do original
+  refino: nems_br  # refino e comércio do Brasil dados pelo NEMS-BR; ou wham
   tetos: publicos
   calibracao_reservas: dados/parametros/calibracao_reservas.yaml
   capacidade_opep: dados/parametros/weps_capacidade_opep.yaml

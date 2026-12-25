@@ -25,6 +25,7 @@ from .wham_dados import BAIXO_ENXOFRE, MMBTU_POR_BCF, PETROLEO, PRODUTOS, Dados
 from .wham_entradas import BARRIL_POR_TONELADA_COQUE, Entradas
 
 BRASIL = "sup_BRZ"
+REFINO_BRZ, DEMANDA_BRZ = "ref_BRZ", "dem_BRZ"
 EUA, MEXICO = "sup_USA", "sup_MXC"
 MAPA_RENDIMENTO = {
     "Gasoline": "gasoline",
@@ -230,8 +231,33 @@ def resolver_ano(
             m.c.add(q(ids) + falta == v)
 
     # --- refino (WHM-4 a WHM-7)
+    refino_brz = (e.refino_brasil or {}).get(ano)  # WHM-23
+    if refino_brz:
+
+        def igual(ids, valor: float, nome: str) -> None:
+            mais, menos = nova_folga(f"brasil + {nome}"), nova_folga(f"brasil - {nome}")
+            m.c.add(q(ids) + mais - menos == valor)
+
+        cru = [i for c in PETROLEO for i in entra[REFINO_BRZ, c]]
+        nacional = [i for i in cru if arcos[i][0] == BRASIL]
+        igual(nacional, refino_brz.petroleo_nacional, "petroleo nacional")
+        igual([i for i in cru if arcos[i][0] != BRASIL], refino_brz.petroleo_importado, "petroleo")
+        for g, exportado in refino_brz.exportacao.items():
+            cs = ("resid_loS", "resid_hiS") if g == "resid" else (g,)
+            fora = [i for c in cs for i in sai[REFINO_BRZ, c] if arcos[i][1] != DEMANDA_BRZ]
+            igual(fora, exportado, f"exportacao {g}")
+            cs = (*cs, "ngpl") if g == "lpg_rf" else cs
+            vem = [i for c in cs for i in entra[DEMANDA_BRZ, c]]
+            vem = [i for i in vem if arcos[i][0] not in (REFINO_BRZ, BRASIL)]
+            igual(vem, refino_brz.importacao[g], f"importacao {g}")
+        m.c.add(q([i for i in sai[BRASIL, "ngpl"] if arcos[i][1] != DEMANDA_BRZ]) == 0)
+        m.c.add(q(entra[REFINO_BRZ, "natgas"]) == 0)
+        m.c.add(sum(m.U[j] for j, _ in do_refino[REFINO_BRZ]) == 0)
+        m.c.add(sum(m.S[REFINO_BRZ, c] for c in PRODUTOS) == 0)
     cap = {r: d.capacidade_refino[r] + d.expansao[r] * mem.expansoes.get(r, 0) for r in d.refino}
     for r in d.refino:
+        if r == REFINO_BRZ and refino_brz:
+            continue
         for c in PETROLEO:
             m.c.add(q(entra[r, c]) == carga(r, c))
         m.c.add(carga(r) <= 0.93 * cap[r])
@@ -367,6 +393,8 @@ def resolver_ano(
         m.c.add(sum(m.L[x] for x in ks) <= d.capacidade_duto.get((k, modo), 0.0))
     if ano > 2022 and not calibracao:
         for i, k in enumerate(arcos):
+            if refino_brz and (k[0] == REFINO_BRZ or k[1] == DEMANDA_BRZ):
+                continue  # o comércio do Brasil já vem dado
             antes = mem.fluxo.get(k, 0.0)
             if k[2] in PRODUTOS and antes > 1e-6:
                 m.c.add(m.Q[i] <= 1.5 * antes + nova_folga(f"rota acima {i}", 0.05))
@@ -404,6 +432,10 @@ def resolver_ano(
         nova.gas[r] = sum(x for k, x in fluxo.items() if k[0] == r and k[2] == "natgas")
     nova.total_petroleo = sum(nova.petroleo.values())
     for r in d.refino:
+        if r == REFINO_BRZ and refino_brz:
+            nova.utilizacao[r] = mem.utilizacao.get(r, 0.0)
+            nova.expansoes[r] = mem.expansoes.get(r, 0)
+            continue
         x = sum(
             u * sum(d.processos[p[1:]]["carga"].values()) for p, u in processo.items() if p[0] == r
         )

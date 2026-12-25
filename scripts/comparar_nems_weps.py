@@ -48,7 +48,10 @@ def main() -> int:
         "",
         "Gerado por `scripts/comparar_nems_weps.py`. *Ligado*: `nems_weps`. *Sozinho*: `fase5`. Os "
         "dois modelos usam o Brent do NEMS-BR; o resto do mundo são os casos do IEO2023, "
-        "interpolados para esse Brent. Petróleo no mundo em milhões de b/d.",
+        "interpolados para esse Brent. Petróleo no mundo em milhões de b/d. "
+        "No comércio de derivados, o WHAM conta 0,20 milhão de b/d a mais de importação líquida do "
+        "Brasil: é o que abastece navios e aviões em rota internacional, demanda para a EIA e "
+        "exportação para o NEMS-BR.",
     ]
     for c, nome in CENARIOS.items():
         b = com[c].loc[("brent", "MUNDO", "total")]
@@ -75,13 +78,27 @@ def main() -> int:
             doc.append(f"| {titulo} | " + " | ".join(n(x[a], 2) for a in MOSTRA) + " |")
         mundo = com[c].loc["weps_petroleo_producao"].xs("total", level="setor").sum()
         doc.append("| Petróleo, mundo | " + " | ".join(n(mundo[a], 1) for a in MOSTRA) + " |")
-        ref = com[c].loc[("weps_refino_carga", "BRZ", "total")]
-        carga = com[c].loc[("refino_carga", "BR", "total")] / 1000
-        doc.append(
-            "| Carga do refino no Brasil: WHAM / NEMS-BR | "
-            + " | ".join(f"{n(ref[a])} / {n(carga[a])}" for a in MOSTRA)
-            + " |"
-        )
+        t = com[c]
+        vol = t.loc["comercio_volume"].loc["BR"] / 1000
+        fora = [k for k in vol.index if k.startswith(("petroleo_", "coque_"))]
+        sinal = {k: 1 if k.endswith("_importacao") else -1 for k in vol.index}
+        cru = vol.loc["petroleo_importacao"] - vol.loc["petroleo_exportacao"]
+        der = sum(sinal[k] * vol.loc[k] for k in vol.index if k not in fora)
+        doc += [
+            "",
+            f"| Comércio do Brasil, importação líquida, milhões de b/d | Modelo | {cab}",
+            "|---|---|" + "---:|" * len(MOSTRA),
+        ]
+        for nome_v, var, nems in (
+            ("Petróleo", "weps_petroleo_importacao_liquida", cru),
+            ("Derivados, sem coque", "weps_derivados_importacao_liquida", der),
+        ):
+            for rotulo, x in (("WHAM", t.loc[(var, "BRZ", "total")]), ("NEMS-BR", nems)):
+                doc.append(
+                    f"| {nome_v if rotulo == 'WHAM' else ''} | {rotulo} | "
+                    + " | ".join(n(x[a], 2) for a in MOSTRA)
+                    + " |"
+                )
     doc.append("")
     (RAIZ / "docs/comparacao/nems_weps.md").write_text("\n".join(doc), "utf-8")
     print("\n".join(doc))

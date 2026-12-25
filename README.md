@@ -18,7 +18,7 @@ próprio NEMS-BR; por região, a diferença média é de 7,8% no petróleo e 7,2
 sai do próprio NEMS-BR (`docs/comparacao/weps_wham_brasil.md`). A rodada `nems_weps` junta os dois
 modelos, nos dois sentidos (`docs/comparacao/nems_weps.md`), e a `nems_weps_brent` também acha o Brent pela
 capacidade da Opep do Oriente Médio (`docs/comparacao/brent_endogeno.md`).
-O Brasil está virando uma região inteiramente própria no WEPS: o plano e o primeiro passo, o refino, estão em
+O Brasil está virando uma região inteiramente própria no WEPS: o refino já sai do NEMS-BR nas rodadas ligadas. O plano está em
 `docs/weps_brasil.md`.
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano

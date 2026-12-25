@@ -116,6 +116,13 @@ variaveis:
     - total
     regioes: *id001
     piso: 0.01
+  weps_derivados_importacao_liquida:
+    descricao: Importação líquida de derivados e líquidos de gás natural
+    unidade: milhões de b/d
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.01
   weps_wham_preco:
     descricao: Preço ao transporte (líquidos) e no atacado (gás)
     unidade: US$ de 2015 por milhão de Btu

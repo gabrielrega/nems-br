@@ -86,9 +86,9 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 
 - `config/rodadas/nems_weps.yaml` roda a fase 5 e o WHAM juntos até convergir (cerca de 3 minutos),
   com o Brent do NEMS-BR nos dois.
-- **Do Brasil para o mundo:** produção de petróleo, gás nacional entregue, demanda de gás e demanda
-  de derivados. Gasolina A, diesel A e GLP entram em nível. Querosene, óleo combustível e outros
-  entram pela variação, porque a EIA conta os navios e aviões em rota internacional.
+- **Do Brasil para o mundo:** produção de petróleo, gás nacional entregue, demanda de gás e,
+  para petróleo e derivados, demanda, importação e exportação. O WHAM só escolhe os parceiros
+  (`docs/weps_brasil.md`, passo 2, com as diferenças de definição).
 - **Do mundo para o Brasil:** a margem do refino mundial, somada ao preço FOB dos derivados. O
   preço do WHAM não substitui o do NEMS-BR: nos dados de 2000 a 2025, a margem proporcional ao
   Brent, que o NEMS-BR usa, erra menos que a margem fixa do WHAM (`docs/estimacao/preco_derivados.md`).
@@ -114,7 +114,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - **A reação do mundo é emprestada da EIA:** quanto a demanda cai e os Estados Unidos produzem a mais
   sai da comparação entre os três casos do IEO2023. São reações de longo prazo, usadas ano a ano; um
   aperto repentino daria um salto de preço maior.
-- **O Brent de US$ 122 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
+- **O Brent de US$ 121 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
   independente: nesse caso a EIA também tem a Opep do Oriente Médio perto de 28 milhões de b/d.
 - **A capacidade da AIE é de petróleo cru**, e a produção do WHAM inclui condensado. Isso faz o aperto
   chegar um pouco antes.
