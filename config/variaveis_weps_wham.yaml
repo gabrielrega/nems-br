@@ -1,0 +1,129 @@
+# Gerado por scripts/weps_importar.py. Não edite à mão.
+variaveis:
+  weps_wham_demanda:
+    descricao: Demanda por produto, sem o consumo do refino
+    unidade: milhões de b/d; gás em bilhões de pés cúbicos por dia
+    setores:
+    - gasoline
+    - distillate
+    - kerojet
+    - lpg_rf
+    - resid
+    - pet_other_x
+    - pet_seq
+    - petcoke_mktd
+    - natgas
+    regioes: &id001
+    - USA
+    - CAN
+    - MXC
+    - EUR
+    - JPN
+    - ANZ
+    - SKO
+    - RUS
+    - URA
+    - CHI
+    - IND
+    - OAS
+    - MID
+    - AFR
+    - BRZ
+    - CSA
+    piso: 0.01
+  weps_brent:
+    descricao: Brent, dado ao WHAM
+    unidade: US$ de 2015/b
+    setores:
+    - total
+    regioes:
+    - MUNDO
+    piso: 0.01
+  weps_henry_hub:
+    descricao: Henry Hub
+    unidade: milhões de US$ de 2015/Bcf
+    setores:
+    - total
+    regioes:
+    - MUNDO
+    piso: 0.01
+  weps_petroleo_producao:
+    descricao: Produção de petróleo
+    unidade: milhões de b/d
+    setores:
+    - total
+    - heavy_sour
+    - heavy_sweet
+    - med_sour
+    - med_sweet
+    - light_sweet
+    - condensate
+    regioes:
+    - OAS
+    - EUR
+    - AFR_N_OPEC
+    - AFR_W_OPEC
+    - CSA_nOPEC
+    - URA_EUR
+    - ANZ
+    - MID_nOPEC
+    - AFR_nOPEC
+    - BRZ
+    - CAN
+    - CHI
+    - IND
+    - MID_OPEC
+    - JPN
+    - URA_ASIA
+    - MXC
+    - RUS
+    - SKO
+    - USA
+    - CSA_VEN
+    piso: 0.01
+  weps_gas_producao:
+    descricao: Produção de gás, com as perdas
+    unidade: bilhões de pés cúbicos por dia
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.1
+  weps_lgn_producao:
+    descricao: Líquidos de gás natural
+    unidade: milhões de b/d
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.01
+  weps_refino_carga:
+    descricao: Carga de petróleo do refino
+    unidade: milhões de b/d
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.01
+  weps_gas_importacao_liquida:
+    descricao: Importação líquida de gás
+    unidade: bilhões de pés cúbicos por dia
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.1
+  weps_petroleo_importacao_liquida:
+    descricao: Importação líquida de petróleo
+    unidade: milhões de b/d
+    setores:
+    - total
+    regioes: *id001
+    piso: 0.01
+  weps_wham_preco:
+    descricao: Preço ao transporte (líquidos) e no atacado (gás)
+    unidade: US$ de 2015 por milhão de Btu
+    setores:
+    - gasoline
+    - distillate
+    - kerojet
+    - lpg_rf
+    - natgas
+    regioes: *id001
+    piso: 0.01

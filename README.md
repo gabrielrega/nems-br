@@ -10,6 +10,11 @@ núcleo comum: GLAM com PIB exógeno, módulos residencial e comercial portados 
 critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.md`,
 `docs/comparacao/weps_ponto_fixo.md`).
 
+**WEPS, etapa W2.** O WHAM, a oferta mundial de petróleo e gás da EIA, roda em código aberto
+(Pyomo e HiGHS), com o Brent dado de fora. A produção mundial de petróleo fica a até 3% da do IEO2023
+nos três casos de preço; por região a diferença é maior, em boa parte porque os tetos de produção do pacote
+são fictícios (`docs/comparacao/weps_wham.md`).
+
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, os leilões de capacidade de 2026 cobrem a potência até 2036, e até 2035 entram só
@@ -525,17 +530,20 @@ realizados contra as calibrações de 2025, a reprodução do ano base e a conve
 variantes. O portão do plano (agregados até 3%, setores e regiões até 10%) é medido em
 `docs/comparacao/retro2010.md` e ainda não é cumprido.
 
-## WEPS (trilha internacional, etapa W1)
+## WEPS (trilha internacional, etapas W1 e W2)
 
 ```bash
 python scripts/weps_baixar.py      # pacote público do IEO2023, cerca de 470 MB, em build/
 python scripts/weps_importar.py
 python scripts/weps_ponto_fixo.py
+nems rodar config/rodadas/weps_w2.yaml   # WHAM, cerca de 1 minuto
+python scripts/comparar_wham.py          # contra a EIA, cerca de 5 minutos
 ```
 
 Os dados e o código da EIA ficam fora do repositório; o projeto guarda os métodos, com as
 linhas do original, e o hash do pacote. Detalhes em `docs/weps.md` e
-`docs/rastreabilidade/weps_edificios.md`.
+`docs/rastreabilidade/weps_edificios.md`; do WHAM, em `docs/rastreabilidade/weps_wham.md`. A
+entrada `fator_brent` da rodada W2 multiplica o Brent desde 2023.
 
 ## Pendências da fase 0
 

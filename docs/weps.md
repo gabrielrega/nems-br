@@ -53,3 +53,13 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - Matriz de rastreabilidade: `docs/rastreabilidade/weps_edificios.md`.
 - Na CI, a trilha WEPS roda no job `weps`, com o pacote em cache. Na interface, as rodadas do
   WEPS só aparecem com o pacote importado.
+
+## W2: o WHAM (dezembro de 2026)
+
+- O modelo de oferta mundial de petróleo e gás, em AIMMS no original, virou um LP em Pyomo e
+  HiGHS (`src/weps/wham.py`), rodado ano a ano de 2022 a 2050 (`config/rodadas/weps_w2.yaml`).
+- **O Brent é dado**, como na EIA. O WHAM não o calcula.
+- As demandas ainda vêm do restart. Quando os outros módulos de demanda existirem (W3), elas
+  passam a vir deles, e os preços do WHAM voltam para eles.
+- Comparação com o IEO2023 nos casos de referência, preço alto e preço baixo:
+  `docs/comparacao/weps_wham.md`. Equações: `docs/rastreabilidade/weps_wham.md`.

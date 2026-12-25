@@ -1,0 +1,12 @@
+modulo: wham
+tipo: real
+descricao: >
+  WHAM (IEO2023): produção, comércio e refino mundiais de petróleo e gás pelo menor custo, ano a ano, com
+  o Brent dado de fora. Porte de WHAM.ams em Pyomo e HiGHS, com as tabelas públicas da EIA, que são
+  aproximadas. Equações WHM em docs/rastreabilidade/weps_wham.md.
+classe: weps.wham_modulo:Wham
+le: [weps_wham_demanda, weps_brent]
+grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
+        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco]
+parametros:
+  capacidade_refino: paises  # ou pacote (a fictícia da EIA)

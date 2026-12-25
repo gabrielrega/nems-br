@@ -20,10 +20,16 @@ SHA256 = "dc34fd80a02f291979ae16b3da7f9bf9c43e44d3d4c497481cc28084c7feb36c"
 PREFIXO = "Code_for_public_release_final/"
 ARQUIVOS = [
     "Inputs/Restart_final_R.hdf5",  # restart convergido do caso de referência
+    "Inputs/Restart_final_HP.hdf5",  # casos de preço alto e baixo, para testar o WHAM
+    "Inputs/Restart_final_LP.hdf5",
     "Inputs/MainInput-RefCase.xlsx",  # tolerâncias de convergência
     "RunConfig/runconfig.IEO.xlsx",
     "Source/models/residential/inputs/ResInput.xlsx",
     "Source/models/commercial/inputs/ComInput.xlsx",
+]
+PASTAS = [  # tabelas de dados do WHAM (W2); o código AIMMS fica só no pacote
+    "Source/models/WHAM/data/",
+    "Source/models/WHAM/Inputs/",
 ]
 DESTINO = RAIZ / "build/weps/ieo2023"
 
@@ -41,7 +47,9 @@ def main() -> int:
         raise SystemExit(f"hash diferente do esperado: {sha}")
     DESTINO.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zipado) as z:
-        for rel in ARQUIVOS:
+        pastas = tuple(PREFIXO + p for p in PASTAS)
+        extras = [n[len(PREFIXO) :] for n in z.namelist() if n.startswith(pastas)]
+        for rel in [*ARQUIVOS, *(n for n in extras if not n.endswith("/"))]:
             alvo = DESTINO / rel
             alvo.parent.mkdir(parents=True, exist_ok=True)
             with z.open(PREFIXO + rel) as fonte:

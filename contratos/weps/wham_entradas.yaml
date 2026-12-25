@@ -1,0 +1,9 @@
+modulo: wham_entradas
+tipo: espelho
+descricao: >
+  Demandas por produto, Brent e Henry Hub do caso de referência do IEO2023, para o WHAM (W2). Quando os
+  módulos de demanda existirem (W3), as demandas passam a vir deles. Gerado por scripts/weps_importar.py.
+classe: nucleo.espelho:Espelho
+fonte: build/weps/barramento_wham_r.parquet
+le: []
+grava: [weps_wham_demanda, weps_brent, weps_henry_hub]

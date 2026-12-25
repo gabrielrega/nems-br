@@ -1,0 +1,102 @@
+"""WEPS, etapa W2: o WHAM. A curva de oferta e a leitura das tabelas usam dados sintéticos; o resto
+precisa do pacote público do WEPS e é pulado sem ele."""
+
+import shutil
+from dataclasses import replace
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+from nucleo.rodada import Rodada
+from weps import wham, wham_dados, wham_entradas
+
+RAIZ = Path(__file__).resolve().parents[1]
+IMPORTADO = (RAIZ / "build/weps/barramento_wham_r.parquet").exists()
+precisa = pytest.mark.skipif(not IMPORTADO, reason="pacote do WEPS não importado")
+
+
+def test_teto_ao_preco_interpola_a_curva():
+    curva = [(0.0, 10.0), (2.0, 30.0), (3.0, 80.0)]
+    assert wham.teto_ao_preco(curva, 5.0) == 0.0
+    assert wham.teto_ao_preco(curva, 20.0) == pytest.approx(1.0)
+    assert wham.teto_ao_preco(curva, 55.0) == pytest.approx(2.5)
+    assert wham.teto_ao_preco(curva, 200.0) == 3.0
+
+
+def test_ler_tabela_do_aimms(tmp_path):
+    arq = tmp_path / "t.txt"
+    arq.write_text(
+        "! Note: exemplo\n! Unit: b/d\nComposite Table:\nr_s  c  valor\na  x  1.5e+03\nb  y  2\n;"
+    )
+    t = wham_dados.ler_tabela(arq)
+    assert t.valor.astype(float).tolist() == [1500.0, 2.0]
+    assert t.r_s.tolist() == ["a", "b"]
+
+
+@pytest.fixture(scope="module")
+def dados():
+    d = wham_dados.carregar(RAIZ)
+    return d, wham_entradas.carregar(RAIZ, d, list(range(2021, 2051)))
+
+
+@pytest.fixture(scope="module")
+def ate_2028(dados):
+    d, e = dados
+    caro = replace(e, ate_steo=2022, brent=e.brent.where(e.brent.index <= 2022, 2 * e.brent))
+    anos = list(range(2022, 2029))
+    return d, e, wham.rodar(d, e, anos), caro, wham.rodar(d, caro, anos)
+
+
+@precisa
+def test_balancos_fecham(ate_2028):
+    d, e, res, _, _ = ate_2028
+    for ano, r in res.items():
+        dem = wham.demanda_do_ano(e, ano)
+        assert not [k for k, v in r.folgas.items() if k.startswith("falta") and v > 1e-4]
+        for c in ("gasoline", "distillate", "natgas"):
+            chega = sum(x for k, x in r.fluxo.items() if k[1] in d.demanda and k[2] == c)
+            assert chega == pytest.approx(sum(v for (_, p), v in dem.items() if p == c), rel=1e-5)
+        entra = sum(x for k, x in r.fluxo.items() if k[1] in d.refino and k[2] in wham.PETROLEO)
+        assert entra == pytest.approx(sum(r.memoria.petroleo.values()), rel=1e-6)
+        assert max(r.memoria.utilizacao.values()) <= 0.93 + 1e-6
+
+
+@precisa
+def test_mundo_fica_perto_da_eia(ate_2028):
+    """A produção do mundo não é imposta de 2025 em diante: sai da demanda e do refino."""
+    _, e, res, _, _ = ate_2028
+    eia = e.petroleo.sum()
+    for ano in range(2025, 2029):
+        assert sum(res[ano].memoria.petroleo.values()) == pytest.approx(eia[ano], rel=0.03)
+
+
+@precisa
+def test_brent_alto_encarece_os_derivados_e_nao_o_gas(ate_2028):
+    d, e, res, caro, res_caro = ate_2028
+    a = wham.precos_atacado(d, e, res[2028])
+    b = wham.precos_atacado(d, caro, res_caro[2028])
+    for r in d.demanda:
+        assert b[r, "gasoline"] > a[r, "gasoline"] + 30
+    assert wham.preco_oferta(d, caro, 2028, "sup_RUS", "natgas") == wham.preco_oferta(
+        d, e, 2028, "sup_RUS", "natgas"
+    )
+
+
+@precisa
+def test_rodada_no_nucleo_da_o_mesmo_resultado(ate_2028, tmp_path):
+    """O módulo, com as demandas do barramento, devolve o que a rotina direta devolve."""
+    _, _, res, _, _ = ate_2028
+    for pasta in ("config", "contratos"):
+        shutil.copytree(RAIZ / pasta, tmp_path / pasta)
+    (tmp_path / "build").symlink_to(RAIZ / "build")
+    cfg = yaml.safe_load((tmp_path / "config/rodadas/weps_w2.yaml").read_text("utf-8"))
+    cfg["anos"]["fim"] = 2025
+    (tmp_path / "config/rodadas/t.yaml").write_text(yaml.safe_dump(cfg))
+    pasta = Rodada("config/rodadas/t.yaml", tmp_path).executar(tmp_path / "saida")
+    e = pd.read_parquet(pasta / "estado.parquet")
+    x = e[(e.variavel == "weps_petroleo_producao") & (e.setor == "total") & (e.ano == 2025)]
+    direto = res[2025].memoria.petroleo
+    for r, v in zip(x.regiao, x.valor, strict=True):
+        assert v == pytest.approx(direto["sup_" + r], abs=1e-3)

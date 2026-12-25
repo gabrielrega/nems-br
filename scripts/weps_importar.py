@@ -6,7 +6,9 @@ Lê build/weps/ieo2023 (scripts/weps_baixar.py) e grava, tudo em build/weps (for
   parametros_edificios.yaml      coeficientes, multiplicadores e ano base dos módulos
                                  residencial e comercial
   parametros_convergencia.yaml   tolerâncias de convergência por combustível, setor e região
-Grava também, no repositório, só nomes: config/dimensoes_weps.yaml e config/variaveis_weps.yaml.
+  barramento_wham_r.parquet      demandas, Brent e Henry Hub do WHAM (W2)
+Grava também, no repositório, só nomes: config/dimensoes_weps.yaml, config/variaveis_weps.yaml e
+os mesmos arquivos com o final _weps_wham.
 
     python scripts/weps_importar.py
 """
@@ -22,7 +24,13 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
-from weps import REGIOES, ULTIMO_ANO, ULTIMO_ANO_HISTORICO  # noqa: E402
+from weps import (  # noqa: E402
+    REGIOES,
+    ULTIMO_ANO,
+    ULTIMO_ANO_HISTORICO,
+    wham_dados,
+    wham_entradas,
+)
 from weps.restart import historico_edificios, ler_barramento  # noqa: E402
 
 ORIGEM = RAIZ / "build/weps/ieo2023"
@@ -69,6 +77,88 @@ def _coeficientes(sec: str) -> dict:
             "multiplicador": [float(mu.loc[(c["region"], f), a]) for a in anos],
         }
     return out
+
+
+PRODUTOS_WHAM = {
+    "gasoline": "gasolina",
+    "distillate": "diesel e gasóleo",
+    "kerojet": "querosene",
+    "lpg_rf": "GLP",
+    "resid": "óleo combustível",
+    "pet_other_x": "outros derivados",
+    "pet_seq": "asfalto e derivados não queimados",
+    "petcoke_mktd": "coque de petróleo",
+    "natgas": "gás natural",
+}
+TIPOS_WHAM = {
+    "heavy_sour": "pesado ácido",
+    "heavy_sweet": "pesado doce",
+    "med_sour": "médio ácido",
+    "med_sweet": "médio doce",
+    "light_sweet": "leve doce",
+    "condensate": "condensado",
+}
+
+
+def importar_wham() -> int:
+    """W2: entradas do WHAM no formato do barramento e o registro das variáveis dele."""
+    anos = list(range(ULTIMO_ANO_HISTORICO, ULTIMO_ANO + 1))
+    d = wham_dados.carregar(RAIZ)
+    e = wham_entradas.carregar(RAIZ, d, anos)
+    x = e.demanda.rename(columns={"ieo": "regiao", "produto": "setor"})
+    partes = [x.assign(variavel="weps_wham_demanda")]
+    for var, s in (("weps_brent", e.brent), ("weps_henry_hub", e.henry_hub)):
+        partes.append(
+            pd.DataFrame(
+                {"regiao": "MUNDO", "setor": "total", "ano": s.index, "valor": s.values}
+            ).assign(variavel=var)
+        )
+    bar = pd.concat(partes)[["variavel", "regiao", "setor", "ano", "valor"]]
+    bar = bar[bar.ano > ULTIMO_ANO_HISTORICO].astype({"valor": float, "ano": int})
+    bar.to_parquet(RAIZ / "build/weps/barramento_wham_r.parquet", index=False)
+
+    oferta = [r[4:] for r in d.oferta]
+    dims = {
+        "regioes": {r: f"WHAM, oferta: {r}" for r in oferta if r not in REGIOES},
+        "grupos_regionais": {"weps_oferta": oferta},
+        "setores": {k: f"WHAM: {v}" for k, v in {**PRODUTOS_WHAM, **TIPOS_WHAM}.items()},
+    }
+    mbd, bcfd = "milhões de b/d", "bilhões de pés cúbicos por dia"
+    um = ["total"]
+
+    def var(descricao, unidade, setores, regioes=REGIOES, piso=0.01):
+        return {
+            "descricao": descricao,
+            "unidade": unidade,
+            "setores": list(setores),
+            "regioes": regioes,
+            "piso": piso,
+        }
+
+    variaveis = {
+        "weps_wham_demanda": var(
+            "Demanda por produto, sem o consumo do refino", f"{mbd}; gás em {bcfd}", PRODUTOS_WHAM
+        ),
+        "weps_brent": var("Brent, dado ao WHAM", "US$ de 2015/b", um, ["MUNDO"]),
+        "weps_henry_hub": var("Henry Hub", "milhões de US$ de 2015/Bcf", um, ["MUNDO"]),
+        "weps_petroleo_producao": var("Produção de petróleo", mbd, [*um, *TIPOS_WHAM], oferta),
+        "weps_gas_producao": var("Produção de gás, com as perdas", bcfd, um, piso=0.1),
+        "weps_lgn_producao": var("Líquidos de gás natural", mbd, um),
+        "weps_refino_carga": var("Carga de petróleo do refino", mbd, um),
+        "weps_gas_importacao_liquida": var("Importação líquida de gás", bcfd, um, piso=0.1),
+        "weps_petroleo_importacao_liquida": var("Importação líquida de petróleo", mbd, um),
+        "weps_wham_preco": var(
+            "Preço ao transporte (líquidos) e no atacado (gás)",
+            "US$ de 2015 por milhão de Btu",
+            ["gasoline", "distillate", "kerojet", "lpg_rf", "natgas"],
+        ),
+    }
+    for nome, conteudo in (("dimensoes", dims), ("variaveis", {"variaveis": variaveis})):
+        (RAIZ / f"config/{nome}_weps_wham.yaml").write_text(
+            AVISO + yaml.safe_dump(conteudo, allow_unicode=True, sort_keys=False, width=100),
+            "utf-8",
+        )
+    return len(bar)
 
 
 def main() -> int:
@@ -180,6 +270,7 @@ def main() -> int:
         AVISO + yaml.safe_dump({"variaveis": variaveis}, allow_unicode=True, sort_keys=False),
         "utf-8",
     )
+    print(f"WHAM: {importar_wham()} linhas")
     print(f"barramento: {len(bar)} linhas; setores de consumo: {s_q}")
     return 0
 

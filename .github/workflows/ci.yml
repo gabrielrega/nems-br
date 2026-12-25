@@ -49,5 +49,5 @@ jobs:
           python scripts/weps_baixar.py
           python scripts/weps_importar.py
           git diff --exit-code config/
-      - name: Ponto fixo do IEO2023 (W1)
-        run: pytest -q tests/test_weps_w1.py
+      - name: Ponto fixo (W1) e WHAM (W2)
+        run: pytest -q tests/test_weps_w1.py tests/test_weps_w2.py

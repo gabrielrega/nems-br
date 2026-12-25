@@ -1,0 +1,14 @@
+nome: weps_w2
+descricao: >
+  WEPS, etapa W2: o WHAM (oferta mundial de petróleo e gás) em LP aberto, com as demandas e o Brent
+  do caso de referência do IEO2023. Precisa do pacote público do WEPS (scripts/weps_baixar.py e
+  scripts/weps_importar.py). Comparação com a EIA: scripts/comparar_wham.py.
+anos: {inicio: 2022, fim: 2050}
+entradas:
+  fator_brent: 1.0  # multiplica o Brent desde 2023; 1.0 é a referência
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 5
+modulos:
+  - contrato: contratos/weps/wham_entradas.yaml
+  - contrato: contratos/weps/wham.yaml

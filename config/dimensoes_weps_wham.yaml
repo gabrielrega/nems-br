@@ -1,0 +1,50 @@
+# Gerado por scripts/weps_importar.py. Não edite à mão.
+regioes:
+  AFR_N_OPEC: 'WHAM, oferta: AFR_N_OPEC'
+  AFR_W_OPEC: 'WHAM, oferta: AFR_W_OPEC'
+  CSA_nOPEC: 'WHAM, oferta: CSA_nOPEC'
+  URA_EUR: 'WHAM, oferta: URA_EUR'
+  MID_nOPEC: 'WHAM, oferta: MID_nOPEC'
+  AFR_nOPEC: 'WHAM, oferta: AFR_nOPEC'
+  MID_OPEC: 'WHAM, oferta: MID_OPEC'
+  URA_ASIA: 'WHAM, oferta: URA_ASIA'
+  CSA_VEN: 'WHAM, oferta: CSA_VEN'
+grupos_regionais:
+  weps_oferta:
+  - OAS
+  - EUR
+  - AFR_N_OPEC
+  - AFR_W_OPEC
+  - CSA_nOPEC
+  - URA_EUR
+  - ANZ
+  - MID_nOPEC
+  - AFR_nOPEC
+  - BRZ
+  - CAN
+  - CHI
+  - IND
+  - MID_OPEC
+  - JPN
+  - URA_ASIA
+  - MXC
+  - RUS
+  - SKO
+  - USA
+  - CSA_VEN
+setores:
+  gasoline: 'WHAM: gasolina'
+  distillate: 'WHAM: diesel e gasóleo'
+  kerojet: 'WHAM: querosene'
+  lpg_rf: 'WHAM: GLP'
+  resid: 'WHAM: óleo combustível'
+  pet_other_x: 'WHAM: outros derivados'
+  pet_seq: 'WHAM: asfalto e derivados não queimados'
+  petcoke_mktd: 'WHAM: coque de petróleo'
+  natgas: 'WHAM: gás natural'
+  heavy_sour: 'WHAM: pesado ácido'
+  heavy_sweet: 'WHAM: pesado doce'
+  med_sour: 'WHAM: médio ácido'
+  med_sweet: 'WHAM: médio doce'
+  light_sweet: 'WHAM: leve doce'
+  condensate: 'WHAM: condensado'
