@@ -19,7 +19,7 @@ os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`,
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
 depois, contra 2,8% e 3,0% da trajetória do PDE, que virou o cenário alto. Os setores somam o PIB, e petróleo, refino e eletricidade vêm da própria
 rodada. As demandas não têm mais a tendência ajustada ao PDE. No teste desde 2010, a regra do PIB erra 9,2%, contra 14,2% do PDE da época
-(`docs/rastreabilidade/mam.md`, `docs/estimacao/macro.md`). O PIB ainda não responde à energia, e o câmbio real é um cenário (`cenario_cambio`, `docs/estimacao/cambio.md`).
+(`docs/rastreabilidade/mam.md`, `docs/estimacao/macro.md`). O petróleo desloca o PIB fora da referência (`volta_ao_pib`, `docs/estimacao/volta_ao_pib.md`), e o câmbio real é um cenário (`cenario_cambio`, `docs/estimacao/cambio.md`).
 
 **Fase 5, petróleo e gás.** A produção parte da medida pela ANP em 2026, segue até 2029 a previsão que as empresas entregam à agência e, depois,
 uma fração fixa das reservas totais, que crescem com a entrada média desde 2001: 4,4 milhões de barris por dia em 2035 e 4,0 em 2050 (PDE: 4,8 em 2035).
