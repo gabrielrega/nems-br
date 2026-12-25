@@ -11,6 +11,7 @@ grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refin
         opep_capacidade, opep_excesso]
 parametros:
   capacidade_refino: paises
+  refino_brasil: separado  # ou junto, a refinaria única do original
   tetos: publicos
   calibracao_reservas: dados/parametros/calibracao_reservas.yaml
   capacidade_opep: dados/parametros/weps_capacidade_opep.yaml

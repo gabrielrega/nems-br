@@ -65,7 +65,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   `docs/comparacao/weps_wham.md`. Equações: `docs/rastreabilidade/weps_wham.md`.
 - **Tetos de produção.** Os do gás vêm do GECF e os do Brasil, do NEMS-BR
   (`dados/parametros/weps_tetos_producao.yaml`), no lugar dos fictícios do pacote. A diferença
-  regional do gás em relação à EIA caiu de 11,5% para 7,1%. A do petróleo subiu de 6,7% para 7,5%,
+  regional do gás em relação à EIA caiu de 11,6% para 7,2%. A do petróleo subiu de 6,8% para 7,8%,
   porque o Brasil do NEMS-BR produz mais que o do IEO2023. O petróleo das outras regiões segue com
   os tetos do pacote.
 
@@ -79,8 +79,8 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - **As referências de Brent são diferentes.** A do IEO2023 equivale a US$ 110 por barril em 2035, em
   dólares de 2025; a da rodada de referência do NEMS-BR é US$ 82. Por isso a produção do Brasil aqui
   é maior que a da fase 5.
-- **O refino do Brasil não existe em separado no WHAM.** Ele está na América do Sul e Central, e o
-  resultado `BRZ` é a parcela fixa que a EIA usa. O mesmo vale para as importações líquidas.
+- **O refino do Brasil é separado** desde o passo 1 do plano em `docs/weps_brasil.md`; até então, era uma
+  parcela fixa do refino da América do Sul e Central.
 
 ### NEMS-BR e WHAM na mesma rodada
 
@@ -114,7 +114,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - **A reação do mundo é emprestada da EIA:** quanto a demanda cai e os Estados Unidos produzem a mais
   sai da comparação entre os três casos do IEO2023. São reações de longo prazo, usadas ano a ano; um
   aperto repentino daria um salto de preço maior.
-- **O Brent de US$ 122 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
+- **O Brent de US$ 121 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
   independente: nesse caso a EIA também tem a Opep do Oriente Médio perto de 28 milhões de b/d.
 - **A capacidade da AIE é de petróleo cru**, e a produção do WHAM inclui condensado. Isso faz o aperto
   chegar um pouco antes.

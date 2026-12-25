@@ -154,3 +154,29 @@ def test_regiao_dada_nao_entra_na_divisao_do_gas():
     com, _ = wham.alvos_gas(d, 2030, mem, 0.01, teto, frozenset(["sup_BRZ"]))
     assert com["sup_OAS"][1] > sem["sup_OAS"][1]
     assert com["sup_BRZ"] == (10.0, 10.0)
+
+
+@precisa
+def test_refino_do_brasil_separado_conserva_a_regiao():
+    """WHM-22: a separação divide a refinaria única e não deixa rota barata entre as duas."""
+    junto = wham_dados.carregar(RAIZ, refino_brasil="junto")
+    d = wham_dados.carregar(RAIZ)
+    assert "ref_BRZ" in d.refino and "ref_BRZ" not in junto.refino
+    assert d.capacidade_refino["ref_BRZ"] == pytest.approx(2.177, abs=0.001)
+    for t in ("capacidade_refino", "expansao"):
+        novo, velho = getattr(d, t), getattr(junto, t)
+        assert novo["ref_BRZ"] + novo["ref_CSA"] == pytest.approx(velho["ref_CSA"])
+    for u in ("Coker", "FCC", "Hydro"):
+        soma = d.capacidade_unidade["ref_BRZ", u, 2030] + d.capacidade_unidade["ref_CSA", u, 2030]
+        assert soma == pytest.approx(junto.capacidade_unidade["ref_CSA", u, 2030])
+    vizinhos = [
+        k
+        for k in d.arcos
+        if {k[0][4:7], k[1][4:7]} == {"BRZ", "CSA"} and "ref_" in k[0] + k[1] and k[2] != "natgas"
+    ]
+    assert vizinhos
+    assert min(d.arcos[k] for k in vizinhos) > 1.0
+    assert d.arcos["ref_BRZ", "dem_BRZ", "gasoline", "domestic"] == pytest.approx(0.1)
+    assert ("ref_CSA", "dem_BRZ", "gasoline", "domestic") not in d.arcos
+    assert d.refino_para_ieo["BRZ", "ref_BRZ"] == 1.0
+    assert ("BRZ", "ref_CSA") not in d.refino_para_ieo

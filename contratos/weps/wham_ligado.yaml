@@ -11,5 +11,6 @@ grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refin
         weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida]
 parametros:
   capacidade_refino: paises
+  refino_brasil: separado  # ou junto, a refinaria única do original
   tetos: publicos
   calibracao_reservas: dados/parametros/calibracao_reservas.yaml

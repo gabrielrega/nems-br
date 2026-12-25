@@ -42,6 +42,7 @@ acrescenta uma regra própria para achá-lo (WHM-21).
 | WHM-19 | Resto do mundo: demandas, produção dos EUA e Henry Hub interpolados entre os casos de referência, preço alto e preço baixo, no log do Brent | restart do IEO2023 | própria, só em `nems_weps` |
 | WHM-20 | Preço FOB dos derivados no NEMS-BR: k · Brent + (margem do ano − margem de 2025) | IEM-14 mais WHM-18; `docs/estimacao/preco_derivados.md` | própria, só em `nems_weps` |
 | WHM-21 | Brent = o do cenário ou, se a produção pedida à Opep do Oriente Médio passar da capacidade, o menor preço em que ela cabe, até o teto do caso de preço alto | própria; capacidade da AIE (`dados/parametros/weps_capacidade_opep.yaml`) | própria, só em `nems_weps_brent` |
+| WHM-22 | Refino do Brasil (`ref_BRZ`) separado do da América do Sul e Central, pela capacidade por país | `ref_proportion_cap.txt`; o original usa a mesma parcela só para repartir o resultado | própria; `refino_brasil: junto` volta ao original |
 
 Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas),
 `wham_entradas.py` (restart), `wham_modulo.py` (módulo do núcleo), `brasil.py` e `ligacao.py`

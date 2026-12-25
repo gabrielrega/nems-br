@@ -21,7 +21,7 @@ from . import wham, wham_entradas
 from .wham_modulo import BCFD_POR_MM3D, PRODUTOS_DEMANDA, Wham
 
 BASE = 2025
-REFINO_BRASIL = "ref_CSA"  # o WHAM não separa o Brasil no refino: é a América do Sul e Central
+REFINO_BRASIL = "ref_BRZ"
 MBD_POR_MIL_M3 = BBL_POR_M3 / 365 / 1000
 # mesma definição nos dois modelos (derivado de petróleo, sem o biocombustível): entra o nível
 NIVEL = {"gasoline": ["gasolina_a"], "distillate": ["oleo_diesel"], "lpg_rf": ["glp"]}
@@ -110,7 +110,9 @@ class WhamLigado(Wham):
 
     def _resolver(self, ano, brent, brasil, oferta, antes):
         """O WHAM de um ano com o Brent (US$ de 2025) e o Brasil dados."""
-        e = replace(self._mundo(ano, brent), brasil={ano: oferta})
+        e = replace(
+            self._mundo(ano, brent), brasil={ano: oferta}, gas_refino_brasil_na_demanda=True
+        )
         x = e.demanda[(e.demanda.ano == ano) & e.demanda.produto.isin(PRODUTOS_DEMANDA)]
         ieo = dict(zip(zip(x.ieo, x.produto, strict=True), x.valor, strict=True))
         ieo |= {("BRZ", c): v for c, v in brasil.items()}

@@ -90,7 +90,11 @@ def precos_ieo(
 
 class Wham(Modulo):
     def preparar(self, anos: list[int]) -> None:
-        self.dados = wham_dados.carregar(self.raiz, self.p.get("capacidade_refino", "paises"))
+        self.dados = wham_dados.carregar(
+            self.raiz,
+            self.p.get("capacidade_refino", "paises"),
+            self.p.get("refino_brasil", "separado"),
+        )
         self.entradas_eia = wham_entradas.carregar(
             self.raiz, self.dados, list(range(2021, max(anos) + 1))
         )

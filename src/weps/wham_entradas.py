@@ -54,6 +54,8 @@ class Entradas:
     liquidos_exogenos: pd.DataFrame
     # produção do Brasil dada pelo NEMS-BR (WHM-17): ano -> (petróleo, milhões de b/d; gás, Bcf/d)
     brasil: dict[int, tuple[float, float]] | None = None
+    # a demanda de gás do Brasil já inclui a das refinarias (a do NEMS-BR inclui; a da EIA, não)
+    gas_refino_brasil_na_demanda: bool = False
 
 
 def _pib(d: Dados, dat: RestartWEPS) -> pd.DataFrame:

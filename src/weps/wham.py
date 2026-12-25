@@ -257,6 +257,8 @@ def resolver_ano(
         gas_refino = sum(m.U[j] * p.get("ref_gas", 0.0) * 1e6 for j, p in do_refino[r])
         if r == "ref_USA":
             m.c.add(q(entra[r, "natgas"]) == float(e.consumo_refino_eua.gas[ano]))
+        elif r == "ref_BRZ" and e.gas_refino_brasil_na_demanda:
+            m.c.add(q(entra[r, "natgas"]) == 0)
         else:
             m.c.add(q(entra[r, "natgas"]) == gas_refino)
 

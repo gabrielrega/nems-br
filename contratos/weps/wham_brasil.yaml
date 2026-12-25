@@ -9,5 +9,6 @@ grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refin
         weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco]
 parametros:
   capacidade_refino: paises
+  refino_brasil: separado  # ou junto, a refinaria única do original
   tetos: publicos
   brasil: nems_br

@@ -95,13 +95,32 @@ class Dados:
     notas: list[str] = field(default_factory=list)
 
 
-def _custos_logisticos(d: Path, oferta, refino) -> tuple[dict, dict, dict]:
+REFINO_BRZ, REFINO_CSA = "ref_BRZ", "ref_CSA"
+DUTOS_BRASIL = ("98", "103", "104")  # os que o pacote liga à demanda do Brasil
+
+
+def _trocar(t: pd.DataFrame, fora: set[tuple[str, str]], dentro: set[tuple[str, str]]):
+    """Tira e põe pares (r1, r2) numa tabela de arcos, copiando as outras colunas de um par que já
+    existe com a refinaria única."""
+    par = list(zip(t.r1, t.r2, strict=True))
+    novos = []
+    for a, b in sorted(dentro):
+        velho = tuple(REFINO_CSA if x == REFINO_BRZ else x for x in (a, b))
+        novos.append(t[[p == velho for p in par]].assign(r1=a, r2=b))
+    return pd.concat([t[[p not in fora for p in par]], *novos], ignore_index=True)
+
+
+def _custos_logisticos(d: Path, oferta, refino, separar: bool = False) -> tuple[dict, dict, dict]:
     """LOGISTIC_RATE (WHAM.ams): frete médio entre os países das duas regiões, tarifa média dos
-    dutos, liquefação e regaseificação, e o adicional fixo de cada arco."""
+    dutos, liquefação e regaseificação, e o adicional fixo de cada arco. `separar`: o refino do
+    Brasil fora do da América do Sul e Central (WHM-22)."""
     log = d / "logistics"
     mapa = ler_tabela(d / "other/region_map.txt").rename(columns={"n1": "pais", "r1": "regiao"})[
         ["pais", "regiao"]
     ]
+    if separar:
+        brasil = (mapa.pais == "BRA") & (mapa.regiao == REFINO_CSA)
+        mapa = mapa.assign(regiao=mapa.regiao.where(~brasil, REFINO_BRZ))
     paises = mapa.groupby("regiao").pais.apply(set).to_dict()
     frete: dict[str, dict[tuple[str, str], float]] = {}
     for m, g in ler_tabela(log / "shiprate.txt").groupby("m_ship"):
@@ -117,18 +136,40 @@ def _custos_logisticos(d: Path, oferta, refino) -> tuple[dict, dict, dict]:
         for k in [k for k in cap if k[0] == linha]:
             cap[k] = 0.0
     dutos: dict[tuple[str, str], list[str]] = {}
-    for x in ler_tabela(log / "pipelinemap.txt").itertuples():
+    mapa_dutos = ler_tabela(log / "pipelinemap.txt")
+    if separar:
+        do_brasil = (mapa_dutos.r2 == REFINO_CSA) & mapa_dutos.line.astype(str).isin(DUTOS_BRASIL)
+        mapa_dutos = mapa_dutos.assign(r2=mapa_dutos.r2.where(~do_brasil, REFINO_BRZ))
+    for x in mapa_dutos.itertuples():
         dutos.setdefault((x.r1, x.r2), []).append(x.line)
     dom = ler_tabela(log / "bidom.txt")
+    if separar:
+        dom = _trocar(
+            dom,
+            {("sup_BRZ", REFINO_CSA), (REFINO_CSA, "dem_BRZ")},
+            {("sup_BRZ", REFINO_BRZ), (REFINO_BRZ, "dem_BRZ")},
+        )
     dom = set(zip(dom.r1, dom.r2, strict=True))
     liq = _dic(ler_tabela(log / "lique_cost.txt"), ["r1"], "liquecost", 1e-6)
     regas = _dic(ler_tabela(log / "regas_cost.txt"), ["r2"], "regascost", 1e-6)
     viavel = ler_tabela(log / "viable_arcs.txt")
+    fluxos = ler_tabela(log / "product_flows.txt")
+    if separar:
+        novos = {
+            tuple(REFINO_BRZ if x == REFINO_CSA else x for x in p)
+            for t in (viavel, fluxos)
+            for p in zip(t.r1, t.r2, strict=True)
+            if REFINO_CSA in p
+        }
+        viavel, fluxos = _trocar(viavel, set(), novos), _trocar(fluxos, set(), novos)
     viavel = set(zip(viavel.r1, viavel.r2, strict=True))
 
     media: dict[tuple[str, str, str], float] = {}
 
     def frete_medio(a: str, b: str, m: str) -> float:
+        if separar and _vizinhos(a, b):
+            # o pacote não traz frete entre o Brasil e o resto da região: usa o da região aos EUA
+            a, b = "sup_CSA_nOPEC", "ref_USA"
         if (a, b, m) not in media:
             t = frete.get(m, {})
             v = [
@@ -147,7 +188,7 @@ def _custos_logisticos(d: Path, oferta, refino) -> tuple[dict, dict, dict]:
         ("sup_URA_ASIA", "dem_RUS"),
     }
     arcos, arcos_duto = {}, {}
-    for x in ler_tabela(log / "product_flows.txt").itertuples():
+    for x in fluxos.itertuples():
         a, b, c = x.r1, x.r2, x.c
         if (a, b) not in viavel or c == "petcoke_mktd":
             continue
@@ -180,14 +221,44 @@ def _custos_logisticos(d: Path, oferta, refino) -> tuple[dict, dict, dict]:
     return arcos, arcos_duto, cap
 
 
-def carregar(raiz: Path, capacidade: str = "paises") -> Dados:
+def _vizinhos(a: str, b: str) -> bool:
+    """Um lado é o Brasil, o outro é o resto da América do Sul e Central, e um deles refina."""
+    brasil, resto = (
+        {"sup_BRZ", REFINO_BRZ, "dem_BRZ"},
+        {"sup_CSA_VEN", "sup_CSA_nOPEC", REFINO_CSA, "dem_CSA"},
+    )
+    return bool({a, b} & {REFINO_BRZ, REFINO_CSA}) and (
+        (a in brasil and b in resto) or (a in resto and b in brasil)
+    )
+
+
+def _separar_refino(dados: Dados, parcela: float) -> None:
+    """WHM-22: capacidade, unidades e expansão da refinaria única divididas pela parcela do Brasil
+    na destilação, a mesma que o original usa para repartir o resultado."""
+    for t in (dados.capacidade_refino, dados.expansao):
+        t[REFINO_BRZ] = t[REFINO_CSA] * parcela
+        t[REFINO_CSA] *= 1 - parcela
+    for (r, u, a), v in list(dados.capacidade_unidade.items()):
+        if r == REFINO_CSA:
+            dados.capacidade_unidade[REFINO_BRZ, u, a] = v * parcela
+            dados.capacidade_unidade[r, u, a] = v * (1 - parcela)
+    del dados.refino_para_ieo["BRZ", REFINO_CSA]
+    dados.refino_para_ieo["BRZ", REFINO_BRZ] = 1.0
+    dados.refino_para_ieo["CSA", REFINO_CSA] = 1.0
+
+
+def carregar(raiz: Path, capacidade: str = "paises", refino_brasil: str = "separado") -> Dados:
     """Tabelas do pacote. `capacidade`: do refino, `paises` (tabela por país do pacote) ou `pacote`
-    (a fictícia, que a EIA pôs no lugar da paga)."""
+    (a fictícia, que a EIA pôs no lugar da paga). `refino_brasil`: `separado` ou `junto` (como no
+    original, uma refinaria só para a América do Sul e Central)."""
     base = raiz / "build/weps/ieo2023/Source/models/WHAM"
     d = base / "data"
     conj = ler_conjuntos(d / "other/regions.txt")
     oferta, refino, demanda = conj["RSupply_"], conj["RRefinery_"], conj["RDemand_"]
-    arcos, arcos_duto, cap_duto = _custos_logisticos(d, set(oferta), set(refino))
+    separar = refino_brasil == "separado"
+    if separar:
+        refino = [*refino, REFINO_BRZ]
+    arcos, arcos_duto, cap_duto = _custos_logisticos(d, set(oferta), set(refino), separar)
 
     up = d / "upstream"
     pontos = _dic(ler_tabela(up / "break_points.txt"), ["r_s", "c", "bp"], "break_point")
@@ -231,7 +302,7 @@ def carregar(raiz: Path, capacidade: str = "paises") -> Dados:
     gl = ler_tabela(d / "logistics/gas_losses_exp.txt")
     razao = pd.read_csv(d / "other/ref_to_ieo_ratio.txt")
     calib = ler_tabela(d / "other/calibration_prices.txt")
-    return Dados(
+    dados = Dados(
         oferta=oferta,
         refino=refino,
         demanda=demanda,
@@ -279,3 +350,6 @@ def carregar(raiz: Path, capacidade: str = "paises") -> Dados:
         regioes=pd.read_excel(d / "other/regionality.xlsx"),
         refino_para_ieo={(x[1], "ref_" + x[2]): x[3] for x in razao.itertuples()},
     )
+    if separar:
+        _separar_refino(dados, dados.refino_para_ieo["BRZ", REFINO_CSA])
+    return dados
