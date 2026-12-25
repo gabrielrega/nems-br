@@ -114,7 +114,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - **A reação do mundo é emprestada da EIA:** quanto a demanda cai e os Estados Unidos produzem a mais
   sai da comparação entre os três casos do IEO2023. São reações de longo prazo, usadas ano a ano; um
   aperto repentino daria um salto de preço maior.
-- **O Brent de US$ 121 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
+- **O Brent de US$ 122 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
   independente: nesse caso a EIA também tem a Opep do Oriente Médio perto de 28 milhões de b/d.
 - **A capacidade da AIE é de petróleo cru**, e a produção do WHAM inclui condensado. Isso faz o aperto
   chegar um pouco antes.
