@@ -1,0 +1,9 @@
+modulo: brent
+tipo: real
+descricao: >
+  Brent endógeno: o cenário escolhido é o piso, e o WHAM sobe o preço quando a produção pedida à Opep
+  do Oriente Médio passa da capacidade. Equação WHM-21 em docs/rastreabilidade/weps_wham.md.
+classe: weps.brent_endogeno:BrentDoEquilibrio
+fonte: dados/entradas/brent/{cenario_brent}.parquet
+le: [brent_equilibrio]
+grava: [brent, brent_cenario]

@@ -16,7 +16,8 @@ nos três casos de preço. Os tetos fictícios de produção do gás e do Brasil
 próprio NEMS-BR; por região, a diferença média é de 7,5% no petróleo e 7,1% no gás
 (`docs/comparacao/weps_wham.md`). Na rodada `weps_w2_brasil`, a produção de petróleo e gás do Brasil
 sai do próprio NEMS-BR (`docs/comparacao/weps_wham_brasil.md`). A rodada `nems_weps` junta os dois
-modelos, nos dois sentidos (`docs/comparacao/nems_weps.md`).
+modelos, nos dois sentidos (`docs/comparacao/nems_weps.md`), e a `nems_weps_brent` também acha o Brent pela
+capacidade da Opep do Oriente Médio (`docs/comparacao/brent_endogeno.md`).
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do

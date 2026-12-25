@@ -1,0 +1,11 @@
+# Capacidade de produção de petróleo da Opep do Oriente Médio no WHAM, milhões de b/d.
+# AIE, Oil Market Report de julho de 2025: capacidade que se alcança em 90 dias e se sustenta.
+# https://www.iea.org/reports/oil-market-report-july-2025
+# A edição de dezembro de 2026 mantém os números de Arábia Saudita, Iraque, Kuwait e Irã.
+# Os Emirados saíram da Opep em 2026, mas seguem nesta região do WHAM.
+capacidade:
+  Arábia Saudita: 12.11
+  Iraque: 4.87
+  Emirados Árabes: 4.28
+  Kuwait: 2.88
+  Irã: 3.80

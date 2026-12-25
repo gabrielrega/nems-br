@@ -85,13 +85,15 @@ class WhamLigado(Wham):
         x["natgas"] = estado.valor("gas_demanda", "BR") * BCFD_POR_MM3D
         return x
 
-    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
-        brent = estado.valor("brent", "MUNDO")
-        brasil = self._demanda_brasil(estado, ano)
-        oferta = (
+    def _oferta_brasil(self, estado: VisaoEstado) -> tuple[float, float]:
+        return (
             estado.valor("producao_petroleo", "BR") / 1000,
             estado.valor("gas_oferta", "BR", "nacional") * BCFD_POR_MM3D,
         )
+
+    def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
+        brent = estado.valor("brent", "MUNDO")
+        brasil, oferta = self._demanda_brasil(estado, ano), self._oferta_brasil(estado)
         chave = np.array([brent, *brasil.values(), *oferta])
         antes = self.passadas[ano - 1]
         velho = self.usadas.get(ano)
@@ -101,26 +103,32 @@ class WhamLigado(Wham):
             and np.all(np.abs(chave - velho[0]) <= TOLERANCIA * np.abs(velho[0]))
         )
         if not igual:
-            e = replace(self._mundo(ano, brent), brasil={ano: oferta})
-            x = e.demanda[(e.demanda.ano == ano) & e.demanda.produto.isin(PRODUTOS_DEMANDA)]
-            ieo = dict(zip(zip(x.ieo, x.produto, strict=True), x.valor, strict=True))
-            ieo |= {("BRZ", c): v for c, v in brasil.items()}
-            dem = wham.repartir_demanda(e, ieo)
-            self.passadas[ano] = wham.resolver_passadas(self.dados, e, ano, dem, antes)
-            res = self.passadas[ano].resultado
-            margem = wham.margem_refino_mundial(self.dados, e, res, REFINO_BRASIL)
-            linhas = self.linhas(e, res)
-            linhas.append(self.linha("weps_brent", "MUNDO", float(e.brent[ano])))
-            linhas.append(
-                self.linha(
-                    "wham_margem_refino", "MUNDO", (margem - self.margem_base) * self.conversao
-                )
-            )
-            linhas += [self.linha("weps_wham_demanda", i, v, c) for (i, c), v in ieo.items()]
-            falta = sum(v for k, v in res.folgas.items() if k.startswith("falta"))
-            linhas.append(self.linha("wham_demanda_nao_atendida", "MUNDO", falta))
-            self.usadas[ano] = (chave, antes, linhas)
+            passadas, e, ieo = self._resolver(ano, brent, brasil, oferta, antes)
+            self.passadas[ano] = passadas
+            self.usadas[ano] = (chave, antes, self._linhas_ligadas(ano, passadas, e, ieo))
         return pd.DataFrame(self.usadas[ano][2])
+
+    def _resolver(self, ano, brent, brasil, oferta, antes):
+        """O WHAM de um ano com o Brent (US$ de 2025) e o Brasil dados."""
+        e = replace(self._mundo(ano, brent), brasil={ano: oferta})
+        x = e.demanda[(e.demanda.ano == ano) & e.demanda.produto.isin(PRODUTOS_DEMANDA)]
+        ieo = dict(zip(zip(x.ieo, x.produto, strict=True), x.valor, strict=True))
+        ieo |= {("BRZ", c): v for c, v in brasil.items()}
+        dem = wham.repartir_demanda(e, ieo)
+        return wham.resolver_passadas(self.dados, e, ano, dem, antes), e, ieo
+
+    def _linhas_ligadas(self, ano, passadas, e, ieo) -> list[dict]:
+        res = passadas.resultado
+        margem = wham.margem_refino_mundial(self.dados, e, res, REFINO_BRASIL)
+        linhas = self.linhas(e, res)
+        linhas.append(self.linha("weps_brent", "MUNDO", float(e.brent[ano])))
+        linhas.append(
+            self.linha("wham_margem_refino", "MUNDO", (margem - self.margem_base) * self.conversao)
+        )
+        linhas += [self.linha("weps_wham_demanda", i, v, c) for (i, c), v in ieo.items()]
+        falta = sum(v for k, v in res.folgas.items() if k.startswith("falta"))
+        linhas.append(self.linha("wham_demanda_nao_atendida", "MUNDO", falta))
+        return linhas
 
 
 class IEMLigado(IEMBR):

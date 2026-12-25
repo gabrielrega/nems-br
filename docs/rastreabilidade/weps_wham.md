@@ -14,7 +14,8 @@ são Pyomo e HiGHS.
 
 **O Brent entra de fora.** No WHAM, o preço do petróleo não sai do balanço entre oferta e demanda:
 é um dado do caso (`WOP`). O bloco que faria o preço reagir à demanda está comentado no
-original. O modelo responde quem produz, por onde passa e a que preço chega, **dado** o Brent.
+original. O modelo responde quem produz, por onde passa e a que preço chega, **dado** o Brent. A rodada `nems_weps_brent`
+acrescenta uma regra própria para achá-lo (WHM-21).
 
 ## Matriz
 
@@ -40,6 +41,7 @@ original. O modelo responde quem produz, por onde passa e a que preço chega, **
 | WHM-18 | Margem do refino mundial: frete até a refinaria e catalisadores, por barril entregue, fora a América do Sul e Central | derivada da WHM-13 | própria, só em `nems_weps` |
 | WHM-19 | Resto do mundo: demandas, produção dos EUA e Henry Hub interpolados entre os casos de referência, preço alto e preço baixo, no log do Brent | restart do IEO2023 | própria, só em `nems_weps` |
 | WHM-20 | Preço FOB dos derivados no NEMS-BR: k · Brent + (margem do ano − margem de 2025) | IEM-14 mais WHM-18; `docs/estimacao/preco_derivados.md` | própria, só em `nems_weps` |
+| WHM-21 | Brent = o do cenário ou, se a produção pedida à Opep do Oriente Médio passar da capacidade, o menor preço em que ela cabe, até o teto do caso de preço alto | própria; capacidade da AIE (`dados/parametros/weps_capacidade_opep.yaml`) | própria, só em `nems_weps_brent` |
 
 Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas),
 `wham_entradas.py` (restart), `wham_modulo.py` (módulo do núcleo), `brasil.py` e `ligacao.py`

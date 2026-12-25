@@ -86,3 +86,27 @@ def test_interpolacao_do_mundo_passa_pelos_casos():
         assert x.gas.loc["USA", 2030] == pytest.approx(e.gas.loc["USA", 2030]), c
         um, dois = (y.demanda[y.demanda.ano == 2030].valor.sum() for y in (x, e))
         assert um == pytest.approx(dois)
+
+
+def test_brent_sobe_so_quando_a_capacidade_aperta(tmp_path):
+    """WHM-21: com folga, vale o cenário; sem folga, o preço sobe até a produção caber."""
+    for pasta in ("config", "contratos"):
+        shutil.copytree(RAIZ / pasta, tmp_path / pasta)
+    for pasta in ("build", "dados"):
+        (tmp_path / pasta).symlink_to(RAIZ / pasta)
+    cfg = yaml.safe_load((tmp_path / "config/rodadas/nems_weps_brent.yaml").read_text("utf-8"))
+    cfg["anos"]["fim"] = 2027
+    cfg["entradas"]["capacidade_opep"] = 18.0
+    (tmp_path / "config/rodadas/t.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True))
+    pasta = Rodada("config/rodadas/t.yaml", tmp_path).executar(tmp_path / "saida", trilha=False)
+    assert pd.read_parquet(pasta / "convergencia.parquet").convergiu.all()
+    e = pd.read_parquet(pasta / "estado.parquet")
+    t = e.set_index(["variavel", "regiao", "setor", "ano"]).valor
+    chave = ("weps_petroleo_producao", "MID_OPEC", "total")
+    # 2026: sem limite seriam 18,6; 2027: seriam 17,5
+    assert t["brent", "MUNDO", "total", 2026] > 1.01 * t["brent_cenario", "MUNDO", "total", 2026]
+    assert t[(*chave, 2026)] == pytest.approx(18.0, abs=0.02)
+    assert t["brent", "MUNDO", "total", 2027] == pytest.approx(
+        t["brent_cenario", "MUNDO", "total", 2027]
+    )
+    assert t[(*chave, 2027)] < 18.0

@@ -93,7 +93,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   preço do WHAM não substitui o do NEMS-BR: nos dados de 2000 a 2025, a margem proporcional ao
   Brent, que o NEMS-BR usa, erra menos que a margem fixa do WHAM (`docs/estimacao/preco_derivados.md`).
 - **O resto do mundo** são os três casos do IEO2023, interpolados para o Brent da rodada.
-- **O Brent não é resultado:** o WHAM não diz que preço equilibra o mercado.
+- **O Brent não é resultado** nesta rodada. A `nems_weps_brent`, abaixo, o calcula.
 - Resultados: `docs/comparacao/nems_weps.md`.
 - **O que a rodada mostra:** a volta é pequena, porque a margem do WHAM é pelo custo médio e varia
   menos de US$ 1 por barril. Já a referência de Brent do NEMS-BR, um cenário sintético que cai para
@@ -102,3 +102,22 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   (https://www.iea.org/reports/oil-market-report-july-2025). Esse Brent e essa demanda não combinam.
 - No fim do horizonte, com o Brent baixo, falta GLP na China (até 1,1 milhão de b/d). É a mesma falha
   do caso de preço baixo da EIA.
+
+### Brent pela capacidade da Opep do Oriente Médio
+
+- `config/rodadas/nems_weps_brent.yaml` (cerca de 10 minutos) usa o cenário de Brent como piso. Se a
+  produção pedida a Arábia Saudita, Iraque, Emirados, Kuwait e Irã passa da capacidade, o Brent sobe
+  até caber. Resultados em `docs/comparacao/brent_endogeno.md`.
+- Entradas: `capacidade_opep` (a da AIE ou um número) e `crescimento_capacidade_opep` (% ao ano).
+- **Enquanto sobra capacidade, o preço ainda é o do cenário sintético.** A regra não faz o preço cair
+  e não descreve a política de cotas da Opep.
+- **A reação do mundo é emprestada da EIA:** quanto a demanda cai e os Estados Unidos produzem a mais
+  sai da comparação entre os três casos do IEO2023. São reações de longo prazo, usadas ano a ano; um
+  aperto repentino daria um salto de preço maior.
+- **O Brent de US$ 122 em 2050 fica perto dos US$ 120 da referência da EIA.** Não é confirmação
+  independente: nesse caso a EIA também tem a Opep do Oriente Médio perto de 28 milhões de b/d.
+- **A capacidade da AIE é de petróleo cru**, e a produção do WHAM inclui condensado. Isso faz o aperto
+  chegar um pouco antes.
+- **A crise de 2026 no Golfo não está no modelo.** A AIE mantém a capacidade nominal de Arábia
+  Saudita, Iraque, Kuwait e Irã (https://www.iea.org/reports/oil-market-report-december-2026), mas a
+  produção de 2026 ficou bem abaixo da de 2025.

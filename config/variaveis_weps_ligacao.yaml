@@ -11,3 +11,27 @@ variaveis:
     regioes: [MUNDO]
     setores: [total]
     piso: 0.01
+  brent_cenario:
+    descricao: Brent do cenário, piso do preço de equilíbrio
+    unidade: US$ de 2025/bbl
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.01
+  brent_equilibrio:
+    descricao: Brent em que a produção pedida à Opep do Oriente Médio cabe na capacidade
+    unidade: US$ de 2025/bbl
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.01
+  opep_capacidade:
+    descricao: Capacidade de petróleo da Opep do Oriente Médio
+    unidade: milhões de b/d
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.01
+  opep_excesso:
+    descricao: Produção pedida acima da capacidade no preço máximo da faixa da EIA
+    unidade: milhões de b/d
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.01
