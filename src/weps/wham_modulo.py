@@ -14,6 +14,8 @@ from .wham_dados import PETROLEO
 
 MMBTU = {"gasoline": 5.222, "distillate": 5.77, "kerojet": 5.67, "lpg_rf": 3.4, "natgas": 1.037}
 MARGEM_GAS = 0.517  # do preço na chegada ao atacado, US$/MMBtu (a da EIA, igual em toda região)
+PRIMEIRO_ANO_BRASIL = 2025  # até 2024 a produção de petróleo segue o STEO
+BCFD_POR_MM3D = 0.0353147
 PRODUTOS_DEMANDA = (
     "gasoline",
     "distillate",
@@ -115,7 +117,16 @@ class Wham(Modulo):
         e = replace(
             self.entradas_eia, brent=pd.Series({ano: caso}), brent_gas=pd.Series({ano: brent})
         )
-        chave = (tuple(dem.values()), caso, id(self.passadas.get(ano - 1)))
+        if self.p.get("brasil") == "nems_br" and ano >= PRIMEIRO_ANO_BRASIL:
+            oleo = estado.valor("producao_petroleo", "BR") / 1000
+            gas = estado.valor("producao_gas_liquida", "BR") * BCFD_POR_MM3D
+            e = replace(e, brasil={ano: (oleo, gas)})
+        chave = (
+            tuple(dem.values()),
+            caso,
+            tuple((e.brasil or {}).values()),
+            id(self.passadas.get(ano - 1)),
+        )
         if self.usadas.get(ano) != chave:
             self.passadas[ano] = wham.resolver_passadas(
                 self.dados, e, ano, wham.repartir_demanda(e, dem), self.passadas.get(ano - 1)

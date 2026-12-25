@@ -24,6 +24,7 @@ from nemsbr.otimizacao import resolver_highs
 from .wham_dados import BAIXO_ENXOFRE, MMBTU_POR_BCF, PETROLEO, PRODUTOS, Dados
 from .wham_entradas import BARRIL_POR_TONELADA_COQUE, Entradas
 
+BRASIL = "sup_BRZ"
 EUA, MEXICO = "sup_USA", "sup_MXC"
 MAPA_RENDIMENTO = {
     "Gasoline": "gasoline",
@@ -100,15 +101,24 @@ def preco_oferta(d: Dados, e: Entradas, ano: int, r: str, c: str) -> float:
     return float(e.brent_gas[ano]) / d.diferencial_gas[r]
 
 
-def alvos_gas(d: Dados, ano: int, mem: Memoria, cresc: float, teto: dict[str, float]):
+def alvos_gas(
+    d: Dados,
+    ano: int,
+    mem: Memoria,
+    cresc: float,
+    teto: dict[str, float],
+    dado: frozenset[str] = frozenset(),
+):
     """WHM-9: faixas da produção de gás fora dos EUA. O aumento do consumo mundial, sem os EUA, é
-    dividido por igual entre as regiões que não estão no teto."""
+    dividido por igual entre as regiões que não estão no teto. `dado`: regiões com a produção vinda
+    de outro modelo, que não entram na divisão."""
     no_teto = {
         r
         for r in d.oferta
         if (1 + cresc) * mem.gas.get(r, 0.0) > teto.get(r, 0.0)
         or r in mem.gas_no_teto
         or r == "sup_EUR"
+        or r in dado
     }
     livre = None
     if len([r for r in no_teto if r != EUA]) > 0.9 * (len(d.oferta) - 1) or "sup_RUS" in no_teto:
@@ -263,6 +273,7 @@ def resolver_ano(
 
     # --- petróleo (WHM-1 e WHM-8)
     steo = e.petroleo_steo
+    brasil = (e.brasil or {}).get(ano)  # WHM-17
     for r in d.oferta:
         total = q([i for c in PETROLEO for i in sai[r, c]])
         if r == EUA:
@@ -285,6 +296,10 @@ def resolver_ano(
             continue
         if r == "sup_SKO":
             continue
+        if r == BRASIL and brasil:
+            mais, menos = nova_folga("petroleo + Brasil"), nova_folga("petroleo - Brasil")
+            m.c.add(total + mais - menos == brasil[0])
+            continue
         antes = mem.petroleo[r]
         teto = max(d.max_petroleo[r], float(steo.loc[r, list(range(2022, e.ate_steo + 1))].max()))
         no_teto = False
@@ -303,7 +318,11 @@ def resolver_ano(
     no_teto_gas: set[str] = set()
     faixas: dict[str, tuple[float, float]] = {}
     if ano > 2022:
-        faixas, no_teto_gas = alvos_gas(d, ano, mem, cresc_gas, teto_gas)
+        dado = frozenset([BRASIL]) if brasil else frozenset()
+        faixas, no_teto_gas = alvos_gas(d, ano, mem, cresc_gas, teto_gas, dado)
+        no_teto_gas -= dado
+        if brasil:
+            faixas[BRASIL] = (brasil[1], brasil[1])
     for r in d.oferta:
         prod = q(sai[r, "natgas"])
         lgn = q(sai[r, "ngpl"])

@@ -36,6 +36,7 @@ original. O modelo responde quem produz, por onde passa e a que preço chega, **
 | WHM-14 | Ajuste regional = preço de 2021 − preço do modelo em 2021, somado em todos os anos; produto sem preço observado usa o da gasolina mais o diferencial | `calibrate_prices`, 2574 | porte, com o GLP corrigido |
 | WHM-15 | Gás com as perdas: arrendamento, planta, liquefação, regaseificação e duto | `wham.py` | porte |
 | WHM-16 | Preço do gás no atacado = na chegada + 0,517 US$/MMBtu | `wham.py`, 1200 | porte |
+| WHM-17 | Brasil: produção de petróleo e gás do HSM-BR (EP-5 a EP-10) a partir de 2025, com o Brent do WHAM; fica fora da divisão do gás da WHM-9 | própria; papel igual ao do `cons_AEO_benchmark` para os EUA | própria, só na rodada `weps_w2_brasil` |
 
 Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas),
 `wham_entradas.py` (restart) e `wham_modulo.py` (módulo do núcleo). Testes:
@@ -58,8 +59,7 @@ Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas
   `dados/parametros/weps_tetos_producao.yaml`. `tetos: pacote`, no contrato, volta aos fictícios.
 - **O que esses tetos não são.** São projeções de produção de um cenário, e não capacidade. O GECF
   reúne exportadores de gás e tende a projetar mais gás que outras fontes. O teto é fixo no
-  tempo: a queda do petróleo do Brasil depois do pico, que o NEMS-BR projeta, não passa para o
-  WHAM.
+  tempo; no Brasil, a rodada `weps_w2_brasil` o troca pela trajetória ano a ano do HSM-BR.
 - **Demanda.** Total de líquidos e de gás do restart, menos o consumo do próprio WHAM e os líquidos
   que não vêm do petróleo, repartido entre as sub-regiões pelo PIB (a EIA usa a Oxford Economics,
   paga).

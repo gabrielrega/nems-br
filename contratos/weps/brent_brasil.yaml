@@ -1,0 +1,7 @@
+modulo: brent_brasil
+tipo: real
+descricao: >
+  Passa o Brent do WHAM (US$ de 2015) para a moeda do NEMS-BR (US$ de 2025).
+classe: weps.brasil:BrentParaBrasil
+le: [weps_brent]
+grava: [brent]

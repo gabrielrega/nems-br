@@ -68,3 +68,15 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   regional do gás em relação à EIA caiu de 11,5% para 7,1%. A do petróleo subiu de 6,7% para 7,5%,
   porque o Brasil do NEMS-BR produz mais que o do IEO2023. O petróleo das outras regiões segue com
   os tetos do pacote.
+
+### O Brasil do NEMS-BR dentro do WHAM
+
+- A rodada `config/rodadas/weps_w2_brasil.yaml` põe o HSM-BR (o módulo de petróleo e gás da fase 5,
+  com a mesma calibração) dentro do WHAM. Os dois recebem o mesmo Brent, que passa de US$ de 2015
+  para US$ de 2025 pelo índice de preços ao consumidor dos EUA. A produção do Brasil fica dada, e o
+  resto do mundo se ajusta em volta (`docs/comparacao/weps_wham_brasil.md`).
+- **É uma ligação de mão única.** O NEMS-BR não recebe nada do WHAM: o consumo e o refino do Brasil
+  ainda são os do IEO2023, e os preços internacionais dos derivados no NEMS-BR seguem como estavam.
+- **As referências de Brent são diferentes.** A do IEO2023 equivale a US$ 110 por barril em 2035, em
+  dólares de 2025; a da rodada de referência do NEMS-BR é US$ 82. Por isso a produção do Brasil aqui
+  é maior que a da fase 5.

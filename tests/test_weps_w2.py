@@ -121,3 +121,36 @@ def test_rodada_no_nucleo_da_o_mesmo_resultado(ate_2028, tmp_path):
     direto = res[2025].memoria.petroleo
     for r, v in zip(x.regiao, x.valor, strict=True):
         assert v == pytest.approx(direto["sup_" + r], abs=1e-3)
+
+
+@precisa
+def test_brasil_do_nems_br_entra_no_wham(tmp_path):
+    """A rodada ligada entrega no WHAM a mesma produção do HSM-BR, com o Brent na moeda dele."""
+    for pasta in ("config", "contratos"):
+        shutil.copytree(RAIZ / pasta, tmp_path / pasta)
+    for pasta in ("build", "dados"):
+        (tmp_path / pasta).symlink_to(RAIZ / pasta)
+    cfg = yaml.safe_load((tmp_path / "config/rodadas/weps_w2_brasil.yaml").read_text("utf-8"))
+    cfg["anos"]["fim"] = 2028
+    (tmp_path / "config/rodadas/t.yaml").write_text(yaml.safe_dump(cfg))
+    pasta = Rodada("config/rodadas/t.yaml", tmp_path).executar(tmp_path / "saida", trilha=False)
+    e = pd.read_parquet(pasta / "estado.parquet")
+    t = e[e.setor == "total"].set_index(["variavel", "regiao", "ano"]).valor
+    for ano in range(2025, 2029):
+        hsm = t["producao_petroleo", "BR", ano] / 1000
+        assert t["weps_petroleo_producao", "BRZ", ano] == pytest.approx(hsm, abs=1e-4)
+    assert t["brent", "MUNDO", 2028] / t["weps_brent", "MUNDO", 2028] == pytest.approx(
+        1.358, abs=0.01
+    )
+
+
+def test_regiao_dada_nao_entra_na_divisao_do_gas():
+    """WHM-17: com a produção do Brasil dada, o aumento do gás se divide entre as outras."""
+    regioes = ["sup_USA", "sup_RUS", "sup_BRZ", "sup_OAS", "sup_CHI", "sup_EUR"]
+    d = type("D", (), {"oferta": regioes})()
+    mem = wham.Memoria(gas=dict.fromkeys(regioes, 10.0))
+    teto = dict.fromkeys(regioes, 100.0)
+    sem, _ = wham.alvos_gas(d, 2030, mem, 0.01, teto)
+    com, _ = wham.alvos_gas(d, 2030, mem, 0.01, teto, frozenset(["sup_BRZ"]))
+    assert com["sup_OAS"][1] > sem["sup_OAS"][1]
+    assert com["sup_BRZ"] == (10.0, 10.0)

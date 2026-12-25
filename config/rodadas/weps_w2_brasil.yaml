@@ -1,0 +1,17 @@
+nome: weps_w2_brasil
+descricao: >
+  WHAM ligado ao NEMS-BR: a produção de petróleo e gás do Brasil sai do HSM-BR ano a ano, com o Brent
+  do WHAM, e o resto do mundo se ajusta em volta. Comparação com a rodada sem a ligação:
+  scripts/comparar_ligacao_brasil.py.
+anos: {inicio: 2022, fim: 2050}
+entradas:
+  fator_brent: 1.0  # multiplica o Brent desde 2023, nos dois modelos
+  cenario_recursos: tendencia  # entrada nas reservas do Brasil: tendencia, alto ou baixo
+convergencia:
+  tolerancia: 0.001
+  max_iteracoes: 5
+modulos:
+  - contrato: contratos/weps/wham_entradas.yaml
+  - contrato: contratos/weps/brent_brasil.yaml
+  - contrato: contratos/weps/ep_brasil.yaml
+  - contrato: contratos/weps/wham_brasil.yaml

@@ -1,0 +1,13 @@
+modulo: wham
+tipo: real
+descricao: >
+  O WHAM de contratos/weps/wham.yaml com a produção do Brasil dada pelo HSM-BR a partir de 2025, como
+  a dos Estados Unidos é dada pelo AEO2023. Equação WHM-17 em docs/rastreabilidade/weps_wham.md.
+classe: weps.wham_modulo:Wham
+le: [weps_wham_demanda, weps_brent, producao_petroleo, producao_gas_liquida]
+grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
+        weps_gas_importacao_liquida, weps_petroleo_importacao_liquida, weps_wham_preco]
+parametros:
+  capacidade_refino: paises
+  tetos: publicos
+  brasil: nems_br

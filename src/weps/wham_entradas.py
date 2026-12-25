@@ -52,6 +52,8 @@ class Entradas:
     precos_gas_2021: dict[str, float]  # região de demanda: milhões de US$/Bcf
     precos: dict[str, pd.DataFrame]  # do restart, para comparar: US$/MMBtu
     liquidos_exogenos: pd.DataFrame
+    # produção do Brasil dada pelo NEMS-BR (WHM-17): ano -> (petróleo, milhões de b/d; gás, Bcf/d)
+    brasil: dict[int, tuple[float, float]] | None = None
 
 
 def _pib(d: Dados, dat: RestartWEPS) -> pd.DataFrame:
