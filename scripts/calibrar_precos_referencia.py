@@ -63,6 +63,7 @@ def main() -> int:
         if "cenario_cambio" in cfg["entradas"]:
             cfg["entradas"]["cenario_cambio"] = "referencia"
             cfg["entradas"]["volta_ao_pib"] = "desligada"
+            cfg["entradas"]["cenario_carbono"] = "zero"
         fora = (espelho, PIVO_MACRO)
         cfg["modulos"] = [m for m in cfg["modulos"] if m["contrato"] not in fora]
         (raiz / "config/rodadas/ref.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True))

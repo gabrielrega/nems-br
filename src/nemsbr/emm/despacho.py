@@ -37,6 +37,7 @@ import yaml
 from nucleo import Modulo, VisaoEstado
 
 from ..otimizacao import resolver_highs
+from ..precos.carbono import fatores
 
 SUBSISTEMAS = {"SE": "SIN_SECO", "S": "SIN_S", "NE": "SIN_NE", "N": "SIN_N"}
 TERMICAS = ["nuclear", "carvao", "gas", "oleo"]  # despacháveis; a biomassa é fixa
@@ -51,6 +52,14 @@ HORAS_MES = 8760.0 / 12
 VARIAVEIS_NOVAS = ("eolica", "solar", "hidro")  # entram com perfil mensal e podem ser cortadas
 GAS_NOVO = ("gas", "gas_retrofit")
 CUSTO_CORTE = 1.0  # cortar eólica ou solar custa mais que verter água: o vento não se guarda
+
+
+def carbono_por_mwh(estado: VisaoEstado, fatores_co2: dict | None) -> dict[str, float]:
+    """CO2-3: preço de carbono no custo variável de cada térmica, R$/MWh (vazio sem o módulo)."""
+    if not fatores_co2:
+        return {}
+    custo = estado.valor("carbono_custo", "BR", "eletricidade")
+    return {g: custo * f for g, f in fatores_co2["mwh"].items()}
 
 
 def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
@@ -304,8 +313,11 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
 
 
 class Despacho(Modulo):
+    fatores_co2: dict | None = None  # só nas rodadas com preço de carbono
+
     def preparar(self, anos: list[int]) -> None:
         self.configurar(yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8")))
+        self.fatores_co2 = fatores(self)
         if "calibracao_expansao" in self.p:
             self.cal_novas = yaml.safe_load(
                 (self.raiz / self.p["calibracao_expansao"]).read_text("utf-8")
@@ -411,6 +423,8 @@ class Despacho(Modulo):
                 ind = estado.valor("eletricidade_indice_combustivel", "BR", g)
             cvu[g] = cal["custo_variavel"][g] * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind)
         ind_gas = cvu["gas"] / cal["custo_variavel"]["gas"]
+        co2 = carbono_por_mwh(estado, self.fatores_co2)
+        cvu = {g: v + co2.get(g, 0.0) for g, v in cvu.items()}
         plurianual = not base and self.armazenamento == "modelo" and not self._observado(ano)
         dados = {
             "_valor_agua": cal.get("valor_agua") if plurianual else None,
@@ -481,7 +495,10 @@ class Despacho(Modulo):
                 "cap_termica": cap_termica,
                 "piso": piso,
                 "degraus_gas": [
-                    (cap.get("gas", 0.0) * idx["gas"] * parcela, custo * ind_gas)
+                    (
+                        cap.get("gas", 0.0) * idx["gas"] * parcela,
+                        custo * ind_gas + co2.get("gas", 0.0),
+                    )
                     for parcela, custo in c.get("degraus_gas") or []
                 ],
                 "e_max": e_max,

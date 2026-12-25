@@ -6,7 +6,7 @@ descricao: >
   ritmo máximo de entrada. O sistema contratado e as entradas por política vêm de fora. Equações ECP
   em docs/rastreabilidade/ecp.md.
 classe: nemsbr.emm.expansao:Expansao
-le: [eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel,
+le: [carbono_custo, eletricidade_indice_carga, eletricidade_indice_capacidade, eletricidade_indice_combustivel,
      eletricidade_gas_inflexivel, eletricidade_ponta_por_carga, eletricidade_firme_contratada,
      eletricidade_capacidade_nova, eletricidade_anuidade_nova, eletricidade_armazenamento,
      renovaveis_custo, bagaco]
@@ -16,3 +16,4 @@ parametros:
   calibracao: dados/parametros/calibracao_eletricidade.yaml
   calibracao_expansao: dados/parametros/calibracao_expansao.yaml
   calibracao_renovaveis: dados/parametros/calibracao_renovaveis.yaml
+  calibracao_carbono: dados/parametros/calibracao_carbono.yaml

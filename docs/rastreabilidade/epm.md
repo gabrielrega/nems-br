@@ -5,8 +5,8 @@ Referência: *Emissions Policy Module* (EPM) do NEMS,
 [premissas](https://www.eia.gov/Outlooks/Aeo/assumptions/pdf/EPM_Assumptions.pdf) da EIA. O EPM multiplica o consumo de cada
 combustível por um fator de emissão, trata o CO2 da biomassa como neutro e pode impor preço ou teto de carbono.
 
-O EPM-BR faz a contabilidade, sem a parte de política. Roda no fim de cada iteração da `fase5.yaml` e nenhum módulo lê o
-resultado. Calibração: `scripts/calibrar_emissoes.py`. Comparação: `docs/comparacao/pde2035_emissoes.md`.
+O EPM-BR faz a contabilidade no fim de cada iteração da `fase5.yaml`, e nenhum módulo lê o resultado. O preço de carbono é um cenário, em módulo
+próprio (`precos/carbono.py`); não há teto. Calibração: `scripts/calibrar_emissoes.py`. Comparação: `docs/comparacao/pde2035_emissoes.md`.
 
 ## Matriz
 
@@ -18,7 +18,10 @@ resultado. Calibração: `scripts/calibrar_emissoes.py`. Comparação: `docs/com
 | EMI-4 | Autoprodução: o gás acompanha o consumo final de gás; o resto, o consumo da indústria | cogeração nos módulos de demanda | adaptada (nota e) | idem | `test_setores_fontes_e_gases_somam_o_total` |
 | EMI-5 | Gás que vira hidrogênio nas refinarias, com a carga de refino | consumo das refinarias no LFMM | adaptada (nota e) | idem | idem |
 | EMI-6 | Fugitivas: `E(2022) · (Q(t)/Q(2022))^0,26`, com E do inventário nacional e Q a produção de petróleo | CO2 liberado na produção de energia | adaptada (nota f) | idem | idem |
-| – | Preço ou teto de carbono | opções de política do EPM | não implementada | – | – |
+| CO2-1 | Preço P(t) do cenário (`cenario_carbono`), em linha reta entre os pontos; zero até 2029 | taxa de carbono do EPM | adaptada (nota g) | `precos.carbono.trajetoria` | `test_trajetoria_em_linha_reta` |
+| CO2-2 | Custo por grupo: K_g = câmbio · P, se coberto (`cobertura_carbono`) | cobertura por setor do EPM | adaptada (nota g) | `Carbono.rodar` | `test_carbono_reduz_emissoes_e_encarece_a_tarifa` |
+| CO2-3 | Preço do combustível + K_g · fator de CO2: gás, GLP, óleo combustível, gasolina, diesel e custo variável das térmicas (e a tarifa) | taxa somada ao preço de cada combustível | adaptada (nota g) | `PrecosEnergia`, `PrecosConsumidor`, `Despacho`, `TarifaEletricidade` | `test_preco_chega_aos_combustiveis_pelo_que_emitem` |
+| – | Teto de emissões | opção de política do EPM | não implementada | – | – |
 
 ## Notas
 
@@ -53,6 +56,31 @@ carga dos demais cresce. São 1,4 Mt. Fontes em `dados/base/emissoes/README.md`.
 2022 a emissão subiu 0,26% para cada 1% de petróleo a mais, e essa elasticidade leva a 24,2 em 2025 (`docs/estimacao/fugitivas.md`). O PDE põe 18,7 em 2025 e 20,5 em
 2035; aqui, 25,2. A elasticidade sai de quatro anos do inventário.
 
+**(g) Preço de carbono.** Cenários, fontes e fatores em `docs/estimacao/carbono.md`; na referência é zero. O acréscimo entra sem tributos por cima
+e só pelo CO2 (hipóteses). O GLP tem um preço só no modelo, e paga quando os prédios pagam. Todas as térmicas pagam por toda a emissão, como
+se as cotas fossem leiloadas: com cota grátis o despacho seria o mesmo, e a tarifa subiria menos. O valor da água (ELE-10) não muda com o carbono.
+
+Variação das emissões contra a referência, em Mt de CO2 equivalente:
+
+| cenário | 2035 | 2040 | 2050 |
+|---|---:|---:|---:|
+| `sbce`, todos | −2,3 (−0,5%) | −6,5 (−1,4%) | −5,6 (−1,2%) |
+| `sbce`, indústria e eletricidade | −0,2 (−0,0%) | −2,7 (−0,6%) | −0,6 (−0,1%) |
+| `aie_nze`, todos | −22,4 (−4,9%) | −25,1 (−5,4%) | −16,4 (−3,7%) |
+| `aie_nze`, indústria e eletricidade | −6,3 (−1,4%) | −4,0 (−0,9%) | −1,8 (−0,4%) |
+
+Com `aie_nze` em todos os combustíveis, a maior parte da queda é troca de gasolina por etanol: 38,8 bilhões de litros de hidratado em 2035, contra 28,1. Na indústria, o óleo cede lugar ao gás e à
+eletricidade, e o consumo de gás sobe.
+
+**A resposta é um piso.** Mais da metade das emissões não reage ao preço no modelo:
+
+- o diesel (189 Mt em 2035), porque a elasticidade estimada não foi significativa (`tdm.md`);
+- o carvão da indústria, que não tem preço, e o do SIN, que já está no mínimo contratado;
+- as fugitivas, a aviação e o setor energético;
+- o ritmo dos carros elétricos, a eficiência das fábricas e a captura de CO2 também não mudam.
+
+A receita do carbono não volta a ninguém, e o PIB não responde a ela.
+
 ## Resultados
 
 Os fatores aplicados ao BEN ficam entre −2,4% e +1,3% do total da EPE em 2000, 2005, 2010, 2024 e 2025. Transportes em 2025, só
@@ -70,7 +98,7 @@ CO2: 220,9 contra 220,8 Mt.
 
 ## Limites
 
-1. Sem preço de carbono, captura ou meta: é o resultado das tendências, não um cenário de política.
+1. A referência não tem preço de carbono, captura ou meta: é o resultado das tendências, não um cenário de política.
 2. Só energia. Desmatamento, agropecuária não energética, resíduos e processos industriais ficam de fora, então o total não
    se compara com a NDC.
 3. Em 2026 o carvão do SIN sobe porque o despacho o prefere ao gás pelo custo. É efeito do modelo, não previsão.

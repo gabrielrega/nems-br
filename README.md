@@ -41,8 +41,8 @@ desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ri
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 457 em 2035 (PDE: 516) e 449 em 2050. Ainda não há preço de carbono
-(`docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
+Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 457 em 2035 (PDE: 516) e 449 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
+e mais da metade das emissões não responde a ele no modelo (`docs/estimacao/carbono.md`, `docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
@@ -402,6 +402,8 @@ python scripts/comparar_expansao.py   # contra o PDE 2035 e cenários
 nems rodar config/rodadas/fase5.yaml --entrada custo_renovaveis=moderado                       # ou constante
 nems rodar config/rodadas/fase5.yaml --entrada cenario_brent=baixo --entrada volta_ao_pib=desligada  # sem efeito do petróleo no PIB
 nems rodar config/rodadas/fase5.yaml --entrada cenario_cambio=valorizado                    # desvalorizado ou um número, como 4.8
+nems rodar config/rodadas/fase5.yaml --entrada cenario_carbono=aie_nze                      # sbce ou um número em US$/t, como 50
+nems rodar config/rodadas/fase5.yaml --entrada cenario_carbono=50 --entrada cobertura_carbono=industria_e_eletricidade
 nems rodar config/rodadas/fase5.yaml --entrada cenario_hidraulica=crise                     # ou media
 nems rodar config/rodadas/fase5.yaml --entrada eletrificados=lento                          # ou rapido, parado
 nems rodar config/rodadas/fase5.yaml --entrada mercado_gd=amplo                             # geração distribuída
@@ -454,10 +456,11 @@ vêm da rodada; o petróleo desloca o PIB quando o preço ou a produção saem d
 ```bash
 python scripts/montar_base_emissoes.py   # emissões do PDE 2035 (capítulo 10)
 python scripts/calibrar_emissoes.py      # fatores do IPCC e composição do BEN; rode depois de calibrar_demandas
+python scripts/calibrar_carbono.py       # cenários de preço de carbono; depois de calibrar_emissoes
 python scripts/comparar_emissoes.py      # contra a EPE, por setor e combustível, e cenários
 ```
 
-Portão (`tests/test_fase5_emissoes.py`): 2025 a menos de 3% do BEN no total; os fatores reproduzem 2005; setores, fontes e
+Portão (`tests/test_fase5_emissoes.py`, `tests/test_fase5_carbono.py`): 2025 a menos de 3% do BEN no total; os fatores reproduzem 2005; setores, fontes e
 gases somam o total; seca e PIB maior aumentam as emissões.
 
 ## Teste retroativo (fase 5, etapas 1 a 3)

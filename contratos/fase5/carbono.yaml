@@ -1,0 +1,11 @@
+modulo: carbono
+tipo: real
+descricao: >
+  Preço de carbono (US$ de 2025 por tonelada de CO2) pelo cenário da entrada cenario_carbono: zero, sbce,
+  aie_nze ou um número; cobertura_carbono diz quem paga. É hipótese da rodada, e não resultado.
+  Equações CO2 em docs/rastreabilidade/epm.md; escolhas em docs/estimacao/carbono.md.
+classe: nemsbr.precos.carbono:Carbono
+le: [cambio]
+grava: [preco_carbono, carbono_custo]
+parametros:
+  calibracao: dados/parametros/calibracao_carbono.yaml

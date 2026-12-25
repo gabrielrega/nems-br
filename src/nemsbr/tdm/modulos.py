@@ -18,6 +18,7 @@ import yaml
 
 from nucleo import Modulo, VisaoEstado
 
+from ..precos.carbono import fatores
 from .constantes import BBL_POR_M3, LITROS_POR_BARRIL, TEP_M3, tep_por_m3_gasolina_c
 
 REGIOES = ["N", "NE", "CO", "SE", "S"]
@@ -77,6 +78,7 @@ class PrecosConsumidor(Modulo):
 
     def preparar(self, anos: list[int]) -> None:
         _carregar(self)
+        self.fatores = fatores(self)
 
     def _preco_etanol(self, estado: VisaoEstado, ano: int) -> float:
         for a in (ano, ano - 1):
@@ -99,6 +101,10 @@ class PrecosConsumidor(Modulo):
             / (LITROS_POR_BARRIL)
         )
         p_eth = self._preco_etanol(estado, ano)
+        co2 = {"gasolina_a": 0.0, "diesel_a": 0.0}  # CO2-3, R$/l do derivado puro
+        if self.fatores:
+            custo = estado.valor("carbono_custo", "BR", "transportes")
+            co2 = {k: custo * self.fatores["litro"][k] for k in co2}
         linhas = [
             self.linha("paridade_importacao", "BR", pga, "gasolina_a"),
             self.linha("paridade_importacao", "BR", pda, "diesel_a"),
@@ -107,9 +113,11 @@ class PrecosConsumidor(Modulo):
         for r in REGIOES:
             c = self.cal["regioes"][r]
             precos = {
-                "gasolina_c": c["fixo_gasolina_c"] + (1 - m) * pga + m * p_eth,
+                "gasolina_c": c["fixo_gasolina_c"]
+                + (1 - m) * (pga + co2["gasolina_a"])
+                + m * p_eth,
                 "etanol_hidratado": p_eth + c["diferencial_etanol"],
-                "diesel_b": c["fixo_diesel_b"] + (1 - b) * pda,
+                "diesel_b": c["fixo_diesel_b"] + (1 - b) * (pda + co2["diesel_a"]),
             }
             for setor, p in precos.items():
                 linhas.append(self.linha("preco_consumidor", r, p, setor))

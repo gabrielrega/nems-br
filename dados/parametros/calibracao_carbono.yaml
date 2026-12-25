@@ -1,0 +1,38 @@
+# Gerado por scripts/calibrar_carbono.py. Não edite à mão.
+unidade: US$ de 2025 por tonelada de CO2
+ultimo_zero: 2029
+ano_chegada: 2035
+limite: 500
+cenarios:
+  zero:
+    2035: 0.0
+  sbce:
+    2040: 30.0
+    2050: 60.0
+  aie_nze:
+    2035: 128.3
+    2040: 164.2
+    2050: 205.3
+coberturas:
+  todos:
+  - predios
+  - industria
+  - transportes
+  - eletricidade
+  industria_e_eletricidade:
+  - industria
+  - eletricidade
+fatores:
+  gj:
+    gas: 0.0561
+    glp: 0.0631
+    oleo_combustivel: 0.0774
+  litro:
+    gasolina_a: 0.002239
+    diesel_a: 0.002632
+  mwh:
+    gas: 0.462987
+    carvao: 1.052395
+    oleo: 1.163159
+notas:
+- 'fatores: t de CO2 por GJ, por litro do derivado sem biocombustível e por MWh.'

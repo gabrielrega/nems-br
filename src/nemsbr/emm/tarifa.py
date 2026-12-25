@@ -27,7 +27,8 @@ import yaml
 
 from nucleo.modulo import Modulo, VisaoEstado
 
-from .despacho import PESO_COMBUSTIVEL, TERMICAS
+from ..precos.carbono import fatores
+from .despacho import PESO_COMBUSTIVEL, TERMICAS, carbono_por_mwh
 
 HORAS = 8760.0
 
@@ -37,6 +38,7 @@ class TarifaEletricidade(Modulo):
         cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
         self.e = cal["eletricidade"]
         self.fontes_novas = {}
+        self.fatores_co2 = fatores(self)
         if "calibracao_expansao" in self.p:
             ecp = yaml.safe_load((self.raiz / self.p["calibracao_expansao"]).read_text("utf-8"))
             self.fontes_novas = ecp["fontes"]
@@ -53,12 +55,13 @@ class TarifaEletricidade(Modulo):
         carga = estado.valor("eletricidade_geracao", "BR", "carga")
         # TAR-1: variação do custo variável das térmicas (R$/ano)
         variavel = 0.0
+        co2 = carbono_por_mwh(estado, self.fatores_co2)
         for g in TERMICAS:
             cvu25 = e["custo_variavel_ano_base"][g]
             ind = 1.0
             if g in ("gas", "oleo"):
                 ind = estado.valor("eletricidade_indice_combustivel", "BR", g)
-            cvu = cvu25 * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind)
+            cvu = cvu25 * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind) + co2.get(g, 0.0)
             t = estado.valor("eletricidade_geracao", "BR", g)
             variavel += HORAS * (cvu * t - cvu25 * e["geracao_termica_ano_base"][g])
         # TAR-2: anuidade da capacidade nova (R$/ano); MW × R$/kW.ano × 1000

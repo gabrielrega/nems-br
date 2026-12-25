@@ -1,0 +1,4 @@
+# Gerado por scripts/calibrar_carbono.py. Não edite à mão.
+setores:
+  predios: Residências, comércio e setor público
+  industria: Indústria

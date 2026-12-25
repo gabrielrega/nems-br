@@ -11,6 +11,7 @@
   sobre o valor.
 - PRE-4: GLP (P13) e óleo combustível: preço de 2025 + (paridade de importação do IEM-BR em
   reais − a de 2025).
+- CO2-3: na fase 5, o preço de carbono soma-se ao do gás, do GLP e do óleo combustível.
 - PRE-5: índice do custo do combustível das térmicas a gás e a óleo (EMM-BR), em reais.
 
 Os preços ao consumidor vão em R$ de 2025 por GJ (`preco_energia`), para as demandas; o gás
@@ -24,14 +25,27 @@ import yaml
 
 from nucleo.modulo import Modulo, VisaoEstado
 
+from .carbono import fatores
+
 ORIGENS = ["nacional", "gasoduto", "gnl"]
 SEGMENTOS_GAS = ["industrial", "comercial", "residencial", "gnv"]
 GJ_POR_MMBTU = 1.055056
+GRUPO_GAS = {
+    "industrial": "industria",
+    "gnv": "transportes",
+}  # quem paga o carbono; o resto, prédios
 
 
 class PrecosEnergia(Modulo):
     def preparar(self, anos: list[int]) -> None:
         self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
+        self.fatores = fatores(self)
+
+    def _carbono(self, estado: VisaoEstado, grupo: str, combustivel: str) -> float:
+        """CO2-3: acréscimo do preço de carbono, em R$/GJ."""
+        if not self.fatores:
+            return 0.0
+        return estado.valor("carbono_custo", "BR", grupo) * self.fatores["gj"][combustivel]
 
     def _oferta(self, estado: VisaoEstado, origem: str) -> float:
         g = self.cal["gas"]
@@ -66,6 +80,8 @@ class PrecosEnergia(Modulo):
             s: g["segmento_ano_base"][s] * self.cal["cambio_ano_base"] + g["repasse"] * delta_brl
             for s in SEGMENTOS_GAS
         }
+        for s in SEGMENTOS_GAS:
+            seg_brl[s] += GJ_POR_MMBTU * self._carbono(estado, GRUPO_GAS.get(s, "predios"), "gas")
         linhas = [self.linha("gas_preco", "BR", preco_origem[o], o) for o in ORIGENS]
         linhas.append(self.linha("gas_preco", "BR", suprimento, "suprimento"))
         linhas += [self.linha("gas_preco", "BR", seg_brl[s] / cambio, s) for s in SEGMENTOS_GAS]
@@ -79,6 +95,8 @@ class PrecosEnergia(Modulo):
                 c["preco_ano_base"]
                 + c["repasse"] * (paridade - c["paridade_ano_base"]) / c["gj_por_bbl"]
             )
+        precos_gj["glp"] += self._carbono(estado, "predios", "glp")
+        precos_gj["oleo_combustivel"] += self._carbono(estado, "industria", "oleo_combustivel")
         linhas += [self.linha("preco_energia", "BR", v, k) for k, v in precos_gj.items()]
         # PRE-5: índices do custo do combustível das térmicas
         # com as origens do ano anterior: com as do ano, a térmica na margem muda o preço que a põe

@@ -302,6 +302,23 @@ aba_rodar = ui.nav_panel(
                 },
             ),
             ui.input_select(
+                "r_carbono",
+                "Preço de carbono (fase 5)",
+                choices={
+                    "zero": "Sem preço",
+                    "sbce": "Mercado regulado: US$ 30 em 2040 e 60 em 2050",
+                    "aie_nze": "AIE, emissões líquidas zero: US$ 128 em 2035 e 205 em 2050",
+                },
+            ),
+            ui.input_select(
+                "r_cobertura",
+                "Quem paga o carbono (fase 5)",
+                choices={
+                    "todos": "Todos os combustíveis com preço",
+                    "industria_e_eletricidade": "Só indústria e eletricidade",
+                },
+            ),
+            ui.input_select(
                 "r_bolivia",
                 "Gás da Bolívia (fase 5)",
                 choices={
@@ -687,6 +704,8 @@ def server(input, output, session):
             "cenario_recursos": input.r_recursos(),
             "volta_ao_pib": input.r_volta(),
             "cenario_cambio": input.r_cambio(),
+            "cenario_carbono": input.r_carbono(),
+            "cobertura_carbono": input.r_cobertura(),
             "cenario_bolivia": input.r_bolivia(),
             "cenario_projetos_gas": input.r_projetos_gas(),
             "cenario_hidraulica": input.r_hidraulica(),

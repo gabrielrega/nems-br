@@ -1,0 +1,14 @@
+modulo: precos
+tipo: real
+descricao: >
+  Preços da energia ao consumidor: gás natural por origem (indexado ao Brent), custo médio de
+  suprimento (ponderado pela oferta do NGMM-BR) e preço por segmento com repasse dos
+  tributos; GLP e óleo combustível pela paridade de importação do IEM-BR; índice do custo do
+  combustível das térmicas para o EMM-BR. O preço de carbono soma-se por
+  unidade de energia (CO2-3). Equações PRE em docs/rastreabilidade/precos.md.
+classe: nemsbr.precos.modulos:PrecosEnergia
+le: [brent, cambio, carbono_custo, gas_oferta, iem_preco_derivado]
+grava: [gas_preco, preco_energia, eletricidade_indice_combustivel]
+parametros:
+  calibracao: dados/parametros/calibracao_precos_fase5.yaml
+  calibracao_carbono: dados/parametros/calibracao_carbono.yaml

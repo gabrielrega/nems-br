@@ -16,6 +16,8 @@ entradas:
   pib_delta: 0  # pontos percentuais ao ano sobre o cenário
   volta_ao_pib: ligada  # preço e produção de petróleo fora da referência mudam o PIB; ou desligada
   cenario_cambio: referencia  # câmbio real: referencia, valorizado, desvalorizado ou um número (R$/US$)
+  cenario_carbono: zero  # US$/t de CO2: zero, sbce, aie_nze ou um número
+  cobertura_carbono: todos  # quem paga: todos ou industria_e_eletricidade
   cenario_recursos: tendencia  # entrada nas reservas de petróleo: tendencia, alto ou baixo
   cenario_bolivia: declinio  # excedente de gás da Bolívia: declinio ou mantida
   cenario_projetos_gas: todos  # Raia e Sergipe: todos, raia ou nenhum
@@ -37,6 +39,7 @@ modulos:
 - contrato: contratos/espelhos/premissas_fase5.yaml
 - contrato: contratos/espelhos/etanol_outros_usos.yaml
 - contrato: contratos/fase5/cambio.yaml
+- contrato: contratos/fase5/carbono.yaml
 - contrato: contratos/espelhos/pivo_macro_fase5.yaml
 - contrato: contratos/fase5/macro.yaml
 - contrato: contratos/espelhos/precos_referencia_fase5.yaml
@@ -51,10 +54,8 @@ modulos:
 - contrato: contratos/espelhos/projetos_gas_fase5.yaml
 - contrato: contratos/fase5/gas.yaml
 - contrato: contratos/iem_br.yaml
-- contrato: contratos/fase4/precos.yaml
-  parametros:
-    calibracao: dados/parametros/calibracao_precos_fase5.yaml
-- contrato: contratos/fase2/precos_consumidor.yaml
+- contrato: contratos/fase5/precos.yaml
+- contrato: contratos/fase5/precos_consumidor.yaml
 - contrato: contratos/fase5/frota.yaml
 - contrato: contratos/fase5/transporte.yaml
 - contrato: contratos/fase5/etanol.yaml

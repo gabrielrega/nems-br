@@ -1,0 +1,21 @@
+# Gerado por scripts/calibrar_carbono.py. Não edite à mão.
+variaveis:
+  preco_carbono:
+    descricao: Preço de carbono do cenário
+    unidade: US$ de 2025/t CO2
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
+  carbono_custo:
+    descricao: Preço de carbono pago por cada grupo (zero se não coberto)
+    unidade: R$ de 2025/t CO2
+    regioes:
+    - BR
+    setores:
+    - predios
+    - industria
+    - transportes
+    - eletricidade
+    piso: 1.0

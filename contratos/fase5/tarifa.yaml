@@ -4,9 +4,10 @@ descricao: >
   EFP-BR: a tarifa de contratos/fase4/tarifa.yaml com a anuidade da capacidade que a ECP constrói,
   a receita fixa dos leilões de reserva de capacidade e sem a geração distribuída, que o dono paga. Equações TAR em docs/rastreabilidade/precos.md.
 classe: nemsbr.emm.tarifa:TarifaEletricidade
-le: [eletricidade_geracao, eletricidade_indice_combustivel, eletricidade_indice_capacidade,
+le: [carbono_custo, eletricidade_geracao, eletricidade_indice_combustivel, eletricidade_indice_capacidade,
      eletricidade_anuidade_nova, eletricidade_receita_reserva, solar_centralizada_contratada]
 grava: [eletricidade_custo, eletricidade_tarifa]
 parametros:
   calibracao: dados/parametros/calibracao_precos.yaml
   calibracao_expansao: dados/parametros/calibracao_expansao.yaml
+  calibracao_carbono: dados/parametros/calibracao_carbono.yaml
