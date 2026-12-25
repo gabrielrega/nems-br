@@ -81,14 +81,16 @@ de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, en
 O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
 rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
 dos flex, a indústria por segmento, os motores do setor energético, os estoques dos edifícios e a
-cocção nas casas (seções seguintes); a evolução está no histórico do repositório.
+cocção nas casas (seções seguintes), e o diesel da fase 5 (TDM-8 e TDM-9); a evolução está no histórico do repositório.
+
+Desde 2010, ficam dentro da tolerância 1 de 6 agregados e 15 de 24 setores e regiões; desde 2012, 4 de 6 e 15 de 24. Antes do diesel novo eram 2 e 12 desde 2010.
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
-| consumo coberto total | 1,0% (−1,1%) | 2,0% (+3,9%) | 0,9% (−0,8%) |
+| consumo coberto total | 1,2% (−0,8%) | 4,7% (+8,2%) | 1,1% (−0,5%) |
 | residencial | 3,1% (−3,3%) | 7,0% (+5,1%) | 3,1% (−3,3%) |
 | eletricidade | 5,7% (−9,6%) | 3,9% (−6,4%) | 5,8% (−9,6%) |
-| rodoviário total | 3,2% (−8,2%) | 9,9% (−21,1%) | 3,1% (−7,2%) |
+| rodoviário total | 3,2% (−7,3%) | 3,2% (−7,3%) | 3,1% (−6,3%) |
 | gasolina A | 5,8% (−3,9%) | 5,8% (−3,9%) | 5,9% (−0,1%) |
 | etanol | 4,3% (−3,8%) | 4,3% (−3,8%) | 3,8% (−4,5%) |
 | setor energético | 4,2% (+9,8%) | 4,2% (+9,8%) | 3,6% (+9,4%) |
@@ -99,7 +101,8 @@ abaixo em 2025 e o gás natural, 17% acima. O que falta:
 
 1. **Rodoviário: a divisão regional e o diesel.** O total nacional da gasolina A erra 5,8% e o do
    etanol, 4,3%, mas o hidratado do Sul sai 34% acima na média e o do Nordeste, 17% fora. O diesel
-   fica 8,4% abaixo, com o Centro-Oeste 22% abaixo.
+   fica 5,3% abaixo, com o Centro-Oeste 19% abaixo, porque a atividade é nacional e a agropecuária cresceu mais lá
+   (seção "Diesel dos caminhões").
 2. **Setor energético: a queda do consumo no refino.** Os derivados consumidos no refino caíram um
    quarto com a carga 12% maior, e o gás caiu 14%: em 2025 o modelo fica 48% e 30% acima. O diesel
    caiu dois terços, a maior parte só em 2025. O total do setor erra 4,2%, em parte porque a
@@ -121,6 +124,23 @@ ficaram sem série realizada; nessas, o efeito de preço é zero. Incluir as tar
 a diferença da eletricidade: as tarifas subiram (o reajuste extraordinário de 2015, por
 exemplo), o que reduziria um consumo que o modelo já subestima. A série de tarifas por classe
 está nos dados abertos da ANEEL (dadosabertos.aneel.gov.br), que este ambiente não alcança.
+
+## Diesel dos caminhões
+
+O teste usava a equação da fase 2 (TDM-6), que a projeção já não usa. Agora usa a da fase 5: o diesel segue a agropecuária (30%) e os
+serviços (70%), e responde ao preço com elasticidade de −0,3 contada desde o ano base.
+
+| diesel A, erro médio (erro em 2025) | desde 2010 | desde 2012 |
+|---|---|---|
+| equação antiga (TDM-6) | 8,4% (−12,4%) | 6,5% (−10,2%) |
+| atividade, com resposta ao preço (TDM-8 e TDM-9) | 5,5% (−10,7%) | 4,3% (−7,8%) |
+| atividade, sem resposta ao preço | 3,6% (−3,5%) | 2,8% (+1,9%) |
+
+- **O erro cai cerca de um terço**, e o diesel do Norte, do Nordeste e do Sul entra na tolerância. O do Centro-Oeste continua fora.
+- **Sem a resposta ao preço o erro é menor ainda.** O preço subiu 30% e o consumo não cedeu na mesma medida. Por isso a projeção só usa a resposta nos desvios da
+  referência (`docs/estimacao/diesel_caminhoes.md`).
+- **Um agregado saiu da tolerância.** Os derivados de petróleo erram 3,1%, contra 2,1%: o diesel baixo demais compensava os derivados da indústria, 63% altos em 2025.
+- **O teste não é cego.** Os pesos de 30% e 70% foram escolhidos com os dados até 2025. Escolhidos só com o passado, eles empatam com o PIB.
 
 ## Indústria por segmento
 
@@ -326,14 +346,15 @@ e o óleo combustível continuam sem efeito de preço.
 
 | erro médio, sem tendência | desde 2010: preços realizados | endógenos | desde 2012: preços realizados | endógenos |
 |---|---:|---:|---:|---:|
-| consumo coberto total | 1,0% | 0,9% | 1,0% | 1,0% |
-| rodoviário total | 3,2% | 4,0% | 3,0% | 3,4% |
+| consumo coberto total | 1,2% | 1,1% | 1,3% | 1,8% |
+| rodoviário total | 3,2% | 4,0% | 3,5% | 6,3% |
 | gasolina A | 5,8% | 11,1% | 7,7% | 18,2% |
 | etanol | 4,3% | 9,8% | 4,2% | 12,5% |
 | setor energético | 4,2% | 8,8% | 3,6% | 8,6% |
 
 O erro de preço troca gasolina por etanol sem mudar muito a soma, e o setor energético segue o etanol,
-pelo bagaço. O diesel não muda porque a elasticidade-preço dele no modelo é zero.
+pelo bagaço. O diesel responde ao preço desde a TDM-9, e isso custa caro partindo de 2012: o modelo põe o diesel de 2025
+41% abaixo do real, e o consumo sai 5% acima.
 
 | preço: erro médio (erro em 2025) | desde 2010: modelo | preço de 2010 mantido | desde 2012: modelo | preço de 2012 mantido |
 |---|---:|---:|---:|---:|
@@ -412,8 +433,8 @@ diesel na refinaria sobre a importação acrescenta quase nada. A regra **não f
 projeção, que segue o fator de utilização do PDE.
 
 **Na rodada integrada**, a carga é a mesma, porque não depende da demanda, e os erros da demanda somam-se
-aos do refino: a importação líquida de diesel erra 123 mil b/d desde 2010 e 209 desde 2012. O consumo
-coberto continua em 1,0% desde 2010.
+aos do refino: a importação líquida de diesel erra 88 mil b/d desde 2010 e 86 desde 2012 (eram 123 e 209 com o diesel antigo). O consumo
+coberto erra 1,3% desde 2010.
 
 Escolhas de medida:
 
@@ -466,7 +487,7 @@ abaixo.
 
 **Na rodada integrada**, o petróleo a mais vira exportação: a exportação líquida erra 1,5 milhão de b/d desde
 2010, contra 0,16 com a produção realizada. O consumo quase não sente: o setor energético vai de 8,8% para
-10,8%, e o consumo coberto fica em 1,0%.
+10,8%, e o consumo coberto fica em 1,3%.
 
 Escolhas de medida:
 
@@ -612,7 +633,7 @@ no máximo 1,2 milhão de m³/d. Os números estão em `docs/comparacao/retro201
   também ajuda: o consumo de eletricidade do modelo é baixo, e a carga fica 6,4% abaixo na média desde
   2010 (12% em 2025, parte pelas quebras do ONS).
 - **Com o E&P do modelo, o país para de importar** entre 2019 e 2022. É o gás a mais que o PDE previa.
-- **O consumo final quase não sente:** o consumo coberto continua em 1,0%.
+- **O consumo final quase não sente:** o consumo coberto fica em 1,4%.
 
 **O gás por MWh foi corrigido na projeção.** Desde 2015 as térmicas de serviço público consumiram de 4,5 a 4,9
 milhões de m³/d por GW médio de geração a gás (BEN sobre ONS). A projeção partia de 12 milhões de m³/d para 4,3 GW

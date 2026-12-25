@@ -113,11 +113,11 @@ frota:
     - -0.131358
   peso_eletrificado: 0.5
   vendas:
-    a: -3.118928
-    lambda: 0.529356
-    c: 0.794369
-    k: -0.150097
-    beta: -7.547021
+    a: -3.136504
+    lambda: 0.526295
+    c: 0.802069
+    k: -0.154481
+    beta: -7.420365
   ano_base: 2010
   posse_ano_base: 0.162098
   vendas_por_habitante_ano_base: 0.01703229

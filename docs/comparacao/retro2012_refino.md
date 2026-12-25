@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2012 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2012; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2013 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: utilização do ano base `20261222-173458-729618_retro2010_refino`; utilização observada `20261222-173459-471643_retro2010_refino`; integrada `20261222-173459-971213_retro2010_oferta`.
+Rodadas: utilização do ano base `20261225-004344-344040_retro2010_refino`; utilização observada `20261225-004345-198615_retro2010_refino`; integrada `20261225-004345-767493_retro2010_oferta`.
 
 Maior diferença no ano base: 0,02 (mil b/d ou mil m³, conforme a série).
 
@@ -51,8 +51,8 @@ Consumo aparente, mil m³ por ano. No refino isolado, o erro da gasolina e do di
 
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 53153 | 63713 | 5,6% | 5,6% | 9,8% | 8,0% |
-| gasolina A | 30658 | 33667 | 2,6% | 2,6% | 15,4% | 7,8% |
+| diesel A | 53153 | 63713 | 5,6% | 5,6% | 5,7% | 8,0% |
+| gasolina A | 30658 | 33667 | 2,6% | 2,6% | 15,5% | 7,8% |
 | GLP | 12846 | 13947 | 0,0% | 0,0% | 2,3% | 6,4% |
 
 ## Importação líquida
@@ -61,7 +61,7 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 131 | 282 | 167,5 | 70,6 | 208,9 | 79,1 |
+| diesel A | 131 | 282 | 167,5 | 70,6 | 86,0 | 79,1 |
 | gasolina A | 63 | 39 | 35,0 | 31,1 | 65,7 | 27,9 |
 | óleo combustível | -181 | -265 | 41,5 | 40,7 | 41,5 | 52,4 |
 | GLP | 43 | 50 | 29,9 | 10,8 | 34,4 | 18,0 |
@@ -82,7 +82,7 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 | importação líquida de diesel, realizado | 131 | 188 | 128 | 184 | 201 | 273 | 228 | 282 |
 | importação líquida de diesel, utilização do ano base | 131 | 148 | -41 | -43 | -38 | 66 | 85 | 112 |
 | importação líquida de diesel, utilização observada | 131 | 116 | 96 | 139 | 126 | 162 | 147 | 178 |
-| importação líquida de diesel, integrada | 131 | 109 | -26 | -51 | -75 | -19 | 9 | 39 |
+| importação líquida de diesel, integrada | 131 | 140 | 66 | 111 | 95 | 101 | 139 | 203 |
 | importação líquida de gasolina, realizado | 63 | 32 | 38 | 27 | 27 | 65 | 13 | 39 |
 | importação líquida de gasolina, utilização do ano base | 63 | 66 | 22 | -35 | -71 | 8 | 24 | 44 |
 | importação líquida de gasolina, utilização observada | 63 | 49 | 96 | 59 | 23 | 70 | 69 | 85 |
@@ -94,18 +94,18 @@ Contra o BEN, com a carga das refinarias do modelo no setor energético.
 
 | série | erro médio | em 2025 |
 |---|---:|---:|
-| Residencial | 2,2% | -5,6% |
+| Residencial | 2,1% | -5,5% |
 | Comercial | 2,8% | -1,1% |
 | Público | 6,5% | -5,2% |
 | Agropecuário | 5,3% | 13,5% |
 | Industrial | 1,5% | 2,0% |
 | Não energético | 4,2% | 1,2% |
-| Setor energético | 6,7% | 5,0% |
+| Setor energético | 6,7% | 4,9% |
 | Transportes: gás natural e eletricidade | 12,8% | 45,7% |
-| Rodoviário (TDM-BR) | 3,4% | -6,1% |
-| Biomassa | 3,4% | -3,5% |
+| Rodoviário (TDM-BR) | 6,3% | 1,7% |
+| Biomassa | 2,9% | -2,3% |
 | Carvão e outros | 5,4% | -9,7% |
-| Derivados de petróleo | 4,8% | 3,9% |
+| Derivados de petróleo | 9,3% | 9,7% |
 | Eletricidade | 3,0% | -6,4% |
 | Gás natural | 7,3% | 21,4% |
-| Consumo coberto (total) | 1,1% | -0,6% |
+| Consumo coberto (total) | 2,2% | 1,9% |

@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_gas.py`. Leitura em `docs/retro.md`.
 
 NGMM-BR calibrado em 2010. No gás isolado, o gás disponível (ANP) e a demanda (BEN) são os realizados, e sobram a fração absorvida nas UPGNs, fixa no ano base, e a ordem das importações. Na completa, a demanda e a carga do SIN saem do modelo, com a afluência e a geração de eólica, solar e biomassa observadas. Milhões de m³/d na energia por m³ do gás produzido. Erro médio: erro absoluto médio sobre a média do realizado. Passeio aleatório: o valor de 2010 mantido.
 
-Rodadas: gás isolado `20261224-121128-933526_retro2010_gas`; completa `20261224-121129-496292_retro2010_completa`; completa, E&P do modelo `20261224-121137-414859_retro2010_completa_ep`.
+Rodadas: gás isolado `20261225-004303-639114_retro2010_gas`; completa `20261225-004304-303622_retro2010_completa`; completa, E&P do modelo `20261225-004310-760716_retro2010_completa_ep`.
 
 ## Erro médio
 
@@ -71,9 +71,9 @@ Rodadas: gás isolado `20261224-121128-933526_retro2010_gas`; completa `20261224
 | Setor energético | 8,8% | 10,8% |
 | Transportes: gás natural e eletricidade | 11,9% | 11,7% |
 | Rodoviário (TDM-BR) | 4,0% | 4,0% |
-| Biomassa | 5,3% | 5,3% |
+| Biomassa | 5,5% | 5,5% |
 | Carvão e outros | 6,2% | 6,2% |
-| Derivados de petróleo | 3,3% | 3,3% |
+| Derivados de petróleo | 4,1% | 4,1% |
 | Eletricidade | 5,6% | 4,4% |
 | Gás natural | 5,8% | 5,7% |
-| Consumo coberto (total) | 1,0% | 1,0% |
+| Consumo coberto (total) | 1,3% | 1,4% |

@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_gas.py`. Leitura em `docs/retro.md`.
 
 NGMM-BR calibrado em 2012. No gás isolado, o gás disponível (ANP) e a demanda (BEN) são os realizados, e sobram a fração absorvida nas UPGNs, fixa no ano base, e a ordem das importações. Na completa, a demanda e a carga do SIN saem do modelo, com a afluência e a geração de eólica, solar e biomassa observadas. Milhões de m³/d na energia por m³ do gás produzido. Erro médio: erro absoluto médio sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: gás isolado `20261224-121155-744977_retro2010_gas`; completa `20261224-121156-354639_retro2010_completa`; completa, E&P do modelo `20261224-121202-596723_retro2010_completa_ep`.
+Rodadas: gás isolado `20261225-004350-440385_retro2010_gas`; completa `20261225-004351-052642_retro2010_completa`; completa, E&P do modelo `20261225-004356-613253_retro2010_completa_ep`.
 
 ## Erro médio
 
@@ -62,7 +62,7 @@ Rodadas: gás isolado `20261224-121155-744977_retro2010_gas`; completa `20261224
 
 | série | completa | completa, E&P do modelo |
 |---|---:|---:|
-| Residencial | 2,2% | 2,2% |
+| Residencial | 2,1% | 2,1% |
 | Comercial | 2,8% | 2,8% |
 | Público | 6,5% | 6,5% |
 | Agropecuário | 5,3% | 5,3% |
@@ -70,10 +70,10 @@ Rodadas: gás isolado `20261224-121155-744977_retro2010_gas`; completa `20261224
 | Não energético | 4,2% | 4,2% |
 | Setor energético | 6,7% | 7,4% |
 | Transportes: gás natural e eletricidade | 12,0% | 11,8% |
-| Rodoviário (TDM-BR) | 3,4% | 3,4% |
-| Biomassa | 3,4% | 3,4% |
+| Rodoviário (TDM-BR) | 6,3% | 6,3% |
+| Biomassa | 2,9% | 2,9% |
 | Carvão e outros | 5,4% | 5,4% |
-| Derivados de petróleo | 4,8% | 4,8% |
+| Derivados de petróleo | 9,3% | 9,3% |
 | Eletricidade | 3,0% | 1,8% |
 | Gás natural | 7,3% | 7,1% |
-| Consumo coberto (total) | 1,1% | 1,1% |
+| Consumo coberto (total) | 2,2% | 2,4% |

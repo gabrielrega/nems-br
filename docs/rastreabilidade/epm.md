@@ -64,17 +64,20 @@ Variação das emissões contra a referência, em Mt de CO2 equivalente:
 
 | cenário | 2035 | 2040 | 2050 |
 |---|---:|---:|---:|
-| `sbce`, todos | −2,3 (−0,5%) | −6,5 (−1,4%) | −5,6 (−1,2%) |
+| `sbce`, todos | −3,3 (−0,7%) | −8,9 (−1,9%) | −10,9 (−2,4%) |
 | `sbce`, indústria e eletricidade | −0,2 (−0,0%) | −2,7 (−0,6%) | −0,6 (−0,1%) |
-| `aie_nze`, todos | −22,4 (−4,9%) | −25,1 (−5,4%) | −16,4 (−3,7%) |
+| `aie_nze`, todos | −29,6 (−6,5%) | −37,4 (−8,0%) | −32,9 (−7,3%) |
 | `aie_nze`, indústria e eletricidade | −6,3 (−1,4%) | −4,0 (−0,9%) | −1,8 (−0,4%) |
 
-Com `aie_nze` em todos os combustíveis, a maior parte da queda é troca de gasolina por etanol: 38,8 bilhões de litros de hidratado em 2035, contra 28,1. Na indústria, o óleo cede lugar ao gás e à
+Com `aie_nze` em todos os combustíveis, a maior parte da queda em 2035 é troca de gasolina por etanol: 38,8 bilhões de litros de hidratado em 2035, contra 28,1. Na indústria, o óleo cede lugar ao gás e à
 eletricidade, e o consumo de gás sobe.
 
-**A resposta é um piso.** Mais da metade das emissões não reage ao preço no modelo:
+O diesel responde com elasticidade de −0,3 no longo prazo (TDM-9): 7,5 Mt a menos em 2035 e 17 em 2050. Com −0,46, o valor de Cardoso e Jesus, a queda total de 2035 passa de
+29,6 para 33,3 Mt.
 
-- o diesel (189 Mt em 2035), porque a elasticidade estimada não foi significativa (`tdm.md`);
+**A resposta é um piso.** Parte das emissões não reage ao preço no modelo:
+
+- o diesel das fazendas, das usinas e das máquinas fora da estrada;
 - o carvão da indústria, que não tem preço, e o do SIN, que já está no mínimo contratado;
 - as fugitivas, a aviação e o setor energético;
 - o ritmo dos carros elétricos, a eficiência das fábricas e a captura de CO2 também não mudam.

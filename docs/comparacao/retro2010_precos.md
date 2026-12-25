@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_precos.py`. Leitura em `docs/retro.md`.
 
 Os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV saem dos módulos da projeção, com o Brent, o câmbio e a oferta de etanol realizados e as equações calibradas em 2010. Os demais motores são os da etapa 1, sem tendência. Erros em 2011–2025.
 
-Rodadas: preços realizados `20261222-173413-601964_retro2010`; endógenos `20261222-173414-377665_retro2010_precos`.
+Rodadas: preços realizados `20261225-004249-785236_retro2010`; endógenos `20261225-004251-121048_retro2010_precos`.
 
 ## Preços ao consumidor
 
@@ -37,42 +37,42 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 
 | série | erro médio, realizados | em 2025 | erro médio, endógenos | em 2025 |
 |---|---:|---:|---:|---:|
-| Residencial | 3,1% | -3,3% | 3,2% | -3,5% |
+| Residencial | 3,1% | -3,2% | 3,2% | -3,4% |
 | Comercial | 3,3% | -3,1% | 3,4% | -3,1% |
 | Público | 5,3% | -4,5% | 5,2% | -4,3% |
 | Agropecuário | 4,3% | +12,5% | 4,3% | +12,5% |
 | Industrial | 1,1% | +0,2% | 1,1% | +0,2% |
 | Não energético | 6,7% | +6,2% | 6,7% | +6,2% |
-| Setor energético | 4,2% | +9,8% | 8,8% | +14,3% |
+| Setor energético | 4,1% | +9,8% | 8,8% | +14,3% |
 | Transportes: gás natural e eletricidade | 13,8% | +45,2% | 12,1% | +48,1% |
-| Rodoviário: Gasolina A | 5,8% | -3,9% | 11,1% | -12,0% |
-| Rodoviário: Etanol (anidro e hidratado) | 4,3% | -3,8% | 9,8% | +4,1% |
-| Rodoviário: Diesel A | 8,4% | -12,4% | 8,4% | -12,4% |
-| Rodoviário: Biodiesel | 8,4% | -12,4% | 8,4% | -12,4% |
-| Rodoviário (TDM-BR) | 3,2% | -8,2% | 4,0% | -8,8% |
-| Biomassa | 3,6% | +0,8% | 5,3% | +3,8% |
+| Rodoviário: Gasolina A | 5,8% | -4,0% | 11,1% | -12,1% |
+| Rodoviário: Etanol (anidro e hidratado) | 4,3% | -3,9% | 9,8% | +4,1% |
+| Rodoviário: Diesel A | 5,5% | -10,7% | 5,4% | -6,0% |
+| Rodoviário: Biodiesel | 5,5% | -10,7% | 5,4% | -6,0% |
+| Rodoviário (TDM-BR) | 3,2% | -7,3% | 4,0% | -5,6% |
+| Biomassa | 3,7% | +1,0% | 5,5% | +4,4% |
 | Carvão e outros | 6,2% | -10,8% | 6,2% | -10,8% |
-| Derivados de petróleo | 2,1% | +2,1% | 2,9% | +0,2% |
+| Derivados de petróleo | 3,1% | +2,7% | 3,7% | +2,6% |
 | Eletricidade | 5,7% | -9,6% | 5,7% | -9,5% |
 | Gás natural | 5,5% | +17,0% | 5,6% | +17,3% |
-| Consumo coberto (total) | 1,0% | -1,1% | 0,9% | -0,9% |
-| Norte: gasolina C | 7,0% | -15,3% | 10,7% | -17,8% |
-| Norte: etanol hidratado | 14,3% | -27,7% | 31,4% | -19,6% |
-| Norte: diesel B | 11,1% | -12,4% | 11,1% | -12,4% |
+| Consumo coberto (total) | 1,2% | -0,8% | 1,1% | +0,2% |
+| Norte: gasolina C | 7,0% | -15,4% | 10,7% | -17,8% |
+| Norte: etanol hidratado | 14,3% | -27,8% | 31,4% | -19,6% |
+| Norte: diesel B | 8,3% | -10,4% | 8,2% | -5,8% |
 | Nordeste: gasolina C | 12,3% | -25,2% | 17,0% | -29,2% |
-| Nordeste: etanol hidratado | 17,2% | +12,8% | 42,7% | +31,2% |
-| Nordeste: diesel B | 10,7% | -13,9% | 10,7% | -13,9% |
-| Centro-Oeste: gasolina C | 10,4% | +12,3% | 11,4% | +0,2% |
+| Nordeste: etanol hidratado | 17,2% | +12,7% | 42,7% | +31,3% |
+| Nordeste: diesel B | 8,1% | -12,8% | 7,2% | -7,6% |
+| Centro-Oeste: gasolina C | 10,4% | +12,2% | 11,4% | +0,1% |
 | Centro-Oeste: etanol hidratado | 12,1% | -20,5% | 19,8% | -5,9% |
-| Centro-Oeste: diesel B | 21,6% | -32,8% | 21,6% | -32,8% |
-| Sudeste: gasolina C | 15,9% | +9,3% | 17,5% | -2,8% |
+| Centro-Oeste: diesel B | 19,0% | -30,9% | 18,7% | -27,8% |
+| Sudeste: gasolina C | 15,9% | +9,2% | 17,5% | -2,9% |
 | Sudeste: etanol hidratado | 6,3% | +1,4% | 23,8% | +19,6% |
-| Sudeste: diesel B | 2,4% | -0,0% | 2,4% | -0,0% |
-| Sul: gasolina C | 3,8% | -9,3% | 8,2% | -14,8% |
-| Sul: etanol hidratado | 34,2% | +49,8% | 68,2% | +84,6% |
-| Sul: diesel B | 12,2% | -15,5% | 12,2% | -15,5% |
+| Sudeste: diesel B | 3,9% | +1,7% | 6,2% | +7,3% |
+| Sul: gasolina C | 3,8% | -9,4% | 8,2% | -14,8% |
+| Sul: etanol hidratado | 34,2% | +49,7% | 68,2% | +84,6% |
+| Sul: diesel B | 8,8% | -13,6% | 9,0% | -9,3% |
 
 Portão (agregados até 3%, setores e regiões até 10%):
 
-- preços realizados: 2 de 6 agregados e 12 de 24 setores e regiões.
-- preços endógenos: 2 de 6 agregados e 10 de 24 setores e regiões.
+- preços realizados: 1 de 6 agregados e 15 de 24 setores e regiões.
+- preços endógenos: 1 de 6 agregados e 13 de 24 setores e regiões.

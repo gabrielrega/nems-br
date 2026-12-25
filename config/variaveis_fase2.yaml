@@ -75,6 +75,12 @@ variaveis:
     regioes: [N, NE, CO, SE, S, BR]
     setores: [gasolina_c, etanol_hidratado, diesel_b]
     piso: 0.001
+  preco_diesel_referencia:
+    descricao: Preço do diesel B na rodada de referência, pivô da resposta ao preço
+    unidade: R$ de 2025/l
+    regioes: [N, NE, CO, SE, S]
+    setores: [total]
+    piso: 0.001
   preco_etanol:
     descricao: Preço nacional do etanol hidratado ao consumidor que fecha o mercado de etanol
     unidade: R$ de 2025/l
@@ -115,5 +121,5 @@ variaveis:
     descricao: Desvio (em log) da demanda em relação à trajetória de referência
     unidade: log
     regioes: [N, NE, CO, SE, S]
-    setores: [otto, diesel]
+    setores: [otto, diesel, diesel_preco]
     piso: 0.01

@@ -45,6 +45,7 @@ do PDE 2035. O diesel B ainda segue a referência do PDE, com desvios de renda.
 | FRT-7 | Eletrificados na frota Otto por tecnologia e safra (fase 5): elétrico 0; híbrido plug-in 0,38; híbrido 0,72; micro-híbrido 0,93 | consumo por tecnologia | adaptada (nota l) | `vendas_otto` | `test_eletrico_nao_conta_no_otto` |
 | FRT-8 | Eletricidade dos carros (fase 5): `Σ frota · km da idade · kWh/km`, na escala do BEN de 2025 | consumo de eletricidade dos leves | adaptada (nota l) | `Frota._plugin` | `test_eletricidade_dos_carros_parte_do_ben_e_entra_na_carga` |
 | TDM-8 | Diesel B na fase 5: `D = D_base · A(t) · [1 − w + w · r(t)/r(base) / (1+g)^t]`, `A` = 0,3 · agropecuária + 0,7 · serviços, `r` = parcela das rodovias na carga | toneladas-milha dos caminhões pela produção de cada setor, `tranfrt.f` 3726–3732 | adaptada (nota k) | `Transporte._ln_frete` | `test_diesel_segue_a_atividade_e_a_ferrovia` |
+| TDM-9 | Resposta do diesel ao preço na fase 5: `d(t) = λ·d(t−1) + (1−λ)·ε·ln(P/P_ref)`, somado ao ln da TDM-8; `ε` = −0,3 (entrada `elasticidade_diesel`), `λ` = 0,65 | sem equivalente no TDM: os caminhões respondem ao preço pela tecnologia | nativa (nota k) | `Transporte._ln_preco_diesel` | `test_diesel_responde_ao_desvio_do_preco` |
 | TDM-7 | Demanda de etanol: hidratado + anidro (`m · gasolina C`) + outros usos | ligação com a oferta de biocombustíveis no LFMM | nativa | `Transporte.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-1 | Gasolina C: `P = F_r + (1−m)·paridade_gA + m·P_etanol` | preços ao consumidor do LFMM | nativa, até a fase 3 | `PrecosConsumidor.rodar` | `test_portao_fase2_precos_e_saldo_do_ano_base` |
 | PRC-2 | Etanol hidratado: `P_r = P_etanol + δ_r` | idem | nativa, até a fase 3 | `PrecosConsumidor.rodar` | idem |
@@ -158,7 +159,12 @@ fica constante: a produção das ferrovias (ANTT) cresceu de 2006 a 2025 quase n
 1,8). A do PDE, que cai de 69,9% para 66,7% até 2035, virou cenário (`ferrovia: pde`). Novas ferrovias entrariam por aí, mas nenhuma obra é modelada. A parcela vale para os
 caminhões, 78% do diesel rodoviário em 2024 (inventário de emissões veiculares do MMA). A entrada `ganho_caminhoes` põe eficiência além do ritmo histórico, que no
 agregado é nulo: o diesel por unidade de PIB subiu 16% desde 2010. Com 1% ao ano, o diesel rodoviário de 2035 fica 7% menor. Caminhões a gás e elétricos (1,7% da energia de carga em
-2035, no PDE) ficam de fora. O preço do diesel não afeta a demanda, como na TDM-6.
+2035, no PDE) ficam de fora. 
+
+**O preço (TDM-9).** Na fase 2 o coeficiente do preço saiu nulo porque a equação era em nível, e o preço real subiu 30% de 2010 a 2025 sem que o diesel por unidade de atividade caísse. Em variações anuais, a resposta é
+de −0,2 na amostra toda e de −0,4 a −0,6 sem a pandemia; as séries publicadas dão de −0,3 a −0,6. Como o nível não confirma a resposta (o erro por origem móvel sobe de 4,0% para 5,7%), ela age só no **desvio** do preço em relação à
+rodada de referência, como nas outras demandas da fase 5. A referência não muda. O valor de −0,3 é um julgamento entre as duas fontes, e não uma estimativa. Os estudos por estado e município, até −1,36, medem também o caminhão que abastece no vizinho
+mais barato. Detalhes em `docs/estimacao/diesel_caminhoes.md`.
 
 **(f) Elasticidade da oferta de etanol.** 0,75, de Costa, Burnquist, Valdes e Souza (2015),
 *Economia Aplicada* 19(4), estimada para o preço ao produtor; aqui aplicada ao preço ao

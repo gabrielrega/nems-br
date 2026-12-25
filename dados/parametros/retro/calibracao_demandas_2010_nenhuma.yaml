@@ -90,7 +90,7 @@ setores:
         - 0.0
       lenha:
         atividade: pib_per_capita
-        elasticidade: -1.485
+        elasticidade: -1.458
         escala: populacao
         precos:
           glp: 0.2

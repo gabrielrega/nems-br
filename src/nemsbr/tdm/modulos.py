@@ -149,6 +149,12 @@ class Transporte(Modulo):
                 raise ValueError(f"ferrovia deve ser 'pde' ou 'constante': {modal}")
             self.modal = frete["parcela_rodoviaria"] if modal == "pde" else None
             self.ganho_caminhoes = float(self.entradas.get("ganho_caminhoes") or 0) / 100
+            e = self.entradas.get("elasticidade_diesel")
+            self.e_diesel = frete["preco"]["elasticidade"] if e in (None, "") else float(e)
+            if not frete["preco"]["minimo"] <= self.e_diesel <= 0:
+                raise ValueError(
+                    f"elasticidade_diesel fora de {frete['preco']['minimo']} a 0: {self.e_diesel}"
+                )
         if "calibracao_eletrificados" in self.p:  # FRT-7: bases com os pesos por tecnologia
             ele = yaml.safe_load(
                 (self.raiz / self.p["calibracao_eletrificados"]).read_text("utf-8")
@@ -184,6 +190,20 @@ class Transporte(Modulo):
             caminhoes = self.modal[min(ano, max(self.modal))] / self.modal[self.cal["ano_base"]]
         caminhoes /= (1 + self.ganho_caminhoes) ** max(t, 0)
         return x + math.log(1 - w + w * caminhoes)
+
+    def _ln_preco_diesel(self, estado: VisaoEstado, ano: int, r: str, preco: float) -> float:
+        """TDM-9: resposta do diesel ao preço, em ajuste parcial, pelo desvio da referência.
+        Na rodada de referência não há pivô, e o desvio é zero; no teste retroativo, que não lê o
+        pivô, a referência é o preço do ano base."""
+        if "preco_diesel_referencia" not in self.contrato.le:
+            ref = self.cal["regioes"][r]["preco_diesel_b"]
+        elif estado.tem("preco_diesel_referencia", r, ano=ano):
+            ref = estado.valor("preco_diesel_referencia", r)
+        else:
+            ref = preco
+        lam = self.frete["preco"]["lambda"]
+        antes = estado.valor("transporte_desvio", r, "diesel_preco", ano=ano - 1, padrao=0.0)
+        return lam * antes + (1 - lam) * self.e_diesel * math.log(preco / ref)
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         po, pd_ = self.par["otto"], self.par["diesel"]
@@ -254,7 +274,9 @@ class Transporte(Modulo):
                 + pd_["preco"] * math.log(pdb / c["preco_diesel_b"])
             )  # TDM-6
             if self.frete:
-                dev_d = dev_frete
+                dev_p = self._ln_preco_diesel(estado, ano, r, pdb)
+                linhas.append(self.linha("transporte_desvio", r, dev_p, "diesel_preco"))
+                dev_d = dev_frete + dev_p
             vol["diesel_b"] = c["volume_diesel_b"] * ref_diesel * math.exp(dev_d)
             for setor, v in vol.items():
                 linhas.append(self.linha("transporte_volume", r, v, setor))

@@ -7,4 +7,4 @@ descricao: >
 classe: nucleo.espelho:Espelho
 fonte: dados/espelhos/precos_referencia_fase5.parquet
 le: []
-grava: [preco_energia_referencia, eletricidade_tarifa_referencia]
+grava: [preco_energia_referencia, eletricidade_tarifa_referencia, preco_diesel_referencia]

@@ -75,10 +75,16 @@ def main() -> int:
     p = e[e.variavel.isin(["preco_energia", "eletricidade_tarifa"])].copy()
     p["variavel"] = p["variavel"] + "_referencia"
     p = p[["variavel", "regiao", "setor", "ano", "valor"]].sort_values(["setor", "ano"])
+    if rodada == "fase5":  # pivô da TDM-9
+        d = e[(e.variavel == "preco_consumidor") & (e.setor == "diesel_b") & (e.regiao != "BR")]
+        d = d.assign(variavel="preco_diesel_referencia", setor="total")[list(p.columns)]
+        p = pd.concat([p, d.sort_values(["regiao", "ano"])], ignore_index=True)
     p.to_parquet(RAIZ / f"dados/espelhos/{nome}.parquet", index=False)
     if rodada == "fase5":
         pivo_macro(e)
-    piv = p.pivot_table(index="ano", columns=["variavel", "setor"], values="valor")
+    piv = p[p.regiao == "BR"].pivot_table(
+        index="ano", columns=["variavel", "setor"], values="valor"
+    )
     print(piv.loc[[2025, 2030, 2035, 2050]].round(2).to_string())
     return 0
 

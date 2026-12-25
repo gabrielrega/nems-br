@@ -37,6 +37,10 @@ VARIANTES = {
         "sem tendência, vendas pela equação",
         {"tendencia": "nenhuma", "vendas_leves": "equacao"},
     ),
+    "diesel_sem_preco": (
+        "sem tendência, diesel sem preço",
+        {"tendencia": "nenhuma", "vendas_leves": "realizadas", "elasticidade_diesel": 0},
+    ),
 }
 
 

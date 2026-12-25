@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2010 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2010; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2011 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2010 mantido.
 
-Rodadas: utilização do ano base `20261222-173458-700676_retro2010_refino`; utilização observada `20261222-173459-477671_retro2010_refino`; integrada `20261222-173500-007301_retro2010_oferta`.
+Rodadas: utilização do ano base `20261225-004255-765525_retro2010_refino`; utilização observada `20261225-004257-346502_retro2010_refino`; integrada `20261225-004257-924659_retro2010_oferta`.
 
 Maior diferença no ano base: 0,01 (mil b/d ou mil m³, conforme a série).
 
@@ -51,8 +51,8 @@ Consumo aparente, mil m³ por ano. No refino isolado, o erro da gasolina e do di
 
 | série | 2010 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 49767 | 63713 | 1,5% | 1,5% | 8,5% | 12,6% |
-| gasolina A | 22277 | 33667 | 2,0% | 2,0% | 12,2% | 26,0% |
+| diesel A | 49767 | 63713 | 1,5% | 1,5% | 5,9% | 12,6% |
+| gasolina A | 22277 | 33667 | 2,0% | 2,0% | 12,3% | 26,0% |
 | GLP | 12899 | 13947 | 0,0% | 0,0% | 2,0% | 5,4% |
 
 ## Importação líquida
@@ -61,8 +61,8 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 
 | série | 2010 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 144 | 282 | 79,7 | 24,7 | 122,8 | 62,5 |
-| gasolina A | -4 | 39 | 66,6 | 79,5 | 60,6 | 42,2 |
+| diesel A | 144 | 282 | 79,7 | 24,7 | 87,8 | 62,5 |
+| gasolina A | -4 | 39 | 66,6 | 79,5 | 60,5 | 42,2 |
 | óleo combustível | -155 | -265 | 36,8 | 34,6 | 36,8 | 46,1 |
 | GLP | 54 | 50 | 17,5 | 8,9 | 20,7 | 8,2 |
 | nafta | 116 | 76 | 61,9 | 47,7 | 61,9 | 22,9 |
@@ -82,11 +82,11 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 | importação líquida de diesel, realizado | 144 | 131 | 188 | 128 | 184 | 201 | 273 | 228 | 282 |
 | importação líquida de diesel, utilização do ano base | 144 | 247 | 261 | 77 | 74 | 81 | 184 | 204 | 230 |
 | importação líquida de diesel, utilização observada | 144 | 190 | 175 | 154 | 199 | 185 | 222 | 206 | 234 |
-| importação líquida de diesel, integrada | 144 | 177 | 169 | 47 | 25 | 3 | 57 | 83 | 112 |
+| importação líquida de diesel, integrada | 144 | 159 | 146 | 55 | 90 | 73 | 93 | 127 | 179 |
 | importação líquida de gasolina, realizado | -4 | 63 | 32 | 38 | 27 | 27 | 65 | 13 | 39 |
 | importação líquida de gasolina, utilização do ano base | -4 | 150 | 157 | 115 | 58 | 23 | 102 | 118 | 138 |
 | importação líquida de gasolina, utilização observada | -4 | 122 | 115 | 150 | 110 | 76 | 126 | 127 | 142 |
-| importação líquida de gasolina, integrada | -4 | 83 | 99 | 145 | 130 | 134 | 63 | 52 | 68 |
+| importação líquida de gasolina, integrada | -4 | 83 | 98 | 145 | 130 | 134 | 63 | 52 | 68 |
 
 ## Consumo na rodada integrada
 
@@ -94,7 +94,7 @@ Contra o BEN, com a carga das refinarias do modelo no setor energético.
 
 | série | erro médio | em 2025 |
 |---|---:|---:|
-| Residencial | 3,2% | -3,5% |
+| Residencial | 3,2% | -3,4% |
 | Comercial | 3,4% | -3,1% |
 | Público | 5,2% | -4,3% |
 | Agropecuário | 4,3% | 12,5% |
@@ -102,10 +102,10 @@ Contra o BEN, com a carga das refinarias do modelo no setor energético.
 | Não energético | 6,7% | 6,2% |
 | Setor energético | 8,8% | 15,7% |
 | Transportes: gás natural e eletricidade | 12,1% | 48,1% |
-| Rodoviário (TDM-BR) | 4,0% | -8,8% |
-| Biomassa | 5,3% | 3,8% |
+| Rodoviário (TDM-BR) | 4,0% | -5,6% |
+| Biomassa | 5,5% | 4,4% |
 | Carvão e outros | 6,2% | -10,8% |
-| Derivados de petróleo | 3,3% | 0,4% |
+| Derivados de petróleo | 4,1% | 2,8% |
 | Eletricidade | 5,6% | -9,4% |
 | Gás natural | 5,8% | 18,2% |
-| Consumo coberto (total) | 1,0% | -0,8% |
+| Consumo coberto (total) | 1,3% | 0,3% |

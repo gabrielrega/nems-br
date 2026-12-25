@@ -27,6 +27,7 @@ entradas:
   eletrificados: referencia  # lento, referencia, rapido ou parado
   ganho_eficiencia: 1  # % ao ano nos carros novos
   ferrovia: constante  # parcela das rodovias na carga: constante ou a do PDE 2035 (pde)
+  elasticidade_diesel: -0.3  # de longo prazo, ao preço; 0 desliga
   ganho_caminhoes: 0  # % ao ano, além do ritmo histórico
 convergencia:
   tolerancia: 0.001

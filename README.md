@@ -42,7 +42,7 @@ desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ri
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
 Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 457 em 2035 (PDE: 516) e 449 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
-e mais da metade das emissões não responde a ele no modelo (`docs/estimacao/carbono.md`, `docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
+e a resposta do modelo é um piso (`docs/estimacao/carbono.md`, `docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
@@ -407,6 +407,7 @@ nems rodar config/rodadas/fase5.yaml --entrada cenario_carbono=50 --entrada cobe
 nems rodar config/rodadas/fase5.yaml --entrada cenario_hidraulica=crise                     # ou media
 nems rodar config/rodadas/fase5.yaml --entrada eletrificados=lento                          # ou rapido, parado
 nems rodar config/rodadas/fase5.yaml --entrada mercado_gd=amplo                             # geração distribuída
+nems rodar config/rodadas/fase5.yaml --entrada elasticidade_diesel=-0.46 --entrada cenario_brent=alto  # resposta do diesel ao preço (padrão -0.3)
 nems rodar config/rodadas/fase5.yaml --entrada ferrovia=pde --entrada ganho_caminhoes=1  # diesel
 nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8                                  # seca só na operação
 nems rodar config/rodadas/fase5.yaml --entrada hidrologia=0.8 --entrada hidrologia_plano=0.8   # e no plano

@@ -29,6 +29,7 @@ de etanol ao preço do ano base.
 Gera, para cada variante:
   dados/parametros/retro/calibracao_demandas_<ano>_<variante>.yaml
   dados/parametros/retro/calibracao_fase2_<ano>.yaml
+  dados/parametros/retro/calibracao_frete_<ano>.yaml (diesel da fase 5)
   dados/parametros/retro/calibracao_precos_<ano>.yaml (etapa 2: preços endógenos)
   dados/espelhos/retro/motores_<ano>_<variante>.parquet
   dados/base/anp/precos_glp_gnv_mensal.parquet (dos arquivos de preços da ANP em build/fontes)
@@ -362,6 +363,14 @@ def main() -> int:  # noqa: PLR0915
                 "frota (vendas da Anfavea).",
             ],
         },
+    )
+
+    # TDM-8 e TDM-9: a regra da fase 5, sem o PDE; a atividade é o índice com o ano base = 1
+    frete = yaml.safe_load((RAIZ / "dados/parametros/calibracao_frete.yaml").read_text("utf-8"))
+    frete.pop("parcela_rodoviaria")
+    _yaml(
+        RAIZ / f"dados/parametros/retro/calibracao_frete_{ab}.yaml",
+        {**frete, "ano_base": ab, "parcela_rodoviaria": {ab: 1.0}},
     )
 
     # --- calibração das demandas no ano base ----------------------------------------------

@@ -1,5 +1,6 @@
-"""Fase 5: renováveis (RFM-BR), carros eletrificados (FRT-6 a FRT-8) e diesel (TDM-8)."""
+"""Fase 5: renováveis (RFM-BR), carros eletrificados (FRT-6 a FRT-8) e diesel (TDM-8, TDM-9)."""
 
+import math
 import shutil
 from pathlib import Path
 
@@ -169,6 +170,23 @@ def test_diesel_segue_a_atividade_e_a_ferrovia(raiz, ref):
     assert pde["transporte_volume", "diesel_b", 2030] == pytest.approx(vol[2030] * fator, rel=2e-3)
     efic = _rodar(raiz, "caminhoes", fim=2030, ganho_caminhoes=2)
     assert efic["transporte_volume", "diesel_b", 2030] < 0.95 * vol[2030]
+
+
+def test_diesel_responde_ao_desvio_do_preco(raiz, ref):
+    """TDM-9: ajuste parcial ao desvio da referência; na referência, nada muda."""
+    e = _rodar(raiz, "brent_alto", cenario_brent="alto")
+    sem = _rodar(raiz, "brent_alto_sem", cenario_brent="alto", elasticidade_diesel=0)
+    p, lam = FRETE["preco"], FRETE["preco"]["lambda"]
+    vol, preco = "transporte_volume", "preco_consumidor"
+    acumulado = 0.0
+    for ano in range(2026, 2036):
+        r = e[preco, "diesel_b", ano] / ref[preco, "diesel_b", ano]
+        acumulado = lam * acumulado + (1 - lam) * p["elasticidade"] * math.log(r)
+    queda = math.log(e[vol, "diesel_b", 2035] / sem[vol, "diesel_b", 2035])
+    assert queda == pytest.approx(acumulado, rel=0.03)  # a média das regiões, no agregado
+    assert queda < 0
+    with pytest.raises(ValueError, match="elasticidade_diesel"):
+        _rodar(raiz, "erro", fim=2026, elasticidade_diesel=0.5)
 
 
 def test_bagaco_acompanha_a_cana(ref):

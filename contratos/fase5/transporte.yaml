@@ -5,12 +5,13 @@ descricao: >
   frota Otto efetiva (módulo de frota) vezes a intensidade de uso por veículo, com ajuste
   parcial em renda per capita e custo por tep (análogo ao VMT do TDM); escolha da frota flex
   por logit de preços com inércia (análogo ao FLEXSHR). Na fase 5, o diesel B segue a atividade que gera
-  carga (agropecuária, serviços e comércio) e a parcela das rodovias, e não a trajetória do PDE.
+  carga (agropecuária, serviços e comércio) e a parcela das rodovias, e não a trajetória do PDE, e responde
+  ao desvio do preço em relação à rodada de referência.
   Equações TDM em docs/rastreabilidade/tdm.md.
 classe: nemsbr.tdm.modulos:Transporte
 le: [preco_consumidor, mistura_anidro, mistura_biodiesel, fracao_flex, fracao_etanol_dedicado,
      frota_leve, consumo_especifico, pib_indice, pib_referencia, populacao, atividade_indice,
-     etanol_outros_usos]
+     etanol_outros_usos, preco_diesel_referencia]
 grava: [transporte_volume, transporte_consumo, participacao_etanol_flex, transporte_desvio,
         etanol_demanda]
 parametros:

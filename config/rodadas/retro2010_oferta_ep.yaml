@@ -9,6 +9,7 @@ anos:
 entradas:
   retro_ano_base: 2010
   tendencia: nenhuma
+  elasticidade_diesel: -0.3
   vendas_leves: realizadas
   utilizacao: fixa
 convergencia:
@@ -33,8 +34,9 @@ modulos:
 - contrato: contratos/fase2/frota.yaml
   parametros:
     calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
-- contrato: contratos/fase2/transporte.yaml
+- contrato: contratos/retro/transporte.yaml
   parametros:
+    calibracao_frete: dados/parametros/retro/calibracao_frete_{retro_ano_base}.yaml
     calibracao: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
 - contrato: contratos/fase2/mercado_etanol.yaml
   parametros:

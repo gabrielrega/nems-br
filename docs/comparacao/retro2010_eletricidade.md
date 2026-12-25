@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_eletricidade.py`. Leitura em `docs/retro.md`.
 
 EMM-BR calibrado em 2010 (ONS) e rodado até 2025 com a carga, a capacidade e a afluência realizadas. Cada versão troca uma coisa por vez: a geração de eólica, solar e biomassa pela observada; o nível dos reservatórios no começo e no fim do ano pelo observado; e, por fim, a afluência realizada pela média de longo termo de 2010, que é o padrão da projeção. Erro médio: erro absoluto médio de 2011 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2010 mantido.
 
-Rodadas: modelo `20261224-121120-645619_retro2010_eletricidade`; renováveis observadas `20261224-121122-517970_retro2010_eletricidade`; e reservatórios observados `20261224-121124-171917_retro2010_eletricidade`; renováveis observadas, afluência média `20261224-121125-706258_retro2010_eletricidade`.
+Rodadas: modelo `20261225-004330-609962_retro2010_eletricidade`; renováveis observadas `20261225-004332-551017_retro2010_eletricidade`; e reservatórios observados `20261225-004334-287737_retro2010_eletricidade`; renováveis observadas, afluência média `20261225-004335-673790_retro2010_eletricidade`.
 
 ## Erro médio da geração
 

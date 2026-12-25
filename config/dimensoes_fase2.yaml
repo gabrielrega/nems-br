@@ -9,5 +9,6 @@ setores:
   biodiesel: Biodiesel (B100)
   otto: Ciclo Otto (gasolina C e etanol hidratado)
   diesel: Diesel
+  diesel_preco: Diesel, efeito do preço
   etanol: Etanol (todos os usos)
   outros: Outros usos
