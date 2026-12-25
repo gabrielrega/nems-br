@@ -1,0 +1,13 @@
+variaveis:
+  wham_margem_refino:
+    descricao: Margem do refino mundial no WHAM (frete e catalisadores), diferença para 2025
+    unidade: US$ de 2025/bbl
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.1
+  wham_demanda_nao_atendida:
+    descricao: Demanda que o WHAM não conseguiu atender
+    unidade: milhões de b/d
+    regioes: [MUNDO]
+    setores: [total]
+    piso: 0.01

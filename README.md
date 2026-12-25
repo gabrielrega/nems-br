@@ -15,7 +15,8 @@ critério de convergência do WEPS. Portão: ponto fixo do IEO2023 (`docs/weps.m
 nos três casos de preço. Os tetos fictícios de produção do gás e do Brasil deram lugar a dados do GECF e do
 próprio NEMS-BR; por região, a diferença média é de 7,5% no petróleo e 7,1% no gás
 (`docs/comparacao/weps_wham.md`). Na rodada `weps_w2_brasil`, a produção de petróleo e gás do Brasil
-sai do próprio NEMS-BR (`docs/comparacao/weps_wham_brasil.md`).
+sai do próprio NEMS-BR (`docs/comparacao/weps_wham_brasil.md`). A rodada `nems_weps` junta os dois
+modelos, nos dois sentidos (`docs/comparacao/nems_weps.md`).
 
 **Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
@@ -540,6 +541,7 @@ python scripts/weps_importar.py
 python scripts/weps_ponto_fixo.py
 nems rodar config/rodadas/weps_w2.yaml   # WHAM, cerca de 1 minuto
 nems rodar config/rodadas/weps_w2_brasil.yaml   # com o Brasil do NEMS-BR
+nems rodar config/rodadas/nems_weps.yaml        # NEMS-BR e WHAM juntos, cerca de 3 minutos
 python scripts/comparar_wham.py          # contra a EIA, cerca de 5 minutos
 ```
 

@@ -132,7 +132,9 @@ class Wham(Modulo):
                 self.dados, e, ano, wham.repartir_demanda(e, dem), self.passadas.get(ano - 1)
             )
             self.usadas[ano] = chave
-        res = self.passadas[ano].resultado
+        return pd.DataFrame(self.linhas(e, self.passadas[ano].resultado))
+
+    def linhas(self, e: wham_entradas.Entradas, res: wham.Resultado) -> list[dict]:
         linhas = []
         for var, valores in balancos(self.dados, e, res).items():
             regioes = (
@@ -148,4 +150,4 @@ class Wham(Modulo):
         linhas += [
             self.linha("weps_wham_preco", r, p, c) for (r, c), p in precos_ieo(e, finais).items()
         ]
-        return pd.DataFrame(linhas)
+        return linhas

@@ -323,6 +323,8 @@ def resolver_ano(
         no_teto_gas -= dado
         if brasil:
             faixas[BRASIL] = (brasil[1], brasil[1])
+            # o Brasil não tem liquefação nem duto de exportação de gás em uso
+            m.c.add(q([i for i in sai[BRASIL, "natgas"] if arcos[i][3] != "domestic"]) == 0)
     for r in d.oferta:
         prod = q(sai[r, "natgas"])
         lgn = q(sai[r, "ngpl"])
@@ -552,3 +554,19 @@ def gas_total(d: Dados, e: Entradas, res: Resultado) -> dict[str, float]:
         tot[a] += x * (1 + perda)
     tot[EUA] = float(e.gas.loc["USA", res.ano])
     return dict(tot)
+
+
+def margem_refino_mundial(d: Dados, e: Entradas, res: Resultado, fora: str) -> float:
+    """WHM-18: o que o refino do mundo soma ao custo do petróleo e do gás na oferta (frete até a
+    refinaria e catalisadores), por barril entregue, em US$ de 2015. `fora`: região de refino que
+    não conta."""
+    soma = entregue = 0.0
+    for (a, b, c, m), x in res.fluxo.items():
+        if b in d.refino and b != fora:
+            soma += x * d.arcos[a, b, c, m]
+        elif a in d.refino and a != fora:
+            entregue += x
+    for p, u in res.processo.items():
+        if p[0] != fora:
+            soma += u * d.processos[p[1:]].get("catchem", 0.0)
+    return soma / entregue

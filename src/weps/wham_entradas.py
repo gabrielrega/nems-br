@@ -8,7 +8,7 @@ restart.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -204,3 +204,54 @@ def carregar(raiz: Path, d: Dados, anos: list[int], caso: str = "R") -> Entradas
 
 
 __all__ = ["PETROLEO", "Entradas", "carregar"]
+
+
+def interpolar(casos: dict[str, Entradas], brent: pd.Series) -> Entradas:
+    """O mundo da EIA para outro Brent (US$ de 2015/b): interpola, no log do preço e ano a ano,
+    entre a referência (R) e o caso de preço alto (HP) ou baixo (LP). Fora da faixa dos três, usa o
+    extremo. O preço do gás segue o da referência, como nos casos da EIA."""
+    r = casos["R"]
+    outro, peso = {}, {}
+    for ano, b in brent.items():
+        c = "HP" if b > r.brent[ano] else "LP"
+        faixa = np.log(casos[c].brent[ano] / r.brent[ano])
+        outro[ano] = c
+        peso[ano] = (
+            float(np.clip(np.log(b / r.brent[ano]) / faixa, 0.0, 1.0)) if abs(faixa) > 1e-6 else 0.0
+        )
+    anos = list(brent.index)
+
+    def por_coluna(campo: str) -> pd.DataFrame:
+        x = getattr(r, campo).copy()
+        for a in anos:
+            y = getattr(casos[outro[a]], campo)[a].reindex(x.index).fillna(0.0)
+            x[a] = (1 - peso[a]) * x[a] + peso[a] * y
+        return x
+
+    def por_linha(campo: str):
+        x = getattr(r, campo).copy()
+        for a in anos:
+            x.loc[a] = (1 - peso[a]) * x.loc[a] + peso[a] * getattr(casos[outro[a]], campo).loc[a]
+        return x
+
+    chave = ["ieo", "produto", "ano"]
+    dem = r.demanda.set_index(chave).valor
+    outras = {c: e.demanda.set_index(chave).valor.reindex(dem.index) for c, e in casos.items()}
+    nivel = dem.index.get_level_values("ano")
+    w = pd.Series(nivel.map(peso), dem.index).fillna(0.0)
+    alto = pd.Series(nivel.map(outro), dem.index) == "HP"
+    alvo = outras["HP"].where(alto, outras["LP"])
+    novo = r.brent.astype(float).copy()
+    novo.loc[anos] = brent
+    return replace(
+        r,
+        demanda=((1 - w) * dem + w * alvo).rename("valor").reset_index(),
+        brent=novo,
+        henry_hub=por_linha("henry_hub"),
+        petroleo=por_coluna("petroleo"),
+        gas=por_coluna("gas"),
+        lgn=por_coluna("lgn"),
+        ganho_refino=por_coluna("ganho_refino"),
+        consumo_refino_eua=por_linha("consumo_refino_eua"),
+        perdas_gas_eua=por_linha("perdas_gas_eua"),
+    )

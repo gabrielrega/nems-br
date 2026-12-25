@@ -75,8 +75,30 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   com a mesma calibração) dentro do WHAM. Os dois recebem o mesmo Brent, que passa de US$ de 2015
   para US$ de 2025 pelo índice de preços ao consumidor dos EUA. A produção do Brasil fica dada, e o
   resto do mundo se ajusta em volta (`docs/comparacao/weps_wham_brasil.md`).
-- **É uma ligação de mão única.** O NEMS-BR não recebe nada do WHAM: o consumo e o refino do Brasil
-  ainda são os do IEO2023, e os preços internacionais dos derivados no NEMS-BR seguem como estavam.
+- **É uma ligação de mão única.** A de mão dupla é a rodada `nems_weps`, abaixo.
 - **As referências de Brent são diferentes.** A do IEO2023 equivale a US$ 110 por barril em 2035, em
   dólares de 2025; a da rodada de referência do NEMS-BR é US$ 82. Por isso a produção do Brasil aqui
   é maior que a da fase 5.
+- **O refino do Brasil não existe em separado no WHAM.** Ele está na América do Sul e Central, e o
+  resultado `BRZ` é a parcela fixa que a EIA usa. O mesmo vale para as importações líquidas.
+
+### NEMS-BR e WHAM na mesma rodada
+
+- `config/rodadas/nems_weps.yaml` roda a fase 5 e o WHAM juntos até convergir (cerca de 3 minutos),
+  com o Brent do NEMS-BR nos dois.
+- **Do Brasil para o mundo:** produção de petróleo, gás nacional entregue, demanda de gás e demanda
+  de derivados. Gasolina A, diesel A e GLP entram em nível. Querosene, óleo combustível e outros
+  entram pela variação, porque a EIA conta os navios e aviões em rota internacional.
+- **Do mundo para o Brasil:** a margem do refino mundial, somada ao preço FOB dos derivados. O
+  preço do WHAM não substitui o do NEMS-BR: nos dados de 2000 a 2025, a margem proporcional ao
+  Brent, que o NEMS-BR usa, erra menos que a margem fixa do WHAM (`docs/estimacao/preco_derivados.md`).
+- **O resto do mundo** são os três casos do IEO2023, interpolados para o Brent da rodada.
+- **O Brent não é resultado:** o WHAM não diz que preço equilibra o mercado.
+- Resultados: `docs/comparacao/nems_weps.md`.
+- **O que a rodada mostra:** a volta é pequena, porque a margem do WHAM é pelo custo médio e varia
+  menos de US$ 1 por barril. Já a referência de Brent do NEMS-BR, um cenário sintético que cai para
+  US$ 57 em 2050, pede 39 milhões de b/d da Opep do Oriente Médio com a demanda do IEO2023. A
+  capacidade sustentável desses cinco países era de 27,9 milhões em julho de 2025, segundo a AIE
+  (https://www.iea.org/reports/oil-market-report-july-2025). Esse Brent e essa demanda não combinam.
+- No fim do horizonte, com o Brent baixo, falta GLP na China (até 1,1 milhão de b/d). É a mesma falha
+  do caso de preço baixo da EIA.

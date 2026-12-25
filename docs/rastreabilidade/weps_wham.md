@@ -36,10 +36,14 @@ original. O modelo responde quem produz, por onde passa e a que preço chega, **
 | WHM-14 | Ajuste regional = preço de 2021 − preço do modelo em 2021, somado em todos os anos; produto sem preço observado usa o da gasolina mais o diferencial | `calibrate_prices`, 2574 | porte, com o GLP corrigido |
 | WHM-15 | Gás com as perdas: arrendamento, planta, liquefação, regaseificação e duto | `wham.py` | porte |
 | WHM-16 | Preço do gás no atacado = na chegada + 0,517 US$/MMBtu | `wham.py`, 1200 | porte |
-| WHM-17 | Brasil: produção de petróleo e gás do HSM-BR (EP-5 a EP-10) a partir de 2025, com o Brent do WHAM; fica fora da divisão do gás da WHM-9 | própria; papel igual ao do `cons_AEO_benchmark` para os EUA | própria, só na rodada `weps_w2_brasil` |
+| WHM-17 | Brasil: produção de petróleo e gás do HSM-BR (EP-5 a EP-10) a partir de 2025, com o Brent do WHAM; fica fora da divisão do gás da WHM-9 | própria; papel igual ao do `cons_AEO_benchmark` para os EUA | própria, nas rodadas `weps_w2_brasil` e `nems_weps`; o gás nacional não sai do país |
+| WHM-18 | Margem do refino mundial: frete até a refinaria e catalisadores, por barril entregue, fora a América do Sul e Central | derivada da WHM-13 | própria, só em `nems_weps` |
+| WHM-19 | Resto do mundo: demandas, produção dos EUA e Henry Hub interpolados entre os casos de referência, preço alto e preço baixo, no log do Brent | restart do IEO2023 | própria, só em `nems_weps` |
+| WHM-20 | Preço FOB dos derivados no NEMS-BR: k · Brent + (margem do ano − margem de 2025) | IEM-14 mais WHM-18; `docs/estimacao/preco_derivados.md` | própria, só em `nems_weps` |
 
 Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas),
-`wham_entradas.py` (restart) e `wham_modulo.py` (módulo do núcleo). Testes:
+`wham_entradas.py` (restart), `wham_modulo.py` (módulo do núcleo), `brasil.py` e `ligacao.py`
+(ligação com o NEMS-BR). Testes:
 `tests/test_weps_w2.py`.
 
 ## Adaptações

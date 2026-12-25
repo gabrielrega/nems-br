@@ -1,0 +1,88 @@
+"""NEMS-BR e WHAM na mesma rodada. Precisa do pacote público do WEPS e é pulado sem ele."""
+
+import shutil
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+from nucleo.rodada import Rodada
+from weps import wham_dados, wham_entradas
+
+RAIZ = Path(__file__).resolve().parents[1]
+IMPORTADO = (RAIZ / "build/weps/barramento_wham_r.parquet").exists()
+pytestmark = pytest.mark.skipif(not IMPORTADO, reason="pacote do WEPS não importado")
+
+
+@pytest.fixture(scope="module")
+def ligada(tmp_path_factory):
+    raiz = tmp_path_factory.mktemp("nems_weps")
+    for pasta in ("config", "contratos"):
+        shutil.copytree(RAIZ / pasta, raiz / pasta)
+    for pasta in ("build", "dados"):
+        (raiz / pasta).symlink_to(RAIZ / pasta)
+    cfg = yaml.safe_load((raiz / "config/rodadas/nems_weps.yaml").read_text("utf-8"))
+    cfg["anos"]["fim"] = 2028
+    (raiz / "config/rodadas/t.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True))
+    r = Rodada("config/rodadas/t.yaml", raiz)
+    pasta = r.executar(raiz / "saida", trilha=False)
+    e = pd.read_parquet(pasta / "estado.parquet")
+    conv = pd.read_parquet(pasta / "convergencia.parquet")
+    wham = next(m for m in r.modulos if m.nome == "wham")
+    return e.set_index(["variavel", "regiao", "setor", "ano"]).valor, conv, wham
+
+
+def test_converge_e_atende_a_demanda(ligada):
+    t, conv, _ = ligada
+    assert conv.convergiu.all()
+    assert t["wham_demanda_nao_atendida"].max() < 0.01
+
+
+def test_brasil_chega_igual_ao_wham(ligada):
+    t, _, _ = ligada
+    for ano in (2026, 2027, 2028):
+        assert t["weps_petroleo_producao", "BRZ", "total", ano] == pytest.approx(
+            t["producao_petroleo", "BR", "total", ano] / 1000, rel=5e-4
+        )
+        diesel = t["derivados_demanda", "BR", "oleo_diesel", ano] * 6.28981 / 365 / 1000
+        assert t["weps_wham_demanda", "BRZ", "distillate", ano] == pytest.approx(diesel, rel=5e-4)
+
+
+def test_gas_nacional_fica_no_brasil(ligada):
+    """Sem liquefação, a importação do WHAM é a do NEMS-BR: gasoduto mais GNL."""
+    t, _, wham = ligada
+    for ano in (2026, 2028):
+        fluxo = wham.passadas[ano].resultado.fluxo
+        assert not [
+            k for k in fluxo if k[0] == "sup_BRZ" and k[1] != "dem_BRZ" and k[2] == "natgas"
+        ]
+        entra = sum(
+            x
+            for k, x in fluxo.items()
+            if k[1] == "dem_BRZ" and k[2] == "natgas" and k[0] != "sup_BRZ"
+        )
+        fora = sum(t["gas_oferta", "BR", s, ano] for s in ("gasoduto", "gnl"))
+        assert entra == pytest.approx(fora * 0.0353147, abs=0.01)
+
+
+def test_margem_do_wham_soma_no_preco(ligada):
+    """WHM-20: P = k · Brent + ΔM, igual para todos os derivados."""
+    t, _, _ = ligada
+    cal = yaml.safe_load((RAIZ / "dados/parametros/iem_br.yaml").read_text("utf-8"))["derivados"]
+    for ano in (2026, 2028):
+        brent = t["brent", "MUNDO", "total", ano]
+        margem = t["wham_margem_refino", "MUNDO", "total", ano]
+        for fluxo in ("oleo_diesel_importacao", "gasolina_a_exportacao"):
+            p = t["iem_preco_derivado", "BR", fluxo, ano]
+            assert p - cal[fluxo]["k"] * brent == pytest.approx(margem, abs=0.05)
+
+
+def test_interpolacao_do_mundo_passa_pelos_casos():
+    d = wham_dados.carregar(RAIZ)
+    casos = {c: wham_entradas.carregar(RAIZ, d, [2021, 2022, 2030], c) for c in ("R", "HP", "LP")}
+    for c, e in casos.items():
+        x = wham_entradas.interpolar(casos, pd.Series({2030: float(e.brent[2030])}))
+        assert x.gas.loc["USA", 2030] == pytest.approx(e.gas.loc["USA", 2030]), c
+        um, dois = (y.demanda[y.demanda.ano == 2030].valor.sum() for y in (x, e))
+        assert um == pytest.approx(dois)

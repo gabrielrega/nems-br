@@ -50,4 +50,4 @@ jobs:
           python scripts/weps_importar.py
           git diff --exit-code config/
       - name: Ponto fixo (W1) e WHAM (W2)
-        run: pytest -q tests/test_weps_w1.py tests/test_weps_w2.py
+        run: pytest -q tests/test_weps_w1.py tests/test_weps_w2.py tests/test_nems_weps.py

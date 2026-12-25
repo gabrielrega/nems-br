@@ -1,0 +1,11 @@
+modulo: iem_br
+tipo: real
+descricao: >
+  O IEM-BR de contratos/iem_br.yaml, com a margem do refino mundial do WHAM somada ao preço FOB dos
+  derivados. Equação WHM-20 em docs/rastreabilidade/weps_wham.md.
+classe: weps.ligacao:IEMLigado
+le: [brent, comercio_volume, wham_margem_refino]
+grava: [iem_preco_pesado_acido, iem_preco_petroleo, iem_preco_derivado]
+parametros:
+  calibracao: dados/parametros/iem_br.yaml
+  parametros_eia: dados/parametros/iem_eia_aeo2025.yaml
