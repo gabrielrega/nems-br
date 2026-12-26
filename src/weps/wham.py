@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 import pyomo.environ as pyo
 
-from nemsbr.otimizacao import resolver_highs
+from nemsbr.otimizacao import Problema
 
 from .wham_dados import BAIXO_ENXOFRE, MMBTU_POR_BCF, PETROLEO, PRODUTOS, Dados
 from .wham_entradas import BARRIL_POR_TONELADA_COQUE, Entradas
@@ -27,6 +27,7 @@ from .wham_entradas import BARRIL_POR_TONELADA_COQUE, Entradas
 BRASIL = "sup_BRZ"
 REFINO_BRZ, DEMANDA_BRZ = "ref_BRZ", "dem_BRZ"
 EUA, MEXICO = "sup_USA", "sup_MXC"
+OCEANIA_E_ASIA = ("dem_OAS_Asia", "dem_OAS_Ocean")
 MAPA_RENDIMENTO = {
     "Gasoline": "gasoline",
     "Naphtha": "pet_other_x",
@@ -145,6 +146,433 @@ def alvos_gas(
     return faixas, no_teto
 
 
+def faixa_petroleo(d: Dados, r: str, antes: float, teto: float, cresc: float | None):
+    """WHM-8: piso e tetos da produção de petróleo da região, a partir da do ano anterior."""
+    no_teto = False
+    if cresc is not None:
+        aperto = 0.05 if antes < teto * (cresc + 0.8) else 0.01
+        no_teto = (1 + cresc + aperto) * antes > teto and r != "sup_EUR"
+    baixo, alto = (0.999, 1.0) if no_teto else (0.99, 1.05)
+    return baixo * antes, alto * antes, max(teto, 0.99 * antes)
+
+
+@dataclass
+class Numeros:
+    """O que muda no problema de um ano quando mudam a demanda, o Brent ou o Brasil.
+
+    `valores`: os parâmetros do modelo, pelo nome. `faixas`: regiões com faixa de produção de gás
+    (WHM-9), que decidem que restrições existem."""
+
+    valores: dict[str, float]
+    faixas: frozenset[str]
+    gas_no_teto: set[str]
+
+
+def numeros_do_ano(
+    d: Dados,
+    e: Entradas,
+    ano: int,
+    mem: Memoria,
+    dem: dict[tuple[str, str], float],
+    cresc_gas: float,
+    cresc_petroleo: float | None,
+    calibracao: bool,
+) -> Numeros:
+    n: dict[str, float] = {}
+    brent = float(e.brent[ano])
+
+    # custos (WHM-2 e WHM-12)
+    for r in d.oferta:
+        for c in (*PETROLEO, "natgas"):
+            n[f"fob {r} {c}"] = preco_oferta(d, e, ano, r, c)
+    n["fob lgn"] = brent * 0.6  # custo do LGN: não muda a escolha, só o nível
+    n["custo de armazenar"] = brent + 100
+
+    # demanda (WHM-3)
+    for r in d.demanda:
+        for c in (*PRODUTOS, "natgas"):
+            if c == "resid_loS":
+                v = dem[r, "resid"] * BAIXO_ENXOFRE
+            elif c == "resid_hiS":
+                v = dem[r, "resid"] * (1 - BAIXO_ENXOFRE)
+            else:
+                v = dem[r, c]
+            n[f"demanda {r} {c}"] = v
+    for r in OCEANIA_E_ASIA:
+        n[f"demanda {r} resid"] = dem[r, "resid"]
+
+    # refino do Brasil (WHM-23) e dos EUA
+    refino_brz = (e.refino_brasil or {}).get(ano)
+    if refino_brz:
+        n["brasil petroleo nacional"] = refino_brz.petroleo_nacional
+        n["brasil petroleo importado"] = refino_brz.petroleo_importado
+        for g, exportado in refino_brz.exportacao.items():
+            n[f"brasil exportacao {g}"] = exportado
+            n[f"brasil importacao {g}"] = refino_brz.importacao[g]
+    x = e.consumo_refino_eua.loc[ano]
+    n["gas do refino EUA"] = float(e.consumo_refino_eua.gas[ano])
+    n["coque e gas EUA"] = float(x.coque + x.gas_combustivel)
+    n["ganho EUA"] = float(e.ganho_refino.loc["USA", ano])
+
+    # petróleo (WHM-1 e WHM-8)
+    steo = e.petroleo_steo
+    brasil = (e.brasil or {}).get(ano)  # WHM-17
+    for r in d.oferta:
+        for c in PETROLEO:
+            if r == EUA:
+                tem = (r, c) in e.petroleo.index
+                n[f"petroleo {r} {c}"] = float(e.petroleo.loc[(r, c), ano]) if tem else 0.0
+            elif (r, c) in d.curva:
+                n[f"teto {r} {c}"] = teto_ao_preco(d.curva[r, c], brent)
+        if r == EUA:
+            continue
+        if ano <= 2024:
+            n[f"steo {r}"] = float(steo.loc[r, ano])
+        if ano > 2022 and r in mem.petroleo:
+            fim = list(range(2022, e.ate_steo + 1))
+            teto = max(d.max_petroleo[r], float(steo.loc[r, fim].max()))
+            piso, alto, maximo = faixa_petroleo(d, r, mem.petroleo[r], teto, cresc_petroleo)
+            n[f"petroleo piso {r}"], n[f"petroleo alto {r}"] = piso, alto
+            n[f"petroleo maximo {r}"] = maximo
+
+    # gás e LGN (WHM-9 e WHM-10)
+    n["gas EUA"] = float(e.gas.loc["USA", ano] - e.perdas_gas_eua[ano])
+    n["lgn EUA"] = float(e.lgn.loc["USA", ano])
+    faixas: dict[str, tuple[float, float]] = {}
+    no_teto_gas: set[str] = set()
+    if ano > 2022:
+        teto_gas = {r: max(d.max_gas[r], float(e.gas_hist[r])) for r in d.oferta}
+        dado = frozenset([BRASIL]) if brasil else frozenset()
+        faixas, no_teto_gas = alvos_gas(d, ano, mem, cresc_gas, teto_gas, dado)
+        no_teto_gas -= dado
+        if brasil:
+            faixas[BRASIL] = (brasil[1], brasil[1])
+    if brasil:
+        n["petroleo do Brasil"] = brasil[0]
+    for r, (piso, alto) in faixas.items():
+        n[f"gas piso {r}"], n[f"gas alto {r}"] = piso, alto
+    for r in d.oferta:
+        if r == EUA:
+            continue
+        n[f"teto {r} natgas"] = teto_ao_preco(d.curva[r, "natgas"], float(e.brent_gas[ano]))
+        if ano <= 2022:
+            n[f"arrendamento {r}"] = float(e.perda_arrendamento[r])
+            n[f"gas piso {r}"] = 0.95 * float(e.gas_hist[r])
+            n[f"gas alto {r}"] = 1.05 * float(e.gas_hist[r])
+    return Numeros(n, frozenset(faixas), no_teto_gas)
+
+
+class ProblemaAno:
+    """O LP do WHAM de um ano. A montagem depende do ano, do que o ano anterior deixou (`mem`) e
+    das regiões com faixa de gás; o resto são parâmetros, que `resolver` troca sem montar de novo.
+    """
+
+    def __init__(
+        self,
+        d: Dados,
+        e: Entradas,
+        ano: int,
+        mem: Memoria,
+        n: Numeros,
+        calibracao: bool,
+        quente: bool = False,
+    ):
+        self.mem, self.chave = mem, self.estrutura(e, ano, n, calibracao)
+        self.quente = quente
+        self.montar(d, e, ano, mem, n, calibracao)
+
+    @staticmethod
+    def estrutura(e: Entradas, ano: int, n: Numeros, calibracao: bool) -> tuple:
+        """O que, além de `mem`, decide que variáveis e restrições existem."""
+        return (
+            ano,
+            n.faixas,
+            calibracao,
+            e.ate_steo,
+            e.gas_refino_brasil_na_demanda,
+            bool((e.brasil or {}).get(ano)),
+            bool((e.refino_brasil or {}).get(ano)),
+            frozenset(n.valores),
+        )
+
+    def serve(self, e: Entradas, ano: int, mem: Memoria, n: Numeros, calibracao: bool) -> bool:
+        return self.mem is mem and self.chave == self.estrutura(e, ano, n, calibracao)
+
+    def resolver(self, n: Numeros) -> None:
+        """Troca os números e resolve; `fluxos`, `processos`, `armazenado` e `folgas` ficam com o
+        resultado."""
+        if n is not self.numeros:
+            self.numeros = n
+            for k, p in self.parametros.items():
+                p.set_value(n.valores[k])
+            self.problema.atualizar()
+        x, _ = self.problema.otimo()
+        self.fluxos, self.processos, self.armazenado, self.folgas = (
+            dict(zip(nomes, x[onde].tolist(), strict=True)) for nomes, onde in self.leitura
+        )
+
+    def montar(
+        self, d: Dados, e: Entradas, ano: int, mem: Memoria, n: Numeros, calibracao: bool
+    ) -> None:
+        m = pyo.ConcreteModel()
+        nomes = sorted(n.valores)
+        m.n = pyo.Param(nomes, initialize=n.valores, within=pyo.Reals, mutable=True)
+        num = m.n
+        arcos = [
+            k for k in d.arcos if k[2] not in PETROLEO or (k[0], k[2]) in d.permitido or k[0] == EUA
+        ]
+        if ano > 2022:  # embargo ao petróleo russo e gás de terceiros na Rússia
+            arcos = [
+                k
+                for k in arcos
+                if not (k[0] == "sup_RUS" and k[1] in ("ref_EUR", "ref_USA") and k[2] in PETROLEO)
+            ]
+        arcos = [
+            k
+            for k in arcos
+            if not (
+                k[2] == "natgas"
+                and k[1] in ("ref_RUS", "dem_RUS")
+                and k[0] not in ("sup_RUS", "sup_URA_ASIA")
+            )
+        ]
+        m.Q = pyo.Var(range(len(arcos)), within=pyo.NonNegativeReals)
+        linhas = [(i, k) for i, a in enumerate(arcos) for k in d.arcos_duto.get(a, [])]
+        m.L = pyo.Var(linhas, within=pyo.NonNegativeReals)
+        procs = [(r, *p) for r in d.refino for p in d.processos]
+        m.U = pyo.Var(range(len(procs)), within=pyo.NonNegativeReals)
+        m.S = pyo.Var(d.refino, PRODUTOS, within=pyo.NonNegativeReals)
+        m.c = pyo.ConstraintList()
+        m.F = pyo.VarList(within=pyo.NonNegativeReals)
+        folga: dict[str, pyo.Var] = {}
+        custo_folga = []
+
+        def nova_folga(nome: str, peso: float = 1.0):
+            v = m.F.add()
+            folga[nome] = v
+            custo_folga.append(peso * PENALIDADE * v)
+            return v
+
+        sai, entra = defaultdict(list), defaultdict(list)
+        for i, (a, b, c, _) in enumerate(arcos):
+            sai[a, c].append(i)
+            entra[b, c].append(i)
+
+        def q(ids):
+            return sum(m.Q[i] for i in ids) if ids else 0.0
+
+        do_refino = defaultdict(list)
+        for j, p in enumerate(procs):
+            do_refino[p[0]].append((j, d.processos[p[1:]]))
+
+        def carga(r, c=None):
+            return sum(
+                m.U[j] * (sum(p["carga"].values()) if c is None else p["carga"].get(c, 0.0))
+                for j, p in do_refino[r]
+            )
+
+        def rend(r, nome):
+            return sum(m.U[j] * p["rend"].get(nome, 0.0) for j, p in do_refino[r])
+
+        # --- demanda (WHM-3)
+        for r in d.demanda:
+            for c in (*PRODUTOS, "natgas"):
+                ids = entra[r, c] + (entra[r, "ngpl"] if c == "lpg_rf" else [])
+                falta = nova_folga(f"falta {r} {c}")
+                m.c.add(q(ids) + falta == num[f"demanda {r} {c}"])
+
+        # --- refino (WHM-4 a WHM-7)
+        refino_brz = (e.refino_brasil or {}).get(ano)  # WHM-23
+        if refino_brz:
+
+            def igual(ids, valor, nome: str) -> None:
+                mais, menos = nova_folga(f"brasil + {nome}"), nova_folga(f"brasil - {nome}")
+                m.c.add(q(ids) + mais - menos == valor)
+
+            cru = [i for c in PETROLEO for i in entra[REFINO_BRZ, c]]
+            nacional = [i for i in cru if arcos[i][0] == BRASIL]
+            igual(nacional, num["brasil petroleo nacional"], "petroleo nacional")
+            importado = [i for i in cru if arcos[i][0] != BRASIL]
+            igual(importado, num["brasil petroleo importado"], "petroleo")
+            for g in refino_brz.exportacao:
+                cs = ("resid_loS", "resid_hiS") if g == "resid" else (g,)
+                fora = [i for c in cs for i in sai[REFINO_BRZ, c] if arcos[i][1] != DEMANDA_BRZ]
+                igual(fora, num[f"brasil exportacao {g}"], f"exportacao {g}")
+                cs = (*cs, "ngpl") if g == "lpg_rf" else cs
+                vem = [i for c in cs for i in entra[DEMANDA_BRZ, c]]
+                vem = [i for i in vem if arcos[i][0] not in (REFINO_BRZ, BRASIL)]
+                igual(vem, num[f"brasil importacao {g}"], f"importacao {g}")
+            m.c.add(q([i for i in sai[BRASIL, "ngpl"] if arcos[i][1] != DEMANDA_BRZ]) == 0)
+            m.c.add(q(entra[REFINO_BRZ, "natgas"]) == 0)
+            m.c.add(sum(m.U[j] for j, _ in do_refino[REFINO_BRZ]) == 0)
+            m.c.add(sum(m.S[REFINO_BRZ, c] for c in PRODUTOS) == 0)
+        cap = {
+            r: d.capacidade_refino[r] + d.expansao[r] * mem.expansoes.get(r, 0) for r in d.refino
+        }
+        for r in d.refino:
+            if r == REFINO_BRZ and refino_brz:
+                continue
+            for c in PETROLEO:
+                m.c.add(q(entra[r, c]) == carga(r, c))
+            m.c.add(carga(r) <= 0.93 * cap[r])
+            baixo = 0.5
+            if ano > 2022 and r in mem.utilizacao:
+                baixo = max(baixo, mem.utilizacao[r] - 0.04)
+                alto = mem.utilizacao[r] + 0.025
+                m.c.add(carga(r) <= alto * cap[r] + nova_folga(f"utilizacao acima {r}"))
+            m.c.add(carga(r) + nova_folga(f"utilizacao abaixo {r}") >= baixo * cap[r])
+            for nome, c in MAPA_RENDIMENTO.items():
+                m.c.add(q(sai[r, c]) + m.S[r, c] == rend(r, nome))
+            for u, razao in RAZAO_UNIDADE.items():
+                k = d.capacidade_unidade.get((r, u, min(max(ano, 2022), 2050)), 0.0)
+                k += (
+                    d.expansao[r]
+                    * mem.expansoes.get(r, 0)
+                    * (0.168 if (r, u) == ("ref_USA", "Coker") else razao)
+                )
+                m.c.add(
+                    sum(m.U[j] * p.get("unid", {}).get(u, 0.0) for j, p in do_refino[r])
+                    <= k + nova_folga(f"unidade {u} {r}", 0.02)
+                )
+            gas_refino = sum(m.U[j] * p.get("ref_gas", 0.0) * 1e6 for j, p in do_refino[r])
+            if r == "ref_USA":
+                m.c.add(q(entra[r, "natgas"]) == num["gas do refino EUA"])
+            elif r == "ref_BRZ" and e.gas_refino_brasil_na_demanda:
+                m.c.add(q(entra[r, "natgas"]) == 0)
+            else:
+                m.c.add(q(entra[r, "natgas"]) == gas_refino)
+
+        # ganho de volume nos EUA (AEO) e no resto do mundo
+        ganho = (
+            sum(rend("ref_USA", n) for n in MAPA_RENDIMENTO)
+            + rend("ref_USA", "Petcoke") * BARRIL_POR_TONELADA_COQUE
+            + num["coque e gas EUA"]
+            - carga("ref_USA")
+        )
+        mais, menos = nova_folga("ganho EUA +", 0.05), nova_folga("ganho EUA -", 0.05)
+        m.c.add(ganho + menos - mais == num["ganho EUA"])
+
+        # --- petróleo (WHM-1 e WHM-8)
+        brasil = (e.brasil or {}).get(ano)  # WHM-17
+        for r in d.oferta:
+            total = q([i for c in PETROLEO for i in sai[r, c]])
+            if r == EUA:
+                for c in PETROLEO:
+                    m.c.add(q(sai[r, c]) == num[f"petroleo {r} {c}"])
+                continue
+            for c in PETROLEO:
+                if sai[r, c]:
+                    m.c.add(q(sai[r, c]) <= num[f"teto {r} {c}"])
+            if ano <= 2024 and (e.ate_steo == 2024 or calibracao):
+                m.c.add(total + nova_folga(f"petroleo {r}") == num[f"steo {r}"])
+                continue
+            if ano == 2022:  # casos de preço: só 2022 segue o STEO, com 2% de margem
+                m.c.add(total + nova_folga(f"petroleo {r}") >= 0.98 * num[f"steo {r}"])
+                if r != "sup_SKO":
+                    m.c.add(total <= 1.02 * num[f"steo {r}"])
+                continue
+            if r == "sup_SKO":
+                continue
+            if r == BRASIL and brasil:
+                mais, menos = nova_folga("petroleo + Brasil"), nova_folga("petroleo - Brasil")
+                m.c.add(total + mais - menos == num["petroleo do Brasil"])
+                continue
+            if r != "sup_MID_OPEC":
+                m.c.add(total + nova_folga(f"petroleo abaixo {r}") >= num[f"petroleo piso {r}"])
+                m.c.add(total <= num[f"petroleo alto {r}"])
+                m.c.add(total <= num[f"petroleo maximo {r}"])
+
+        # --- gás e LGN (WHM-9 e WHM-10)
+        if ano > 2022 and brasil:
+            # o Brasil não tem liquefação nem duto de exportação de gás em uso
+            m.c.add(q([i for i in sai[BRASIL, "natgas"] if arcos[i][3] != "domestic"]) == 0)
+        for r in d.oferta:
+            prod = q(sai[r, "natgas"])
+            lgn = q(sai[r, "ngpl"])
+            if r == EUA:
+                m.c.add(prod + nova_folga("gas EUA", 0.1) == num["gas EUA"])
+                m.c.add(lgn <= num["lgn EUA"])
+                continue
+            m.c.add(prod <= num[f"teto {r} natgas"])
+            m.c.add(lgn <= prod * d.lgn.get(r, 0.0))
+            if ano == 2022 and r in GAS_2022 and not calibracao:
+                pr, liq = d.perdas["duto"][r], d.perdas["liquefacao"][r]
+                al = num[f"arrendamento {r}"]
+                duto = q([i for i in sai[r, "natgas"] if arcos[i][3] == "p_gas"])
+                navio = q([i for i in sai[r, "natgas"] if arcos[i][3] == "ship_lng"])
+                a, b = nova_folga(f"gas + {r}", 0.1), nova_folga(f"gas - {r}", 0.1)
+                m.c.add(prod * (1 + al) + duto * pr + navio * (1 - al) * liq + a - b == GAS_2022[r])
+            elif ano <= 2022:
+                a, b = nova_folga(f"gas + {r}", 0.1), nova_folga(f"gas - {r}", 0.1)
+                m.c.add(prod + a >= num[f"gas piso {r}"])
+                m.c.add(prod - b <= num[f"gas alto {r}"])
+            elif r in n.faixas:
+                a, b = nova_folga(f"gas + {r}", 0.1), nova_folga(f"gas - {r}", 0.1)
+                m.c.add(prod + a >= num[f"gas piso {r}"])
+                m.c.add(prod - b <= num[f"gas alto {r}"])
+        russia = [i for i in sai["sup_RUS", "natgas"] if arcos[i][1] not in ("dem_RUS", "ref_RUS")]
+        volta = [i for i in sai["sup_URA_ASIA", "natgas"] if arcos[i][1] in ("dem_RUS", "ref_RUS")]
+        m.c.add(q(russia) - q(volta) <= SALDO_GAS_RUSSIA)
+
+        # --- logística (WHM-11)
+        por_linha = defaultdict(list)
+        por_arco = defaultdict(list)
+        for i, k in linhas:
+            por_linha[k, arcos[i][3]].append((i, k))
+            por_arco[i].append((i, k))
+        for i, ks in por_arco.items():
+            m.c.add(sum(m.L[k] for k in ks) == m.Q[i])
+        for (k, modo), ks in por_linha.items():
+            m.c.add(sum(m.L[x] for x in ks) <= d.capacidade_duto.get((k, modo), 0.0))
+        if ano > 2022 and not calibracao:
+            for i, k in enumerate(arcos):
+                if refino_brz and (k[0] == REFINO_BRZ or k[1] == DEMANDA_BRZ):
+                    continue  # o comércio do Brasil já vem dado
+                antes = mem.fluxo.get(k, 0.0)
+                if k[2] in PRODUTOS and antes > 1e-6:
+                    m.c.add(m.Q[i] <= 1.5 * antes + nova_folga(f"rota acima {i}", 0.05))
+                    m.c.add(m.Q[i] + nova_folga(f"rota abaixo {i}", 0.05) >= 0.6 * antes)
+        asia, oceano = OCEANIA_E_ASIA
+        for c in (*PRODUTOS, "natgas"):
+            nome = "resid" if c.startswith("resid") else c
+            v = {r: num[f"demanda {r} {nome}"] for r in (asia, oceano)}
+            ids = {
+                r: [
+                    i for i in entra[r, c] if arcos[i][0] == "sup_OAS" and arcos[i][3] == "domestic"
+                ]
+                for r in v
+            }
+            if ids[asia] and ids[oceano]:
+                m.c.add(q(ids[asia]) * v[oceano] == q(ids[oceano]) * v[asia])
+
+        # --- custo (WHM-12)
+        custo = 0.0
+        for i, k in enumerate(arcos):
+            a, _, c, _ = k
+            if c in (*PETROLEO, "natgas") and a in d.oferta:
+                fob = num[f"fob {a} {c}"]
+            else:
+                fob = num["fob lgn"] if c == "ngpl" else 0.0
+            custo += m.Q[i] * (d.arcos[k] + fob)
+        custo += sum(m.U[j] * d.processos[p[1:]].get("catchem", 0.0) for j, p in enumerate(procs))
+        custo += sum(m.S[r, c] * num["custo de armazenar"] for r in d.refino for c in PRODUTOS)
+        m.obj = pyo.Objective(expr=custo + sum(custo_folga))
+        self.capacidade = cap
+        self.numeros = n
+        self.parametros = {k: num[k] for k in nomes}
+        self.problema = Problema(m, self.quente)
+        estoque = [(r, c) for r in d.refino for c in PRODUTOS]
+        self.leitura = [
+            (nomes, self.problema.posicoes(variaveis))
+            for nomes, variaveis in (
+                (arcos, [m.Q[i] for i in range(len(arcos))]),
+                (procs, [m.U[j] for j in range(len(procs))]),
+                (estoque, [m.S[k] for k in estoque]),
+                (list(folga), list(folga.values())),
+            )
+        ]
+
+
 def resolver_ano(
     d: Dados,
     e: Entradas,
@@ -154,279 +582,24 @@ def resolver_ano(
     cresc_gas: float,
     cresc_petroleo: float | None,
     calibracao: bool = False,
-) -> Resultado:
+    guardado: ProblemaAno | None = None,
+    quente: bool = False,
+) -> tuple[Resultado, ProblemaAno]:
     """Um ano do WHAM. `cresc_petroleo`: variação da produção mundial na primeira passada; None na
-    própria primeira passada. `calibracao`: 2021, com a produção de petróleo da história."""
-    brent = float(e.brent[ano])
-    psup = {(r, c): preco_oferta(d, e, ano, r, c) for r in d.oferta for c in (*PETROLEO, "natgas")}
+    própria primeira passada. `calibracao`: 2021, com a produção de petróleo da história.
+    `guardado`: problema já montado, reaproveitado se for do mesmo ano, com a mesma memória.
+    `quente`: ver `Problema`."""
+    n = numeros_do_ano(d, e, ano, mem, dem, cresc_gas, cresc_petroleo, calibracao)
+    if guardado is None or not guardado.serve(e, ano, mem, n, calibracao):
+        guardado = ProblemaAno(d, e, ano, mem, n, calibracao, quente)
+    p = guardado
+    p.resolver(n)
+    refino_brz = (e.refino_brasil or {}).get(ano)
+    cap = p.capacidade
 
-    m = pyo.ConcreteModel()
-    arcos = [
-        k for k in d.arcos if k[2] not in PETROLEO or (k[0], k[2]) in d.permitido or k[0] == EUA
-    ]
-    if ano > 2022:  # embargo ao petróleo russo e gás de terceiros na Rússia
-        arcos = [
-            k
-            for k in arcos
-            if not (k[0] == "sup_RUS" and k[1] in ("ref_EUR", "ref_USA") and k[2] in PETROLEO)
-        ]
-    arcos = [
-        k
-        for k in arcos
-        if not (
-            k[2] == "natgas"
-            and k[1] in ("ref_RUS", "dem_RUS")
-            and k[0] not in ("sup_RUS", "sup_URA_ASIA")
-        )
-    ]
-    m.Q = pyo.Var(range(len(arcos)), within=pyo.NonNegativeReals)
-    linhas = [(i, k) for i, a in enumerate(arcos) for k in d.arcos_duto.get(a, [])]
-    m.L = pyo.Var(linhas, within=pyo.NonNegativeReals)
-    procs = [(r, *p) for r in d.refino for p in d.processos]
-    m.U = pyo.Var(range(len(procs)), within=pyo.NonNegativeReals)
-    m.S = pyo.Var(d.refino, PRODUTOS, within=pyo.NonNegativeReals)
-    m.c = pyo.ConstraintList()
-    m.F = pyo.VarList(within=pyo.NonNegativeReals)
-    folga: dict[str, pyo.Var] = {}
-    custo_folga = []
-
-    def nova_folga(nome: str, peso: float = 1.0):
-        v = m.F.add()
-        folga[nome] = v
-        custo_folga.append(peso * PENALIDADE * v)
-        return v
-
-    sai, entra = defaultdict(list), defaultdict(list)
-    for i, (a, b, c, _) in enumerate(arcos):
-        sai[a, c].append(i)
-        entra[b, c].append(i)
-
-    def q(ids):
-        return sum(m.Q[i] for i in ids) if ids else 0.0
-
-    do_refino = defaultdict(list)
-    for j, p in enumerate(procs):
-        do_refino[p[0]].append((j, d.processos[p[1:]]))
-
-    def carga(r, c=None):
-        return sum(
-            m.U[j] * (sum(p["carga"].values()) if c is None else p["carga"].get(c, 0.0))
-            for j, p in do_refino[r]
-        )
-
-    def rend(r, nome):
-        return sum(m.U[j] * p["rend"].get(nome, 0.0) for j, p in do_refino[r])
-
-    # --- demanda (WHM-3)
-    for r in d.demanda:
-        for c in (*PRODUTOS, "natgas"):
-            if c == "resid_loS":
-                v = dem[r, "resid"] * BAIXO_ENXOFRE
-            elif c == "resid_hiS":
-                v = dem[r, "resid"] * (1 - BAIXO_ENXOFRE)
-            else:
-                v = dem[r, c]
-            ids = entra[r, c] + (entra[r, "ngpl"] if c == "lpg_rf" else [])
-            falta = nova_folga(f"falta {r} {c}")
-            m.c.add(q(ids) + falta == v)
-
-    # --- refino (WHM-4 a WHM-7)
-    refino_brz = (e.refino_brasil or {}).get(ano)  # WHM-23
-    if refino_brz:
-
-        def igual(ids, valor: float, nome: str) -> None:
-            mais, menos = nova_folga(f"brasil + {nome}"), nova_folga(f"brasil - {nome}")
-            m.c.add(q(ids) + mais - menos == valor)
-
-        cru = [i for c in PETROLEO for i in entra[REFINO_BRZ, c]]
-        nacional = [i for i in cru if arcos[i][0] == BRASIL]
-        igual(nacional, refino_brz.petroleo_nacional, "petroleo nacional")
-        igual([i for i in cru if arcos[i][0] != BRASIL], refino_brz.petroleo_importado, "petroleo")
-        for g, exportado in refino_brz.exportacao.items():
-            cs = ("resid_loS", "resid_hiS") if g == "resid" else (g,)
-            fora = [i for c in cs for i in sai[REFINO_BRZ, c] if arcos[i][1] != DEMANDA_BRZ]
-            igual(fora, exportado, f"exportacao {g}")
-            cs = (*cs, "ngpl") if g == "lpg_rf" else cs
-            vem = [i for c in cs for i in entra[DEMANDA_BRZ, c]]
-            vem = [i for i in vem if arcos[i][0] not in (REFINO_BRZ, BRASIL)]
-            igual(vem, refino_brz.importacao[g], f"importacao {g}")
-        m.c.add(q([i for i in sai[BRASIL, "ngpl"] if arcos[i][1] != DEMANDA_BRZ]) == 0)
-        m.c.add(q(entra[REFINO_BRZ, "natgas"]) == 0)
-        m.c.add(sum(m.U[j] for j, _ in do_refino[REFINO_BRZ]) == 0)
-        m.c.add(sum(m.S[REFINO_BRZ, c] for c in PRODUTOS) == 0)
-    cap = {r: d.capacidade_refino[r] + d.expansao[r] * mem.expansoes.get(r, 0) for r in d.refino}
-    for r in d.refino:
-        if r == REFINO_BRZ and refino_brz:
-            continue
-        for c in PETROLEO:
-            m.c.add(q(entra[r, c]) == carga(r, c))
-        m.c.add(carga(r) <= 0.93 * cap[r])
-        baixo = 0.5
-        if ano > 2022 and r in mem.utilizacao:
-            baixo = max(baixo, mem.utilizacao[r] - 0.04)
-            alto = mem.utilizacao[r] + 0.025
-            m.c.add(carga(r) <= alto * cap[r] + nova_folga(f"utilizacao acima {r}"))
-        m.c.add(carga(r) + nova_folga(f"utilizacao abaixo {r}") >= baixo * cap[r])
-        for nome, c in MAPA_RENDIMENTO.items():
-            m.c.add(q(sai[r, c]) + m.S[r, c] == rend(r, nome))
-        for u, razao in RAZAO_UNIDADE.items():
-            k = d.capacidade_unidade.get((r, u, min(max(ano, 2022), 2050)), 0.0)
-            k += (
-                d.expansao[r]
-                * mem.expansoes.get(r, 0)
-                * (0.168 if (r, u) == ("ref_USA", "Coker") else razao)
-            )
-            m.c.add(
-                sum(m.U[j] * p.get("unid", {}).get(u, 0.0) for j, p in do_refino[r])
-                <= k + nova_folga(f"unidade {u} {r}", 0.02)
-            )
-        gas_refino = sum(m.U[j] * p.get("ref_gas", 0.0) * 1e6 for j, p in do_refino[r])
-        if r == "ref_USA":
-            m.c.add(q(entra[r, "natgas"]) == float(e.consumo_refino_eua.gas[ano]))
-        elif r == "ref_BRZ" and e.gas_refino_brasil_na_demanda:
-            m.c.add(q(entra[r, "natgas"]) == 0)
-        else:
-            m.c.add(q(entra[r, "natgas"]) == gas_refino)
-
-    # ganho de volume nos EUA (AEO) e no resto do mundo
-    x = e.consumo_refino_eua.loc[ano]
-    ganho = (
-        sum(rend("ref_USA", n) for n in MAPA_RENDIMENTO)
-        + rend("ref_USA", "Petcoke") * BARRIL_POR_TONELADA_COQUE
-        + float(x.coque + x.gas_combustivel)
-        - carga("ref_USA")
-    )
-    mais, menos = nova_folga("ganho EUA +", 0.05), nova_folga("ganho EUA -", 0.05)
-    m.c.add(ganho + menos - mais == float(e.ganho_refino.loc["USA", ano]))
-
-    # --- petróleo (WHM-1 e WHM-8)
-    steo = e.petroleo_steo
-    brasil = (e.brasil or {}).get(ano)  # WHM-17
-    for r in d.oferta:
-        total = q([i for c in PETROLEO for i in sai[r, c]])
-        if r == EUA:
-            for c in PETROLEO:
-                alvo = float(e.petroleo.loc[(r, c), ano]) if (r, c) in e.petroleo.index else 0.0
-                m.c.add(q(sai[r, c]) == alvo)
-            continue
-        for c in PETROLEO:
-            if sai[r, c]:
-                m.c.add(q(sai[r, c]) <= teto_ao_preco(d.curva[r, c], brent))
-        if ano <= 2024 and (e.ate_steo == 2024 or calibracao):
-            alvo = float(steo.loc[r, ano])
-            m.c.add(total + nova_folga(f"petroleo {r}") == alvo)
-            continue
-        if ano == 2022:  # casos de preço: só 2022 segue o STEO, com 2% de margem
-            alvo = float(steo.loc[r, ano])
-            m.c.add(total + nova_folga(f"petroleo {r}") >= 0.98 * alvo)
-            if r != "sup_SKO":
-                m.c.add(total <= 1.02 * alvo)
-            continue
-        if r == "sup_SKO":
-            continue
-        if r == BRASIL and brasil:
-            mais, menos = nova_folga("petroleo + Brasil"), nova_folga("petroleo - Brasil")
-            m.c.add(total + mais - menos == brasil[0])
-            continue
-        antes = mem.petroleo[r]
-        teto = max(d.max_petroleo[r], float(steo.loc[r, list(range(2022, e.ate_steo + 1))].max()))
-        no_teto = False
-        if cresc_petroleo is not None:
-            aperto = 0.05 if antes < teto * (cresc_petroleo + 0.8) else 0.01
-            no_teto = (1 + cresc_petroleo + aperto) * antes > teto and r != "sup_EUR"
-        if r != "sup_MID_OPEC":
-            baixo, alto = (0.999, 1.0) if no_teto else (0.99, 1.05)
-            m.c.add(total + nova_folga(f"petroleo abaixo {r}") >= baixo * antes)
-            m.c.add(total <= alto * antes)
-            m.c.add(total <= max(teto, 0.99 * antes))
-
-    # --- gás e LGN (WHM-9 e WHM-10)
-    gas_eua = float(e.gas.loc["USA", ano] - e.perdas_gas_eua[ano])
-    teto_gas = {r: max(d.max_gas[r], float(e.gas_hist[r])) for r in d.oferta}
-    no_teto_gas: set[str] = set()
-    faixas: dict[str, tuple[float, float]] = {}
-    if ano > 2022:
-        dado = frozenset([BRASIL]) if brasil else frozenset()
-        faixas, no_teto_gas = alvos_gas(d, ano, mem, cresc_gas, teto_gas, dado)
-        no_teto_gas -= dado
-        if brasil:
-            faixas[BRASIL] = (brasil[1], brasil[1])
-            # o Brasil não tem liquefação nem duto de exportação de gás em uso
-            m.c.add(q([i for i in sai[BRASIL, "natgas"] if arcos[i][3] != "domestic"]) == 0)
-    for r in d.oferta:
-        prod = q(sai[r, "natgas"])
-        lgn = q(sai[r, "ngpl"])
-        if r == EUA:
-            m.c.add(prod + nova_folga("gas EUA", 0.1) == gas_eua)
-            m.c.add(lgn <= float(e.lgn.loc["USA", ano]))
-            continue
-        m.c.add(prod <= teto_ao_preco(d.curva[r, "natgas"], float(e.brent_gas[ano])))
-        m.c.add(lgn <= prod * d.lgn.get(r, 0.0))
-        if ano == 2022 and r in GAS_2022 and not calibracao:
-            pr, liq = d.perdas["duto"][r], d.perdas["liquefacao"][r]
-            al = float(e.perda_arrendamento[r])
-            duto = q([i for i in sai[r, "natgas"] if arcos[i][3] == "p_gas"])
-            navio = q([i for i in sai[r, "natgas"] if arcos[i][3] == "ship_lng"])
-            a, b = nova_folga(f"gas + {r}", 0.1), nova_folga(f"gas - {r}", 0.1)
-            m.c.add(prod * (1 + al) + duto * pr + navio * (1 - al) * liq + a - b == GAS_2022[r])
-        elif ano <= 2022:
-            a, b = nova_folga(f"gas + {r}", 0.1), nova_folga(f"gas - {r}", 0.1)
-            m.c.add(prod + a >= 0.95 * float(e.gas_hist[r]))
-            m.c.add(prod - b <= 1.05 * float(e.gas_hist[r]))
-        elif r in faixas:
-            a, b = nova_folga(f"gas + {r}", 0.1), nova_folga(f"gas - {r}", 0.1)
-            m.c.add(prod + a >= faixas[r][0])
-            m.c.add(prod - b <= faixas[r][1])
-    russia = [i for i in sai["sup_RUS", "natgas"] if arcos[i][1] not in ("dem_RUS", "ref_RUS")]
-    volta = [i for i in sai["sup_URA_ASIA", "natgas"] if arcos[i][1] in ("dem_RUS", "ref_RUS")]
-    m.c.add(q(russia) - q(volta) <= SALDO_GAS_RUSSIA)
-
-    # --- logística (WHM-11)
-    por_linha = defaultdict(list)
-    por_arco = defaultdict(list)
-    for i, k in linhas:
-        por_linha[k, arcos[i][3]].append((i, k))
-        por_arco[i].append((i, k))
-    for i, ks in por_arco.items():
-        m.c.add(sum(m.L[k] for k in ks) == m.Q[i])
-    for (k, modo), ks in por_linha.items():
-        m.c.add(sum(m.L[x] for x in ks) <= d.capacidade_duto.get((k, modo), 0.0))
-    if ano > 2022 and not calibracao:
-        for i, k in enumerate(arcos):
-            if refino_brz and (k[0] == REFINO_BRZ or k[1] == DEMANDA_BRZ):
-                continue  # o comércio do Brasil já vem dado
-            antes = mem.fluxo.get(k, 0.0)
-            if k[2] in PRODUTOS and antes > 1e-6:
-                m.c.add(m.Q[i] <= 1.5 * antes + nova_folga(f"rota acima {i}", 0.05))
-                m.c.add(m.Q[i] + nova_folga(f"rota abaixo {i}", 0.05) >= 0.6 * antes)
-    asia, oceano = "dem_OAS_Asia", "dem_OAS_Ocean"
-    for c in (*PRODUTOS, "natgas"):
-        v = {r: dem[r, "resid" if c.startswith("resid") else c] for r in (asia, oceano)}
-        ids = {
-            r: [i for i in entra[r, c] if arcos[i][0] == "sup_OAS" and arcos[i][3] == "domestic"]
-            for r in v
-        }
-        if ids[asia] and ids[oceano]:
-            m.c.add(q(ids[asia]) * v[oceano] == q(ids[oceano]) * v[asia])
-
-    # --- custo (WHM-12)
-    lgn_medio = brent * 0.6  # custo do LGN: não muda a escolha, só o nível
-    custo = 0.0
-    for i, k in enumerate(arcos):
-        a, _, c, _ = k
-        fob = psup.get((a, c), lgn_medio if c == "ngpl" else 0.0)
-        custo += m.Q[i] * (d.arcos[k] + fob)
-    custo += sum(m.U[j] * d.processos[p[1:]].get("catchem", 0.0) for j, p in enumerate(procs))
-    custo += sum(m.S[r, c] * (brent + 100) for r in d.refino for c in PRODUTOS)
-    m.obj = pyo.Objective(expr=custo + sum(custo_folga))
-    val, _ = resolver_highs(m)
-
-    def v(x) -> float:
-        return val.get(x.name, 0.0)
-
-    fluxo = {k: v(m.Q[i]) for i, k in enumerate(arcos) if v(m.Q[i]) > 1e-7}
-    processo = {p: v(m.U[j]) for j, p in enumerate(procs) if v(m.U[j]) > 1e-9}
-    nova = Memoria(fluxo=fluxo, gas_no_teto=set(no_teto_gas) if ano > 2022 else set())
+    fluxo = {k: x for k, x in p.fluxos.items() if x > 1e-7}
+    processo = {k: x for k, x in p.processos.items() if x > 1e-9}
+    nova = Memoria(fluxo=fluxo, gas_no_teto=set(n.gas_no_teto))
     for r in d.oferta:
         nova.petroleo[r] = sum(x for k, x in fluxo.items() if k[0] == r and k[2] in PETROLEO)
         nova.gas[r] = sum(x for k, x in fluxo.items() if k[0] == r and k[2] == "natgas")
@@ -437,20 +610,19 @@ def resolver_ano(
             nova.expansoes[r] = mem.expansoes.get(r, 0)
             continue
         x = sum(
-            u * sum(d.processos[p[1:]]["carga"].values()) for p, u in processo.items() if p[0] == r
+            u * sum(d.processos[k[1:]]["carga"].values()) for k, u in processo.items() if k[0] == r
         )
         nova.utilizacao[r] = x / cap[r]
         nova.expansoes[r] = mem.expansoes.get(r, 0) + (1 if x / cap[r] >= 0.9299 else 0)
-    return Resultado(
+    res = Resultado(
         ano=ano,
         fluxo=fluxo,
         processo=processo,
-        armazenado={
-            (r, c): v(m.S[r, c]) for r in d.refino for c in PRODUTOS if v(m.S[r, c]) > 1e-7
-        },
-        folgas={n: v(x) for n, x in folga.items() if v(x) > 1e-6},
+        armazenado={k: x for k, x in p.armazenado.items() if x > 1e-7},
+        folgas={k: x for k, x in p.folgas.items() if x > 1e-6},
         memoria=nova,
     )
+    return res, p
 
 
 def repartir_demanda(
@@ -477,17 +649,45 @@ class Passadas:
     gas: float  # consumo mundial de gás menos a produção dos EUA
 
 
+@dataclass
+class Problemas:
+    """Os LPs das duas passadas de um ano, guardados por quem resolve o mesmo ano várias vezes: o
+    ano é montado uma vez, e depois só os números mudam. `quente`: ver `Problema`."""
+
+    quente: bool = False
+    passadas: dict[int, ProblemaAno] = field(default_factory=dict)
+
+
 def resolver_passadas(
-    d: Dados, e: Entradas, ano: int, dem: dict[tuple[str, str], float], antes: Passadas | None
+    d: Dados,
+    e: Entradas,
+    ano: int,
+    dem: dict[tuple[str, str], float],
+    antes: Passadas | None,
+    problemas: Problemas | None = None,
 ) -> Passadas:
+    problemas = problemas or Problemas()
     eua = float(e.gas.loc["USA", ano] - e.perdas_gas_eua[ano])
     gas = sum(v for (_, c), v in dem.items() if c == "natgas") - eua
     cresc_gas = gas / antes.gas - 1 if antes else 0.0
-    p1 = resolver_ano(d, e, ano, antes.primeira if antes else Memoria(), dem, cresc_gas, None)
+
+    def passada(k: int, mem: Memoria, cresc: float | None) -> Resultado:
+        res, problemas.passadas[k] = resolver_ano(
+            d,
+            e,
+            ano,
+            mem,
+            dem,
+            cresc_gas,
+            cresc,
+            guardado=problemas.passadas.get(k),
+            quente=problemas.quente,
+        )
+        return res
+
+    p1 = passada(1, antes.primeira if antes else Memoria(), None)
     cresc = p1.memoria.total_petroleo / antes.primeira.total_petroleo - 1 if antes else None
-    p2 = resolver_ano(
-        d, e, ano, antes.resultado.memoria if antes else Memoria(), dem, cresc_gas, cresc
-    )
+    p2 = passada(2, antes.resultado.memoria if antes else Memoria(), cresc)
     return Passadas(p1.memoria, p2, gas)
 
 
@@ -550,7 +750,7 @@ def ajuste_precos(
 ) -> dict[tuple[str, str], float]:
     """WHM-14: diferença entre os preços de 2021 observados e os do modelo no mesmo ano."""
     ano = 2021
-    res = resolver_ano(d, e, ano, Memoria(), demanda_do_ano(e, ano), 0.0, None, calibracao=True)
+    res, _ = resolver_ano(d, e, ano, Memoria(), demanda_do_ano(e, ano), 0.0, None, calibracao=True)
     base = precos_atacado(d, e, res)
     aj = {k: v - base[k] for k, v in d.precos_calibracao.items() if k[1] != "natgas" and k in base}
     for r, p in gas_2021.items():

@@ -29,6 +29,7 @@ entradas:
   ferrovia: constante  # parcela das rodovias na carga: constante ou a do PDE 2035 (pde)
   elasticidade_diesel: -0.3  # de longo prazo, ao preço; 0 desliga
   ganho_caminhoes: 0  # % ao ano, além do ritmo histórico
+  partida_wham: fria  # ou quente: mais rápida, mas muda a escolha entre soluções de mesmo custo
 convergencia:
   tolerancia: 0.001
   max_iteracoes: 50

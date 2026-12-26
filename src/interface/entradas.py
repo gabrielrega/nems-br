@@ -322,6 +322,18 @@ _LISTA = [
             "equacao": ("Pela equação do modelo", "do modelo"),
         },
     ),
+    Entrada(
+        "partida_wham",
+        "outras",
+        "Cálculo da oferta mundial",
+        "cálculo",
+        {
+            "fria": ("Padrão, igual às rodadas de referência", "padrão"),
+            "quente": ("Rápido, para explorar", "rápido"),
+        },
+        ajuda="O rápido leva de um terço à metade do tempo. O custo do WHAM é o mesmo, mas, quando "
+        "há empate, ele pode escolher outra solução.",
+    ),
     Entrada("fator_brent", "outras", "Fator sobre o Brent", "fator do Brent", numero="fator"),
 ]
 ENTRADAS = {e.chave: e for e in _LISTA}

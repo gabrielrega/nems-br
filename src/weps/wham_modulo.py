@@ -16,6 +16,7 @@ MMBTU = {"gasoline": 5.222, "distillate": 5.77, "kerojet": 5.67, "lpg_rf": 3.4, 
 MARGEM_GAS = 0.517  # do preço na chegada ao atacado, US$/MMBtu (a da EIA, igual em toda região)
 PRIMEIRO_ANO_BRASIL = 2025  # até 2024 a produção de petróleo segue o STEO
 BCFD_POR_MM3D = 0.0353147
+PARTIDAS = ("fria", "quente")  # quente: cada LP parte da solução anterior
 PRODUTOS_DEMANDA = (
     "gasoline",
     "distillate",
@@ -114,6 +115,10 @@ class Wham(Modulo):
         )
         self.passadas: dict[int, wham.Passadas] = {}
         self.usadas: dict[int, tuple] = {}
+        partida = str(self.entradas.get("partida_wham") or "fria")
+        if partida not in PARTIDAS:
+            raise ValueError(f"partida_wham deve ser um de {PARTIDAS}: {partida}")
+        self.problemas = wham.Problemas(quente=partida == "quente")
 
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         dem = {
@@ -139,7 +144,12 @@ class Wham(Modulo):
         )
         if self.usadas.get(ano) != chave:
             self.passadas[ano] = wham.resolver_passadas(
-                self.dados, e, ano, wham.repartir_demanda(e, dem), self.passadas.get(ano - 1)
+                self.dados,
+                e,
+                ano,
+                wham.repartir_demanda(e, dem),
+                self.passadas.get(ano - 1),
+                self.problemas,
             )
             self.usadas[ano] = chave
         return pd.DataFrame(self.linhas(e, self.passadas[ano].resultado))

@@ -84,7 +84,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 
 ### NEMS-BR e WHAM na mesma rodada
 
-- `config/rodadas/nems_weps.yaml` roda a fase 5 e o WHAM juntos até convergir (cerca de 3 minutos),
+- `config/rodadas/nems_weps.yaml` roda a fase 5 e o WHAM juntos até convergir (cerca de 2 minutos),
   com o Brent do NEMS-BR nos dois.
 - **Do Brasil para o mundo:** produção de petróleo, gás nacional entregue, demanda de gás e,
   para petróleo e derivados, demanda, importação e exportação. O WHAM só escolhe os parceiros
@@ -103,9 +103,32 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - No fim do horizonte, com o Brent baixo, falta GLP na China (até 1,1 milhão de b/d). É a mesma falha
   do caso de preço baixo da EIA.
 
+### Velocidade: `partida_wham`
+
+O WHAM resolve o mesmo ano muitas vezes, com números um pouco diferentes. Ele é montado uma vez por
+ano, e só os números mudam. A entrada `partida_wham` diz de onde cada resolução começa:
+
+- `fria` (padrão): do zero. O resultado só depende das entradas do problema.
+- `quente`: da solução anterior. O custo ótimo é o mesmo, mas alguns problemas têm mais de uma solução
+  com esse custo (por exemplo, petróleo leve ou médio da mesma região), e qual delas sai depende das
+  resoluções anteriores.
+
+Medido em 26/12/2026, de 2026 a 2050, numa máquina de dois núcleos:
+
+| Rodada | Antes | `fria` | `quente` |
+|---|---|---|---|
+| `nems_weps` | 168 s | 111 s | 57 s |
+| `nems_weps_brent` | 417 s | 257 s | 85 s |
+
+A `fria` dá os mesmos resultados de antes, valor a valor. Na `quente`, a produção mundial de petróleo e
+a de cada região (até 0,2%) e o Brent (até 0,2%) quase não mudam. Mudam a divisão entre tipos de
+petróleo, o refino por região (até 2% do maior), a margem do refino (até US$ 0,42 por barril) e, em 4 dos
+25 anos, o custo marginal da eletricidade em mais de 1% (em 2040, na `nems_weps`, de R$ 136 para
+R$ 176/MWh). Ela serve para explorar cenários; para comparar com as rodadas de referência, use a `fria`.
+
 ### Brent pela capacidade da Opep do Oriente Médio
 
-- `config/rodadas/nems_weps_brent.yaml` (cerca de 10 minutos) usa o cenário de Brent como piso. Se a
+- `config/rodadas/nems_weps_brent.yaml` (cerca de 5 minutos) usa o cenário de Brent como piso. Se a
   produção pedida a Arábia Saudita, Iraque, Emirados, Kuwait e Irã passa da capacidade, o Brent sobe
   até caber. Resultados em `docs/comparacao/brent_endogeno.md`.
 - Entradas: `capacidade_opep` (a da AIE ou um número) e `crescimento_capacidade_opep` (% ao ano).

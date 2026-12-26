@@ -162,7 +162,7 @@ class WhamLigado(Wham):
         ieo = dict(zip(zip(x.ieo, x.produto, strict=True), x.valor, strict=True))
         ieo |= {("BRZ", c): v for c, v in brasil.items()}
         dem = wham.repartir_demanda(e, ieo)
-        return wham.resolver_passadas(self.dados, e, ano, dem, antes), e, ieo
+        return wham.resolver_passadas(self.dados, e, ano, dem, antes, self.problemas), e, ieo
 
     def _linhas_ligadas(self, ano, passadas, e, ieo) -> list[dict]:
         res = passadas.resultado

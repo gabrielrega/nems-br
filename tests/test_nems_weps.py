@@ -9,6 +9,7 @@ import yaml
 
 from nucleo.rodada import Rodada
 from weps import fronteira, wham_dados, wham_entradas
+from weps import wham as lp
 
 RAIZ = Path(__file__).resolve().parents[1]
 IMPORTADO = (RAIZ / "build/weps/barramento_wham_r.parquet").exists()
@@ -37,6 +38,31 @@ def test_converge_e_atende_a_demanda(ligada):
     t, conv, _ = ligada
     assert conv.convergiu.all()
     assert t["wham_demanda_nao_atendida"].max() < 0.01
+
+
+def test_ano_montado_uma_vez_da_o_mesmo_que_montar_sempre(ligada):
+    """O LP guardado, com os números trocados e partida fria, repete o LP montado do zero."""
+    _, _, wham = ligada
+    d, antes = wham.dados, wham.passadas[2026]
+    guardados, quentes = lp.Problemas(), lp.Problemas(quente=True)
+    for brent in (70.0, 90.0):
+        e = wham._mundo(2027, brent)
+        dem = lp.demanda_do_ano(e, 2027)
+        novo = lp.resolver_passadas(d, e, 2027, dem, antes)
+        assert lp.resolver_passadas(d, e, 2027, dem, antes, guardados) == novo
+        quente = lp.resolver_passadas(d, e, 2027, dem, antes, quentes)
+        assert quente.primeira.total_petroleo == pytest.approx(
+            novo.primeira.total_petroleo, rel=1e-3
+        )
+        if brent == 70.0:
+            montados = dict(guardados.passadas)
+    assert all(guardados.passadas[k] is p for k, p in montados.items())
+
+
+def test_partida_invalida():
+    with pytest.raises(ValueError, match="partida_wham"):
+        r = Rodada("config/rodadas/nems_weps.yaml", RAIZ, {"partida_wham": "morna"})
+        next(m for m in r.modulos if m.nome == "wham").preparar([2026])
 
 
 def test_brasil_chega_igual_ao_wham(ligada):

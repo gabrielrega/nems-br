@@ -370,8 +370,8 @@ refinarias fica dentro de 3% do BEN por derivado (gasolina, diesel, óleo combus
 nafta e GLP) e de 1% no total; a carga de petróleo e os principais fluxos de comércio dentro
 de 3% da ANP; e o saldo externo dentro de 1%. A rodada até 2050 converge em todos os anos.
 
-O Pyomo escreve o problema em MPS e o HiGHS (highspy) resolve, com a mesma instância do solver
-reaproveitada entre os problemas.
+O Pyomo monta o problema, `src/nemsbr/otimizacao.py` passa a matriz pela memória e o HiGHS (highspy)
+resolve, com a mesma instância do solver reaproveitada entre os problemas.
 
 ## E&P (fase 3, etapa 2)
 
@@ -582,7 +582,8 @@ python scripts/weps_importar.py
 python scripts/weps_ponto_fixo.py
 nems rodar config/rodadas/weps_w2.yaml   # WHAM, cerca de 1 minuto
 nems rodar config/rodadas/weps_w2_brasil.yaml   # com o Brasil do NEMS-BR
-nems rodar config/rodadas/nems_weps.yaml        # NEMS-BR e WHAM juntos, cerca de 3 minutos
+nems rodar config/rodadas/nems_weps.yaml        # NEMS-BR e WHAM juntos, cerca de 2 minutos
+nems rodar config/rodadas/nems_weps.yaml --entrada partida_wham=quente   # cerca de 1 minuto
 python scripts/comparar_wham.py          # contra a EIA, cerca de 5 minutos
 ```
 
