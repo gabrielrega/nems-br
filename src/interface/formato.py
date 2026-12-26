@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
+import math
+
 from shiny import ui
+
+
+def casas(x: float | None, n: int = 1) -> str:
+    """'1.234,5', com número fixo de casas."""
+    if x is None or not math.isfinite(x):
+        return "–"
+    txt = f"{x:,.{n}f}".translate(str.maketrans(",.", ".,")).replace("-", "−")
+    return txt[1:] if txt.startswith("−") and not txt.strip("−0.,") else txt
 
 
 def num(x: float | None) -> str:
@@ -16,7 +26,7 @@ def num(x: float | None) -> str:
         txt = f"{x:,.0f}"
     else:
         txt = f"{x:.4g}"
-    return txt.replace(",", "\u2009").replace(".", ",")
+    return txt.translate(str.maketrans(",.", ".,"))
 
 
 def pct(x: float) -> str:

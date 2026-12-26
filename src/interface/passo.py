@@ -440,7 +440,7 @@ def tabela_iteracao(exe: Reproducao, p: Parada) -> ui.Tag:
 
 def tabela_barramento(exe: Reproducao, p: Parada, so_tocadas: bool, cada_chave: bool) -> ui.Tag:
     if p.ano is None:
-        return ui.p("A rodada terminou: os valores finais estão na aba Resultados.")
+        return ui.p("A rodada terminou: os valores finais estão na aba Explorar.")
     reg = exe.registro
     registro = exe.registro_do_ano(p.ano)
     lidas = gravadas = set()
@@ -521,7 +521,7 @@ def narrativa(exe: Reproducao, p: Parada) -> list[str]:
     if p.tipo == "fim":
         return [
             f"Fim da rodada <code>{escape(exe.nome)}</code>. Os resultados dela estão nas abas "
-            "Passagens, Resultados e Convergência."
+            "Painel e Explorar."
         ]
     if p.tipo == "ano":
         n, ok = exe.anos[p.ano]
@@ -662,7 +662,7 @@ def ui_aba() -> ui.NavPanel:
         "Passo a passo",
         ui.layout_sidebar(
             ui.sidebar(
-                ui.input_select("s_rodada", "Rodada", choices=[]),
+                ui.input_select("s_rodada", "Cenário", choices=[]),
                 ui.hr(),
                 ui.h6("Ir para"),
                 ui.input_select("s_ano", "Ano", choices=[]),
@@ -748,7 +748,7 @@ def servidor(
         """A rodada escolhida, ou o motivo de não dar para percorrê-la."""
         rid = input.s_rodada()
         if not rid:
-            return None, "Nenhuma rodada pronta ainda. Faça uma na aba Rodar."
+            return None, "Nenhum cenário rodado ainda. Rode um em Novo cenário."
         pasta = raiz / "rodadas" / rid
         if not Trilha.existe(pasta):
             return None, (

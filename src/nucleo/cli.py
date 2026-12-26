@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("config")
     r.add_argument("--entrada", action="append", help="chave=valor, sobrepõe as entradas")
     r.add_argument("--id", help="nome da pasta em rodadas/ (padrão: data, hora e nome)")
+    r.add_argument("--titulo", help="nome do cenário na interface (padrão: o que ele muda)")
     r.add_argument(
         "--sem-trilha",
         action="store_true",
@@ -58,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     raiz = Path(a.raiz).resolve()
 
     if a.cmd == "rodar":
-        from .execucao import executar_acompanhada, registrar_falha
+        from .execucao import executar_acompanhada, gravar_rotulo, registrar_falha
         from .rodada import Rodada, novo_id
 
         if a.id and Path(a.id).name != a.id:
@@ -70,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
                 registrar_falha(raiz / "rodadas" / a.id, e)
             raise
         pasta = raiz / "rodadas" / (a.id or novo_id(rodada.config["nome"]))
+        if a.titulo:
+            pasta.mkdir(parents=True, exist_ok=True)
+            gravar_rotulo(pasta, {"titulo": a.titulo})
         executar_acompanhada(rodada, pasta, trilha=not a.sem_trilha)
         conv = pd.read_parquet(pasta / "convergencia.parquet")
         print(f"rodada gravada em {pasta}")

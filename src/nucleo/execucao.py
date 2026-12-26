@@ -25,6 +25,7 @@ from .rodada import Rodada, novo_id
 
 ANDAMENTO = "andamento.json"
 LOG = "log.txt"
+ROTULO = "rotulo.json"  # título dado pelo usuário; não faz parte dos resultados
 ATIVAS = ("iniciando", "rodando")
 INTERVALO = 0.2  # segundos entre gravações do andamento durante a rodada
 
@@ -66,6 +67,20 @@ def _processo(dados: dict) -> psutil.Process | None:
         return None if p.status() == psutil.STATUS_ZOMBIE else p
     except (KeyError, TypeError, ValueError, psutil.Error):
         return None
+
+
+def ler_rotulo(pasta: str | Path) -> dict:
+    try:
+        dados = json.loads((Path(pasta) / ROTULO).read_text(encoding="utf-8"))
+        return dados if isinstance(dados, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def gravar_rotulo(pasta: str | Path, dados: dict) -> None:
+    (Path(pasta) / ROTULO).write_text(
+        json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
 
 
 def _agora() -> str:
@@ -156,7 +171,12 @@ def em_curso(raiz: str | Path) -> Path | None:
     return None
 
 
-def disparar(config: str, raiz: str | Path, entradas: dict[str, Any] | None = None) -> Path:
+def disparar(
+    config: str,
+    raiz: str | Path,
+    entradas: dict[str, Any] | None = None,
+    titulo: str | None = None,
+) -> Path:
     """Abre `nems rodar` num processo separado e devolve a pasta da rodada."""
     raiz = Path(raiz).resolve()
     atual = em_curso(raiz)
@@ -165,6 +185,8 @@ def disparar(config: str, raiz: str | Path, entradas: dict[str, Any] | None = No
     rid = novo_id(Path(config).stem)
     pasta = raiz / "rodadas" / rid
     pasta.mkdir(parents=True)
+    if titulo:
+        gravar_rotulo(pasta, {"titulo": titulo})
     cmd = [sys.executable, "-m", "nucleo.cli", "--raiz", str(raiz), "rodar", str(config)]
     cmd += ["--id", rid]
     for k, v in (entradas or {}).items():

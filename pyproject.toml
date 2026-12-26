@@ -15,7 +15,6 @@ dependencies = [
     "pyomo>=6.7",
     "highspy>=1.7",
     "shiny>=1.0",
-    "matplotlib>=3.8",
     "psutil>=5.9",
 ]
 
@@ -27,6 +26,9 @@ nems = "nucleo.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+interface = ["estatico/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

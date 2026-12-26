@@ -140,13 +140,30 @@ o FOB implícito da ANP.
 nems interface      # abre em http://127.0.0.1:8000
 ```
 
-A interface roda no seu computador e só visualiza. O botão **Rodar** abre `nems rodar` num
-processo separado do Python, o mesmo comando do terminal, e a tela lê o andamento dele. Fechar
-a página ou a interface não interrompe a rodada, que também pode ser cancelada pela tela. Roda
-uma de cada vez. As rodadas feitas no terminal aparecem na interface sozinhas.
+A interface roda no seu computador, sem internet, e só visualiza. Cada cenário é um `nems rodar`
+num processo separado do Python, o mesmo comando do terminal: fechar a página ou a interface não
+interrompe a rodada. Os cenários rodados no terminal aparecem sozinhos.
 
-A aba **Passo a passo** percorre uma rodada pronta, para a frente e para trás, por módulo,
-iteração ou ano. A versão que rodava no navegador (Shinylive, no GitHub Pages) foi retirada.
+- **Painel.** Quinze indicadores-chave de um cenário base e a diferença de até três outros, num ano
+  à escolha, com o gráfico do indicador ao lado e os gráficos por tema (economia, petróleo,
+  derivados, gás, eletricidade, transporte, consumo e emissões). Avisa quando os cenários foram
+  feitos com versões diferentes do código.
+- **Novo cenário.** Todas as entradas do modelo escolhido, por tema e em palavras, com as que
+  fogem do padrão realçadas e o comando equivalente do terminal. As comparações prontas (Brent,
+  PIB, reservas, carbono, eletrificação e hidrologia) rodam a referência e duas variações,
+  aproveitando o que já existe. Roda um de cada vez, com fila; a fila se perde se a interface for
+  encerrada, mas a rodada em andamento, não.
+- **Cenários.** O que já foi rodado, com nome, o que muda, data, duração e convergência. Dá para
+  renomear, arquivar e criar outro a partir de um deles. O nome e o arquivamento ficam em
+  `rotulo.json`, na pasta da rodada, fora dos resultados.
+- **Explorar.** Qualquer variável, por região e detalhe, em valores, índice ou diferença para a
+  base, e todos os resultados num CSV.
+- **Preço do Brent.** Os cenários sintéticos de preço.
+- **Por dentro do modelo.** Passo a passo (percorre uma rodada pronta por módulo, iteração ou ano),
+  Passagens e Convergência.
+
+Todo gráfico tem tabela, CSV e PNG. Uma entrada nova do modelo deve ser cadastrada em
+`src/interface/entradas.py`, e um indicador ou gráfico novo, em `src/interface/indicadores.py`.
 
 ## Como usar
 
@@ -167,6 +184,7 @@ nems rodar config/rodadas/fase2.yaml                  # fase 2 (primeiro laço)
 nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
 nems rodar config/rodadas/mvp_fase1.yaml              # MVP da fase 1 (só IEM-BR)
 nems rodar config/rodadas/retro2010.yaml --entrada tendencia=pre_amostra  # teste retroativo
+nems rodar config/rodadas/fase5.yaml --entrada cenario_pib=baixo --titulo "PIB fraco"  # nome na interface
 nems brent gerar meu_cenario --nivel-longo-prazo 85    # novo cenário sintético
 nems interface                                         # interface em http://127.0.0.1:8000
 ```
