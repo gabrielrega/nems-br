@@ -211,6 +211,7 @@ def erro_demandas() -> pd.DataFrame:
     dom = pop / hi.habitantes_por_domicilio(hi.carregar_compilado(RAIZ), list(range(2000, FIM + 1)))
     a = va.assign(pib_per_capita=va.pib / pop, populacao=pop, domicilios=dom)
     a = a.join(sg.indices_historicos(_ler("industria/producao_segmentos.parquet"), FIM))
+    a["ind_outros"] = va.pib / va.pib[FIM]  # DEM-14
     a = a.join(ed.indices_historicos(RAIZ, dom, va["servicos"], FIM, FIM))
 
     def residuo(s: str, g: str, b: int) -> pd.Series:

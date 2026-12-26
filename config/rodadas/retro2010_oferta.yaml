@@ -56,5 +56,6 @@ modulos:
 - contrato: contratos/fase3/refino.yaml
   parametros:
     calibracao: dados/parametros/retro/calibracao_refino_{retro_ano_base}.yaml
+    calibracao_troca: dados/parametros/calibracao_troca_refino.yaml
     calibracao_fase2: dados/parametros/retro/calibracao_fase2_{retro_ano_base}.yaml
     calibracao_gas: dados/parametros/retro/calibracao_refino_{retro_ano_base}.yaml

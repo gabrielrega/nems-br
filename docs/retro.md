@@ -83,7 +83,8 @@ rodadas convergem. Os números abaixo já incluem a frota de veículos, a reesti
 dos flex, a indústria por segmento, os motores do setor energético, os estoques dos edifícios e a
 cocção nas casas (seções seguintes), e o diesel da fase 5 (TDM-8 e TDM-9); a evolução está no histórico do repositório.
 
-Desde 2010, ficam dentro da tolerância 1 de 6 agregados e 15 de 24 setores e regiões; desde 2012, 4 de 6 e 15 de 24. Antes do diesel novo eram 2 e 12 desde 2010.
+Desde 2010, ficam dentro da tolerância 1 de 6 agregados e 17 de 24 setores e regiões; desde 2012, 3 de 6 e 16 de 24.
+A seção "Fechamento da fase 5", no fim, diz o que mudou por último e o que ficou. **A tabela e a lista abaixo são de antes dessas mudanças.**
 
 | desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
 |---|---|---|---|
@@ -677,8 +678,7 @@ Pendências dos preços (etapa 5.2):
 
 Pendências do refino (etapa 5.3):
 
-1. Deixar as refinarias passarem nafta para a gasolina, dentro de um limite observado. É o maior erro
-   que sobra com a carga certa.
+1. ~~Deixar as refinarias passarem nafta para a gasolina~~ (feito, abaixo).
 2. Um motivo para a refinaria rodar abaixo do máximo: custo operacional ou a regra da demanda sobre a
    capacidade.
 
@@ -696,3 +696,35 @@ Pendências do despacho e do balanço de gás (etapa 5.3):
 2. ~~Um valor para a água guardada, no lugar da meta fixa da ELE-3~~ (feito em 24/12/2026).
 3. Estender depois de 2035 o limite de regaseificação e a expansão, que hoje são extrapolação.
 4. Um limite para o gasoduto que acompanhe a produção da Bolívia (o PDE 2035 já o reduz na projeção).
+
+## Fechamento da fase 5 (25/12/2026)
+
+Três regras entraram por último: a divisão regional do ciclo Otto, o segmento industrial "outros" pelo PIB
+(`docs/estimacao/demandas_fase5.md`) e a nafta que passa para a gasolina (`docs/estimacao/troca_gasolina.md`).
+
+| erro médio, sem tendência | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| agregados dentro de 3% | 1 de 6 | 1 de 6 | 4 de 6 | 3 de 6 |
+| setores e regiões dentro de 10% | 15 de 24 | 17 de 24 | 15 de 24 | 16 de 24 |
+| eletricidade | 5,7% | 3,9% | 3,0% | 1,5% |
+| gás natural | 5,5% | 6,5% | 6,1% | 6,8% |
+| derivados de petróleo | 3,1% | 3,4% | 3,0% | 3,3% |
+| indústria, total | 1,1% | 2,0% | 1,4% | 3,1% |
+| indústria, "outros" | 22,6% | 4,8% | 18,7% | 5,2% |
+| gasolina C, Nordeste | 12,3% | 5,8% | 4,8% | 8,2% |
+| produção de gasolina A, com a carga certa | 16,4% | 6,6% | 8,3% | 8,5% |
+| produção de nafta, com a carga certa | 55,1% | 12,7% | 40,7% | 42,1% |
+
+- **O portão continua não cumprido.** O consumo total erra 1,4% desde 2010 e 1,2% desde 2012.
+- **O ganho não é geral.** A eletricidade, a gasolina do Norte e do Nordeste e o refino desde 2010 melhoram. O
+  gás, os derivados e o total da indústria pioram: "outros" baixo demais compensava o excesso dos demais
+  segmentos. Desde 2012 a nafta não melhora, porque o refino daquele ano já produzia muito mais gasolina.
+- **Uma tendência geral não resolve.** Foi testada de novo, amortecida e com os parâmetros escolhidos só com
+  dados até 2010: baixaria o erro de 2010 em diante em 2%. A fase 5 segue sem tendência
+  (`docs/estimacao/macro.md`).
+- **O que segue fora da tolerância desde 2010:** etanol do Norte, do Nordeste, do Centro-Oeste e do Sul; diesel
+  do Centro-Oeste; gasolina do Sudeste; gás e eletricidade no transporte. Nos agregados, eletricidade, gás,
+  derivados, biomassa e carvão.
+- **O que faria diferença** pede dado novo: atividade regional para o diesel, consumo próprio por refinaria,
+  temperatura e expansão da rede de gás. Acertar o passado escolhendo regra caso a caso não melhoraria a
+  previsão.

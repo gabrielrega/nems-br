@@ -221,6 +221,7 @@ def main() -> int:  # noqa: PLR0915
     )
     # segmentos industriais: produção realizada, desde 2002 (na pre_amostra, a janela encurta)
     ativ = ativ.join(sg.indices_historicos(_ler("industria/producao_segmentos.parquet"), ab))
+    ativ["ind_outros"] = pib_i  # DEM-14
     # estoques dos edifícios: eletrodomésticos por domicílio (2000) e área comercial (2006)
     dom_h = pop / h.habitantes_por_domicilio(comp, list(range(2000, ANO_FIM + 1)))
     ativ = ativ.join(ed.indices_historicos(RAIZ, dom_h, va["servicos"], ab, ANO_FIM))

@@ -43,8 +43,16 @@ class Emissoes(Modulo):
                 for g, v in emissao.items():
                     gas[g] += v
 
+        com_gas, co2_h2 = 1.0, 0.0
+        if "hidrogenio_producao" in self.contrato.le:  # HID-5: a eletrólise não queima gás
+            rotas = ("existente", "smr", "smr_ccs", "eletrolise")
+            h2 = {r: estado.valor("hidrogenio_producao", "BR", r) for r in rotas}
+            com_gas = 1 - h2["eletrolise"] / sum(h2.values())
         for i in cal["itens"]:
             x = estado.valor(i["variavel"], "BR", i["chave"])
+            if i["variavel"] == "refino_carga":  # EMI-5
+                x *= com_gas
+                co2_h2 += i["coef"]["co2"] * x
             if i.get("mistura"):  # diesel puro de um grupo que inclui o biodiesel
                 x *= mistura
             x **= i.get("expoente", 1.0)
@@ -78,4 +86,6 @@ class Emissoes(Modulo):
                 setor["total"] / cal["total_ano_base"] / estado.valor("pib_indice", "BR"),
             ),
         ]
+        if "emissoes_hidrogenio" in self.contrato.grava:
+            linhas.append(self.linha("emissoes_hidrogenio", "BR", co2_h2))
         return pd.DataFrame(linhas)

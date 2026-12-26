@@ -1,0 +1,55 @@
+variaveis:
+  hidrogenio_demanda:
+    descricao: Demanda de hidrogênio
+    unidade: mil t
+    regioes: [BR]
+    setores: [refino, amonia, total]
+    piso: 1.0
+  hidrogenio_producao:
+    descricao: Produção de hidrogênio por rota
+    unidade: mil t
+    regioes: [BR]
+    setores: [existente, smr, smr_ccs, eletrolise]
+    piso: 1.0
+  hidrogenio_custo:
+    descricao: Custo nivelado do hidrogênio em unidade nova
+    unidade: US$ de 2025/kg
+    regioes: [BR]
+    setores: [smr, smr_ccs, eletrolise]
+    piso: 0.01
+  hidrogenio_gas:
+    descricao: Gás do hidrogênio que não está na demanda setorial (negativo quando a eletrólise o poupa)
+    unidade: milhões de m³/d
+    regioes: [BR]
+    setores: [total]
+    piso: 0.1
+  hidrogenio_eletricidade:
+    descricao: Eletricidade da produção de hidrogênio além da reforma
+    unidade: 10³ tep
+    regioes: [BR]
+    setores: [total]
+    piso: 10.0
+  emissoes_hidrogenio:
+    descricao: CO2 do gás que vira hidrogênio nas refinarias
+    unidade: milhões de t de CO2
+    regioes: [BR]
+    setores: [total]
+    piso: 0.1
+  captura_fracao:
+    descricao: Parcela do CO2 de cada fonte com captura instalada pelo preço de carbono
+    unidade: fração
+    regioes: [BR]
+    setores: [etanol, hidrogenio, siderurgia]
+    piso: 0.01
+  co2_capturado:
+    descricao: CO2 capturado e armazenado
+    unidade: milhões de t de CO2
+    regioes: [BR]
+    setores: [etanol, hidrogenio, hidrogenio_novo, siderurgia, total]
+    piso: 0.1
+  emissoes_liquidas:
+    descricao: Emissões da energia menos o CO2 capturado; o do etanol conta como remoção
+    unidade: milhões de t de CO2 equivalente
+    regioes: [BR]
+    setores: [total, total_com_coque]
+    piso: 1.0

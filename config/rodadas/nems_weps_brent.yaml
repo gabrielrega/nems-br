@@ -15,6 +15,8 @@ entradas:
   volta_ao_pib: ligada  # preço e produção de petróleo fora da referência mudam o PIB; ou desligada
   cenario_cambio: referencia  # câmbio real: referencia, valorizado, desvalorizado ou um número (R$/US$)
   cenario_carbono: zero  # US$/t de CO2: zero, sbce, aie_nze ou um número
+  cenario_amonia: atuais  # fábricas de fertilizantes a gás: atuais, planos ou parada
+  projeto_fs: sim  # captura na usina de etanol de Lucas do Rio Verde: sim ou nao
   cobertura_carbono: todos  # quem paga: todos ou industria_e_eletricidade
   cenario_recursos: tendencia  # entrada nas reservas de petróleo: tendencia, alto ou baixo
   cenario_bolivia: declinio  # excedente de gás da Bolívia: declinio ou mantida
@@ -61,6 +63,7 @@ modulos:
 - contrato: contratos/fase3/refino.yaml
   parametros:
     calibracao_gas: dados/parametros/calibracao_gas_fase5.yaml
+    calibracao_troca: dados/parametros/calibracao_troca_refino.yaml
 - contrato: contratos/saldo_externo.yaml
 - contrato: contratos/espelhos/premissas_expansao.yaml
 - contrato: contratos/espelhos/potencia.yaml
@@ -68,5 +71,7 @@ modulos:
 - contrato: contratos/fase5/expansao.yaml
 - contrato: contratos/fase5/eletricidade.yaml
 - contrato: contratos/fase5/tarifa.yaml
+- contrato: contratos/fase5/hidrogenio.yaml
 - contrato: contratos/fase5/emissoes.yaml
+- contrato: contratos/fase5/captura.yaml
 - contrato: contratos/weps/wham_equilibrio.yaml

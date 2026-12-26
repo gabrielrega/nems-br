@@ -1,0 +1,46 @@
+# Hidrogênio e captura de CO2 (HMM-BR e CCATS-BR). Escrito à mão, dos documentos públicos citados.
+# O que é hipótese está marcado. Leitura em docs/estimacao/hidrogenio_ccs.md.
+ano_base: 2025
+fator_2023_para_2025: 1.0566  # CPI dos EUA (dados/base/eua/cpi_anual.parquet)
+fator_2018_para_2025: 1.2822
+hidrogenio:
+  # EPE, Panorama Atual do Hidrogênio no Brasil, 2026: uso por local em 2025, mil t
+  demanda_refino: 338.0
+  # EPE, NT-EPE-DPG-SDB-2022-01: capacidade ociosa nas refinarias, mil t por ano
+  capacidade_ociosa: 200.0
+  # Fábricas de fertilizantes a gás. A de Araucária usa resíduo asfáltico e fica fora.
+  amonia:
+    # Bahia e Sergipe venderam 500 mil t de ureia e 135 mil t de amônia em 2026
+    # (https://ne9.com.br/petrobras-ureia-fertilizantes-bahia-sergipe-2026). Com 0,57 t de amônia por t
+    # de ureia e 0,178 t de hidrogênio por t de amônia: 75 mil t de hidrogênio.
+    atuais: {2026: 75.0}
+    # Com a de Três Lagoas, prevista para 2029 no plano 2027-2031 da Petrobras (de 20% para 35% da
+    # demanda de ureia); aqui, um ano depois e com o mesmo uso das duas em operação (hipótese)
+    planos: {2026: 75.0, 2030: 167.0}
+    parada: {2026: 0.0}
+  vida_util: 25  # anos, das unidades existentes, em linha reta (hipótese)
+  # EIA, Assumptions to the AEO2026, Hydrogen Market Module, tabelas 1, 2 e 7 (US$ de 2023 por kg)
+  rotas:
+    smr: {capital: 2.97, fixo: 0.11, variavel: 0.03, eletricidade_kwh: 0.13, gas_mmbtu: 0.18, co2_kg: 9.37, captura: 0.0, aprendizado_2035: 0.01}
+    smr_ccs: {capital: 7.38, fixo: 0.25, variavel: 0.06, eletricidade_kwh: 1.5, gas_mmbtu: 0.17, co2_kg: 9.94, captura: 0.963, aprendizado_2035: 0.08}
+    eletrolise: {capital: 14.75, fixo: 0.99, variavel: 0.03, eletricidade_kwh: 55.5, gas_mmbtu: 0.0, co2_kg: 0.0, captura: 0.0, aprendizado_2035: 0.30}
+  taxa: 0.08  # real, ao ano (hipótese)
+  prazo: 20  # anos (hipótese)
+  dispersao: 0.1  # US$/kg do logit entre as rotas (hipótese)
+captura:
+  # NETL, Cost of Capturing CO2 from Industrial Sources, 2023: adaptação, US$ de 2018 por t, com compressão
+  custo_2018:
+    etanol: 32.0
+    hidrogenio: 61.7
+    siderurgia: 65.9
+  # AIE, citada pela ANP (Implementação do marco regulatório de CCUS no país, 2024), US$ por t
+  transporte_e_armazenamento: 30.0
+  fracao_maxima: 0.9
+  anos_de_adaptacao: 15  # em linha reta, do primeiro ano em que o preço cobre o custo (hipótese)
+  primeiro_ano: 2031  # hipótese: projeto e licença
+  # Estequiometria da fermentação: 0,955 t de CO2 por t de etanol, 0,75 t por m³ de anidro e 0,72 de
+  # hidratado. Confere com os 27 milhões de t que a EPE dá para 2024.
+  etanol_t_por_m3: 0.73
+  # FS, Lucas do Rio Verde: 423 mil t por ano, obra pronta e licença da ANP pendente em set/2026
+  # (https://brasilenergia.com.br/brasilenergia/rio-oil-gas-energy-2026/fs-quer-comecar-operar-planta-de-beccs-ainda-este-ano)
+  projetos: {fs: {inicio: 2027, mt: 0.423}}

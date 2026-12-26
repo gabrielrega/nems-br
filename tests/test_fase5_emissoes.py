@@ -88,7 +88,9 @@ def test_seca_e_pib_aumentam_as_emissoes(raiz, ref):
 
 
 def test_nenhum_modulo_le_as_emissoes():
-    """O EPM-BR só contabiliza: se algum módulo ler emissões, o laço precisa ser revisto."""
+    """O EPM-BR só contabiliza. A captura as lê e também não devolve nada: se outro módulo ler
+    emissões ou captura, o laço precisa ser revisto."""
     for arq in (RAIZ / "contratos").rglob("*.yaml"):
         c = yaml.safe_load(arq.read_text("utf-8"))
-        assert not any(str(v).startswith("emissoes") for v in c.get("le") or []), arq.name
+        lidas = [v for v in c.get("le") or [] if str(v).startswith(("emissoes", "co2_capturado"))]
+        assert not lidas or c["modulo"] == "captura", arq.name

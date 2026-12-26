@@ -99,6 +99,7 @@ def test_lista_do_pde_esta_em_dia():
         "pivo_macro_fase5.parquet",
         "iem_br.yaml",
         "iem_eia_aeo2025.yaml",
+        "hidrogenio_ccs.yaml",  # escrito à mão, com as fontes no arquivo
     }
     for nome in lidos:
         arq = Path(nome).name

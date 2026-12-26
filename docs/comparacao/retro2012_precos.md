@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_precos.py`. Leitura em `docs/retro.md`.
 
 Os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV saem dos módulos da projeção, com o Brent, o câmbio e a oferta de etanol realizados e as equações calibradas em 2012. Os demais motores são os da etapa 1, sem tendência. Erros em 2013–2025.
 
-Rodadas: preços realizados `20261225-004338-671158_retro2010`; endógenos `20261225-004340-139243_retro2010_precos`.
+Rodadas: preços realizados `20261225-203409-493245_retro2010`; endógenos `20261225-203410-885482_retro2010_precos`.
 
 ## Preços ao consumidor
 
@@ -12,8 +12,8 @@ Contra a ANP, em R$ de 2025. Passeio aleatório: o preço de 2012 mantido.
 
 | produto | erro médio | viés | erro em 2025 | erro médio do passeio aleatório | em 2025 |
 |---|---:|---:|---:|---:|---:|
-| Gasolina C | 11,5% | -10,6% | -13,8% | 6,7% | -8,3% |
-| Etanol hidratado | 6,7% | -3,2% | -11,0% | 6,4% | -6,6% |
+| Gasolina C | 11,5% | -10,6% | -13,9% | 6,7% | -8,3% |
+| Etanol hidratado | 6,9% | -3,4% | -11,4% | 6,4% | -6,6% |
 | Diesel B | 29,4% | -29,4% | -40,8% | 17,1% | -28,5% |
 | GLP (botijão) | 22,0% | -21,6% | -29,9% | 15,7% | -24,3% |
 | GNV | 26,3% | -25,8% | -33,4% | 15,2% | -23,2% |
@@ -23,7 +23,7 @@ Contra a ANP, em R$ de 2025. Passeio aleatório: o preço de 2012 mantido.
 | Gasolina C (R$/l), realizado | 5,70 | 5,50 | 5,74 | 6,39 | 5,82 | 6,89 | 6,22 | 6,22 |
 | Gasolina C (R$/l), modelo | 5,70 | 5,63 | 4,57 | 5,38 | 4,85 | 6,70 | 5,75 | 5,36 |
 | Etanol hidratado (R$/l), realizado | 3,99 | 3,78 | 4,09 | 4,20 | 4,02 | 5,08 | 4,07 | 4,27 |
-| Etanol hidratado (R$/l), modelo | 3,99 | 4,10 | 3,81 | 4,09 | 3,75 | 4,75 | 3,97 | 3,80 |
+| Etanol hidratado (R$/l), modelo | 3,99 | 4,09 | 3,80 | 4,08 | 3,74 | 4,74 | 3,96 | 3,79 |
 | Diesel B (R$/l), realizado | 4,36 | 4,64 | 4,70 | 5,07 | 4,65 | 7,57 | 6,24 | 6,10 |
 | Diesel B (R$/l), modelo | 4,36 | 4,17 | 2,80 | 3,69 | 3,09 | 5,14 | 4,07 | 3,61 |
 | GLP (botijão) (R$/GJ), realizado | 137,32 | 133,27 | 142,51 | 166,05 | 161,74 | 210,14 | 182,31 | 181,37 |
@@ -41,38 +41,38 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 | Comercial | 2,8% | -1,2% | 2,8% | -1,1% |
 | Público | 6,7% | -5,5% | 6,5% | -5,2% |
 | Agropecuário | 5,3% | +13,5% | 5,3% | +13,5% |
-| Industrial | 1,4% | +2,0% | 1,5% | +2,0% |
+| Industrial | 3,1% | +4,8% | 3,1% | +4,9% |
 | Não energético | 4,2% | +1,2% | 4,2% | +1,2% |
-| Setor energético | 3,6% | +3,0% | 8,6% | +1,2% |
+| Setor energético | 3,7% | +2,5% | 8,7% | +1,0% |
 | Transportes: gás natural e eletricidade | 11,6% | +31,9% | 12,8% | +45,7% |
-| Rodoviário: Gasolina A | 7,7% | -0,7% | 18,2% | +6,3% |
-| Rodoviário: Etanol (anidro e hidratado) | 4,2% | -9,9% | 12,5% | -13,0% |
+| Rodoviário: Gasolina A | 8,0% | -0,2% | 18,3% | +6,6% |
+| Rodoviário: Etanol (anidro e hidratado) | 4,4% | -10,7% | 12,6% | -13,2% |
 | Rodoviário: Diesel A | 4,3% | -7,8% | 7,0% | +5,3% |
 | Rodoviário: Biodiesel | 4,3% | -7,8% | 7,0% | +5,3% |
 | Rodoviário (TDM-BR) | 3,5% | -6,2% | 6,3% | +1,7% |
-| Biomassa | 2,0% | -1,5% | 2,9% | -2,3% |
-| Carvão e outros | 5,4% | -9,7% | 5,4% | -9,7% |
-| Derivados de petróleo | 3,0% | +2,4% | 8,8% | +9,4% |
-| Eletricidade | 3,0% | -6,5% | 3,2% | -6,6% |
-| Gás natural | 6,1% | +17,2% | 6,1% | +18,4% |
-| Consumo coberto (total) | 1,3% | -0,9% | 1,8% | +1,6% |
-| Norte: gasolina C | 3,6% | -10,1% | 4,8% | -5,6% |
-| Norte: etanol hidratado | 22,8% | -41,4% | 38,9% | -56,3% |
+| Biomassa | 2,0% | -1,4% | 2,8% | -2,0% |
+| Carvão e outros | 5,3% | -9,6% | 5,3% | -9,6% |
+| Derivados de petróleo | 3,3% | +2,8% | 9,1% | +9,8% |
+| Eletricidade | 1,5% | -4,2% | 1,7% | -4,3% |
+| Gás natural | 6,8% | +21,0% | 7,0% | +22,2% |
+| Consumo coberto (total) | 1,2% | +0,0% | 2,3% | +2,5% |
+| Norte: gasolina C | 6,3% | +2,0% | 9,9% | +7,0% |
+| Norte: etanol hidratado | 17,9% | -33,5% | 32,8% | -49,6% |
 | Norte: diesel B | 5,2% | -2,7% | 9,3% | +11,0% |
-| Nordeste: gasolina C | 4,8% | -14,9% | 6,8% | -8,9% |
-| Nordeste: etanol hidratado | 28,7% | -22,2% | 48,2% | -43,9% |
+| Nordeste: gasolina C | 8,2% | +1,5% | 14,6% | +8,5% |
+| Nordeste: etanol hidratado | 20,6% | -7,3% | 41,6% | -32,0% |
 | Nordeste: diesel B | 4,4% | -3,9% | 12,1% | +10,6% |
-| Centro-Oeste: gasolina C | 14,9% | +16,2% | 27,2% | +23,1% |
-| Centro-Oeste: etanol hidratado | 22,0% | -29,5% | 41,4% | -34,7% |
+| Centro-Oeste: gasolina C | 11,5% | +9,6% | 23,2% | +15,6% |
+| Centro-Oeste: etanol hidratado | 24,2% | -33,5% | 42,6% | -37,6% |
 | Centro-Oeste: diesel B | 10,9% | -22,0% | 8,4% | -12,1% |
-| Sudeste: gasolina C | 16,9% | +8,9% | 32,7% | +16,8% |
-| Sudeste: etanol hidratado | 12,1% | -12,0% | 33,4% | -18,7% |
+| Sudeste: gasolina C | 15,2% | +6,6% | 30,5% | +13,8% |
+| Sudeste: etanol hidratado | 13,3% | -13,8% | 33,8% | -19,3% |
 | Sudeste: diesel B | 6,4% | +4,8% | 16,6% | +19,8% |
-| Sul: gasolina C | 4,6% | -7,5% | 10,1% | -0,1% |
-| Sul: etanol hidratado | 15,1% | +23,7% | 34,9% | -6,4% |
+| Sul: gasolina C | 6,6% | -18,4% | 8,5% | -11,9% |
+| Sul: etanol hidratado | 8,8% | +9,2% | 36,6% | -16,0% |
 | Sul: diesel B | 7,1% | -11,0% | 3,6% | +1,4% |
 
 Portão (agregados até 3%, setores e regiões até 10%):
 
-- preços realizados: 4 de 6 agregados e 15 de 24 setores e regiões.
-- preços endógenos: 2 de 6 agregados e 13 de 24 setores e regiões.
+- preços realizados: 3 de 6 agregados e 16 de 24 setores e regiões.
+- preços endógenos: 3 de 6 agregados e 13 de 24 setores e regiões.

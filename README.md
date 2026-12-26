@@ -22,10 +22,18 @@ O Brasil está virando uma região inteiramente própria no WEPS: o refino já s
 `docs/weps_brasil.md`, e a tabela de
 definições, em `docs/comparacao/fronteira_brasil.md`.
 
-**Situação do NEMS-BR: fase 5 em andamento (expansão elétrica, emissões, renováveis, diesel dos caminhões, macro, demandas e petróleo e gás sem o PDE prontos).** A ECP-BR escolhe a cada ano
+**Situação do NEMS-BR: fase 5 encerrada, com o portão do teste retroativo não cumprido.** Todos os módulos previstos rodam sem o PDE. No teste desde 2010,
+o consumo total erra 1,4%, mas só 1 de 6 agregados fica dentro de 3% e 17 de 24 setores e regiões, dentro de 10%. O que falta pede dado novo
+(`docs/retro.md`, "Fechamento da fase 5").
+
+**Fase 5, hidrogênio e captura de CO2.** O HMM-BR escolhe entre reforma do gás, reforma com captura e eletrólise; o CCATS-BR captura CO2 do etanol, do hidrogênio e da
+siderurgia quando o preço de carbono paga. Na referência, só entra o projeto em obra de Lucas do Rio Verde; a captura mais barata, a do etanol, custa US$ 71 por tonelada
+(`docs/rastreabilidade/hmm_ccats.md`, `docs/estimacao/hidrogenio_ccs.md`).
+
+**Fase 5, expansão elétrica.** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, os leilões de capacidade de 2026 cobrem a potência até 2036, e até 2035 entram só
-1,9 GW de biomassa, sem eólica nem gás novos, contra 13,6 e 11,7 GW no PDE. Em 2050 são 53 GW de eólica e 42 de bateria. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
+4,6 GW de eólica e 3,9 de biomassa, sem gás novo; no PDE são 13,6 de eólica e 11,7 de gás. Em 2050 são 55 GW de eólica e 43 de bateria. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
@@ -53,7 +61,7 @@ desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ri
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 457 em 2035 (PDE: 516) e 449 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
+Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 459 em 2035 (PDE: 516) e 451 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
 e a resposta do modelo é um piso (`docs/estimacao/carbono.md`, `docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta).** As
@@ -150,6 +158,7 @@ nems rodar config/rodadas/fase5.yaml                  # fase 5 (o modelo decide 
 nems rodar config/rodadas/fase5.yaml --entrada cenario_pib=alto      # PIB do PDE 2035 (ou baixo; padrão: tendencia)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_recursos=baixo  # entrada nas reservas de petróleo (ou alto)
 nems rodar config/rodadas/fase5.yaml --entrada ganho_eficiencia=2   # carros novos 2% ao ano mais eficientes (padrão: 1)
+nems rodar config/rodadas/fase5.yaml --entrada cenario_carbono=100 --entrada cenario_amonia=planos  # hidrogênio e captura
 nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)
 nems rodar config/rodadas/fase4.yaml --entrada hidrologia=0.8
 nems rodar config/rodadas/fase4.yaml --entrada pib_delta=1   # PIB 1 p.p. ao ano acima do PDE
@@ -434,7 +443,10 @@ são atendidas até 2050; a capacidade não diminui e respeita ritmo e potencial
 python scripts/montar_base_reservas.py   # reservas da ANP desde 2000 e previsão de produção das empresas
 python scripts/avaliar_reservas.py       # teste retroativo contra tendência, passeio aleatório e PDE
 python scripts/calibrar_reservas.py      # depois de calibrar_ep.py
+python scripts/avaliar_troca_gasolina.py       # nafta que passa para a gasolina
+python scripts/avaliar_demandas_fase5.py       # divisão regional do Otto e segmento "outros"
 python scripts/calibrar_precos_referencia.py --rodada fase5   # sempre que a fase 5 mudar
+python scripts/comparar_hidrogenio_ccs.py      # hidrogênio e captura em quatro preços de carbono
 ```
 
 Portão (`tests/test_fase5_reservas.py`): os anos observados repetem a ANP, as reservas fecham o balanço ano a ano e não se

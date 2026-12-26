@@ -220,7 +220,12 @@ class Consolidacao(Modulo):
         lig = self.cal["ligacoes"]
         # DEM-7: carga do SIN
         razao = lig["razao_carga_consumo"][min(ano, max(lig["razao_carga_consumo"]))]
-        ic = por_fonte["eletricidade"] / lig["eletricidade_consumo_ano_base"] * razao
+        # HID-4: gás e eletricidade do hidrogênio, da passada anterior
+        h2 = {"hidrogenio_gas": 0.0, "hidrogenio_eletricidade": 0.0}
+        if "hidrogenio_gas" in self.contrato.le:
+            h2 = {k: DemandaSetorial._recente(estado, k, "total", 0.0) for k in h2}
+        eletricidade = por_fonte["eletricidade"] + h2["hidrogenio_eletricidade"]
+        ic = eletricidade / lig["eletricidade_consumo_ano_base"] * razao
         linhas.append(self.linha("eletricidade_indice_carga", "BR", ic))
         # DEM-8: gás (não térmico deste módulo; térmico da geração a gás do EMM-BR) e GLP
         nao_termico = (
@@ -229,6 +234,7 @@ class Consolidacao(Modulo):
             / lig["gas_consumo_final_ano_base"]
         )
         gas = nao_termico + lig["gas_termico_ano_base"] * self._indice_termico(estado)
+        gas += h2["hidrogenio_gas"]
         linhas.append(
             self.linha("gas_indice_demanda", "BR", gas / lig["gas_demanda_mercado_ano_base"])
         )

@@ -16,7 +16,7 @@ próprio (`precos/carbono.py`); não há teto. Calibração: `scripts/calibrar_e
 | EMI-2 | Transportes: rodoviário pelo TDM-BR; trem e barco a diesel acompanham o diesel rodoviário; avião e óleo combustível, os índices do PDE | idem | adaptada (nota c) | idem | `test_ano_base_fecha_com_a_epe` |
 | EMI-3 | Geração do SIN: emissão de 2025 por grupo térmico × geração do despacho / geração de 2025; sistemas isolados pela carga do ONS até 2027 e constantes depois | combustível das usinas no EMM | adaptada (nota d) | idem | `test_seca_e_pib_aumentam_as_emissoes` |
 | EMI-4 | Autoprodução: o gás acompanha o consumo final de gás; o resto, o consumo da indústria | cogeração nos módulos de demanda | adaptada (nota e) | idem | `test_setores_fontes_e_gases_somam_o_total` |
-| EMI-5 | Gás que vira hidrogênio nas refinarias, com a carga de refino | consumo das refinarias no LFMM | adaptada (nota e) | idem | idem |
+| EMI-5 | Gás que vira hidrogênio nas refinarias, com a carga de refino; na fase 5, menos a parcela da eletrólise (HID-5) | consumo das refinarias no LFMM | adaptada (nota e) | idem | idem |
 | EMI-6 | Fugitivas: `E(2022) · (Q(t)/Q(2022))^0,26`, com E do inventário nacional e Q a produção de petróleo | CO2 liberado na produção de energia | adaptada (nota f) | idem | idem |
 | CO2-1 | Preço P(t) do cenário (`cenario_carbono`), em linha reta entre os pontos; zero até 2029 | taxa de carbono do EPM | adaptada (nota g) | `precos.carbono.trajetoria` | `test_trajetoria_em_linha_reta` |
 | CO2-2 | Custo por grupo: K_g = câmbio · P, se coberto (`cobertura_carbono`) | cobertura por setor do EPM | adaptada (nota g) | `Carbono.rodar` | `test_carbono_reduz_emissoes_e_encarece_a_tarifa` |

@@ -1,0 +1,12 @@
+modulo: hidrogenio
+tipo: real
+descricao: >
+  HMM-BR: demanda de hidrogênio das refinarias e das fábricas de amônia, e escolha entre reforma do gás,
+  reforma com captura e eletrólise pelo custo nivelado. Entrada: cenario_amonia (atuais, planos ou
+  parada). Equações HID em docs/rastreabilidade/hmm_ccats.md.
+classe: nemsbr.hmm.hidrogenio:Hidrogenio
+le: [refino_carga, gas_preco, eletricidade_tarifa, cambio, carbono_custo]
+grava: [hidrogenio_demanda, hidrogenio_producao, hidrogenio_custo, hidrogenio_gas, hidrogenio_eletricidade]
+parametros:
+  calibracao: dados/parametros/hidrogenio_ccs.yaml
+  calibracao_demandas: dados/parametros/calibracao_demandas_fase5.yaml

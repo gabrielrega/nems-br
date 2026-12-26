@@ -1,0 +1,13 @@
+# Gerado por scripts/avaliar_troca_gasolina.py. Não edite à mão.
+2010:
+  inclinacao: -0.393387
+  minimo: 0.05
+  maximo: 0.354615
+2012:
+  inclinacao: -0.387931
+  minimo: 0.05
+  maximo: 0.354615
+2025:
+  inclinacao: -0.466102
+  minimo: 0.05
+  maximo: 0.354615

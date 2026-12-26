@@ -17,3 +17,4 @@ parametros:
   calibracao: dados/parametros/calibracao_fase2.yaml
   parametros: dados/parametros/tdm_br.yaml
   calibracao_frete: dados/parametros/calibracao_frete.yaml
+  calibracao_regional: dados/parametros/calibracao_otto_regional.yaml

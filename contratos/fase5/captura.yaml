@@ -1,0 +1,11 @@
+modulo: captura
+tipo: real
+descricao: >
+  CCATS-BR: CO2 capturado na fermentação do etanol, no hidrogênio das refinarias e no coque da
+  siderurgia, quando o preço de carbono cobre captura, transporte e armazenamento. Entrada: projeto_fs
+  (sim ou nao). Equações CAP em docs/rastreabilidade/hmm_ccats.md.
+classe: nemsbr.ccats.captura:Captura
+le: [carbono_custo, cambio, hidrogenio_producao, etanol_producao, emissoes, emissoes_hidrogenio]
+grava: [captura_fracao, co2_capturado, emissoes_liquidas]
+parametros:
+  calibracao: dados/parametros/hidrogenio_ccs.yaml

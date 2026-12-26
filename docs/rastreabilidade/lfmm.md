@@ -38,6 +38,7 @@ mas não deixa as refinarias mudarem o perfil de produção (ver a comparação 
 | REF-7 | Demanda: gasolina A e diesel A do transporte (mais um resíduo fixo do ano base); demais derivados pelo consumo aparente de 2025 × índice de demanda do PDE 2035 | demandas dos módulos de consumo | adaptada; espelho até a fase 4 | `Refino._demanda` | `test_fase3_converge_e_a_capacidade_nova_entra` |
 | REF-9 | GLP das plantas de gás acompanha o gás absorvido nas UPGNs (do NGMM-BR) | produção de LGN no processamento | adaptada | `Refino._outros` | `test_portao_gas_ano_base`, `test_mais_gas_nacional_reduz_o_gnl` |
 | REF-10 | Fase 5: índice dos demais derivados = nível · (PIB(t) / PIB(2025))^ε, com ε de 0 ou 1 por produto | demandas dos módulos de consumo | nativa (nota g) | `demanda.modulos.Consolidacao` | `test_fase_5_nao_le_o_pde_no_refino` |
+| REF-11 | Fase 5: parcela da nafta na soma de nafta e gasolina A = a do ano base + b · [x(t) − x(base)], com x = demanda de gasolina A / soma; entre 5% e 35%, e sem fazer nafta além do consumo do país | receitas de mistura e unidades de reforma catalítica | nativa (`docs/estimacao/troca_gasolina.md`) | `trocar_nafta` | `test_mais_demanda_passa_nafta_para_a_gasolina` |
 | REF-8 | Comércio de petróleo: exportação = produção − petróleo nacional refinado − resíduo; importação = petróleo importado refinado + resíduo (resíduos do ano base: estoques, perdas, formuladoras) | `CrudeSupCurveForeign`, linha 431 | adaptada | `Refino.rodar` | `test_portao_refino_carga_e_comercio_contra_a_anp` |
 
 ## Notas

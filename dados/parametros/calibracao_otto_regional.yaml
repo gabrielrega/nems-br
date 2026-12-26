@@ -1,0 +1,23 @@
+# Gerado por scripts/avaliar_demandas_fase5.py. Não edite à mão.
+janela: 10
+amortecimento: 0.9
+fracao: 1.0
+inclinacao:
+  2010:
+    N: 0.027293
+    NE: 0.013508
+    CO: 0.005565
+    SE: -0.002097
+    S: -0.013084
+  2012:
+    N: 0.027161
+    NE: 0.022078
+    CO: 0.004096
+    SE: -0.004063
+    S: -0.014841
+  2025:
+    N: 0.012639
+    NE: 0.002972
+    CO: 0.003531
+    SE: -0.004073
+    S: 0.001173

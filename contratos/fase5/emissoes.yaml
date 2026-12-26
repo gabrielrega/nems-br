@@ -8,8 +8,8 @@ classe: nemsbr.epm.emissoes:Emissoes
 le: [demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
      demanda_industrial, demanda_setor_energetico, demanda_transportes_complemento,
      demanda_final_fonte, transporte_consumo, derivados_indice_demanda, eletricidade_geracao,
-     refino_carga, producao_petroleo, mistura_biodiesel, populacao, pib_indice]
+     refino_carga, producao_petroleo, mistura_biodiesel, populacao, pib_indice, hidrogenio_producao]
 grava: [emissoes, emissoes_fonte, emissoes_gas, emissoes_habitante, emissoes_eletricidade,
-        emissoes_pib]
+        emissoes_pib, emissoes_hidrogenio]
 parametros:
   calibracao: dados/parametros/calibracao_emissoes.yaml

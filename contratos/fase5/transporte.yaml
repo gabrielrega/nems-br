@@ -19,3 +19,4 @@ parametros:
   parametros: dados/parametros/tdm_br.yaml
   calibracao_eletrificados: dados/parametros/calibracao_eletrificados.yaml
   calibracao_frete: dados/parametros/calibracao_frete.yaml
+  calibracao_regional: dados/parametros/calibracao_otto_regional.yaml

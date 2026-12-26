@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2012 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2012; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2013 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: utilização do ano base `20261225-004344-344040_retro2010_refino`; utilização observada `20261225-004345-198615_retro2010_refino`; integrada `20261225-004345-767493_retro2010_oferta`.
+Rodadas: utilização do ano base `20261225-203415-661390_retro2010_refino`; utilização observada `20261225-203416-616614_retro2010_refino`; integrada `20261225-203417-094470_retro2010_oferta`.
 
 Maior diferença no ano base: 0,02 (mil b/d ou mil m³, conforme a série).
 
@@ -37,10 +37,10 @@ Níveis em mil m³ por ano, com os outros produtores.
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
 | diesel A | 45504 | 47350 | 15,7% | 2,6% | 15,7% | 6,5% |
-| gasolina A | 27000 | 31402 | 7,5% | 8,3% | 7,5% | 8,1% |
+| gasolina A | 27000 | 31402 | 5,1% | 8,5% | 9,6% | 8,1% |
 | óleo combustível | 13691 | 17673 | 15,9% | 15,6% | 15,9% | 18,8% |
 | GLP | 10357 | 11072 | 17,0% | 6,2% | 17,0% | 3,2% |
-| nafta | 6406 | 5286 | 59,8% | 40,7% | 59,8% | 32,7% |
+| nafta | 6406 | 5286 | 93,0% | 42,1% | 50,8% | 32,7% |
 | QAV | 5423 | 5836 | 10,9% | 14,3% | 10,9% | 12,1% |
 | coque | 4452 | 4571 | 12,9% | 6,0% | 12,9% | 4,6% |
 | asfalto | 2570 | 2088 | 24,7% | 12,7% | 24,7% | 19,4% |
@@ -52,8 +52,8 @@ Consumo aparente, mil m³ por ano. No refino isolado, o erro da gasolina e do di
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
 | diesel A | 53153 | 63713 | 5,6% | 5,6% | 5,7% | 8,0% |
-| gasolina A | 30658 | 33667 | 2,6% | 2,6% | 15,5% | 7,8% |
-| GLP | 12846 | 13947 | 0,0% | 0,0% | 2,3% | 6,4% |
+| gasolina A | 30658 | 33667 | 2,6% | 2,6% | 15,6% | 7,8% |
+| GLP | 12846 | 13947 | 0,0% | 0,0% | 2,1% | 6,4% |
 
 ## Importação líquida
 
@@ -62,10 +62,10 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
 | diesel A | 131 | 282 | 167,5 | 70,6 | 86,0 | 79,1 |
-| gasolina A | 63 | 39 | 35,0 | 31,1 | 65,7 | 27,9 |
+| gasolina A | 63 | 39 | 20,7 | 30,4 | 57,8 | 27,9 |
 | óleo combustível | -181 | -265 | 41,5 | 40,7 | 41,5 | 52,4 |
-| GLP | 43 | 50 | 29,9 | 10,8 | 34,4 | 18,0 |
-| nafta | 105 | 76 | 49,7 | 33,9 | 49,7 | 28,0 |
+| GLP | 43 | 50 | 29,9 | 10,8 | 33,1 | 18,0 |
+| nafta | 105 | 76 | 77,3 | 35,0 | 42,2 | 28,0 |
 | QAV | -20 | -24 | 10,2 | 13,5 | 10,2 | 8,3 |
 | coque | 58 | 48 | 10,3 | 4,8 | 10,3 | 16,6 |
 | asfalto | -0 | 5 | 9,7 | 5,0 | 9,7 | 1,7 |
@@ -84,9 +84,9 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 | importação líquida de diesel, utilização observada | 131 | 116 | 96 | 139 | 126 | 162 | 147 | 178 |
 | importação líquida de diesel, integrada | 131 | 140 | 66 | 111 | 95 | 101 | 139 | 203 |
 | importação líquida de gasolina, realizado | 63 | 32 | 38 | 27 | 27 | 65 | 13 | 39 |
-| importação líquida de gasolina, utilização do ano base | 63 | 66 | 22 | -35 | -71 | 8 | 24 | 44 |
-| importação líquida de gasolina, utilização observada | 63 | 49 | 96 | 59 | 23 | 70 | 69 | 85 |
-| importação líquida de gasolina, integrada | 63 | 88 | 135 | 126 | 135 | 57 | 61 | 80 |
+| importação líquida de gasolina, utilização do ano base | 63 | 69 | 47 | 11 | -22 | 38 | 48 | 60 |
+| importação líquida de gasolina, utilização observada | 63 | 60 | 84 | 60 | 39 | 71 | 71 | 81 |
+| importação líquida de gasolina, integrada | 63 | 82 | 115 | 110 | 115 | 70 | 72 | 84 |
 
 ## Consumo na rodada integrada
 
@@ -98,14 +98,14 @@ Contra o BEN, com a carga das refinarias do modelo no setor energético.
 | Comercial | 2,8% | -1,1% |
 | Público | 6,5% | -5,2% |
 | Agropecuário | 5,3% | 13,5% |
-| Industrial | 1,5% | 2,0% |
+| Industrial | 3,1% | 4,9% |
 | Não energético | 4,2% | 1,2% |
-| Setor energético | 6,7% | 4,9% |
+| Setor energético | 6,7% | 4,8% |
 | Transportes: gás natural e eletricidade | 12,8% | 45,7% |
 | Rodoviário (TDM-BR) | 6,3% | 1,7% |
-| Biomassa | 2,9% | -2,3% |
-| Carvão e outros | 5,4% | -9,7% |
-| Derivados de petróleo | 9,3% | 9,7% |
-| Eletricidade | 3,0% | -6,4% |
-| Gás natural | 7,3% | 21,4% |
-| Consumo coberto (total) | 2,2% | 1,9% |
+| Biomassa | 2,8% | -2,0% |
+| Carvão e outros | 5,3% | -9,6% |
+| Derivados de petróleo | 9,5% | 10,1% |
+| Eletricidade | 1,5% | -4,1% |
+| Gás natural | 9,0% | 25,2% |
+| Consumo coberto (total) | 2,7% | 2,8% |

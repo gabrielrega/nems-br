@@ -1,0 +1,10 @@
+setores:
+  refino: Refinarias
+  amonia: Amônia e fertilizantes
+  existente: Reforma do gás, unidades existentes
+  smr: Reforma do gás, unidades novas
+  smr_ccs: Reforma do gás com captura
+  eletrolise: Eletrólise
+  hidrogenio: Hidrogênio das refinarias, unidades existentes e novas sem captura
+  hidrogenio_novo: Hidrogênio, unidades novas com captura
+  siderurgia: Coque da siderurgia

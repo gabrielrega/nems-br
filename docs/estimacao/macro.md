@@ -82,12 +82,12 @@ Erro do consumo com a atividade realizada, sem efeito de preço, pesado pelo con
 |---|---:|---:|---:|---:|---:|
 | agropecuario | 5,3 | 5,9 | 5,6 | 4,7 | 4,9 |
 | comercial | 5,7 | 7,7 | 7,8 | 6,7 | 7,2 |
-| industrial | 5,2 | 6,3 | 6,3 | 5,2 | 5,5 |
+| industrial | 5,0 | 6,4 | 6,5 | 5,2 | 5,5 |
 | nao energetico | 14,1 | 20,6 | 18,6 | 15,0 | 16,0 |
 | publico | 6,1 | 8,2 | 7,8 | 6,2 | 6,6 |
-| residencial | 5,3 | 7,2 | 6,3 | 5,3 | 5,5 |
+| residencial | 5,2 | 7,2 | 6,2 | 5,3 | 5,5 |
 | transportes complemento | 14,9 | 34,5 | 41,4 | 22,6 | 27,4 |
-| total | 6,3 | 8,4 | 8,1 | 6,5 | 6,9 |
-| total, 10 anos à frente | 9,0 | 14,8 | 14,8 | 10,0 | 10,5 |
+| total | 6,2 | 8,4 | 8,1 | 6,5 | 6,9 |
+| total, 10 anos à frente | 8,8 | 14,9 | 14,8 | 9,8 | 10,4 |
 
 Somar uma tendência estimada no passado piora o total. Por isso a fase 5 roda **sem tendência autônoma**: o consumo segue a atividade, os domicílios, os estoques e os preços. Em alguns grupos pequenos uma tendência ajudaria (derivados de petróleo na indústria, outras fontes nas casas); a regra é uma só para não escolher caso a caso depois de ver o resultado.

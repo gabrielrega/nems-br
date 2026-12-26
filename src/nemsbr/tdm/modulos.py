@@ -155,6 +155,10 @@ class Transporte(Modulo):
                 raise ValueError(
                     f"elasticidade_diesel fora de {frete['preco']['minimo']} a 0: {self.e_diesel}"
                 )
+        self.regional = None
+        if "calibracao_regional" in self.p:
+            x = yaml.safe_load((self.raiz / self.p["calibracao_regional"]).read_text("utf-8"))
+            self.regional = {**x, "inclinacao": x["inclinacao"][c["ano_base"]]}
         if "calibracao_eletrificados" in self.p:  # FRT-7: bases com os pesos por tecnologia
             ele = yaml.safe_load(
                 (self.raiz / self.p["calibracao_eletrificados"]).read_text("utf-8")
@@ -231,11 +235,18 @@ class Transporte(Modulo):
         )
         ln_renda_pc = math.log(estado.valor("pib_indice", "BR") * pop25["BR"] / pop_br)
 
-        # TDM-1: trajetória de referência por região (PDE 2035), repartida pela população
-        pesos = {
-            r: self.e_otto25[r] * (estado.valor("populacao", r) / pop25[r]) / (pop_br / pop25["BR"])
-            for r in REGIOES
-        }
+        if self.regional:  # TDM-10: tendência amortecida da parcela de cada região
+            x = self.regional
+            n, fi = ano - self.cal["ano_base"], x["amortecimento"]
+            soma = x["fracao"] * sum(fi**i for i in range(1, n + 1))
+            pesos = {r: self.e_otto25[r] * math.exp(x["inclinacao"][r] * soma) for r in REGIOES}
+        else:  # TDM-1: repartição pela população
+            pesos = {
+                r: self.e_otto25[r]
+                * (estado.valor("populacao", r) / pop25[r])
+                / (pop_br / pop25["BR"])
+                for r in REGIOES
+            }
         total_pesos = sum(pesos.values())
         e_br25 = sum(self.e_otto25.values())
 

@@ -109,6 +109,7 @@ class Macro(Modulo):
         }
         for s in INDICES:
             ind[s] = k * pib * math.exp(c["tendencia_segmentos"][s] * amort)
+        ind["ind_outros"] = pib  # DEM-14: o segmento reúne o que o BEN não classifica
         ind |= self.estoques.rodar(ano, ind["domicilios"], ind["pib_per_capita"], ind["servicos"])
 
         linhas = [

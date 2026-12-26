@@ -50,6 +50,8 @@ CALIBRACOES = [
     "calibrar_emissoes",
     "calibrar_carbono",
     "calibrar_refino_fase5",
+    "avaliar_troca_gasolina",
+    "avaliar_demandas_fase5",
 ]
 RODADA = "config/rodadas/fase5.yaml"
 

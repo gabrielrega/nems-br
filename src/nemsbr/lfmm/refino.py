@@ -112,6 +112,30 @@ def resolver_refino(
     }
 
 
+def trocar_nafta(refs: dict, demanda: float, falta_nafta: float, troca: dict) -> dict:
+    """REF-11: rendimentos com a parcela da nafta na soma de nafta e gasolina A ajustada à demanda
+    de gasolina. `refs`: {id: {"limite", "rend"}}; `troca`: s0, x0, inclinacao, minimo, maximo.
+    `falta_nafta`: demanda de nafta menos a produção fora das refinarias. As refinarias não passam
+    gasolina para a nafta além do que o país consome."""
+
+    def soma(c: dict) -> float:
+        return c["rend"].get("nafta", 0.0) + c["rend"].get("gasolina_a", 0.0)
+
+    total = sum(soma(c) * c["limite"] for c in refs.values())
+    x = demanda / total
+    s0 = troca["s0"]
+    s = s0 + troca["inclinacao"] * (x - troca["x0"])
+    s = min(max(s, min(troca["minimo"], s0)), max(troca["maximo"], s0))
+    s = min(s, max(s0, falta_nafta / total))
+    novas = {}
+    for k, c in refs.items():
+        nafta, gasolina = c["rend"].get("nafta", 0.0), c["rend"].get("gasolina_a", 0.0)
+        passa = nafta * (1 - s / s0) if s <= s0 else -gasolina * (s - s0) / (1 - s0)
+        rend = {**c["rend"], "nafta": nafta - passa, "gasolina_a": gasolina + passa}
+        novas[k] = {**c, "rend": rend}
+    return novas
+
+
 class Refino(Modulo):
     """Refino e abastecimento de derivados (REF-1 a REF-8)."""
 
@@ -122,6 +146,20 @@ class Refino(Modulo):
         self.produtos = list(self.cal["exportacao_cruzada_minima"])
         gas = self.p.get("calibracao_gas")
         self.cal_gas = yaml.safe_load((self.raiz / gas).read_text("utf-8")) if gas else None
+        self.troca = None
+        if "calibracao_troca" in self.p:
+            por_base = yaml.safe_load((self.raiz / self.p["calibracao_troca"]).read_text("utf-8"))
+            self.troca = {**por_base[self.cal["ano_base"]], **self._base_troca()}
+
+    def _base_troca(self) -> dict[str, float]:
+        dias = 366 if calendar.isleap(self.cal["ano_base"]) else 365
+        nafta = gasolina = 0.0
+        for c in self.cal["refinarias"].values():
+            z = c["carga"] * dias / BBL_POR_M3
+            nafta += z * c["rendimentos"].get("nafta", 0.0)
+            gasolina += z * c["rendimentos"].get("gasolina_a", 0.0)
+        soma = nafta + gasolina
+        return {"s0": nafta / soma, "x0": self.cal["consumo_aparente"]["gasolina_a"] / soma}
 
     def _outros(self, estado: VisaoEstado) -> dict[str, float]:
         """Produção fixa fora das refinarias; o GLP das plantas de gás (REF-9) acompanha o gás
@@ -171,8 +209,10 @@ class Refino(Modulo):
         for p in self.produtos:
             for op in ("importacao", "exportacao"):
                 preco[(p, op)] = estado.valor("iem_preco_derivado", "BR", f"{p}_{op}") * BBL_POR_M3
-        demanda = self._demanda(estado)
-        outros = self._outros(estado)
+        demanda, outros = self._demanda(estado), self._outros(estado)
+        if self.troca:
+            falta = demanda["nafta"] - outros["nafta"]
+            refs = trocar_nafta(refs, demanda["gasolina_a"], falta, self.troca)
         producao_petroleo = estado.valor("producao_petroleo", "BR")
         r = resolver_refino(
             refs,

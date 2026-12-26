@@ -319,6 +319,20 @@ aba_rodar = ui.nav_panel(
                 },
             ),
             ui.input_select(
+                "r_amonia",
+                "Fábricas de amônia a gás (fase 5)",
+                choices={
+                    "atuais": "Bahia e Sergipe",
+                    "planos": "Mais Três Lagoas",
+                    "parada": "Paradas",
+                },
+            ),
+            ui.input_select(
+                "r_projeto_fs",
+                "Captura em Lucas do Rio Verde (fase 5)",
+                choices={"sim": "Entra em 2027", "nao": "Não entra"},
+            ),
+            ui.input_select(
                 "r_bolivia",
                 "Gás da Bolívia (fase 5)",
                 choices={
@@ -706,6 +720,8 @@ def server(input, output, session):
             "cenario_cambio": input.r_cambio(),
             "cenario_carbono": input.r_carbono(),
             "cobertura_carbono": input.r_cobertura(),
+            "cenario_amonia": input.r_amonia(),
+            "projeto_fs": input.r_projeto_fs(),
             "cenario_bolivia": input.r_bolivia(),
             "cenario_projetos_gas": input.r_projetos_gas(),
             "cenario_hidraulica": input.r_hidraulica(),
