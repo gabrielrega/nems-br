@@ -10,7 +10,7 @@ from __future__ import annotations
 import pandas as pd
 
 from nemsbr.hsm import calibracao as ce
-from nemsbr.hsm.reservas import ProducaoReservas
+from nemsbr.hsm.reservas import DESTINO, ProducaoReservas
 from nucleo.modulo import Modulo, VisaoEstado
 
 
@@ -37,7 +37,9 @@ class ProducaoBrasil(ProducaoReservas):
         super().preparar([a for a in anos if a >= 2025])
         base = self.raiz / "dados/base"
         ep = pd.read_parquet(base / "anp/ep_nacional_mensal.parquet")
-        self.prod = ce.realizado(ep, [a for a in anos if a < self.base])
+        passado = [a for a in anos if a < self.base]
+        self.prod = ce.realizado(ep, passado)
+        self.destino = ce.destino_realizado(ep, passado)
         res = pd.read_parquet(base / "anp/reservas_petroleo.parquet")
         self.res_3p = res[res.medida == "3P"].set_index("ano").milhoes_barris
         ipc = pd.read_parquet(base / "eua/cpi_anual.parquet").set_index("ano").valor
@@ -56,6 +58,7 @@ class ProducaoBrasil(ProducaoReservas):
                 ),
                 self.linha("producao_petroleo_classe", "BR", oleo),
                 self.linha("producao_gas_liquida", "BR", gas),
+                *[self.linha(DESTINO, "BR", v, k) for k, v in self.destino.loc[ano].items()],
                 self.linha("producao_petroleo", "BR", oleo),
                 self.linha("reservas_petroleo", "BR", float(self.res_3p[ano])),
             ]

@@ -66,7 +66,11 @@ A fase 5 troca EP-1 a EP-4 por `src/nemsbr/hsm/reservas.py`. As fases 3 e 4 cont
 | EP-7 | Depois: `Q(t) = θ · R(t−1)`, com θ de 2029 | declínio dos campos | adaptada (nota f) | idem | idem |
 | EP-8 | `R(t) = R(t−1) − Q(t) + D(t)`, reservas totais (3P) | balanço de recursos | nativa | `ProducaoReservas.rodar` | `test_balanco_das_reservas` |
 | EP-9 | `D(t) = D₀ · (Pe/P̄)^0,25`, Pe = Brent médio de três anos, P̄ = média real desde 2001 (US$ 93) | descobertas respondem ao preço | adaptada (nota g) | idem | `test_cenarios_de_recursos_e_de_brent` |
-| EP-10 | Gás disponível = gás de 2026 × (Q/Q₂₀₂₆)^0,5 | gás associado por campo | adaptada (nota h) | idem | `test_classes_somam_e_gas_segue_o_petroleo` |
+| EP-10 | Gás produzido: `B(t) = B(t−1) · g_B(t)` até 2029, com g_B da previsão das empresas; depois, B/Q constante | gás associado por campo | adaptada (nota h) | `ProducaoReservas._gas` | `test_destino_do_gas_fecha_e_segue_as_empresas` |
+| EP-11 | Gás não reinjetado: `N(t) = N(t−1) · g_N(t)` até 2029, idem; depois, N/Q constante | sem equivalente | nativa (nota h) | idem | idem |
+| EP-12 | Reinjeção: `I = B − N`; com `cenario_reinjecao: parada`, I/B fica no nível de 2026 | sem equivalente | nativa (nota h) | `destino_do_gas` | `test_reinjecao_parada_deixa_mais_gas` |
+| EP-13 | Consumo próprio `C = C₂₀₂₆ · (B/B₂₀₂₆)^0,5`; queima constante | combustível de campo e queima | adaptada (nota h) | idem | `test_destino_do_gas_fecha_e_segue_as_empresas` |
+| EP-14 | Gás disponível = N − C − queima | gás seco entregue | adaptada (nota h) | idem | idem |
 
 **(e) Previsão das empresas.** É a soma dos programas anuais entregues à ANP. Só entra o crescimento de um ano para o
 outro: o nível previsto para 2026 ficou 3% abaixo do medido até outubro. Não há edições antigas públicas, então não dá para
@@ -79,9 +83,21 @@ há prazo entre descobrir e produzir, nem curva por campo.
 variam muito, e a média inclui a descoberta do pré-sal. A resposta ao preço usa a elasticidade da oferta mundial do IEM da
 EIA e é hipótese para o Brasil.
 
-**(h) Gás.** O expoente 0,5 é o que errou menos entre três valores redondos. De 2026 a 2029, dá +2,4%; a previsão das
-empresas para o gás não reinjetado dá +2,7%. Raia e Sergipe Águas
-Profundas entram à parte, no balanço de gás (`ngmm.md`, nota e).
+**(h) Destino do gás.** Até 26/12/2026 o gás disponível seguia o petróleo elevado a 0,5, um número só para produção e reinjeção.
+Agora cada destino aparece (variável `gas_destino`), com os testes em `docs/estimacao/petroleo_reservas.md`:
+
+- **Até 2029**, as empresas preveem o gás produzido e o injetado, por bacia. A produção sobe 19% desde 2026, e a parcela reinjetada
+  vai de 57% a 63%, quase toda em Santos: sobra o mesmo gás. O crescimento é aplicado ao gás não reinjetado, e não ao injetado,
+  porque a diferença entre dois números grandes ampliaria o erro de nível: para 2026, elas previam 99 milhões de m³/d não
+  reinjetados, e saíram 90.
+- **Depois de 2029**, as parcelas ficam paradas e tudo acompanha o petróleo. É hipótese: com o campo mais velho, a razão entre gás e
+  petróleo pode subir, e parte do gás reinjetado pode voltar a ser produzida. O modelo não vê nenhuma das duas coisas.
+- **O erro no passado não muda** (14,8% nas duas regras). O ganho é saber para onde o gás vai e poder variar a reinjeção.
+- **`cenario_reinjecao: parada`** mantém os 57% de 2026. É um exercício: não diz se há gasoduto, tratamento de CO2 ou interesse para
+  isso, nem conta a perda de petróleo que reinjetar menos pode causar.
+
+A reinjeção é a que fecha a produção da ANP; a série própria dela difere até 1%. Raia e Sergipe Águas Profundas entram à parte, no
+balanço de gás (`ngmm.md`, nota e), e o gás que sobra lá não está somado à reinjeção daqui.
 
 ### Resultados
 
@@ -93,14 +109,18 @@ Profundas entram à parte, no balanço de gás (`ngmm.md`, nota e).
 | Brent alto | 4371 | 4538 | 4407 | 4207 |
 | Brent baixo | 4371 | 4520 | 4198 | 3770 |
 | PDE 2035 (extrapolado em 2050) | 4278 | 4859 | 4782 | 3879 |
-| gás disponível, milhões m³/d | 65,9 | 67,2 | 65,8 | 63,2 |
+| gás produzido, milhões m³/d | 209,2 | 246,9 | 236,9 | 218,1 |
+| reinjetado | 118,7 | 154,8 | 148,5 | 136,8 |
+| consumo próprio e queima | 24,6 | 26,3 | 25,8 | 25,0 |
+| gás disponível | 65,9 | 65,8 | 62,5 | 56,3 |
+| gás disponível, reinjeção parada | 65,9 | 80,5 | 76,6 | 69,3 |
 | PDE 2035 (extrapolado em 2050) | 68,5 | 103,7 | 117,4 | 119,6 |
 
 - O pico é em 2028, com 4,7 milhões de barris por dia.
 - Em 2050, 73% da produção vem de reservas que ainda não existem. De 2026 a 2050 saem 39 bilhões de barris, dos quais 23
   dos 29 bilhões das reservas de 2025.
-- O gás é a maior diferença em relação ao PDE, que supõe muito menos reinjeção. A
-  linha do modelo não inclui Raia nem Sergipe, que somam 27 em 2035 (`ngmm.md`, nota e).
+- O gás é a maior diferença em relação ao PDE, que supõe muito menos reinjeção. Nem com a parcela reinjetada parada em 57% o
+  modelo chega perto. A linha do modelo não inclui Raia nem Sergipe, que somam 27 em 2035 (`ngmm.md`, nota e).
 
 ## Teste retroativo
 

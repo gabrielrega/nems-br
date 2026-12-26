@@ -41,7 +41,7 @@ Fase 5 (ECP) contra a fase 4 (expansão do PDE até 2035 e extrapolação depois
 | nuclear, GW médios, PDE | 1,8 | 1,8 | 1,8 | 3,1 | 3,1 | 3,1 |
 | água vertida e corte, GW médios, ECP | 0,4 | 1,9 | 0,0 | 0,0 | 0,2 | 0,2 |
 | água vertida e corte, GW médios, PDE | 2,0 | 0,4 | 0,0 | 0,0 | 1,4 | 20,7 |
-| CMO do despacho, R$/MWh, ECP | 13 | 19 | 59 | 240 | 151 | 30 |
+| CMO do despacho, R$/MWh, ECP | 13 | 19 | 59 | 240 | 159 | 30 |
 | CMO do despacho, R$/MWh, PDE | 16 | 24 | 131 | 433 | 247 | 328 |
 | custo marginal de expansão, R$/MWh, ECP | 13 | 19 | 59 | 242 | 150 | 34 |
 | potência que falta, GW, ECP | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
@@ -56,12 +56,12 @@ Fase 5 (ECP) contra a fase 4 (expansão do PDE até 2035 e extrapolação depois
 
 | capacidade nova em 2035 (2050), GW | referência | planejamento e chuva na MLT | hidrelétricas na ponta como em 2021 | solar 30% mais barata | gás recontratado pela metade do preço | PIB 1 p.p. ao ano maior | PIB do PDE (cenário alto) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| eólica | 5,2 (55,2) | 0,0 (50,4) | 4,2 (48,5) | 1,5 (49,8) | 5,2 (55,8) | 21,2 (117,8) | 27,4 (164,9) |
+| eólica | 5,2 (55,2) | 0,0 (50,4) | 4,2 (48,5) | 1,5 (49,8) | 5,2 (55,9) | 21,2 (117,8) | 27,4 (165,0) |
 | solar centralizada | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 7,5 (16,9) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (56,4) |
-| PCH | 0,0 (7,2) | 0,0 (5,1) | 0,0 (8,2) | 0,0 (5,5) | 0,0 (5,2) | 0,0 (8,2) | 1,0 (8,2) |
+| PCH | 0,0 (7,2) | 0,0 (5,2) | 0,0 (8,2) | 0,0 (5,5) | 0,0 (5,2) | 0,0 (8,2) | 1,0 (8,2) |
 | biomassa | 3,9 (8,4) | 0,0 (8,1) | 3,9 (8,4) | 3,9 (8,4) | 3,9 (8,4) | 9,2 (9,3) | 9,5 (10,9) |
 | gás recontratado | 0,0 (9,6) | 0,0 (13,2) | 1,7 (17,6) | 0,0 (12,7) | 0,0 (26,1) | 0,0 (31,4) | 0,0 (32,8) |
 | gás novo flexível | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (0,0) | 0,0 (34,2) |
 | bateria | 0,0 (42,6) | 0,0 (42,5) | 2,1 (56,4) | 0,0 (42,5) | 0,0 (11,9) | 0,0 (54,3) | 0,8 (68,7) |
-| custo marginal de expansão, R$/MWh | 242 (34) | 30 (11) | 207 (150) | 242 (12) | 242 (143) | 269 (161) | 267 (260) |
-| tarifa residencial, R$/MWh | 774 (749) | 754 (752) | 779 (769) | 772 (753) | 774 (737) | 768 (775) | 770 (812) |
+| custo marginal de expansão, R$/MWh | 242 (34) | 30 (11) | 207 (150) | 242 (12) | 242 (143) | 269 (161) | 269 (260) |
+| tarifa residencial, R$/MWh | 774 (749) | 754 (752) | 779 (769) | 772 (753) | 774 (738) | 768 (775) | 771 (813) |

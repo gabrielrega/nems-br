@@ -10,3 +10,15 @@ variaveis:
     - adicoes
     - total
     piso: 1.0
+  gas_destino:
+    descricao: Destino do gás natural produzido
+    unidade: milhões m³/d
+    regioes:
+    - BR
+    setores:
+    - bruta
+    - reinjetado
+    - consumo_proprio
+    - queima
+    - disponivel
+    piso: 0.01

@@ -74,6 +74,7 @@ def main() -> int:
             ),
             refino.ler_producao_nacional(arq["anp_gas_queima"], "gas_queima_perda_mil_m3"),
             refino.ler_producao_nacional(arq["anp_gas_disponivel"], "gas_disponivel_mil_m3"),
+            refino.ler_producao_nacional(arq["anp_gas_reinjecao"], "gas_reinjecao_mil_m3"),
         ],
         ignore_index=True,
     )

@@ -31,7 +31,7 @@ preços entram com as demandas setoriais da fase 4, que precisam deles.
 ## Notas
 
 **(a) Produção líquida e UPGNs.** A produção líquida é a do E&P (gás disponível da ANP no ano
-base, com o crescimento do PDE; na fase 5, o das reservas, EP-10 em `hsm.md`). A fração absorvida nas UPGNs ou indisponível vem da figura
+base, com o crescimento do PDE; na fase 5, o das reservas, EP-10 a EP-14 em `hsm.md`). A fração absorvida nas UPGNs ou indisponível vem da figura
 7-7 do PDE (17% em 2025, 24% em 2030); o gás absorvido alimenta o GLP das plantas de gás no
 refino, o que aproxima a produção de GLP do PDE (diferença abaixo de 4% de 2026 a 2035).
 
@@ -61,15 +61,19 @@ limites não vêm mais do PDE (`scripts/calibrar_gas_fase5.py`, `docs/estimacao/
 
 | milhões de m³/d | 2028 | 2030 | 2035 | 2050 |
 |---|---:|---:|---:|---:|
-| demanda | 59 | 60 | 68 | 57 |
-| oferta nacional usada | 57 | 60 | 68 | 57 |
-| gás nacional que sobra | 0 | 9 | 11 | 8 |
-| gasoduto | 2 | 0 | 0 | 0 |
+| demanda | 61 | 62 | 70 | 60 |
+| oferta nacional usada | 57 | 62 | 70 | 60 |
+| gás nacional que sobra | 0 | 7 | 6 | 0 |
+| gasoduto | 4 | 0 | 0 | 0 |
 | GNL | 0 | 0 | 0 | 0 |
-| GNL, só com Raia | 0 | 0 | 4 | 1 |
-| GNL, sem projetos novos | 0 | 5 | 16 | 7 |
-| GNL, recursos baixos | 0 | 0 | 0 | 2 |
-| GNL, PIB do PDE | 0 | 0 | 0 | 21 |
+| GNL, só com Raia | 0 | 0 | 8 | 8 |
+| GNL, sem projetos novos | 1 | 8 | 20 | 14 |
+| GNL, sem projetos novos e com a reinjeção parada | 0 | 0 | 10 | 5 |
+| GNL, recursos baixos | 0 | 0 | 2 | 17 |
+| GNL, PIB do PDE | 0 | 0 | 4 | 28 |
+
+**Reinjetar menos só ajuda se faltar gás.** Com Raia e Sergipe no prazo, manter a parcela reinjetada de 2026 apenas aumenta a sobra (de
+6 para 17 em 2035). Sem os dois, corta o GNL de 2035 pela metade.
 
 A demanda caiu 16 milhões de m³/d em 2035 quando saíram as térmicas inflexíveis da Lei 14.182 que não têm contrato (`ecp.md`, nota c). O gás que sobra não
 tem destino no modelo: na prática seria reinjetado, ou os projetos atrasariam. O GNL depende quase só de os dois projetos entrarem no prazo. A média do ano também esconde os meses secos, em que as

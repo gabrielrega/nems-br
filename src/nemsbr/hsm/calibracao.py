@@ -39,6 +39,23 @@ def realizado(ep: pd.DataFrame, anos: list[int]) -> pd.DataFrame:
     )
 
 
+def destino_realizado(ep: pd.DataFrame, anos: list[int]) -> pd.DataFrame:
+    """Destino do gás produzido segundo a ANP, em milhões de m³/d. A reinjeção é a que fecha a
+    produção: a série própria da ANP difere dela em até 1%."""
+    t = ep.pivot_table(index="ano", columns="variavel", values="valor", aggfunc="sum").loc[anos]
+    t = t.div([1e3 * dias(a) for a in anos], axis=0)
+    g = pd.DataFrame(
+        {
+            "bruta": t.gas_producao_mil_m3,
+            "consumo_proprio": t.gas_consumo_proprio_mil_m3,
+            "queima": t.gas_queima_perda_mil_m3,
+            "disponivel": t.gas_disponivel_mil_m3,
+        }
+    )
+    g["reinjetado"] = g.bruta - g.consumo_proprio - g.queima - g.disponivel
+    return g
+
+
 def edicao(producao: pd.DataFrame, ano: int) -> dict[str, pd.DataFrame]:
     """Uma edição do PDE por classe: petróleo em mil b/d e gás líquido em milhões de m³/d. O gás
     líquido por classe é o total líquido repartido como o gás bruto, que é o que as edições antigas

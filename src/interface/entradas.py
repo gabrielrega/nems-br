@@ -112,6 +112,16 @@ _LISTA = [
         },
     ),
     Entrada(
+        "cenario_reinjecao",
+        "petroleo_gas",
+        "Reinjeção de gás",
+        "reinjeção",
+        {
+            "empresas": ("Sobe até 2029, como as empresas preveem", "das empresas"),
+            "parada": ("Mesma parcela de 2026", "parada"),
+        },
+    ),
+    Entrada(
         "cenario_projetos_gas",
         "petroleo_gas",
         "Projetos novos de gás",

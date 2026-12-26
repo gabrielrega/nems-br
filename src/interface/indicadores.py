@@ -335,13 +335,15 @@ GRAFICOS = [
     Grafico(
         "g_gas_producao",
         "gas",
-        "Produção líquida de gás",
+        "Destino do gás produzido",
         "milhões de m³/d",
         1,
         _partes(
-            "producao_gas_liquida",
-            reserva="Reservas já existentes em 2025",
-            adicoes="Reservas acrescentadas depois",
+            "gas_destino",
+            disponivel="Mercado e UPGNs",
+            reinjetado="Reinjetado",
+            consumo_proprio="Uso nas plataformas",
+            queima="Queima",
         ),
     ),
     Grafico(
@@ -613,6 +615,7 @@ FONTES_OBSERVADO = {
     "refino_producao": "ANP",
     "gas_oferta": f"ANP e {_BEN}",
     "producao_gas_liquida": "ANP",
+    "gas_destino": "ANP",
     "eletricidade_geracao": "ONS. Desde maio de 2023, a carga e a solar incluem a geração "
     "distribuída, o que explica o salto",
     "geracao_distribuida": "ANEEL",

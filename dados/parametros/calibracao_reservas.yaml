@@ -11,10 +11,32 @@ producao_observada:
 gas_observado:
   2025: 59.8435
   2026: 65.9061
+gas_destino_observado:
+  2025:
+    bruta: 179.2371
+    consumo_proprio: 17.6209
+    queima: 5.0742
+    disponivel: 59.8435
+    reinjetado: 96.6985
+  2026:
+    bruta: 209.2037
+    consumo_proprio: 19.4867
+    queima: 5.102
+    disponivel: 65.9061
+    reinjetado: 118.7089
 previsao_empresas:
   2027: 1.039596
   2028: 1.03916
   2029: 0.971455
+previsao_gas:
+  bruta:
+    2027: 1.069876
+    2028: 1.074135
+    2029: 1.036624
+  sem_injecao:
+    2027: 1.043461
+    2028: 0.997806
+    2029: 0.986349
 reservas_3p_ano_base: 28877.2
 adicoes_ano:
   tendencia: 1475.074
@@ -28,7 +50,7 @@ brent_historico:
   2023: 87.162
   2024: 82.641
   2025: 69.14
-elasticidade_gas: 0.5
+elasticidade_consumo_proprio: 0.5
 notas:
 - '2026: média diária dos 10 meses já publicados pela ANP.'
 - 'Previsão das empresas: razão entre um ano e o anterior, não o nível.'

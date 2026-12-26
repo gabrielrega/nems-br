@@ -30,6 +30,7 @@ from nemsbr.hsm.reservas import (  # noqa: E402
     pelas_reservas,
     tendencia_e_reservas,
 )
+from nemsbr.lfmm.calibracao import dias  # noqa: E402
 from nemsbr.tdm.constantes import BBL_POR_M3  # noqa: E402
 
 FIM = 2025
@@ -40,6 +41,7 @@ JANELA = 10  # anos da tendência
 TRECHO = 4  # anos que a previsão das empresas cobre depois do ano base
 PA = "passeio aleatório (produção parada)"
 ADOTADA = f"tendência por {TRECHO} anos, depois reservas"
+GAS = "pelo destino do gás (adotada)"
 Regra = Callable[[int, int], np.ndarray]
 
 
@@ -52,12 +54,13 @@ def series() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def previsao_empresas() -> pd.DataFrame:
-    """Petróleo em mil b/d e gás, produção menos reinjeção, em milhões de m³/d."""
+    """Petróleo em mil b/d e gás em milhões de m³/d: o produzido e o que não é reinjetado."""
     p = pd.read_parquet(RAIZ / "dados/base/anp/previsao_empresas.parquet").groupby("ano")
     p = p[["petroleo_m3_dia", "gas_mil_m3_dia", "injecao_gas_mil_m3_dia"]].sum()
     return pd.DataFrame(
         {
             "petroleo": p.petroleo_m3_dia * BBL_POR_M3 / 1e3,
+            "gas_bruto": p.gas_mil_m3_dia / 1e3,
             "gas_sem_reinjecao": (p.gas_mil_m3_dia - p.injecao_gas_mil_m3_dia) / 1e3,
         }
     )
@@ -144,12 +147,63 @@ def tabela(t: pd.DataFrame) -> list[str]:
     return L
 
 
-def regras_gas(prod: pd.DataFrame, petroleo: Regra) -> dict[str, Regra]:
-    y = np.log(prod.gas)
+def destino() -> pd.DataFrame:
+    """O destino do gás produzido, em milhões de m³/d, com a série própria da ANP da reinjeção
+    (`reinjetado_anp`) para conferência."""
+    ep = pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet")
+    anos = list(range(2000, FIM + 1))
+    g = ce.destino_realizado(ep, anos)
+    anp = ep[ep.variavel == "gas_reinjecao_mil_m3"].groupby("ano").valor.sum()
+    g["reinjetado_anp"] = anp.loc[anos] / 1e3 / [dias(a) for a in anos]
+    return g
+
+
+def regra_destino(prod: pd.DataFrame, g: pd.DataFrame, petroleo: Regra, inclina: bool) -> Regra:
+    """O gás disponível pelo destino (EP-10 a EP-14). No trecho curto, sem edições antigas da
+    previsão das empresas, o gás não reinjetado cresce metade do petróleo ou, com `inclina`, a
+    parcela reinjetada (em logit) segue a tendência; depois, as razões com o petróleo param."""
+    livre = g.bruta - g.reinjetado
+    logit = np.log(g.reinjetado / livre)
+
+    def f(b: int, h: int) -> np.ndarray:
+        p, k = petroleo(b, h), np.arange(1, h + 1)
+        bruta = g.bruta[b] * np.exp(p)
+        if inclina:
+            x = logit[b] + np.minimum(k, TRECHO) * _tendencia(logit, b)
+            n = bruta / (1 + np.exp(x))
+        else:
+            fim = p[min(TRECHO, h) - 1]
+            n = livre[b] * np.exp(np.where(k <= TRECHO, 0.5 * p, 0.5 * fim + (p - fim)))
+        consumo = g.consumo_proprio[b] * np.exp(0.5 * p)
+        return np.log((n - consumo - g.queima[b]) / g.disponivel[b])
+
+    return f
+
+
+def regras_partes(g: pd.DataFrame) -> dict[str, Regra]:
+    """Consumo próprio ou queima, com a produção bruta realizada."""
+    y = np.log(g.bruta)
+
+    def el(e: float) -> Regra:
+        return lambda b, h: e * (y.loc[b + 1 : b + h].to_numpy() - y[b])
+
     return {
+        PA: el(0.0),
+        "metade do crescimento da bruta": el(0.5),
+        "proporcional à bruta": el(1.0),
+    }
+
+
+def regras_gas(prod: pd.DataFrame, petroleo: Regra) -> dict[str, Regra]:
+    y, g = np.log(prod.gas), destino()
+    return {
+        GAS: regra_destino(prod, g, petroleo, False),
+        "pelo destino, reinjeção na tendência por 4 anos": regra_destino(prod, g, petroleo, True),
         PA: lambda b, h: np.zeros(h),
         f"tendência de {JANELA} anos": lambda b, h: np.arange(1, h + 1) * _tendencia(y, b),
-        "acompanha o petróleo previsto, γ = 0,5 (adotada)": lambda b, h: 0.5 * petroleo(b, h),
+        "acompanha o petróleo previsto, γ = 0,5 (até 26/12/2026)": lambda b, h: (
+            0.5 * petroleo(b, h)
+        ),
         "acompanha o petróleo previsto, γ = 1": petroleo,
     }
 
@@ -185,6 +239,9 @@ def main() -> int:
     tg = medir(yg, gas, PARTIDAS)
     eg, fg = com_pde["gas_liquido"]
     tgp = medir(yg, {**gas, "PDE da época": fg}, sorted(eg))
+    g = destino()
+    tc = medir(np.log(g.consumo_proprio), regras_partes(g), PARTIDAS)
+    tf = medir(np.log(g.queima), regras_partes(g), PARTIDAS)
     d = resumo_adicoes(prod, res)
     q = prod.petroleo * DIAS
     d3 = adicoes(res["3P"], q)
@@ -261,15 +318,36 @@ def main() -> int:
         f"| | {' | '.join(map(str, prev.index))} |",
         "|---|" + "---:|" * len(prev),
         f"| petróleo, mil b/d | {' | '.join(_n(x, 0) for x in prev.petroleo)} |",
+        f"| gás produzido, milhões de m³/d | {' | '.join(_n(x) for x in prev.gas_bruto)} |",
         f"| gás sem reinjeção, milhões de m³/d | "
         f"{' | '.join(_n(x) for x in prev.gas_sem_reinjecao)} |",
         "",
         f"Em {FIM}, a produção foi de {_n(prod.petroleo[FIM], 0)} mil b/d. A tendência de "
         f"{JANELA} anos daria {_n(crescimento)}% ao ano.",
         "",
-        "## 4. Gás disponível",
+        "## 4. Destino do gás",
         "",
-        "Produção menos reinjeção, queima e consumo próprio.",
+        "Milhões de m³ por dia. O disponível é o que sobra da produção depois da reinjeção, do "
+        "consumo próprio e da queima. A reinjeção é a que fecha a conta; a série própria da ANP dá "
+        f"{_n(g.reinjetado_anp[FIM])} em {FIM}.",
+        "",
+        "| ano | produzido | reinjetado | consumo próprio | queima | disponível | reinjetado, % |",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+        *[
+            f"| {a} | {_n(x.bruta)} | {_n(x.reinjetado)} | {_n(x.consumo_proprio)} | "
+            f"{_n(x.queima)} | {_n(x.disponivel)} | {_n(100 * x.reinjetado / x.bruta, 0)} |"
+            for a, x in g.loc[[2000, 2005, 2010, 2015, 2020, 2023, 2024, 2025]].iterrows()
+        ],
+        "",
+        "### Consumo próprio, com a produção realizada",
+        "",
+        *tabela(tc),
+        "",
+        "### Queima, com a produção realizada",
+        "",
+        *tabela(tf),
+        "",
+        "### Gás disponível, com o petróleo previsto",
         "",
         *tabela(tg),
         "",
@@ -277,10 +355,21 @@ def main() -> int:
         "",
         *tabela(tgp),
         "",
-        "O gás disponível cresce menos do que o petróleo porque a parte reinjetada aumenta. Com γ "
-        "= 0,5, cada 1% de petróleo a mais traz 0,5% de gás. É um valor redondo, escolhido pelo "
-        "erro, e não estimado. A tendência é a pior regra, e nenhuma acerta o vaivém da "
-        "reinjeção.",
+        "Leitura:",
+        "",
+        f"- **O consumo próprio é previsível:** cresce metade da produção, com erro de "
+        f"{_n(tc.mae['metade do crescimento da bruta'])}%. A queima oscila sem relação com a "
+        "produção; deixá-la parada é o que erra menos, e ela é pequena.",
+        f"- **O destino explícito não prevê melhor nem pior o gás disponível:** {_n(tg.mae[GAS])}% "
+        f"de erro, contra {_n(tg.mae['acompanha o petróleo previsto, γ = 0,5 (até 26/12/2026)'])}% "
+        "da regra de antes. O que ele acrescenta é mostrar para onde o gás vai e deixar a "
+        "reinjeção variar por cenário (`cenario_reinjecao`).",
+        "- **A reinjeção em si não se deixa prever pela própria série.** De 2012 a 2020 ela foi "
+        "de 14% a 43% da produção; de 2023 a 2025, quase parou.",
+        "- **O teste não é o da projeção.** Até 2029, a projeção usa o que as empresas entregam à "
+        "ANP, para o gás produzido e para o reinjetado, sem edições antigas públicas. Em 2025, "
+        f"elas previam {_n(prev.gas_sem_reinjecao[FIM])} de gás não reinjetado, e saíram "
+        f"{_n(g.bruta[FIM] - g.reinjetado[FIM])}. Por isso só entra o crescimento.",
     ]
     txt = "\n".join(L) + "\n"
     (RAIZ / "docs/estimacao/petroleo_reservas.md").write_text(txt, encoding="utf-8")

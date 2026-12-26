@@ -7,6 +7,7 @@ anos: {inicio: 2022, fim: 2050}
 entradas:
   fator_brent: 1.0  # multiplica o Brent desde 2023, nos dois modelos
   cenario_recursos: tendencia  # entrada nas reservas do Brasil: tendencia, alto ou baixo
+  cenario_reinjecao: empresas  # parte do gás reinjetada: empresas (previsão à ANP) ou parada em 2026
 convergencia:
   tolerancia: 0.001
   max_iteracoes: 5

@@ -29,13 +29,14 @@ from nemsbr.tdm.constantes import BBL_POR_M3  # noqa: E402
 ANO_BASE = 2025
 AVISO = "# Gerado por scripts/calibrar_reservas.py. Não edite à mão.\n"
 ELASTICIDADE_PRECO = 0.25  # oferta mundial no IEM da EIA (AEO2025); hipótese para o Brasil
-ELASTICIDADE_GAS = 0.5
+ELASTICIDADE_CONSUMO_PROPRIO = 0.5  # do gás usado nas plataformas à produção bruta
 ANOS_PRECO = 3
 INICIO_PRECO = 2001  # o mesmo período da entrada média nas reservas
 
 
-def do_ano_corrente(ano: int) -> tuple[float, float, int]:
-    """Média diária dos meses já publicados: petróleo (mil b/d), gás (milhões de m³/d), meses."""
+def do_ano_corrente(ano: int) -> tuple[float, dict[str, float], int]:
+    """Média diária dos meses já publicados: petróleo (mil b/d), destino do gás (milhões de m³/d) e
+    quantos meses são."""
     ep = pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet")
     m = ep[ep.ano == ano].pivot_table(
         index="mes", columns="variavel", values="valor", aggfunc="sum"
@@ -44,14 +45,34 @@ def do_ano_corrente(ano: int) -> tuple[float, float, int]:
     dias = sum(calendar.monthrange(ano, k)[1] for k in m.index)
     return (
         float(m.petroleo_m3.sum() * BBL_POR_M3 / 1e3 / dias),
-        float(m.gas_disponivel_mil_m3.sum() / 1e3 / dias),
+        destino_anp(m.sum() / 1e3 / dias),
         len(m),
     )
 
 
+def destino_anp(t: pd.Series) -> dict[str, float]:
+    """O destino do gás com as séries da ANP. A reinjeção é o que fecha a produção: a série própria
+    da ANP difere dela em até 1%."""
+    d = {
+        "bruta": t.gas_producao_mil_m3,
+        "consumo_proprio": t.gas_consumo_proprio_mil_m3,
+        "queima": t.gas_queima_perda_mil_m3,
+        "disponivel": t.gas_disponivel_mil_m3,
+    }
+    d["reinjetado"] = d["bruta"] - d["consumo_proprio"] - d["queima"] - d["disponivel"]
+    return {k: round(float(v), 4) for k, v in d.items()}
+
+
+def do_ano_base() -> dict[str, float]:
+    ep = pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet")
+    t = ep[ep.ano == ANO_BASE].groupby("variavel").valor.sum()
+    return destino_anp(t / 1e3 / (366 if calendar.isleap(ANO_BASE) else 365))
+
+
 def main() -> int:
     prod, res = series()
-    prev = previsao_empresas().petroleo
+    empresas = previsao_empresas()
+    prev = empresas.petroleo
     seguinte = ANO_BASE + 1
     pet, gas, meses = do_ano_corrente(seguinte)
     base = RAIZ / "dados/base"
@@ -73,10 +94,18 @@ def main() -> int:
         },
         "gas_observado": {
             ANO_BASE: round(float(prod.gas[ANO_BASE]), 4),
-            seguinte: round(gas, 4),
+            seguinte: gas["disponivel"],
         },
+        "gas_destino_observado": {ANO_BASE: do_ano_base(), seguinte: gas},
         "previsao_empresas": {
             int(a): round(float(prev[a] / prev[a - 1]), 6) for a in prev.index if a > seguinte
+        },
+        "previsao_gas": {
+            nome: {int(a): round(float(s[a] / s[a - 1]), 6) for a in empresas.index if a > seguinte}
+            for nome, s in (
+                ("bruta", empresas.gas_bruto),
+                ("sem_injecao", empresas.gas_sem_reinjecao),
+            )
         },
         "reservas_3p_ano_base": round(float(res["3P"][ANO_BASE]), 3),
         "adicoes_ano": {k: round(v, 3) for k, v in d.items()},
@@ -86,7 +115,7 @@ def main() -> int:
         "brent_historico": {
             int(a): round(float(v), 3) for a, v in real.loc[ANO_BASE - ANOS_PRECO :].items()
         },
-        "elasticidade_gas": ELASTICIDADE_GAS,
+        "elasticidade_consumo_proprio": ELASTICIDADE_CONSUMO_PROPRIO,
         "notas": [
             f"{seguinte}: média diária dos {meses} meses já publicados pela ANP.",
             "Previsão das empresas: razão entre um ano e o anterior, não o nível.",
@@ -103,8 +132,17 @@ def main() -> int:
         "atual": "Reservas totais (3P) de 2025, ainda não produzidas",
         "adicoes": "Reservas acrescentadas depois de 2025",
     }
+    gas_rot = {
+        "bruta": "Gás natural produzido",
+        "reinjetado": "Reinjetado nos reservatórios",
+        "consumo_proprio": "Usado nas plataformas e campos",
+        "queima": "Queimado ou perdido",
+        "disponivel": "Disponível para o mercado, antes das UPGNs",
+    }
     (RAIZ / "config/dimensoes_reservas.yaml").write_text(
-        AVISO + yaml.safe_dump({"setores": rot}, allow_unicode=True, sort_keys=False), "utf-8"
+        AVISO
+        + yaml.safe_dump({"setores": {**rot, **gas_rot}}, allow_unicode=True, sort_keys=False),
+        "utf-8",
     )
     var = {
         "reservas_petroleo": {
@@ -113,7 +151,14 @@ def main() -> int:
             "regioes": ["BR"],
             "setores": [*rot, "total"],
             "piso": 1.0,
-        }
+        },
+        "gas_destino": {
+            "descricao": "Destino do gás natural produzido",
+            "unidade": "milhões m³/d",
+            "regioes": ["BR"],
+            "setores": list(gas_rot),
+            "piso": 0.01,
+        },
     }
     (RAIZ / "config/variaveis_reservas.yaml").write_text(
         AVISO + yaml.safe_dump({"variaveis": var}, allow_unicode=True, sort_keys=False), "utf-8"

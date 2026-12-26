@@ -105,6 +105,10 @@ anp_gas_disponivel:
   url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/gn-disponivel-1000m3.csv
   sha256: e96cc444a51d314732334fd855c3f94d78d77d2d4da956101feb82ae6dff161c
   baixado_em: '2026-12-15'
+anp_gas_reinjecao:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/ppgn-el/reinjecao-gn-1000m3
+  sha256: e47c6c4957e4eccb19219a71d2582d2f8355643bb513faa7479959544a74c838
+  baixado_em: '2026-12-26'
 ibge_va_setorial:
   tabela: SIDRA 1620, índice de volume trimestral (média 1995 = 100), média anual
   url: https://apisidra.ibge.gov.br/values/t/1620/n1/all/v/583/p/all/c11255/90687,90691,90692,90693,90694,90695,90696,90707,90698

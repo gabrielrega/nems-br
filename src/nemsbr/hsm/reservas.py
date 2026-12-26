@@ -9,9 +9,19 @@ O petróleo passa por três trechos:
     D(t) = D₀ · (Pe(t) / P̄)^ε                                                       (EP-9)
 
 R são as reservas totais (3P), D o que entra nelas por ano (descobertas, reavaliações e recursos que
-viram reserva), Pe o Brent médio de três anos e P̄ a média histórica. O gás disponível varia com o
-petróleo, elevado a γ (EP-10). Equações em docs/rastreabilidade/hsm.md; escolhas em
-docs/estimacao/petroleo_reservas.md.
+viram reserva), Pe o Brent médio de três anos e P̄ a média histórica.
+
+O gás produzido tem cinco destinos, em milhões de m³/d:
+
+    B(t) = B(t−1) · g_B(t) até o fim da previsão; depois, B/Q constante             (EP-10)
+    N(t) = N(t−1) · g_N(t) até o fim da previsão; depois, N/Q constante             (EP-11)
+    I = B − N                                                                       (EP-12)
+    C = C₀ · (B/B₀)^0,5 e F = F₀                                                    (EP-13)
+    disponível = N − C − F                                                          (EP-14)
+
+B é a produção bruta, N o gás não reinjetado, I a reinjeção, C o consumo próprio e F a queima. Com
+`cenario_reinjecao: parada`, N/B fica no nível do último ano observado. Equações em
+docs/rastreabilidade/hsm.md; escolhas em docs/estimacao/petroleo_reservas.md.
 """
 
 from __future__ import annotations
@@ -24,6 +34,8 @@ from nucleo import Modulo, VisaoEstado
 
 DIAS = 0.365  # mil b/d -> milhões de barris por ano
 CENARIOS = ("tendencia", "alto", "baixo")
+REINJECAO = ("empresas", "parada")
+DESTINO = "gas_destino"
 RESERVAS = "reservas_petroleo"
 
 
@@ -57,6 +69,21 @@ def tendencia_e_reservas(
     return np.array(out)
 
 
+def destino_do_gas(
+    bruta: float, sem_injecao: float, base: dict[str, float], elasticidade: float
+) -> dict[str, float]:
+    """EP-12 a EP-14: reinjeção, consumo próprio, queima e o que sobra para o mercado. `base` tem a
+    bruta, o consumo próprio e a queima do último ano observado."""
+    consumo = base["consumo_proprio"] * (bruta / base["bruta"]) ** elasticidade
+    return {
+        "bruta": bruta,
+        "reinjetado": bruta - sem_injecao,
+        "consumo_proprio": consumo,
+        "queima": base["queima"],
+        "disponivel": sem_injecao - consumo - base["queima"],
+    }
+
+
 class ProducaoReservas(Modulo):
     def preparar(self, anos: list[int]) -> None:
         self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
@@ -64,6 +91,9 @@ class ProducaoReservas(Modulo):
         self.cenario = str(self.entradas.get("cenario_recursos") or "tendencia")
         if self.cenario not in CENARIOS:
             raise ValueError(f"cenario_recursos deve ser um de {CENARIOS}: {self.cenario}")
+        self.reinjecao = str(self.entradas.get("cenario_reinjecao") or "empresas")
+        if self.reinjecao not in REINJECAO:
+            raise ValueError(f"cenario_reinjecao deve ser um de {REINJECAO}: {self.reinjecao}")
         if min(anos) > self.base + 1:
             raise ValueError(f"{self.nome}: a rodada precisa começar até {self.base + 1}")
         self.hist = {int(a): float(v) for a, v in self.cal["brent_historico"].items()}
@@ -92,6 +122,25 @@ class ProducaoReservas(Modulo):
         teta = estado.valor("producao_petroleo", "BR", ano=f) * DIAS / self._estoque(estado, f - 1)
         return teta * self._estoque(estado, ano - 1) / DIAS
 
+    def _gas(self, estado: VisaoEstado, ano: int, q: float) -> dict[str, float]:
+        """EP-10 a EP-14: o destino do gás produzido com `q` mil b/d de petróleo."""
+        obs = self.cal["gas_destino_observado"]
+        if ano in obs:
+            return obs[ano]
+        fim = max(obs)
+        base = obs[fim]
+        prev = self.cal["previsao_gas"]
+        b, n = base["bruta"], base["bruta"] - base["reinjetado"]
+        for a in range(fim + 1, min(ano, self.fim_previsao) + 1):
+            b *= prev["bruta"][a]
+            n *= prev["sem_injecao"][a]
+        if ano > self.fim_previsao:
+            razao = q / estado.valor("producao_petroleo", "BR", ano=self.fim_previsao)
+            b, n = b * razao, n * razao
+        if self.reinjecao == "parada":
+            n = b * (1 - base["reinjetado"] / base["bruta"])
+        return destino_do_gas(b, n, base, self.cal["elasticidade_consumo_proprio"])
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         c = self.cal
         q = self._producao(estado, ano)
@@ -106,9 +155,8 @@ class ProducaoReservas(Modulo):
         r_velho = self._estoque(estado, ano - 1, "atual") - (velho * DIAS if ano > self.base else 0)
         r_novo = self._estoque(estado, ano - 1, "adicoes") + d - novo * DIAS
 
-        gas_obs, pet_obs = c["gas_observado"], c["producao_observada"]
-        a = min(ano, max(gas_obs))
-        gas = gas_obs[a] * (q / pet_obs[a]) ** c["elasticidade_gas"]
+        destino = self._gas(estado, ano, q)
+        gas = destino["disponivel"]
 
         def por_classe(variavel: str, total: float) -> list[dict]:
             return [
@@ -123,6 +171,7 @@ class ProducaoReservas(Modulo):
                 self.linha("ep_preco_esperado", "MUNDO", c["preco_medio_historico"], "referencia"),
                 *por_classe("producao_petroleo_classe", q),
                 *por_classe("producao_gas_liquida", gas),
+                *[self.linha(DESTINO, "BR", v, k) for k, v in destino.items()],
                 self.linha("producao_petroleo", "BR", q),
                 self.linha(RESERVAS, "BR", r_velho, "atual"),
                 self.linha(RESERVAS, "BR", r_novo, "adicoes"),

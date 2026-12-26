@@ -2,3 +2,8 @@
 setores:
   atual: Reservas totais (3P) de 2025, ainda não produzidas
   adicoes: Reservas acrescentadas depois de 2025
+  bruta: Gás natural produzido
+  reinjetado: Reinjetado nos reservatórios
+  consumo_proprio: Usado nas plataformas e campos
+  queima: Queimado ou perdido
+  disponivel: Disponível para o mercado, antes das UPGNs

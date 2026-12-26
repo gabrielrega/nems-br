@@ -26,6 +26,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
+from avaliar_reservas import destino  # noqa: E402
 from calibrar_cambio import cambio_real  # noqa: E402
 from calibrar_demandas import GRUPOS, NOME_SETOR, _ben_grupos  # noqa: E402
 from calibrar_emissoes import (  # noqa: E402
@@ -46,6 +47,7 @@ from nemsbr.tdm.frota import estoque  # noqa: E402
 INICIO, ANO_BASE = 2010, 2025
 ANOS = list(range(INICIO, ANO_BASE + 1))
 SAIDA = "dados/base/painel/historico.parquet"
+DESTINOS_GAS = ("bruta", "reinjetado", "consumo_proprio", "queima", "disponivel")
 Series = dict[tuple[str, str], pd.Series]
 
 
@@ -126,6 +128,7 @@ def gas_natural() -> Series:
         ("gas_oferta", "gnl"): t.gnl,
         ("producao_gas_liquida", "reserva"): t.disponivel,
         ("producao_gas_liquida", "adicoes"): t.disponivel * 0,
+        **{("gas_destino", c): destino().loc[ANOS, c] for c in DESTINOS_GAS},
     }
 
 

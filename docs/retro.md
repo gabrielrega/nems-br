@@ -684,8 +684,8 @@ Pendências do refino (etapa 5.3):
 
 Pendências do petróleo e do gás (etapa 5.3):
 
-1. Separar no E&P a produção bruta de gás da parte que chega ao mercado, com a reinjeção explícita. É onde
-   o PDE mais errou e onde a projeção mais cresce.
+1. ~~Separar no E&P a produção bruta de gás da parte que chega ao mercado, com a reinjeção explícita~~ (feito em
+   26/12/2026: `rastreabilidade/hsm.md`, nota h). A previsão do gás disponível não melhora nem piora.
 2. Uma faixa de incerteza para a produção de petróleo e gás, tirada dos erros das edições passadas, no lugar
    de um desconto fixo.
 

@@ -1,4 +1,4 @@
-"""Fase 5: petróleo e gás pelas reservas da ANP (EP-5 a EP-10)."""
+"""Fase 5: petróleo e gás pelas reservas da ANP (EP-5 a EP-14)."""
 
 import shutil
 from pathlib import Path
@@ -82,15 +82,41 @@ def test_balanco_das_reservas(ref):
     )
 
 
-def test_classes_somam_e_gas_segue_o_petroleo(ref):
+def test_classes_somam(ref):
     for v in ("producao_petroleo_classe", "producao_gas_liquida", "reservas_petroleo"):
         t = ref[v].unstack("setor")
         assert np.allclose(
             t.reserva + t.adicoes if "reserva" in t else t.atual + t.adicoes, t.total
         )
         assert (t >= 0).all().all()
-    q, g = ref["producao_petroleo", "total"], ref["producao_gas_liquida", "total"]
-    assert g[2050] / g[2026] == pytest.approx((q[2050] / q[2026]) ** CAL["elasticidade_gas"])
+
+
+def test_destino_do_gas_fecha_e_segue_as_empresas(ref):
+    g = ref["gas_destino"].unstack("setor")
+    partes = ["reinjetado", "consumo_proprio", "queima", "disponivel"]
+    assert np.allclose(g[partes].sum(axis=1), g.bruta)
+    assert (g > 0).all().all()
+    assert np.allclose(g.disponivel, ref["producao_gas_liquida", "total"])
+    for ano, x in CAL["gas_destino_observado"].items():
+        assert g.loc[ano].to_dict() == pytest.approx(x, rel=1e-5)
+    livre = g.bruta - g.reinjetado
+    for nome, s in (("bruta", g.bruta), ("sem_injecao", livre)):
+        for ano, x in CAL["previsao_gas"][nome].items():
+            assert s[ano] / s[ano - 1] == pytest.approx(x)
+        # depois da previsão, as razões com o petróleo ficam paradas
+        razao = (s / ref["producao_petroleo", "total"]).loc[2029:]
+        assert np.allclose(razao, razao[2029])
+
+
+def test_reinjecao_parada_deixa_mais_gas(raiz, ref):
+    p = _rodar(raiz, "parada", cenario_reinjecao="parada")
+    g, r = p["gas_destino"].unstack("setor"), ref["gas_destino"].unstack("setor")
+    assert np.allclose((g.reinjetado / g.bruta).loc[2026:], g.reinjetado[2026] / g.bruta[2026])
+    assert np.allclose(g.bruta, r.bruta) and np.allclose(g.consumo_proprio, r.consumo_proprio)
+    assert (g.disponivel.loc[2027:] > r.disponivel.loc[2027:]).all()
+    assert np.allclose(p["producao_petroleo", "total"], ref["producao_petroleo", "total"])
+    with pytest.raises(ValueError, match="cenario_reinjecao"):
+        _rodar(raiz, "erro2", cenario_reinjecao="zero")
 
 
 def test_cenarios_de_recursos_e_de_brent(raiz, ref):

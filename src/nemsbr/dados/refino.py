@@ -4,7 +4,8 @@
 ANP, dados abertos:
 - processamento de petróleo por refinaria e matéria-prima (m³, mensal, desde 1990);
 - produção de derivados por refinaria, centrais petroquímicas e outros produtores (m³);
-- produção nacional de petróleo, LGN e gás natural, queima, consumo próprio e gás disponível.
+- produção nacional de petróleo, LGN e gás natural, e destino do gás (reinjeção, queima,
+  consumo próprio e disponível).
 EPE: caderno de abastecimento de derivados e capítulo de produção do PDE 2035.
 """
 
@@ -33,6 +34,7 @@ URLS = {
     "anp_gas_consumo_proprio": f"{PPGN}/consumo-proprio-gn1000m3.csv",
     "anp_gas_queima": f"{PPGN}/queima-e-perda-gn-1000m3.csv",
     "anp_gas_disponivel": f"{PPGN}/gn-disponivel-1000m3.csv",
+    "anp_gas_reinjecao": f"{PPGN}/reinjecao-gn-1000m3",  # sem extensão no site da ANP
 }
 # Os arquivos do PDE já vêm da fase 2.
 URLS_PDE = {k: URLS_FASE2[k] for k in ("pde_relatorio_final", "pde_cadernos")}

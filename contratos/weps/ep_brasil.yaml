@@ -3,9 +3,9 @@ tipo: real
 descricao: >
   HSM-BR da fase 5 dentro da rodada mundial: produção de petróleo e gás do Brasil pelas reservas da
   ANP, com o Brent do WHAM. É o mesmo módulo e a mesma calibração de contratos/fase5/ep.yaml. Entrada:
-  cenario_recursos (tendencia, alto ou baixo).
+  cenario_recursos (tendencia, alto ou baixo) e cenario_reinjecao (empresas ou parada).
 classe: weps.brasil:ProducaoBrasil
 le: [brent]
-grava: [producao_petroleo, producao_petroleo_classe, producao_gas_liquida, ep_preco_esperado, reservas_petroleo]
+grava: [producao_petroleo, producao_petroleo_classe, producao_gas_liquida, gas_destino, ep_preco_esperado, reservas_petroleo]
 parametros:
   calibracao: dados/parametros/calibracao_reservas.yaml

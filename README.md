@@ -46,8 +46,12 @@ uma fração fixa das reservas totais, que crescem com a entrada média desde 20
 O que entra nas reservas decide 2050: de 2,7 a 5,3 milhões entre os cenários baixo e alto. No teste desde 2010, a regra erra 6,9%, contra 25,4% do PDE da
 época e 6,6% da tendência simples (`docs/rastreabilidade/hsm.md`, `docs/estimacao/petroleo_reservas.md`).
 
+**Destino do gás.** O E&P separa o gás produzido em reinjeção, uso nas plataformas, queima e mercado. Pela previsão das empresas à ANP, a
+produção vai de 209 a 249 milhões de m³ por dia entre 2026 e 2029, e a parcela reinjetada, de 57% a 63%: o mercado fica com os mesmos 66
+(`docs/rastreabilidade/hsm.md`, nota h). O cenário `cenario_reinjecao: parada` mantém os 57%.
+
 **Fase 5, balanço de gás.** A importação da Bolívia segue o que sobra lá, pela projeção da YPFB, e acaba em 2032; Raia (2028) e Sergipe Águas Profundas
-(2030) entram à parte. Com os dois no prazo, o gás nacional cobre a média do ano e sobra; sem eles, entram 16 milhões de m³ por dia de GNL em 2035
+(2030) entram à parte. Com os dois no prazo, o gás nacional cobre a média do ano e sobra; sem eles, entram 20 milhões de m³ por dia de GNL em 2035
 (`docs/rastreabilidade/ngmm.md`, `docs/estimacao/oferta_gas.md`).
 
 **Fase 5, renováveis e diesel.** O RFM-BR projeta a geração distribuída até 2050 pela difusão e pelo retorno, a partir do cadastro da ANEEL (85 GW em 2035 e
@@ -181,6 +185,7 @@ pytest -q                                              # testes
 nems rodar config/rodadas/fase5.yaml                  # fase 5 (o modelo decide a expansão elétrica)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_pib=alto      # PIB do PDE 2035 (ou baixo; padrão: tendencia)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_recursos=baixo  # entrada nas reservas de petróleo (ou alto)
+nems rodar config/rodadas/fase5.yaml --entrada cenario_reinjecao=parada  # parcela do gás reinjetada fica na de 2026
 nems rodar config/rodadas/fase5.yaml --entrada ganho_eficiencia=2   # carros novos 2% ao ano mais eficientes (padrão: 1)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_carbono=100 --entrada cenario_amonia=planos  # hidrogênio e captura
 nems rodar config/rodadas/fase4.yaml                  # rodada da fase 4 (com a eletricidade)

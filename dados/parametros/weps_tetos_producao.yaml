@@ -30,4 +30,4 @@ gas_regioes:  # total da região do GECF, repartido pela produção de 2021 das 
 # Brasil: picos da rodada de referência do NEMS-BR (fase 5), pelo script calibrar_tetos_wham.py.
 brasil:
   petroleo_mbd: 4.72  # 2028
-  gas_bcfd: 2.42  # 2028; líquida de reinjeção e consumo próprio
+  gas_bcfd: 2.44  # 2027; líquida de reinjeção e consumo próprio
