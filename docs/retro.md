@@ -686,8 +686,6 @@ Pendências do petróleo e do gás (etapa 5.3):
 
 1. ~~Separar no E&P a produção bruta de gás da parte que chega ao mercado, com a reinjeção explícita~~ (feito em
    26/12/2026: `rastreabilidade/hsm.md`, nota h). A previsão do gás disponível não melhora nem piora.
-2. Uma faixa de incerteza para a produção de petróleo e gás, tirada dos erros das edições passadas, no lugar
-   de um desconto fixo.
 
 Pendências do despacho e do balanço de gás (etapa 5.3):
 
@@ -696,6 +694,13 @@ Pendências do despacho e do balanço de gás (etapa 5.3):
 2. ~~Um valor para a água guardada, no lugar da meta fixa da ELE-3~~ (feito em 24/12/2026).
 3. Estender depois de 2035 o limite de regaseificação e a expansão, que hoje são extrapolação.
 4. Um limite para o gasoduto que acompanhe a produção da Bolívia (o PDE 2035 já o reduz na projeção).
+
+### Estacionamento
+
+Ideias fora da fila, que só voltam por decisão explícita:
+
+- Faixa de incerteza para a produção de petróleo e gás, tirada dos erros de previsões passadas (estacionada em
+  26/12/2026). A incerteza da produção segue representada por cenários, como `cenario_recursos` e `cenario_reinjecao`.
 
 ## Fechamento da fase 5 (25/12/2026)
 
