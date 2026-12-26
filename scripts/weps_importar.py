@@ -7,6 +7,7 @@ Lê build/weps/ieo2023 (scripts/weps_baixar.py) e grava, tudo em build/weps (for
                                  residencial e comercial
   parametros_convergencia.yaml   tolerâncias de convergência por combustível, setor e região
   barramento_wham_r.parquet      demandas, Brent e Henry Hub do WHAM (W2)
+  transportes.npz                parâmetros do módulo de transportes e os três casos (W3)
 Grava também, no repositório, só nomes: config/dimensoes_weps.yaml, config/variaveis_weps.yaml e
 os mesmos arquivos com o final _weps_wham.
 
@@ -28,6 +29,7 @@ from weps import (  # noqa: E402
     REGIOES,
     ULTIMO_ANO,
     ULTIMO_ANO_HISTORICO,
+    transportes_dados,
     wham_dados,
     wham_entradas,
 )
@@ -274,6 +276,7 @@ def main() -> int:
         "utf-8",
     )
     print(f"WHAM: {importar_wham()} linhas")
+    print(f"transportes: {transportes_dados.importar(RAIZ).relative_to(RAIZ)}")
     print(f"barramento: {len(bar)} linhas; setores de consumo: {s_q}")
     return 0
 

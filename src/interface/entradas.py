@@ -354,6 +354,22 @@ _LISTA = [
         ajuda="O rápido leva de um terço à metade do tempo. O custo do WHAM é o mesmo, mas, quando "
         "há empate, ele pode escolher outra solução.",
     ),
+    Entrada(
+        "eletricos_mundo",
+        "outras",
+        "Carros elétricos no resto do mundo",
+        "elétricos no mundo",
+        {
+            "eia": ("Projeção da EIA (padrão, sem conta a mais)", "EIA"),
+            "politicas_atuais": ("AIE, só as políticas em vigor", "AIE, políticas atuais"),
+            "politicas_declaradas": (
+                "AIE, com as políticas anunciadas",
+                "AIE, políticas declaradas",
+            ),
+        },
+        ajuda="Muda a demanda mundial de gasolina e diesel. As vendas seguem o Global EV Outlook "
+        "2026 até 2035. O Brasil não muda: tem entrada própria.",
+    ),
     Entrada("fator_brent", "outras", "Fator sobre o Brent", "fator do Brent", numero="fator"),
 ]
 ENTRADAS = {e.chave: e for e in _LISTA}

@@ -10,6 +10,7 @@ grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refin
         weps_gas_importacao_liquida, weps_petroleo_importacao_liquida,
         weps_derivados_importacao_liquida, weps_wham_preco,
         weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida]
+grava_opcional: [weps_vendas_eletricos, weps_transporte_diferenca]  # com eletricos_mundo
 parametros:
   capacidade_refino: paises
   refino_brasil: separado  # ou junto, a refinaria única do original

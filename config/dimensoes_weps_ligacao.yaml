@@ -1,0 +1,7 @@
+setores:  # saídas da W3 (transportes do resto do mundo)
+  mundo_eia: Resto do mundo, projeção da EIA
+  mundo_cenario: Resto do mundo, cenário escolhido
+  mundo_gasolina: Resto do mundo, gasolina
+  mundo_diesel: Resto do mundo, diesel
+  mundo_gas: Resto do mundo, gás natural
+  mundo_eletricidade: Resto do mundo, eletricidade

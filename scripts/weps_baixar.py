@@ -24,6 +24,7 @@ ARQUIVOS = [
     "Inputs/Restart_final_LP.hdf5",
     "Inputs/MainInput-RefCase.xlsx",  # tolerâncias de convergência
     "RunConfig/runconfig.IEO.xlsx",
+    "Inputs/TranBase.xml",  # parâmetros do módulo de transportes (W3)
     "Source/models/residential/inputs/ResInput.xlsx",
     "Source/models/commercial/inputs/ComInput.xlsx",
 ]

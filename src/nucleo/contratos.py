@@ -34,6 +34,7 @@ class Contrato:
     parametros: dict[str, Any] = field(default_factory=dict)
     fonte: str | None = None
     caminho: Path | None = None
+    grava_opcional: tuple[str, ...] = ()  # só com uma opção da rodada ligada
 
     @classmethod
     def carregar(cls, caminho: str | Path, registro: Registro) -> Contrato:
@@ -55,8 +56,9 @@ class Contrato:
             parametros=dict(spec.get("parametros") or {}),
             fonte=spec.get("fonte"),
             caminho=caminho,
+            grava_opcional=tuple(spec.get("grava_opcional") or ()),
         )
-        for nome in contrato.le + contrato.grava:
+        for nome in contrato.le + contrato.grava + contrato.grava_opcional:
             registro.variavel(nome)  # levanta erro se não existir
         if contrato.tipo == "espelho" and not contrato.fonte:
             raise ErroContrato(f"{caminho}: módulo espelho precisa de 'fonte'")
@@ -92,7 +94,7 @@ class Contrato:
             linhas.append((v, r, s, a, x))
 
         nomes = set(variaveis)
-        fora = sorted(nomes - set(self.grava))
+        fora = sorted(nomes - set(self.grava) - set(self.grava_opcional))
         if fora:
             raise ErroContrato(f"{quem}: gravou variáveis não declaradas {fora}")
         ausentes = sorted(set(self.grava) - nomes)

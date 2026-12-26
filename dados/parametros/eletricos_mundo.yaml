@@ -1,0 +1,41 @@
+# Carros de tomada (a bateria e híbridos plug-in) nas vendas de carros novos do resto do mundo.
+# Fonte: AIE, Global EV Outlook 2026 (licença CC BY 4.0). Parcelas de 0 a 1.
+# Entre os anos informados, a trajetória é uma reta no logito. Depois do último, a distância para a
+# projeção do IEO2023, no logito, fica constante.
+# Sem número da AIE (Rússia, Eurásia, Oriente Médio e África), vale a projeção do IEO2023.
+fonte: >
+  AIE (2026), Global EV Outlook 2026, https://www.iea.org/reports/global-ev-outlook-2026,
+  capítulos 1 (2025, observado) e 9 (2035, por cenário).
+observado:  # 2025
+  USA: {2025: 0.099}  # pouco menos de 10%
+  CAN: {2025: 0.11}
+  MXC: {2025: 0.07}  # México
+  EUR: {2025: 0.28}
+  JPN: {2025: 0.03}  # pouco menos de 3%
+  ANZ: {2025: 0.15}  # Austrália
+  SKO: {2025: 0.11}
+  CHI: {2025: 0.55}
+  IND: {2025: 0.04}
+  OAS: {2025: 0.19}  # Sudeste Asiático, quase 20%
+cenarios:
+  politicas_atuais:  # Current Policies Scenario
+    parcelas:
+      USA: {2035: 0.09}  # fica perto do nível de hoje; todos os veículos, menos de 10%
+      MXC: {2035: 0.09}  # América Latina
+      CSA: {2035: 0.09}  # América Latina
+      EUR: {2035: 0.90}
+      JPN: {2035: 0.11}  # pouco mais de 10%
+      CHI: {2035: 0.91}  # mais de 90%
+      IND: {2035: 0.05}
+      OAS: {2035: 0.35}  # Sudeste Asiático
+  politicas_declaradas:  # Stated Policies Scenario
+    parcelas:
+      USA: {2030: 0.11, 2035: 0.20}
+      MXC: {2035: 0.25}  # América Latina
+      CSA: {2035: 0.25}  # América Latina
+      EUR: {2035: 0.85}
+      JPN: {2035: 0.20}
+      SKO: {2035: 0.60}
+      CHI: {2035: 0.91}  # mais de 90%
+      IND: {2035: 0.24}  # quase 25%
+      OAS: {2030: 0.40, 2035: 0.58}  # Sudeste Asiático; perto de 60% em 2035

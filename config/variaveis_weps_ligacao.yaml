@@ -1,4 +1,16 @@
 variaveis:
+  weps_vendas_eletricos:
+    descricao: Carros elétricos e híbridos plug-in nas vendas de particulares, com a opção da W3 ligada
+    unidade: "%"
+    regioes: weps
+    setores: [mundo_eia, mundo_cenario]
+    piso: 0.1
+  weps_transporte_diferenca:
+    descricao: Consumo de transportes com a hipótese da W3 menos o do IEO2023
+    unidade: trilhões de Btu
+    regioes: weps
+    setores: [mundo_gasolina, mundo_diesel, mundo_gas, mundo_eletricidade]
+    piso: 1
   wham_margem_refino:
     descricao: Margem do refino mundial no WHAM (frete e catalisadores), diferença para 2025
     unidade: US$ de 2025/bbl

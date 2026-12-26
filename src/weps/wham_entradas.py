@@ -220,6 +220,16 @@ def carregar(raiz: Path, d: Dados, anos: list[int], caso: str = "R") -> Entradas
 __all__ = ["PETROLEO", "Entradas", "carregar"]
 
 
+def peso_do_preco(casos: dict[str, Entradas], ano: int, brent: float) -> tuple[str, float]:
+    """O caso (HP ou LP) que cerca o Brent do ano (US$ de 2015/b) e o peso dele contra o R."""
+    r = casos["R"].brent[ano]
+    c = "HP" if brent > r else "LP"
+    faixa = np.log(casos[c].brent[ano] / r)
+    if abs(faixa) <= 1e-6:
+        return c, 0.0
+    return c, float(np.clip(np.log(brent / r) / faixa, 0.0, 1.0))
+
+
 def interpolar(casos: dict[str, Entradas], brent: pd.Series) -> Entradas:
     """O mundo da EIA para outro Brent (US$ de 2015/b): interpola, no log do preço e ano a ano,
     entre a referência (R) e o caso de preço alto (HP) ou baixo (LP). Fora da faixa dos três, usa o
@@ -227,12 +237,7 @@ def interpolar(casos: dict[str, Entradas], brent: pd.Series) -> Entradas:
     r = casos["R"]
     outro, peso = {}, {}
     for ano, b in brent.items():
-        c = "HP" if b > r.brent[ano] else "LP"
-        faixa = np.log(casos[c].brent[ano] / r.brent[ano])
-        outro[ano] = c
-        peso[ano] = (
-            float(np.clip(np.log(b / r.brent[ano]) / faixa, 0.0, 1.0)) if abs(faixa) > 1e-6 else 0.0
-        )
+        outro[ano], peso[ano] = peso_do_preco(casos, ano, b)
     anos = list(brent.index)
 
     def por_coluna(campo: str) -> pd.DataFrame:
