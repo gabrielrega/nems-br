@@ -41,3 +41,22 @@ def test_parametros_por_ano_base():
     assert set(r["inclinacao"]) == {2010, 2012, 2025}
     soma = r["fracao"] * sum(r["amortecimento"] ** i for i in range(1, 26))
     assert all(0.7 < math.exp(v * soma) < 1.3 for v in r["inclinacao"][2025].values())
+
+
+def test_diesel_regional_nao_muda_o_total():
+    from nemsbr.tdm.modulos import REGIOES, Transporte
+
+    cal = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_diesel_regional.yaml").read_text("utf-8")
+    )
+    assert set(cal["indice"]) == {2010, 2012, 2025}
+    m = Transporte.__new__(Transporte)
+    m.cal = {"regioes": {r: {"volume_diesel_b": v} for v, r in enumerate(REGIOES, 1)}}
+    m.diesel_regional = cal["indice"][2025]["prevista"]
+    base, fim = m._diesel_por_regiao(2025), m._diesel_por_regiao(2050)
+    assert all(v == pytest.approx(1.0, abs=1e-4) for v in base.values())
+    vol = {r: m.cal["regioes"][r]["volume_diesel_b"] for r in REGIOES}
+    assert sum(vol[r] * fim[r] for r in REGIOES) == pytest.approx(15)
+    assert fim["CO"] > 1 > fim["SE"]
+    m.diesel_regional = None
+    assert set(m._diesel_por_regiao(2040).values()) == {1.0}

@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md
 
 Demandas setoriais e transporte rodoviário recalibrados no BEN de 2010 e rodados até 2025 com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), 2011–2025. MAPE: erro absoluto médio; viés: erro médio com sinal.
 
-Rodadas: sem tendência `20261226-143759-150602_retro2010`; tendência pré-amostra `20261226-143800-974241_retro2010`; sem tendência, vendas pela equação `20261226-143802-301775_retro2010`; sem tendência, diesel sem preço `20261226-143803-975351_retro2010`.
+Rodadas: sem tendência `20261226-201352-479418_retro2010`; tendência pré-amostra `20261226-201353-806398_retro2010`; sem tendência, vendas pela equação `20261226-201355-127369_retro2010`; sem tendência, diesel sem preço `20261226-201356-582246_retro2010`.
 
 ## Portão
 
@@ -15,7 +15,7 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 | sem tendência | 1 de 6 | 17 de 24 | 3e-05 | não cumprido |
 | tendência pré-amostra | 3 de 6 | 16 de 24 | 3e-05 | não cumprido |
 | sem tendência, vendas pela equação | 1 de 6 | 17 de 24 | 3e-05 | não cumprido |
-| sem tendência, diesel sem preço | 1 de 6 | 17 de 24 | 3e-05 | não cumprido |
+| sem tendência, diesel sem preço | 1 de 6 | 18 de 24 | 3e-05 | não cumprido |
 
 ## Agregados nacionais (consumo coberto pelo modelo)
 
@@ -23,7 +23,7 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Biomassa | 3,9% | +3,9% | +1,4% | 12,8% | +12,8% | +18,7% | 3,5% | +3,5% | +1,1% | 4,1% | +4,1% | +1,9% |
 | Carvão e outros | 6,1% | -6,1% | -10,6% | 1,7% | -1,4% | +0,1% | 6,1% | -6,1% | -10,6% | 6,1% | -6,1% | -10,6% |
-| Derivados de petróleo | 3,4% | +3,4% | +3,2% | 2,1% | +0,7% | -1,2% | 3,7% | +3,7% | +4,1% | 4,1% | +4,1% | +5,9% |
+| Derivados de petróleo | 3,4% | +3,4% | +3,2% | 2,1% | +0,7% | -1,2% | 3,7% | +3,7% | +4,2% | 4,1% | +4,1% | +5,9% |
 | Eletricidade | 3,9% | -3,9% | -6,9% | 2,9% | -2,9% | -5,0% | 3,9% | -3,9% | -6,9% | 3,9% | -3,9% | -6,9% |
 | Gás natural | 6,5% | +4,2% | +21,9% | 34,0% | +34,0% | +95,4% | 6,5% | +4,2% | +21,9% | 6,5% | +4,2% | +21,9% |
 | Consumo coberto (total) | 1,4% | +1,3% | +0,3% | 5,1% | +5,1% | +8,8% | 1,3% | +1,3% | +0,6% | 1,6% | +1,6% | +1,5% |
@@ -66,8 +66,8 @@ O modelo calcula o consumo por grupo de fontes e o reparte pelos segmentos (DEM-
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Rodoviário: Gasolina A | 5,8% | +4,5% | -3,7% | 5,8% | +4,5% | -3,7% | 6,2% | +5,7% | +0,3% | 5,8% | +4,5% | -3,7% |
 | Rodoviário: Etanol (anidro e hidratado) | 4,1% | +2,7% | -4,2% | 4,1% | +2,7% | -4,2% | 3,8% | +1,6% | -4,7% | 4,1% | +2,7% | -4,2% |
-| Rodoviário: Diesel A | 5,5% | -5,3% | -10,7% | 5,5% | -5,3% | -10,7% | 5,5% | -5,3% | -10,7% | 3,6% | -3,4% | -3,5% |
-| Rodoviário: Biodiesel | 5,5% | -5,3% | -10,7% | 5,5% | -5,3% | -10,7% | 5,5% | -5,3% | -10,7% | 3,6% | -3,4% | -3,5% |
+| Rodoviário: Diesel A | 5,4% | -5,3% | -10,7% | 5,4% | -5,3% | -10,7% | 5,4% | -5,3% | -10,7% | 3,6% | -3,4% | -3,5% |
+| Rodoviário: Biodiesel | 5,4% | -5,3% | -10,7% | 5,4% | -5,3% | -10,7% | 5,4% | -5,3% | -10,7% | 3,6% | -3,4% | -3,5% |
 
 ## Frota de leves
 
@@ -83,19 +83,19 @@ Contra a frota estimada pela Anfavea (2016–2025). Com as vendas realizadas, a 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Norte: gasolina C | 3,5% | +2,3% | -3,2% | 3,5% | +2,3% | -3,2% | 3,3% | +2,7% | -0,6% | 3,5% | +2,3% | -3,2% |
 | Norte: etanol hidratado | 13,0% | +5,9% | -17,3% | 13,0% | +5,9% | -17,3% | 13,2% | +3,4% | -20,1% | 13,0% | +5,9% | -17,3% |
-| Norte: diesel B | 8,3% | -7,8% | -10,4% | 8,3% | -7,8% | -10,4% | 8,3% | -7,8% | -10,4% | 6,6% | -6,3% | -3,4% |
+| Norte: diesel B | 7,2% | +3,7% | +16,8% | 7,2% | +3,7% | +16,8% | 7,2% | +3,7% | +16,8% | 9,5% | +5,7% | +25,8% |
 | Nordeste: gasolina C | 5,8% | -4,9% | -14,6% | 5,8% | -4,9% | -14,6% | 5,4% | -4,2% | -11,9% | 5,8% | -4,9% | -14,6% |
 | Nordeste: etanol hidratado | 20,8% | +15,2% | +28,7% | 20,8% | +15,2% | +28,7% | 19,9% | +12,4% | +24,4% | 20,8% | +15,2% | +28,7% |
-| Nordeste: diesel B | 8,1% | -8,1% | -12,8% | 8,1% | -8,1% | -12,8% | 8,1% | -8,1% | -12,8% | 5,8% | -5,8% | -5,1% |
+| Nordeste: diesel B | 11,8% | -11,8% | -19,8% | 11,8% | -11,8% | -19,8% | 11,8% | -11,8% | -19,8% | 9,7% | -9,7% | -12,7% |
 | Centro-Oeste: gasolina C | 7,7% | +7,2% | +6,1% | 7,7% | +7,2% | +6,1% | 9,4% | +8,7% | +10,9% | 7,7% | +7,2% | +6,1% |
 | Centro-Oeste: etanol hidratado | 14,0% | -11,7% | -24,8% | 14,0% | -11,7% | -24,8% | 15,8% | -13,7% | -27,4% | 14,0% | -11,7% | -24,8% |
-| Centro-Oeste: diesel B | 19,0% | -19,0% | -30,9% | 19,0% | -19,0% | -30,9% | 19,0% | -19,0% | -30,9% | 17,5% | -17,5% | -25,9% |
+| Centro-Oeste: diesel B | 7,6% | -6,6% | -12,8% | 7,6% | -6,6% | -12,8% | 7,6% | -6,6% | -12,8% | 6,1% | -4,7% | -6,5% |
 | Sudeste: gasolina C | 15,4% | +15,4% | +8,9% | 15,4% | +15,4% | +8,9% | 17,3% | +17,3% | +14,3% | 15,4% | +15,4% | +8,9% |
 | Sudeste: etanol hidratado | 6,2% | +1,3% | +1,0% | 6,2% | +1,3% | +1,0% | 6,5% | -1,2% | -2,4% | 6,2% | +1,3% | +1,0% |
-| Sudeste: diesel B | 3,9% | +2,5% | +1,7% | 3,9% | +2,5% | +1,7% | 3,9% | +2,5% | +1,7% | 6,4% | +4,8% | +10,2% |
+| Sudeste: diesel B | 4,2% | -3,7% | -8,2% | 4,2% | -3,7% | -8,2% | 4,2% | -3,7% | -8,2% | 2,6% | -1,6% | -0,5% |
 | Sul: gasolina C | 7,0% | -6,7% | -19,4% | 7,0% | -6,7% | -19,4% | 6,4% | -6,0% | -16,8% | 7,0% | -6,7% | -19,4% |
 | Sul: etanol hidratado | 24,3% | +24,2% | +33,1% | 24,3% | +24,2% | +33,1% | 21,4% | +21,0% | +28,7% | 24,3% | +24,2% | +33,1% |
-| Sul: diesel B | 8,8% | -8,8% | -13,6% | 8,8% | -8,8% | -13,6% | 8,8% | -8,8% | -13,6% | 7,5% | -7,5% | -6,9% |
+| Sul: diesel B | 8,0% | -8,0% | -15,7% | 8,0% | -8,0% | -15,7% | 8,0% | -8,0% | -15,7% | 6,8% | -6,8% | -9,2% |
 
 ## Setores por grupo de fontes
 

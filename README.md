@@ -481,6 +481,8 @@ python scripts/calibrar_reservas.py      # depois de calibrar_ep.py
 python scripts/avaliar_troca_gasolina.py       # nafta que passa para a gasolina
 python scripts/avaliar_modos_refino.py         # QAV pela demanda e modos por preço
 python scripts/avaliar_demandas_fase5.py       # divisão regional do Otto e segmento "outros"
+python scripts/montar_base_regional.py         # área plantada e PIB por macrorregião (IBGE)
+python scripts/avaliar_diesel_regional.py      # divisão regional do diesel
 python scripts/calibrar_precos_referencia.py --rodada fase5   # sempre que a fase 5 mudar
 python scripts/comparar_hidrogenio_ccs.py      # hidrogênio e captura em quatro preços de carbono
 ```

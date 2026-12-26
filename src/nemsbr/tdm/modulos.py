@@ -159,6 +159,13 @@ class Transporte(Modulo):
         if "calibracao_regional" in self.p:
             x = yaml.safe_load((self.raiz / self.p["calibracao_regional"]).read_text("utf-8"))
             self.regional = {**x, "inclinacao": x["inclinacao"][c["ano_base"]]}
+        self.diesel_regional = None
+        if "calibracao_diesel_regional" in self.p:  # TDM-11: atividade de cada região
+            x = yaml.safe_load(
+                (self.raiz / self.p["calibracao_diesel_regional"]).read_text("utf-8")
+            )
+            modo = str(self.p.get("atividade_regional", "prevista"))
+            self.diesel_regional = x["indice"][c["ano_base"]][modo]
         if "calibracao_eletrificados" in self.p:  # FRT-7: bases com os pesos por tecnologia
             ele = yaml.safe_load(
                 (self.raiz / self.p["calibracao_eletrificados"]).read_text("utf-8")
@@ -194,6 +201,16 @@ class Transporte(Modulo):
             caminhoes = self.modal[min(ano, max(self.modal))] / self.modal[self.cal["ano_base"]]
         caminhoes /= (1 + self.ganho_caminhoes) ** max(t, 0)
         return x + math.log(1 - w + w * caminhoes)
+
+    def _diesel_por_regiao(self, ano: int) -> dict[str, float]:
+        """TDM-11: o diesel de cada região em relação à média do país, base = 1. Não muda o total
+        do país, a preços iguais."""
+        if self.diesel_regional is None:
+            return dict.fromkeys(REGIOES, 1.0)
+        ind = self.diesel_regional[min(ano, max(self.diesel_regional))]
+        vol = {r: self.cal["regioes"][r]["volume_diesel_b"] for r in REGIOES}
+        media = sum(vol[r] * ind[r] for r in REGIOES) / sum(vol.values())
+        return {r: ind[r] / media for r in REGIOES}
 
     def _ln_preco_diesel(self, estado: VisaoEstado, ano: int, r: str, preco: float) -> float:
         """TDM-9: resposta do diesel ao preço, em ajuste parcial, pelo desvio da referência.
@@ -248,6 +265,7 @@ class Transporte(Modulo):
                 for r in REGIOES
             }
         total_pesos = sum(pesos.values())
+        diesel_regiao = self._diesel_por_regiao(ano)
         e_br25 = sum(self.e_otto25.values())
 
         linhas, tot = [], {"gasolina_c": 0.0, "etanol_hidratado": 0.0, "diesel_b": 0.0}
@@ -288,7 +306,7 @@ class Transporte(Modulo):
                 dev_p = self._ln_preco_diesel(estado, ano, r, pdb)
                 linhas.append(self.linha("transporte_desvio", r, dev_p, "diesel_preco"))
                 dev_d = dev_frete + dev_p
-            vol["diesel_b"] = c["volume_diesel_b"] * ref_diesel * math.exp(dev_d)
+            vol["diesel_b"] = c["volume_diesel_b"] * diesel_regiao[r] * ref_diesel * math.exp(dev_d)
             for setor, v in vol.items():
                 linhas.append(self.linha("transporte_volume", r, v, setor))
                 tot[setor] += v

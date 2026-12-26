@@ -731,6 +731,29 @@ Três regras entraram por último: a divisão regional do ciclo Otto, o segmento
 - **O que segue fora da tolerância desde 2010:** etanol do Norte, do Nordeste, do Centro-Oeste e do Sul; diesel
   do Centro-Oeste; gasolina do Sudeste; gás e eletricidade no transporte. Nos agregados, eletricidade, gás,
   derivados, biomassa e carvão.
-- **O que faria diferença** pede dado novo: atividade regional para o diesel, consumo próprio por refinaria,
-  temperatura e expansão da rede de gás. Acertar o passado escolhendo regra caso a caso não melhoraria a
+- **O que faria diferença** pede dado novo: atividade regional para o diesel (feito em 26/12, abaixo), consumo próprio
+  por refinaria, temperatura e expansão da rede de gás. Acertar o passado escolhendo regra caso a caso não melhoraria a
   previsão.
+
+## Pendências revistas (26/12/2026)
+
+**Diesel por região (TDM-11, entrou).** A parcela de cada região anda com a área plantada e o PIB dela, com os pesos que o
+modelo já usava. O total do país não muda. Medidas e ressalvas em `estimacao/diesel_regional.md`.
+
+| diesel B, erro médio | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| Centro-Oeste | 19,0% | 7,6% | 10,9% | 6,3% |
+| Sudeste | 3,9% | 4,2% | 6,4% | 3,4% |
+| Sul | 8,8% | 8,0% | 7,1% | 5,8% |
+| Nordeste | 8,1% | 11,8% | 4,4% | 6,0% |
+| Norte | 8,3% | 7,2% | 5,2% | 13,4% |
+| setores e regiões dentro de 10% | 17 de 24 | 17 de 24 | 16 de 24 | 16 de 24 |
+
+- **O portão não muda.** O Centro-Oeste entra nos dois anos; desde 2010 sai o Nordeste, e desde 2012, o Norte.
+- Parte do erro do Nordeste e do Sul é do nível nacional, 5% baixo desde 2010, que antes o Sudeste compensava.
+
+**Testadas e recusadas:** a constante média por região na escolha do etanol e a tendência das parcelas das fontes na
+indústria (mesmo arquivo).
+
+**Já estavam feitas** e continuavam na lista do plano: a posse de equipamentos nas casas e o valor da água guardada, que
+deixa os reservatórios baixarem de um ano para o outro.

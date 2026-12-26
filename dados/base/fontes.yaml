@@ -2050,3 +2050,14 @@ fred_cpi_eua_mensal:
   sha256: f6db628852b6dc4cb4a7b5c881ccaba61f2ea12edbf7fb16df564b3017be4876
   baixado_em: '2026-12-24'
   uso: índice de preços ao consumidor dos EUA, mensal (BLS, pelo FRED)
+# Entradas acrescentadas por scripts/montar_base_regional.py.
+ibge_pam_area_regiao:
+  url: https://apisidra.ibge.gov.br/values/t/5457/n2/all/v/8331/p/all/c782/0
+  sha256: 50cd7ba79044ccf65a1cc0b7a2af3e026ca3ac1cf2c1555ae36ac83dc23e6573
+  baixado_em: '2026-12-26'
+  uso: área plantada por macrorregião (SIDRA 5457, PAM)
+ibge_pib_regiao:
+  url: https://apisidra.ibge.gov.br/values/t/5938/n2/all/v/37/p/all
+  sha256: 78a03053fe3a21bfdfb583ca3d3ea2421454dccb6128e0f00d94508847afaf31
+  baixado_em: '2026-12-26'
+  uso: PIB a preços correntes por macrorregião (SIDRA 5938)

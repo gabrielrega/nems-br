@@ -18,3 +18,5 @@ parametros:
   parametros: dados/parametros/tdm_br.yaml
   calibracao_frete: dados/parametros/calibracao_frete.yaml
   calibracao_regional: dados/parametros/calibracao_otto_regional.yaml
+  calibracao_diesel_regional: dados/parametros/calibracao_diesel_regional.yaml
+  atividade_regional: realizada
