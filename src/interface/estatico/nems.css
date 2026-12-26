@@ -68,6 +68,8 @@ h2 { font-size: 1.3rem; margin: 0; } h3 { font-size: 1.06rem; margin: 0; }
 .folha { background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; padding: 14px 16px; min-width: 0; }
 .fixo { position: sticky; top: 12px; }
 .rola { overflow-x: auto; }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.controles .shiny-input-container { width: auto !important; margin: 0; } .controles .checkbox { margin: 0; }
 .ind { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .ind th { font-weight: 500; font-size: .84rem; color: var(--sec); text-align: right; padding: 4px 9px 8px; vertical-align: bottom; line-height: 1.25; }
 .ind th:first-child, .ind td:first-child { text-align: left; padding-left: 8px; }

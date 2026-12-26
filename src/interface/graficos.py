@@ -22,6 +22,9 @@ def _limpo(v) -> float | None:
     return None if v is None or not math.isfinite(v) else float(f"{v:.7g}")
 
 
+COR_OBSERVADO = "#16232b"
+
+
 def serie(nome: str, valores: pd.Series, anos: Sequence[int], cor: str) -> dict:
     return {"nome": nome, "cor": cor, "v": [_limpo(x) for x in valores.reindex(anos).tolist()]}
 
@@ -42,8 +45,10 @@ def grafico(
     eixo_x: str = "ano",
     arquivo: str | None = None,
     ver_unidade: bool = True,
+    corte: int | None = None,
 ) -> ui.Tag:
     """`tipo`: linhas, areas (empilhadas) ou barras. `ymax`: escala comum entre painéis.
+    `corte`: último ano observado; o gráfico marca a passagem para a projeção.
     `ver_unidade`: falso quando a unidade já está no título do grupo."""
     spec = {
         "titulo": titulo,
@@ -56,6 +61,7 @@ def grafico(
         "ymax": ymax,
         "marca": marca_ano,
         "eixo": eixo_x,
+        "corte": corte,
         "arquivo": arquivo or titulo,
     }
     leg = None

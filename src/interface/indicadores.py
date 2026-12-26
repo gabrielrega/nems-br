@@ -221,7 +221,7 @@ GRAFICOS = [
         _partes(
             "producao_petroleo_classe",
             1e-3,
-            reserva="Reservas de 2025",
+            reserva="Reservas já existentes em 2025",
             adicoes="Reservas acrescentadas depois",
         ),
     ),
@@ -340,7 +340,7 @@ GRAFICOS = [
         1,
         _partes(
             "producao_gas_liquida",
-            reserva="Reservas de 2025",
+            reserva="Reservas já existentes em 2025",
             adicoes="Reservas acrescentadas depois",
         ),
     ),
@@ -595,15 +595,64 @@ GRAFICOS = [
 ]
 
 
-class Dados:
-    """Acesso rápido às séries nacionais de uma rodada."""
+# de onde vem o observado de cada variável (scripts/montar_historico.py)
+HISTORICO = "dados/base/painel/historico.parquet"
+ANO_BASE = 2025
+_BEN = "BEN (EPE)"
+FONTES_OBSERVADO = {
+    "brent": "EIA, em dólares de 2025",
+    "pib_indice": "IBGE",
+    "cambio": "Banco Central, descontada a inflação dos dois países",
+    "populacao": "IBGE",
+    "producao_petroleo": "ANP",
+    "producao_petroleo_classe": "ANP",
+    "reservas_petroleo": "ANP",
+    "comercio_volume": "ANP",
+    "comercio_valor": "ANP, em dólares de 2025",
+    "refino_carga": "ANP, nas refinarias do modelo",
+    "refino_producao": "ANP",
+    "gas_oferta": f"ANP e {_BEN}",
+    "producao_gas_liquida": "ANP",
+    "eletricidade_geracao": "ONS. Desde maio de 2023, a carga e a solar incluem a geração "
+    "distribuída, o que explica o salto",
+    "geracao_distribuida": "ANEEL",
+    "eletricidade_tarifa": "ANEEL, desde 2012",
+    "eletricidade_cmo": "ONS, média ponderada pela carga",
+    "transporte_consumo": _BEN,
+    "frota_leve": "estimativa com os emplacamentos da Anfavea",
+    "vendas_eletrificados": "ABVE e Anfavea, desde 2022",
+    "preco_consumidor": "ANP",
+    "demanda_": _BEN,
+    "emissoes": f"cálculo com o {_BEN} e os fatores do modelo",
+}
 
-    def __init__(self, estado: pd.DataFrame):
+
+def fonte_observado(medidas: list[Medida]) -> str:
+    """'Observado até 2025: ANP.' A fonte é a da primeira variável."""
+    v = medidas[0].termos[0][0]
+    fonte = FONTES_OBSERVADO.get(v) or next(
+        (f for k, f in FONTES_OBSERVADO.items() if v.startswith(k)), None
+    )
+    return f"Observado até {ANO_BASE}: {fonte}." if fonte else ""
+
+
+class Dados:
+    """Acesso rápido às séries nacionais de uma rodada, ou às observadas."""
+
+    def __init__(self, estado: pd.DataFrame, deflator: pd.Series | None = None):
+        """`deflator`: por ano, leva dólares correntes aos de 2025 (só o teste retroativo usa)."""
         nac = estado[estado["regiao"].isin(["BR", "MUNDO"])]
         self._series: dict[Termo, pd.Series] = {}
         for (v, s, r), g in nac.groupby(["variavel", "setor", "regiao"], sort=False):
             if r == "BR" or (v, s) not in self._series:
                 self._series[(v, s)] = g.set_index("ano")["valor"].sort_index()
+        brent = self._series.get(("brent", "total"))
+        if deflator is not None and brent is not None:
+            self._series[("brent", "total")] = brent * deflator.reindex(brent.index)
+        # o teste retroativo conta o PIB desde o ano base dele; aqui a base é sempre 2025
+        pib = self._series.get(("pib_indice", "total"))
+        if pib is not None and ANO_BASE in pib.index:
+            self._series[("pib_indice", "total")] = pib / pib[ANO_BASE]
 
     def _soma(self, termos: tuple[Termo, ...]) -> pd.Series | None:
         partes = [self._series.get(t) for t in termos]

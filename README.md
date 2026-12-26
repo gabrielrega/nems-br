@@ -147,7 +147,8 @@ interrompe a rodada. Os cenários rodados no terminal aparecem sozinhos.
 - **Painel.** Quinze indicadores-chave de um cenário base e a diferença de até três outros, num ano
   à escolha, com o gráfico do indicador ao lado e os gráficos por tema (economia, petróleo,
   derivados, gás, eletricidade, transporte, consumo e emissões). Avisa quando os cenários foram
-  feitos com versões diferentes do código.
+  feitos com versões diferentes do código. Mostra também o observado de 2010 a 2025, com a
+  passagem para a projeção marcada; no teste contra o passado, o observado aparece ao lado do modelo.
 - **Novo cenário.** Todas as entradas do modelo escolhido, por tema e em palavras, com as que
   fogem do padrão realçadas e o comando equivalente do terminal. As comparações prontas (Brent,
   PIB, reservas, carbono, eletrificação e hidrologia) rodam a referência e duas variações,
@@ -161,6 +162,11 @@ interrompe a rodada. Os cenários rodados no terminal aparecem sozinhos.
 - **Preço do Brent.** Os cenários sintéticos de preço.
 - **Por dentro do modelo.** Passo a passo (percorre uma rodada pronta por módulo, iteração ou ano),
   Passagens e Convergência.
+
+O observado sai de `python scripts/montar_historico.py`, que junta as séries da ANP, do BEN, do ONS,
+do IBGE e das outras fontes nas definições do modelo (`--conferir` compara 2025 com o modelo). Rode
+de novo quando atualizar uma base. O preço do gás, o CO₂ capturado, o preço de carbono e a
+capacidade nova não têm série observada.
 
 Todo gráfico tem tabela, CSV e PNG. Uma entrada nova do modelo deve ser cadastrada em
 `src/interface/entradas.py`, e um indicador ou gráfico novo, em `src/interface/indicadores.py`.

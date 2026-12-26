@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 
+import pandas as pd
 from shiny import reactive, ui
 
 from interface import catalogo
@@ -13,7 +15,7 @@ from interface.catalogo import Cenario
 from interface.entradas import CONFIG_PADRAO, texto_mudanca
 from interface.fila import Fila
 from interface.graficos import CORES
-from interface.indicadores import Dados
+from interface.indicadores import ANO_BASE, HISTORICO, Dados, Medida
 from nucleo import execucao
 
 MAX_COMPARADOS = 3
@@ -101,7 +103,11 @@ class Tela:
         if rid not in self._dados:
             if len(self._dados) > 24:
                 self._dados.clear()
-            self._dados[rid] = Dados(catalogo.estado(RAIZ, rid))
+            estado, obs, defl = catalogo.estado(RAIZ, rid), observado(), None
+            if obs is not None and estado["ano"].min() < ANO_BASE:
+                # o teste retroativo roda com o Brent em dólares correntes
+                defl = obs.medir(Medida((("deflator_dolar", "total"),)))
+            self._dados[rid] = Dados(estado, defl)
         return self._dados[rid]
 
     def abrir(self, base: str | None, outros: list[str], aba: str = "Painel") -> None:
@@ -122,6 +128,13 @@ class Tela:
         outros = [i for i in outros if i in titulos and i != base][:MAX_COMPARADOS]
         ui.update_select("g_base", choices=titulos, selected=base)
         ui.update_selectize("g_outros", choices=titulos, selected=outros)
+
+
+@lru_cache(maxsize=1)
+def observado() -> Dados | None:
+    """As séries observadas de 2010 a 2025, com os nomes de variável do modelo."""
+    arq = RAIZ / HISTORICO
+    return Dados(pd.read_parquet(arq)) if arq.exists() else None
 
 
 def pasta(rid: str) -> Path:

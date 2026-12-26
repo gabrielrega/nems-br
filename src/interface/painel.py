@@ -9,10 +9,20 @@ import pandas as pd
 from shiny import reactive, render, ui
 
 from interface.formato import casas as _f
-from interface.graficos import COR_OUTROS, CORES, faisca, grafico, serie
-from interface.indicadores import GRAFICOS, INDICADORES, TEMAS, Grafico, diferenca
-from interface.tela import MAX_COMPARADOS, Tela, diferencas
+from interface.graficos import COR_OBSERVADO, COR_OUTROS, CORES, faisca, grafico, serie
+from interface.indicadores import (
+    ANO_BASE,
+    GRAFICOS,
+    INDICADORES,
+    TEMAS,
+    Grafico,
+    Medida,
+    diferenca,
+    fonte_observado,
+)
+from interface.tela import MAX_COMPARADOS, Tela, diferencas, observado
 
+ANO_INICIO = 2010  # primeiro ano do histórico
 ABAS_COM_ESCOLHA = ("Painel", "Explorar")
 
 
@@ -64,6 +74,31 @@ def servidor(input, output, session, tela: Tela) -> None:
         esc = tela.escolhidos()
         return list(range(min(c.anos[0] for c in esc), max(c.anos[1] for c in esc) + 1))
 
+    tem_cenario = reactive.value(None)  # muda só quando a lista deixa de ser vazia, ou volta
+
+    @reactive.effect
+    def _tem():
+        tem_cenario.set(bool(tela.visiveis()))
+
+    def _obs(m: Medida) -> pd.Series | None:
+        """O observado da medida, se existe e o usuário quer ver."""
+        d = observado()
+        s = d.medir(m) if d is not None and input.g_hist() else None
+        return None if s is None or s.dropna().empty else s.dropna()
+
+    def _eixo(obs: pd.Series | None) -> tuple[list[int], int | None]:
+        """Os anos do gráfico e o último observado, quando a projeção vem depois dele."""
+        anos = _anos()
+        if obs is None:
+            return anos, None
+        ini = ANO_INICIO
+        return list(range(min(ini, anos[0]), anos[-1] + 1)), (
+            ANO_BASE if anos[0] > ANO_BASE else None
+        )
+
+    def _serie_obs(obs: pd.Series, anos: list[int]) -> dict:
+        return {**serie("Observado", obs, anos, COR_OBSERVADO), "obs": True}
+
     @reactive.effect
     def _faixa_do_ano():
         if not tela.escolhidos():
@@ -114,7 +149,9 @@ def servidor(input, output, session, tela: Tela) -> None:
 
     @render.ui
     def painel_tela():
-        if not tela.visiveis():
+        if tem_cenario() is None:
+            return None
+        if not tem_cenario():
             return ui.div(
                 ui.h2("Comece pela referência"),
                 ui.p(
@@ -142,8 +179,12 @@ def servidor(input, output, session, tela: Tela) -> None:
                 ui.div(
                     ui.div(
                         ui.h2("Indicadores"),
-                        ui.download_button(
-                            "ind_csv", "Baixar CSV", class_="btn-sm btn-default", icon=None
+                        ui.div(
+                            ui.input_checkbox("g_hist", "Mostrar o observado desde 2010", True),
+                            ui.download_button(
+                                "ind_csv", "Baixar CSV", class_="btn-sm btn-default", icon=None
+                            ),
+                            class_="controles",
                         ),
                         class_="tema-topo",
                         style="margin-top:0",
@@ -190,10 +231,11 @@ def servidor(input, output, session, tela: Tela) -> None:
                 class_="sec",
             )
         base, sel = esc[0], tela.indicador()
-        a0 = base.anos[0]
+        a0 = min(ano, ANO_BASE)
+        d_obs = observado()
         cab = [
             ui.tags.th("Indicador", scope="col"),
-            ui.tags.th(f"{a0}", ui.br(), "base", scope="col"),
+            ui.tags.th(f"{a0}", ui.br(), "observado", scope="col"),
         ]
         for k, c in enumerate(esc):
             cab.append(
@@ -209,14 +251,27 @@ def servidor(input, output, session, tela: Tela) -> None:
                     title=c.titulo,
                 )
             )
-        cab.append(ui.tags.th(f"{anos[0]} a {anos[-1]}", scope="col"))
+        cab.append(
+            ui.tags.th(f"{ANO_INICIO if input.g_hist() else anos[0]} a {anos[-1]}", scope="col")
+        )
         linhas = []
         for ind in INDICADORES:
             por = med.get(ind.id)
             if por is None:
                 continue
             vb = por[base.id].get(ano) if base.id in por else None
-            v0 = por[base.id].get(a0) if base.id in por else None
+            s_obs = d_obs.medir(ind.medida) if d_obs is not None else None
+            v0 = s_obs.get(a0) if s_obs is not None else None
+            obs = _obs(ind.medida)
+            eixo, corte = _eixo(obs)
+            fundo = [] if obs is None else [(COR_OBSERVADO, obs.reindex(eixo).tolist())]
+
+            def curva(rid, por=por, eixo=eixo, corte=corte, obs=obs):
+                s = por[rid]
+                if corte and obs is not None and corte in obs.index:  # emenda no último observado
+                    s = pd.concat([obs.loc[[corte]], s])
+                return s.reindex(eixo).tolist()
+
             cel = [
                 ui.tags.td(ind.nome, ui.span(ind.unidade, class_="un")),
                 ui.tags.td(_f(v0, ind.casas)),
@@ -229,13 +284,7 @@ def servidor(input, output, session, tela: Tela) -> None:
                 cel.append(ui.tags.td(_f(v, ind.casas), extra))
             cel.append(
                 ui.tags.td(
-                    faisca(
-                        [
-                            (tela.cor(c.id), por[c.id].reindex(anos).tolist())
-                            for c in esc
-                            if c.id in por
-                        ]
-                    )
+                    faisca([*fundo, *((tela.cor(c.id), curva(c.id)) for c in esc if c.id in por)])
                 )
             )
             linhas.append(
@@ -259,16 +308,24 @@ def servidor(input, output, session, tela: Tela) -> None:
             return None
         ind = next((i for i in INDICADORES if i.id == tela.indicador() and i.id in med), None)
         ind = ind or next(i for i in INDICADORES if i.id in med)
-        por, anos = med[ind.id], _anos()
+        por, obs = med[ind.id], _obs(ind.medida)
+        anos, corte = _eixo(obs)
+        partes = [ind.nota, fonte_observado([ind.medida]) if obs is not None else ""]
+        dica = (
+            "Clique numa linha da tabela para trocar o indicador, ou na projeção para trocar o ano."
+        )
         return grafico(
             ind.nome,
             ind.unidade,
             anos,
-            [serie(c.titulo, por[c.id], anos, tela.cor(c.id)) for c in esc if c.id in por],
+            [
+                *([] if obs is None else [_serie_obs(obs, anos)]),
+                *(serie(c.titulo, por[c.id], anos, tela.cor(c.id)) for c in esc if c.id in por),
+            ],
             casas=ind.casas,
             altura=330,
-            nota=(ind.nota + " " if ind.nota else "")
-            + "Clique numa linha da tabela para trocar o indicador e no gráfico para trocar o ano.",
+            nota=" ".join([*filter(None, partes), dica]),
+            corte=corte,
         )
 
     @render.download(filename="indicadores.csv")
@@ -277,20 +334,35 @@ def servidor(input, output, session, tela: Tela) -> None:
         w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
         w.writerow(["cenario", "indicador", "unidade", "ano", "valor"])
         med = _medidos()
+        d_obs = observado()
         for ind in INDICADORES:
+            if ind.id not in med:
+                continue
+            s = d_obs.medir(ind.medida) if d_obs is not None else None
+            for ano, v in s.dropna().items() if s is not None else ():
+                num = f"{v:.6g}".replace(".", ",")
+                w.writerow(["Observado", ind.nome, ind.unidade, ano, num])
             for c in tela.escolhidos():
                 s = med.get(ind.id, {}).get(c.id)
                 for ano, v in s.items() if s is not None else ():
                     w.writerow([c.titulo, ind.nome, ind.unidade, ano, f"{v:.6g}".replace(".", ",")])
         yield "\ufeff" + buf.getvalue()
 
-    def _area(g: Grafico, anos: list[int]) -> ui.Tag | None:
+    def _area(g: Grafico) -> ui.Tag | None:
         """Composição: um painel por cenário, na mesma escala."""
         paineis, topo = [], 0.0
+        # o observado só entra com todas as partes, para o total não mudar de cobertura
+        passado = {n: _obs(m) for n, m in g.partes}
+        completo = all(s is not None for s in passado.values())
+        anos, corte = _eixo(passado[g.partes[0][0]] if completo else None)
         for c in tela.escolhidos():
             d = tela.dados(c.id)
             partes = [(nome, d.medir(m)) for nome, m in g.partes]
-            partes = [(n, s) for n, s in partes if s is not None]
+            partes = [
+                (n, pd.concat([passado[n].loc[: s.index.min() - 1], s]) if completo else s)
+                for n, s in partes
+                if s is not None
+            ]
             if partes:
                 topo = max(topo, float(pd.concat([s for _, s in partes], axis=1).sum(axis=1).max()))
                 paineis.append((c, dict(partes)))
@@ -306,6 +378,9 @@ def servidor(input, output, session, tela: Tela) -> None:
         for n in nomes:  # a cor é da fonte, exista ela no cenário ou não
             cores[n] = COR_OUTROS if n == "Outros" else CORES[len(cores) % len(CORES)]
         varios = len(paineis) > 1
+        nota = " ".join(
+            filter(None, [g.nota, fonte_observado([m for _, m in g.partes]) if completo else ""])
+        )
         figs = [
             grafico(
                 c.titulo if varios else g.titulo,
@@ -318,7 +393,8 @@ def servidor(input, output, session, tela: Tela) -> None:
                 ymax=topo,
                 ver_unidade=not varios,
                 legenda=not varios,
-                nota="" if varios else g.nota,
+                nota="" if varios else nota,
+                corte=corte,
                 arquivo=f"{g.titulo} {c.titulo}",
             )
             for c, p in paineis
@@ -336,11 +412,13 @@ def servidor(input, output, session, tela: Tela) -> None:
                 style="margin:6px 0 8px",
             ),
             ui.div(*figs, class_="paineis"),
-            ui.p(g.nota, class_="g-nota") if g.nota else None,
+            ui.p(nota, class_="g-nota") if nota else None,
             class_="folha larga",
         )
 
-    def _linhas(g: Grafico, anos: list[int]) -> ui.Tag | None:
+    def _linhas(g: Grafico) -> ui.Tag | None:
+        obs = _obs(g.partes[0][1])
+        anos, corte = _eixo(obs)
         series = []
         for c in tela.escolhidos():
             s = tela.dados(c.id).medir(g.partes[0][1])
@@ -348,8 +426,20 @@ def servidor(input, output, session, tela: Tela) -> None:
                 series.append(serie(c.titulo, s, anos, tela.cor(c.id)))
         if not series:
             return None
+        if obs is not None:
+            series.insert(0, _serie_obs(obs, anos))
+        fonte = fonte_observado([g.partes[0][1]]) if obs is not None else ""
         return ui.div(
-            grafico(g.titulo, g.unidade, anos, series, casas=g.casas, altura=220, nota=g.nota),
+            grafico(
+                g.titulo,
+                g.unidade,
+                anos,
+                series,
+                casas=g.casas,
+                altura=220,
+                nota=" ".join(filter(None, [g.nota, fonte])),
+                corte=corte,
+            ),
             class_="folha",
         )
 
@@ -357,9 +447,8 @@ def servidor(input, output, session, tela: Tela) -> None:
     def tema_graficos():
         if not tela.escolhidos():
             return None
-        anos = _anos()
         cartoes = [
-            (_area if len(g.partes) > 1 else _linhas)(g, anos)
+            (_area if len(g.partes) > 1 else _linhas)(g)
             for g in GRAFICOS
             if g.tema == input.p_tema()
         ]

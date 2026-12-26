@@ -1,6 +1,7 @@
 """Interface: entradas, catálogo, indicadores, fila e a montagem das telas."""
 
 import json
+import sys
 import time
 
 import pandas as pd
@@ -24,7 +25,16 @@ from interface.explorar import rotulo_setor, tema_de
 from interface.fila import Fila, Item
 from interface.formato import casas
 from interface.graficos import grafico, serie
-from interface.indicadores import GRAFICOS, INDICADORES, TEMAS, Dados, Medida, diferenca
+from interface.indicadores import (
+    GRAFICOS,
+    HISTORICO,
+    INDICADORES,
+    TEMAS,
+    Dados,
+    Medida,
+    diferenca,
+    fonte_observado,
+)
 from nucleo import Registro, execucao
 from nucleo.rodada import Rodada
 
@@ -106,6 +116,46 @@ def test_diferenca():
     assert diferenca(30, 25, "%") == (5, "p.p.")
     assert diferenca(7, 0, "mil b/d") == (7, "abs")
     assert diferenca(-5, 10, "US$") == (-15, "abs")  # trocou de sinal: % engana
+
+
+# --- observado -------------------------------------------------------------------------
+def test_historico_esta_em_dia_com_as_bases():
+    """O arquivo do Painel é o que o script monta hoje."""
+    sys.path.insert(0, str(RAIZ / "scripts"))
+    from montar_historico import montar
+
+    gravado = pd.read_parquet(RAIZ / HISTORICO)
+    pd.testing.assert_frame_equal(gravado, montar(), check_exact=False, rtol=1e-9)
+    assert not gravado.duplicated(["variavel", "setor", "ano"]).any()
+    assert gravado["ano"].min() == 2010 and gravado["ano"].max() == 2025
+
+
+def test_historico_fecha_e_cobre_o_painel():
+    d = Dados(pd.read_parquet(RAIZ / HISTORICO))
+    for i in INDICADORES:
+        assert pd.notna(d.medir(i.medida).get(2025)), i.id
+        assert fonte_observado([i.medida]), i.id
+    sem = {"g_nova", "g_gas_preco", "g_captura", "g_carbono"}
+    for g in GRAFICOS:
+        partes = [d.medir(m) for _, m in g.partes]
+        assert (any(p is None for p in partes)) == (g.id in sem), g.id
+    # contas que têm de fechar, e o total de emissões que a EPE publica no BEN 2026
+    setores = next(g for g in GRAFICOS if g.id == "g_setores")
+    consumo = next(i for i in INDICADORES if i.id == "consumo")
+    soma = sum(d.medir(m) for _, m in setores.partes)
+    pd.testing.assert_series_equal(soma, d.medir(consumo.medida), check_names=False)
+    emissoes = d.medir(Medida((("emissoes", "total"),)))
+    for ano, epe in {2010: 377.5, 2024: 429.5, 2025: 442.3}.items():
+        assert emissoes[ano] == pytest.approx(epe, rel=0.015)
+
+
+def test_teste_retroativo_na_mesma_base_do_observado():
+    linhas = [("pib_indice", "BR", 2010, 1.0), ("pib_indice", "BR", 2025, 1.25)]
+    linhas += [("brent", "MUNDO", 2010, 80.0), ("brent", "MUNDO", 2025, 69.0)]
+    df = pd.DataFrame(linhas, columns=["variavel", "regiao", "ano", "valor"]).assign(setor="total")
+    d = Dados(df, pd.Series({2010: 1.5, 2025: 1.0}))
+    assert d.medir(Medida((("pib_indice", "total"),))).to_dict() == {2010: 0.8, 2025: 1.0}
+    assert d.medir(Medida((("brent", "total"),))).to_dict() == {2010: 120.0, 2025: 69.0}
 
 
 # --- textos e gráficos -----------------------------------------------------------------

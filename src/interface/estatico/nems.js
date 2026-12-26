@@ -63,12 +63,20 @@
     lo = e.t[0]; hi = e.t[e.t.length - 1];
     var rot = e.t.map(function (v) { return fmt(v, e.casas); });
     var mE = Math.max.apply(null, rot.map(function (r) { return r.length; })) * 6.6 + 12;
-    var mD = 14, mC = 10, mB = 24, n = s.anos.length;
+    var mD = 14, mC = s.corte ? 24 : 10, mB = 24, n = s.anos.length;
     var pasX = n > 1 ? (L - mE - mD) / (barras ? n : n - 1) : 0;
     var X = function (k) { return mE + pasX * (barras ? k + 0.5 : k) + (n === 1 && !barras ? (L - mE - mD) / 2 : 0); };
     var Y = function (v) { return mC + (A - mC - mB) * (1 - (v - lo) / (hi - lo)); };
     var svg = el('svg', { viewBox: '0 0 ' + L + ' ' + A, width: L, height: A, role: 'img', tabindex: 0,
       'aria-label': s.titulo + ', ' + s.unidade + '. Use as setas para ler os valores.' });
+    var kc = s.corte ? s.anos.indexOf(s.corte) : -1, xc = kc >= 0 && kc < n - 1 ? X(kc) : null;
+    if (xc !== null) {  // fundo do período observado, com os nomes dos dois lados
+      el('rect', { x: mE, y: mC, width: Math.max(xc - mE, 0), height: A - mC - mB, fill: '#eef3f4' }, svg);
+      [['observado', xc - 5, 'end'], ['projeção', xc + 5, 'start']].forEach(function (r) {
+        var t = el('text', { x: r[1], y: mC - 8, 'text-anchor': r[2], 'font-size': 11.5, fill: SEC, 'font-family': FONTE }, svg);
+        t.textContent = r[0];
+      });
+    }
     e.t.forEach(function (v, i) {
       el('line', { x1: mE, x2: L - mD, y1: Y(v), y2: Y(v), stroke: v === 0 ? EIXO : GRADE, 'stroke-width': 1 }, svg);
       var t = el('text', { x: mE - 7, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: SEC, 'font-family': FONTE }, svg);
@@ -113,6 +121,11 @@
         el('path', { d: 'M' + (X(k) - w / 2) + ',' + (y + h) + 'v' + -(h - r) + 'q0,' + -r + ' ' + r + ',' + -r + 'h' + (w - 2 * r) + 'q' + r + ',0 ' + r + ',' + r + 'v' + (h - r) + 'z', fill: cor }, svg);
       });
     } else {
+      var obs = xc !== null && s.series.find(function (x) { return x.obs; });
+      if (obs && obs.v[kc] !== null) s.series.forEach(function (x) {  // emenda com a projeção
+        if (x.obs || x.v[kc + 1] === null || x.v[kc + 1] === undefined) return;
+        el('path', { d: 'M' + X(kc) + ',' + Y(obs.v[kc]) + 'L' + X(kc + 1) + ',' + Y(x.v[kc + 1]), fill: 'none', stroke: x.cor, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.55 }, svg);
+      });
       s.series.slice().reverse().forEach(function (x) {
         trechos(x.v).forEach(function (t) {
           if (t.length === 1) { el('circle', { cx: X(t[0]), cy: Y(x.v[t[0]]), r: 4, fill: x.cor }, svg); return; }
@@ -121,6 +134,7 @@
         });
       });
     }
+    if (xc !== null) el('line', { x1: xc, x2: xc, y1: mC - 18, y2: A - mB, stroke: '#7d8d94', 'stroke-width': 1 }, svg);
     var mira = el('g', { 'class': 'g-mira', opacity: 0 }, svg);
     var fio = el('line', { y1: mC, y2: A - mB, stroke: SEC, 'stroke-width': 1 }, mira);
     var pontos = empilha || barras ? [] : s.series.map(function (x) {
@@ -148,7 +162,7 @@
     svg.addEventListener('pointerleave', sair);
     svg.addEventListener('blur', sair);
     svg.addEventListener('click', function (ev) {
-      if (s.marca && window.Shiny) Shiny.setInputValue('g_ano_clique', s.anos[indice(ev)], { priority: 'event' });
+      if (s.marca && window.Shiny && !(s.corte && s.anos[indice(ev)] <= s.corte)) Shiny.setInputValue('g_ano_clique', s.anos[indice(ev)], { priority: 'event' });
     });
     svg.addEventListener('keydown', function (ev) {
       var d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
@@ -189,7 +203,10 @@
       b.textContent = fmt(v, s.casas);
     }
     var ordem = s.tipo === 'areas' ? s.series.slice().reverse() : s.series;
-    ordem.forEach(function (x) { linha(x.nome, x.v[k], (x.cores || [])[k] || x.cor); });
+    ordem.forEach(function (x) {
+      if (x.v[k] === null && s.corte) return;  // cada período tem as suas séries
+      linha(x.nome, x.v[k], (x.cores || [])[k] || x.cor);
+    });
     if (s.tipo === 'areas' && s.series.length > 1) {
       linha('Total', s.series.reduce(function (t, x) { return t + (x.v[k] || 0); }, 0), null);
       tab.rows[tab.rows.length - 1].className = 'total';
