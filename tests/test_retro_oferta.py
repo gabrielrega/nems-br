@@ -112,17 +112,26 @@ def test_utilizacao_observada_reproduz_a_carga(isolado):
 
 
 def test_producao_segue_os_rendimentos_do_ano_base(isolado):
-    """REF-5 recalculada fora do modelo, em 2020."""
+    """REF-5 recalculada fora do modelo, em 2020: o óleo combustível segue os rendimentos, e o que
+    passa entre QAV, diesel, nafta e gasolina (REF-11 e REF-12) não muda a soma dos quatro."""
     ab, t = isolado
     cal = yaml.safe_load(
         (RAIZ / f"dados/parametros/retro/calibracao_refino_{ab}.yaml").read_text("utf-8")
     )
     v = t["fixa"].set_index(["variavel", "setor", "ano"]).modelo
-    diesel = cal["producao_outros"]["oleo_diesel"] + sum(
-        c["rendimentos"]["oleo_diesel"] * v["refino_carga", r, 2020] * 366 / 6.289811
-        for r, c in cal["refinarias"].items()
+
+    def pelos_rendimentos(p):
+        return cal["producao_outros"][p] + sum(
+            c["rendimentos"][p] * v["refino_carga", r, 2020] * 366 / 6.289811
+            for r, c in cal["refinarias"].items()
+        )
+
+    producao = v["refino_producao"].xs(2020, level="ano")
+    assert producao["oleo_combustivel"] == pytest.approx(
+        pelos_rendimentos("oleo_combustivel"), rel=1e-5
     )
-    assert v["refino_producao", "oleo_diesel", 2020] == pytest.approx(diesel, rel=1e-5)
+    trocam = ["querosene_de_aviacao", "oleo_diesel", "nafta", "gasolina_a"]
+    assert producao[trocam].sum() == pytest.approx(sum(map(pelos_rendimentos, trocam)), rel=1e-5)
 
 
 def test_rodada_integrada(tmp_path):

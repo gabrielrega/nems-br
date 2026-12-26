@@ -20,7 +20,7 @@ Gerado por `scripts/comparar_fronteira_brasil.py`, da tabela `config/fronteira_b
 | Demanda de derivados, sem coque, milhões de b/d | NEMS-BR | 2,29 | 2,36 | 2,40 | 2,43 |
 |  | WEPS, ligado | 2,55 | 2,61 | 2,66 | 2,68 |
 | Importação líquida de derivados, sem coque, milhões de b/d | NEMS-BR | 0,06 | 0,08 | 0,01 | 0,05 |
-|  | WEPS, ligado | 0,26 | 0,27 | 0,20 | 0,24 |
+|  | WEPS, ligado | 0,26 | 0,27 | 0,21 | 0,24 |
 | Gás nacional entregue, bilhões de pés cúbicos por dia | NEMS-BR | 1,84 | 2,18 | 2,48 | 2,10 |
 |  | WEPS, ligado | 1,97 | 2,33 | 2,65 | 2,25 |
 |  | EIA, IEO2023 | 2,79 | 2,79 | 2,79 | 2,88 |
@@ -35,7 +35,7 @@ Gerado por `scripts/comparar_fronteira_brasil.py`, da tabela `config/fronteira_b
 | Geração de eletricidade, TWh | NEMS-BR | 721 | 770 | 853 | 1035 |
 |  | EIA, IEO2023 | 724 | 740 | 783 | 852 |
 | Importação líquida de eletricidade, TWh | EIA, IEO2023 | 0,00 | 0,00 | 0,00 | 0,00 |
-| CO2 da queima de combustíveis, milhões de t | NEMS-BR | 425 | 432 | 451 | 446 |
+| CO2 da queima de combustíveis, milhões de t | NEMS-BR | 425 | 433 | 451 | 446 |
 |  | EIA, IEO2023 | 472 | 486 | 490 | 503 |
 | Residências e comércio, trilhões de Btu | NEMS-BR | 1689 | 1796 | 1940 | 2296 |
 |  | EIA, IEO2023 | 1687 | 1762 | 1872 | 2064 |

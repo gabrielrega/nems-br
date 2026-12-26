@@ -10,9 +10,11 @@ e importado `i_k`; importação `M_p` e exportação `X_p` de cada derivado.
          Σ n_k ≤ produção nacional de petróleo                 (REF-4)
          Σ_k y_kp z_k + O_p + M_p − X_p = D_p                 (REF-5 balanço, dual = valor)
          X_p ≥ X_p,ano base                                   (REF-6 exportação cruzada)
+         w_kj ≤ limite da unidade; Σ_j w_kj ≤ y_kp z_k         (REF-13 unidades de conversão)
 
 φ_k é a fração de petróleo na carga (o resto são outras cargas, valoradas ao preço do
-petróleo importado), y_kp os rendimentos do ano base, O_p a produção fixa de outros
+petróleo importado), y_kp os rendimentos do ano base, w_kj o volume que uma unidade nova passa de um
+derivado para outro (soma-se ao balanço REF-5), O_p a produção fixa de outros
 produtores. Px_p entra no objetivo limitado a Pm_p, para que o problema não compre para
 revender. Equações e notas em docs/rastreabilidade/lfmm.md.
 """
@@ -29,6 +31,9 @@ from nucleo import Modulo, VisaoEstado
 from ..otimizacao import resolver_highs as _resolver_highs
 from ..tdm.constantes import BBL_POR_M3
 
+UNIDADES = ("plano", "nenhuma")
+CUSTO_TROCA = 0.01  # US$/m³: sem ganho, a refinaria fica no perfil do ano base
+QAV = "querosene_de_aviacao"
 PRODUTO_DEMANDA_TRANSPORTE = {"gasolina_a": "gasolina_c", "oleo_diesel": "diesel_b"}
 
 
@@ -48,6 +53,8 @@ def resolver_refino(
     """Monta e resolve o problema de um ano. Quantidades em mil m³/ano; preços em US$/m³.
 
     `refinarias`: {id: {"limite": cap·u em mil m³/ano, "phi": φ, "rend": {produto: y}}}.
+    Com "modos": [(de, para, por_carga, volume)], até `por_carga` m³ por m³ de carga e até `volume`
+    mil m³/ano (None: sem limite) podem passar de um derivado para outro (REF-13).
     Com "sempre_opera": True, a carga fica no limite (só o teste retroativo usa).
     Devolve cargas, petróleo, comércio, produção e valores marginais (US$/m³).
     """
@@ -73,10 +80,31 @@ def resolver_refino(
         expr=sum(m.n[k] for k in K) <= s_max * sum(m.n[k] + m.i[k] for k in K)
     )
     m.disponivel = pyo.Constraint(expr=sum(m.n[k] for k in K) <= petroleo_disponivel)
+    modos = {(k, j): t for k in K for j, t in enumerate(refinarias[k].get("modos") or [])}
+    m.w = pyo.Var(
+        list(modos), within=pyo.NonNegativeReals, bounds=lambda m, k, j: (0, modos[k, j][3])
+    )
+    m.modo = pyo.Constraint(
+        [t for t in modos if modos[t][2] is not None],
+        rule=lambda m, k, j: m.w[k, j] <= modos[k, j][2] * m.z[k],
+    )
+    origem = sorted({(k, t[0]) for (k, _), t in modos.items()})
+    m.origem = pyo.Constraint(  # não se converte mais do que a refinaria produz
+        origem,
+        rule=lambda m, k, p: (
+            sum(m.w[t] for t in modos if t[0] == k and modos[t][0] == p)
+            <= refinarias[k]["rend"].get(p, 0.0) * m.z[k]
+        ),
+    )
+
+    def trocado(p, w):
+        return sum(w(k) * ((t[1] == p) - (t[0] == p)) for k, t in modos.items() if p in t[:2])
+
     m.balanco = pyo.Constraint(
         P,
         rule=lambda m, p: (
             sum(refinarias[k]["rend"].get(p, 0.0) * m.z[k] for k in K)
+            + trocado(p, lambda k: m.w[k])
             + outros.get(p, 0.0)
             + m.M[p]
             - m.X[p]
@@ -91,6 +119,7 @@ def resolver_refino(
                 for k in K
             )
             + sum(preco_imp[p] * m.M[p] - px[p] * m.X[p] for p in P)
+            + sum(CUSTO_TROCA * m.w[k] for k in modos)
         ),
         sense=pyo.minimize,
     )
@@ -106,6 +135,7 @@ def resolver_refino(
         "exportacao": {p: v(m.X[p].name) for p in P},
         "producao": {
             p: sum(refinarias[k]["rend"].get(p, 0.0) * v(m.z[k].name) for k in K)
+            + trocado(p, lambda k: v(m.w[k].name))
             for p in refinarias[K[0]]["rend"]
         },
         "valor_marginal": {p: duais[m.balanco[p].name] for p in P},
@@ -136,8 +166,36 @@ def trocar_nafta(refs: dict, demanda: float, falta_nafta: float, troca: dict) ->
     return novas
 
 
+def trocar_qav(refs: dict, demanda: float, troca: dict) -> dict:
+    """REF-12: a produção de QAV por m³ de carga muda junto com a demanda de QAV por m³ de carga. O
+    volume sai do diesel (`parcela_diesel`) e da nafta. `troca`: x0 (demanda sobre a carga no ano
+    base) e parcela_diesel. O QAV das unidades novas (REF-13) é a
+    mais. Volumes em mil m³/ano."""
+    carga = sum(c["limite"] for c in refs.values())
+    qav = sum(c["rend"].get(QAV, 0.0) * c["limite"] for c in refs.values())
+    if not carga or not qav:
+        return refs
+    s0 = qav / carga
+    fator = max(s0 + demanda / carga - troca["x0"], 0.0) / s0 - 1
+    novas = {}
+    for k, c in refs.items():
+        y = c["rend"]
+        ganho = y.get(QAV, 0.0) * fator
+        # sem nafta que baste, o resto vem do diesel
+        nafta = min(ganho * (1 - troca["parcela_diesel"]), y.get("nafta", 0.0))
+        diesel = min(ganho - nafta, y.get("oleo_diesel", 0.0))
+        rend = {
+            **y,
+            QAV: y.get(QAV, 0.0) + diesel + nafta,
+            "oleo_diesel": y.get("oleo_diesel", 0.0) - diesel,
+            "nafta": y.get("nafta", 0.0) - nafta,
+        }
+        novas[k] = {**c, "rend": rend}
+    return novas
+
+
 class Refino(Modulo):
-    """Refino e abastecimento de derivados (REF-1 a REF-8)."""
+    """Refino e abastecimento de derivados (REF-1 a REF-13)."""
 
     def preparar(self, anos: list[int]) -> None:
         self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
@@ -150,6 +208,23 @@ class Refino(Modulo):
         if "calibracao_troca" in self.p:
             por_base = yaml.safe_load((self.raiz / self.p["calibracao_troca"]).read_text("utf-8"))
             self.troca = {**por_base[self.cal["ano_base"]], **self._base_troca()}
+        self.troca_qav = None
+        if "calibracao_qav" in self.p:
+            por_base = yaml.safe_load((self.raiz / self.p["calibracao_qav"]).read_text("utf-8"))
+            carga = sum(c["carga"] for c in self.cal["refinarias"].values()) * self._m3_por_bbl_d()
+            x0 = self.cal["consumo_aparente"][QAV] / carga
+            self.troca_qav = {**por_base[self.cal["ano_base"]], "x0": x0}
+        self.conversao = []
+        cenario = str(self.entradas.get("unidades_refino") or "plano")
+        if cenario not in UNIDADES:
+            raise ValueError(f"unidades_refino deve ser um de {UNIDADES}: {cenario}")
+        if "conversao" in self.p and cenario == "plano":
+            texto = (self.raiz / self.p["conversao"]).read_text("utf-8")
+            self.conversao = yaml.safe_load(texto)["conversao"]
+
+    def _m3_por_bbl_d(self) -> float:
+        """mil m³ por ano em cada mil b/d, no ano base."""
+        return (366 if calendar.isleap(self.cal["ano_base"]) else 365) / BBL_POR_M3
 
     def _base_troca(self) -> dict[str, float]:
         dias = 366 if calendar.isleap(self.cal["ano_base"]) else 365
@@ -210,6 +285,14 @@ class Refino(Modulo):
             for op in ("importacao", "exportacao"):
                 preco[(p, op)] = estado.valor("iem_preco_derivado", "BR", f"{p}_{op}") * BBL_POR_M3
         demanda, outros = self._demanda(estado), self._outros(estado)
+        for u in self.conversao:
+            k = u["refinaria"]
+            if ano >= u["ano"] and k in refs:
+                uso = estado.valor("refino_utilizacao_max", "BR", k)
+                volume = u["mil_bbl_dia"] * uso / bbl_d
+                refs[k].setdefault("modos", []).append((u["de"], u["para"], None, volume))
+        if self.troca_qav:
+            refs = trocar_qav(refs, demanda[QAV], self.troca_qav)
         if self.troca:
             falta = demanda["nafta"] - outros["nafta"]
             refs = trocar_nafta(refs, demanda["gasolina_a"], falta, self.troca)

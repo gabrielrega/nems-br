@@ -22,6 +22,7 @@ entradas:
   cobertura_carbono: todos  # quem paga: todos ou industria_e_eletricidade
   cenario_recursos: tendencia  # entrada nas reservas de petróleo: tendencia, alto ou baixo
   cenario_reinjecao: empresas  # parte do gás reinjetada: empresas (previsão à ANP) ou parada em 2026
+  unidades_refino: plano  # conversão nova no refino (Boaventura e Rnest): plano ou nenhuma
   cenario_bolivia: declinio  # excedente de gás da Bolívia: declinio ou mantida
   cenario_projetos_gas: todos  # Raia e Sergipe: todos, raia ou nenhum
   cenario_hidraulica: seca  # hidrelétricas na hora crítica: seca, media ou crise (2021)
@@ -67,6 +68,8 @@ modulos:
   parametros:
     calibracao_gas: dados/parametros/calibracao_gas_fase5.yaml
     calibracao_troca: dados/parametros/calibracao_troca_refino.yaml
+    calibracao_qav: dados/parametros/calibracao_qav_refino.yaml
+    conversao: config/refino_expansoes_fase5.yaml
 - contrato: contratos/saldo_externo.yaml
 - contrato: contratos/espelhos/premissas_expansao.yaml
 - contrato: contratos/espelhos/potencia.yaml

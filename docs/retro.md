@@ -678,7 +678,8 @@ Pendências dos preços (etapa 5.2):
 
 Pendências do refino (etapa 5.3):
 
-1. ~~Deixar as refinarias passarem nafta para a gasolina~~ (feito, abaixo).
+1. ~~Deixar as refinarias passarem nafta para a gasolina~~ (feito, abaixo). ~~Mais de um modo de operação~~ (feito em
+   26/12/2026: QAV pela demanda e unidades novas; escolher pelo preço piorou, `estimacao/modos_refino.md`).
 2. Um motivo para a refinaria rodar abaixo do máximo: custo operacional ou a regra da demanda sobre a
    capacidade.
 

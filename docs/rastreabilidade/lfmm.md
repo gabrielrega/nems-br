@@ -20,9 +20,8 @@ capacidade. Ele minimiza o custo de atender a demanda dos módulos de consumo e 
 O LFMM-BR desta etapa mantém a estrutura (custo mínimo, capacidade, balanço de petróleo,
 balanço de cada produto, importação e exportação aos preços do módulo internacional, valor
 marginal pelo dual), mas troca as unidades de processo por **rendimentos fixos por refinaria**,
-medidos no ano base com os dados da ANP. Cada refinaria é uma "unidade" com um único modo de
-operação. Isso basta para a carga, o petróleo nacional e importado e o comércio de derivados,
-mas não deixa as refinarias mudarem o perfil de produção (ver a comparação com o PDE).
+medidos no ano base com os dados da ANP. Na fase 5, três regras mudam esse perfil: a nafta que passa para a
+gasolina (REF-11), o QAV que segue a demanda (REF-12) e as unidades de conversão novas (REF-13).
 
 ## Matriz
 
@@ -39,6 +38,8 @@ mas não deixa as refinarias mudarem o perfil de produção (ver a comparação 
 | REF-9 | GLP das plantas de gás acompanha o gás absorvido nas UPGNs (do NGMM-BR) | produção de LGN no processamento | adaptada | `Refino._outros` | `test_portao_gas_ano_base`, `test_mais_gas_nacional_reduz_o_gnl` |
 | REF-10 | Fase 5: índice dos demais derivados = nível · (PIB(t) / PIB(2025))^ε, com ε de 0 ou 1 por produto | demandas dos módulos de consumo | nativa (nota g) | `demanda.modulos.Consolidacao` | `test_fase_5_nao_le_o_pde_no_refino` |
 | REF-11 | Fase 5: parcela da nafta na soma de nafta e gasolina A = a do ano base + b · [x(t) − x(base)], com x = demanda de gasolina A / soma; entre 5% e 35%, e sem fazer nafta além do consumo do país | receitas de mistura e unidades de reforma catalítica | nativa (`docs/estimacao/troca_gasolina.md`) | `trocar_nafta` | `test_mais_demanda_passa_nafta_para_a_gasolina` |
+| REF-12 | Fase 5: QAV por m³ de carga = o do ano base + variação da demanda de QAV por m³ de carga; 58% do volume sai do diesel e o resto, da nafta | cortes da destilação e receitas do QAV | nativa (nota h) | `trocar_qav` | `test_qav_acompanha_a_demanda_e_conserva_o_volume` |
+| REF-13 | Fase 5: `w_kj ≤ volume da unidade × utilização` e `Σ_j w_kj ≤ y_kp · z_k`: óleo combustível que vira diesel ou QAV nas unidades novas, se compensar | unidades de processo e seus modos de operação | adaptada (nota i) | `resolver_refino` | `test_unidade_nova_so_roda_quando_compensa` |
 | REF-8 | Comércio de petróleo: exportação = produção − petróleo nacional refinado − resíduo; importação = petróleo importado refinado + resíduo (resíduos do ano base: estoques, perdas, formuladoras) | `CrudeSupCurveForeign`, linha 431 | adaptada | `Refino.rodar` | `test_portao_refino_carga_e_comercio_contra_a_anp` |
 
 ## Notas
@@ -84,13 +85,30 @@ parafinas seguem o PIB a partir da média de três anos; nafta fica na média, e
 |---|---:|---:|---:|---:|
 | carga, mil b/d | 2077 | 2142 | 2253 | 2253 |
 | carga, com as premissas do PDE | 1940 | 2174 | 2174 | 2174 |
-| importação de diesel A, mil b/d | 242 | 249 | 261 | 377 |
-| importação de diesel A, com as premissas do PDE | 303 | 237 | 298 | 414 |
+| importação de diesel A, mil b/d | 242 | 243 | 279 | 404 |
+| importação de diesel A, sem as unidades novas | 242 | 267 | 303 | 428 |
+| importação de QAV, mil b/d | 25 | 12 | 11 | 11 |
+| importação de QAV, sem as unidades novas | 25 | 29 | 28 | 28 |
+| exportação de óleo combustível, mil b/d | 281 | 269 | 269 | 269 |
+| exportação de óleo combustível, sem as unidades novas | 281 | 291 | 304 | 304 |
 | importação de petróleo, mil b/d | 231 | 236 | 246 | 246 |
-| importação de petróleo, com as premissas do PDE | 251 | 233 | 138 | 138 |
 
-O modelo não decide obra: depois de 2032 a capacidade fica parada, e o diesel que falta vem de fora. Os rendimentos seguem os de 2025, e o plano
-prevê mais diesel por barril.
+O modelo não decide obra: depois de 2032 a capacidade fica parada, e o diesel que falta vem de fora.
+
+**(h) QAV.** No teste por origem móvel (`docs/estimacao/modos_refino.md`), a regra leva o erro do QAV de 1,06 para 0,69 ponto da carga e
+quase não mexe no do diesel. No teste desde 2010 ela perde um pouco (o erro do QAV vai de 20% a 22%, com a carga certa); no de 2012, ganha
+(de 14% a 11%). Deixar o problema linear escolher o perfil pelo preço, dentro da faixa que cada refinaria já praticou, piorou tudo: o diesel
+passou de 1,1 para até 6,1 pontos de erro. Por isso os modos por preço ficam só no teste.
+
+**(i) Unidades novas.** Os volumes são os do plano de negócios 2027-2031 da Petrobras, desde o ano seguinte ao da partida: o Boaventura troca
+40 mil b/d de óleo combustível da Reduc por 20 de diesel e 20 de QAV, e o Trem 2 da Rnest faz 8 a mais de diesel do que o perfil de 2025 daria.
+Os outros 56 mil b/d de diesel do Boaventura são melhoria de qualidade, e não volume. Tirar tudo do óleo combustível é hipótese, baseada na
+frase do plano sobre a sobra de produtos escuros. A entrada `unidades_refino: nenhuma` tira as duas.
+
+- **O diesel das ampliações pode estar alto.** Nas ampliações da Replan, Reduc, RPBC e Refap, o plano lista perto de 20 mil b/d de diesel S-10
+  para 86 de destilação; com o perfil médio, o modelo dá cerca de 35. O plano pode estar contando só o S-10, então o perfil médio ficou.
+- **A sobra de gasolina.** Com a demanda em queda, o modelo exporta 158 mil b/d em 2050. Na prática as refinarias tentariam fazer menos
+  gasolina e mais diesel, mas não há período de queda na história para medir quanto conseguem.
 
 ## Comparação com o PDE 2035
 
@@ -116,14 +134,11 @@ de 5% do PDE. As diferenças maiores vêm de dois pontos:
    2% abaixo do PDE (que inclui LGN) e o gás líquido cerca de 8% abaixo (o PDE mede a produção
    líquida em base própria; o modelo usa o gás disponível da ANP).
 
-O próximo passo para o refino é dar a cada refinaria mais de um modo de operação (com e sem
-as unidades novas), o que aproxima o perfil do PDE sem chegar às dezenas de unidades do LFMM.
-
 ## Teste retroativo
 
 O LFMM-BR calibrado em 2010 e em 2012 e rodado até 2025 está em `docs/retro.md` ("Refino") e em
 `docs/comparacao/retro2010_refino.md` e `retro2012_refino.md`. Dois resultados pesam sobre a
 projeção: a utilização fixa (nota e) erra mais a carga total do que o passeio aleatório, e os
-rendimentos fixos erram a divisão entre nafta e gasolina. O teste usa uma marca que a projeção não
+rendimentos fixos erravam a divisão entre nafta e gasolina (corrigida pela REF-11). O teste usa uma marca que a projeção não
 usa, `sempre_opera`: a Potiguar tinha, até 2013, só parte da produção registrada na ANP, e sem a
 marca a margem calculada fecharia a refinaria.

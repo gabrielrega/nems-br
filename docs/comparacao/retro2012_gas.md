@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_gas.py`. Leitura em `docs/retro.md`.
 
 NGMM-BR calibrado em 2012. No gás isolado, o gás disponível (ANP) e a demanda (BEN) são os realizados, e sobram a fração absorvida nas UPGNs, fixa no ano base, e a ordem das importações. Na completa, a demanda e a carga do SIN saem do modelo, com a afluência e a geração de eólica, solar e biomassa observadas. Milhões de m³/d na energia por m³ do gás produzido. Erro médio: erro absoluto médio sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: gás isolado `20261226-120136-647778_retro2010_gas`; completa `20261226-120137-246579_retro2010_completa`; completa, E&P do modelo `20261226-120144-941622_retro2010_completa_ep`.
+Rodadas: gás isolado `20261226-143822-619570_retro2010_gas`; completa `20261226-143823-213897_retro2010_completa`; completa, E&P do modelo `20261226-143828-889926_retro2010_completa_ep`.
 
 ## Erro médio
 

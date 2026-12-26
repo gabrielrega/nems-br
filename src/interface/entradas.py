@@ -143,6 +143,16 @@ _LISTA = [
         },
     ),
     Entrada(
+        "unidades_refino",
+        "petroleo_gas",
+        "Unidades novas no refino",
+        "refino",
+        {
+            "plano": ("Boaventura e Trem 2 da Rnest em 2030", "com unidades novas"),
+            "nenhuma": ("Nenhuma: só a destilação nova", "sem unidades novas"),
+        },
+    ),
+    Entrada(
         "hidrologia",
         "eletricidade",
         "Hidrologia",

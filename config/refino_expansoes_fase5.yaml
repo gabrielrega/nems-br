@@ -21,3 +21,15 @@ ampliacoes:
   - {refinaria: reduc, ano: 2032, mil_bbl_dia: 24}
   - {refinaria: repar, ano: 2032, mil_bbl_dia: 12}
   - {refinaria: refap, ano: 2032, mil_bbl_dia: 12}
+# Unidades que mudam o perfil de produção sem mudar a destilação (REF-13). Mesmo plano, slides 81 e 82.
+#   Boaventura (partida em 2029): 76 mil b/d de diesel S-10, dos quais 56 são melhoria do diesel que já
+#     existe e 20, volume; mais 20 de QAV. O plano diz que ele reduz a sobra de produtos escuros, e por isso
+#     os dois saem do óleo combustível da Reduc. Os 12 de lubrificantes do grupo II trocam os do grupo I e
+#     ficam de fora.
+#   Rnest: 88 de diesel para os 130 de destilação do Trem 2; com o perfil de 2025, seriam 80.
+# As outras unidades de hidrotratamento só melhoram o diesel existente. Ganho de volume do
+# hidrocraqueamento: ignorado.
+conversao:
+  - {refinaria: reduc, ano: 2030, de: oleo_combustivel, para: oleo_diesel, mil_bbl_dia: 20}
+  - {refinaria: reduc, ano: 2030, de: oleo_combustivel, para: querosene_de_aviacao, mil_bbl_dia: 20}
+  - {refinaria: rnest, ano: 2030, de: oleo_combustivel, para: oleo_diesel, mil_bbl_dia: 8}

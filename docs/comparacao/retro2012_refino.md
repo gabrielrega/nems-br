@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2012 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2012; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2013 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: utilização do ano base `20261226-120116-298329_retro2010_refino`; utilização observada `20261226-120117-954097_retro2010_refino`; integrada `20261226-120118-844982_retro2010_oferta`.
+Rodadas: utilização do ano base `20261226-143807-276532_retro2010_refino`; utilização observada `20261226-143808-126057_retro2010_refino`; integrada `20261226-143808-684678_retro2010_oferta`.
 
 Maior diferença no ano base: 0,02 (mil b/d ou mil m³, conforme a série).
 
@@ -36,12 +36,12 @@ Níveis em mil m³ por ano, com os outros produtores.
 
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 45504 | 47350 | 15,7% | 2,6% | 15,7% | 6,5% |
-| gasolina A | 27000 | 31402 | 5,1% | 8,5% | 9,6% | 8,1% |
+| diesel A | 45504 | 47350 | 16,8% | 2,9% | 16,8% | 6,5% |
+| gasolina A | 27000 | 31402 | 5,2% | 8,5% | 9,5% | 8,1% |
 | óleo combustível | 13691 | 17673 | 15,9% | 15,6% | 15,9% | 18,8% |
 | GLP | 10357 | 11072 | 17,0% | 6,2% | 17,0% | 3,2% |
-| nafta | 6406 | 5286 | 93,0% | 42,1% | 50,8% | 32,7% |
-| QAV | 5423 | 5836 | 10,9% | 14,3% | 10,9% | 12,1% |
+| nafta | 6406 | 5286 | 97,2% | 42,8% | 55,6% | 32,7% |
+| QAV | 5423 | 5836 | 10,7% | 10,8% | 10,7% | 12,1% |
 | coque | 4452 | 4571 | 12,9% | 6,0% | 12,9% | 4,6% |
 | asfalto | 2570 | 2088 | 24,7% | 12,7% | 24,7% | 19,4% |
 
@@ -61,12 +61,12 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 131 | 282 | 167,5 | 70,6 | 86,0 | 79,1 |
-| gasolina A | 63 | 39 | 20,7 | 30,4 | 57,8 | 27,9 |
+| diesel A | 131 | 282 | 175,7 | 71,5 | 94,2 | 79,1 |
+| gasolina A | 63 | 39 | 21,3 | 30,6 | 58,8 | 27,9 |
 | óleo combustível | -181 | -265 | 41,5 | 40,7 | 41,5 | 52,4 |
 | GLP | 43 | 50 | 29,9 | 10,8 | 33,1 | 18,0 |
-| nafta | 105 | 76 | 77,3 | 35,0 | 42,2 | 28,0 |
-| QAV | -20 | -24 | 10,2 | 13,5 | 10,2 | 8,3 |
+| nafta | 105 | 76 | 80,8 | 35,6 | 46,3 | 28,0 |
+| QAV | -20 | -24 | 10,1 | 10,2 | 10,1 | 8,3 |
 | coque | 58 | 48 | 10,3 | 4,8 | 10,3 | 16,6 |
 | asfalto | -0 | 5 | 9,7 | 5,0 | 9,7 | 1,7 |
 | petróleo | -237 | -1677 | 192,8 | 106,8 | 192,8 | 728,7 |
@@ -80,13 +80,13 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 | carga total, utilização observada | 1862 | 2049 | 1777 | 1678 | 1718 | 1880 | 1955 | 1952 |
 | carga total, integrada | 1862 | 1981 | 2115 | 2115 | 2124 | 2135 | 2135 | 2135 |
 | importação líquida de diesel, realizado | 131 | 188 | 128 | 184 | 201 | 273 | 228 | 282 |
-| importação líquida de diesel, utilização do ano base | 131 | 148 | -41 | -43 | -38 | 66 | 85 | 112 |
-| importação líquida de diesel, utilização observada | 131 | 116 | 96 | 139 | 126 | 162 | 147 | 178 |
-| importação líquida de diesel, integrada | 131 | 140 | 66 | 111 | 95 | 101 | 139 | 203 |
+| importação líquida de diesel, utilização do ano base | 131 | 148 | -48 | -48 | -66 | 60 | 75 | 106 |
+| importação líquida de diesel, utilização observada | 131 | 114 | 99 | 148 | 109 | 164 | 142 | 178 |
+| importação líquida de diesel, integrada | 131 | 140 | 60 | 106 | 66 | 95 | 129 | 198 |
 | importação líquida de gasolina, realizado | 63 | 32 | 38 | 27 | 27 | 65 | 13 | 39 |
-| importação líquida de gasolina, utilização do ano base | 63 | 69 | 47 | 11 | -22 | 38 | 48 | 60 |
-| importação líquida de gasolina, utilização observada | 63 | 60 | 84 | 60 | 39 | 71 | 71 | 81 |
-| importação líquida de gasolina, integrada | 63 | 82 | 115 | 110 | 115 | 70 | 72 | 84 |
+| importação líquida de gasolina, utilização do ano base | 63 | 69 | 48 | 12 | -25 | 39 | 50 | 61 |
+| importação líquida de gasolina, utilização observada | 63 | 60 | 84 | 59 | 41 | 71 | 72 | 81 |
+| importação líquida de gasolina, integrada | 63 | 82 | 115 | 110 | 118 | 70 | 74 | 84 |
 
 ## Consumo na rodada integrada
 

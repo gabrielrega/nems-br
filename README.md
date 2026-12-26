@@ -46,6 +46,10 @@ uma fração fixa das reservas totais, que crescem com a entrada média desde 20
 O que entra nas reservas decide 2050: de 2,7 a 5,3 milhões entre os cenários baixo e alto. No teste desde 2010, a regra erra 6,9%, contra 25,4% do PDE da
 época e 6,6% da tendência simples (`docs/rastreabilidade/hsm.md`, `docs/estimacao/petroleo_reservas.md`).
 
+**Fase 5, modos de operação do refino.** A produção de QAV segue a demanda dele, trocando volume com o diesel e a nafta, e o Boaventura e o
+Trem 2 da Rnest convertem óleo combustível em diesel e QAV desde 2030, quando compensa: 24 mil barris por dia a menos de diesel importado. Deixar
+o modelo escolher o perfil pelo preço foi testado contra a história e piorou (`docs/estimacao/modos_refino.md`).
+
 **Destino do gás.** O E&P separa o gás produzido em reinjeção, uso nas plataformas, queima e mercado. Pela previsão das empresas à ANP, a
 produção vai de 209 a 249 milhões de m³ por dia entre 2026 e 2029, e a parcela reinjetada, de 57% a 63%: o mercado fica com os mesmos 66
 (`docs/rastreabilidade/hsm.md`, nota h). O cenário `cenario_reinjecao: parada` mantém os 57%.
@@ -185,6 +189,7 @@ pytest -q                                              # testes
 nems rodar config/rodadas/fase5.yaml                  # fase 5 (o modelo decide a expansão elétrica)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_pib=alto      # PIB do PDE 2035 (ou baixo; padrão: tendencia)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_recursos=baixo  # entrada nas reservas de petróleo (ou alto)
+nems rodar config/rodadas/fase5.yaml --entrada unidades_refino=nenhuma  # sem o Boaventura e o ganho da Rnest
 nems rodar config/rodadas/fase5.yaml --entrada cenario_reinjecao=parada  # parcela do gás reinjetada fica na de 2026
 nems rodar config/rodadas/fase5.yaml --entrada ganho_eficiencia=2   # carros novos 2% ao ano mais eficientes (padrão: 1)
 nems rodar config/rodadas/fase5.yaml --entrada cenario_carbono=100 --entrada cenario_amonia=planos  # hidrogênio e captura
@@ -474,6 +479,7 @@ python scripts/montar_base_reservas.py   # reservas da ANP desde 2000 e previsã
 python scripts/avaliar_reservas.py       # teste retroativo contra tendência, passeio aleatório e PDE
 python scripts/calibrar_reservas.py      # depois de calibrar_ep.py
 python scripts/avaliar_troca_gasolina.py       # nafta que passa para a gasolina
+python scripts/avaliar_modos_refino.py         # QAV pela demanda e modos por preço
 python scripts/avaliar_demandas_fase5.py       # divisão regional do Otto e segmento "outros"
 python scripts/calibrar_precos_referencia.py --rodada fase5   # sempre que a fase 5 mudar
 python scripts/comparar_hidrogenio_ccs.py      # hidrogênio e captura em quatro preços de carbono
