@@ -18,7 +18,7 @@ from nemsbr.tdm.constantes import BBL_POR_M3
 from nucleo.modulo import VisaoEstado
 
 from . import wham, wham_entradas
-from .transportes_mundo import TransporteMundo
+from .w3 import criar as criar_w3
 from .wham_modulo import BCFD_POR_MM3D, PRODUTOS_DEMANDA, Wham
 
 BASE = 2025
@@ -69,20 +69,20 @@ class WhamLigado(Wham):
         self.casos = {
             c: wham_entradas.carregar(self.raiz, self.dados, todos, c) for c in ("R", "HP", "LP")
         }
-        cenario = str(self.entradas.get("eletricos_mundo") or "eia")
-        # a conta do transporte mundial só existe quando há uma hipótese diferente da EIA
-        self.transporte = None if cenario == "eia" else TransporteMundo(self.raiz, cenario)
+        self.w3 = criar_w3(self.raiz, self.entradas)  # None com a W3 desligada
         ipc = pd.read_parquet(self.raiz / "dados/base/eua/cpi_anual.parquet")
         ipc = ipc.set_index("ano").valor
         self.conversao = float(ipc[2025] / ipc[2015])
+        if self.w3 is not None:
+            self.w3.dolar = self.conversao
         cal = yaml.safe_load((self.raiz / self.p["calibracao_reservas"]).read_text("utf-8"))
         self.primeiro = min(anos)
         if self.primeiro != BASE + 1:
             raise ValueError(f"{self.nome}: a rodada precisa começar em {BASE + 1}")
         # de 2022 a 2025: o mundo do IEO2023, com o Brent e a produção do Brasil observados em 2025
-        if self.transporte is not None:
+        if self.w3 is not None:
             for a in range(2022, BASE):
-                self.transporte.diferenca(a, "HP", 0.0)
+                self.w3.resolver(a, "HP", 0.0)
         e = self._mundo(BASE, cal["brent_historico"][BASE])
         e = replace(
             e,
@@ -102,10 +102,9 @@ class WhamLigado(Wham):
     def _mundo(self, ano: int, brent_2025: float) -> wham_entradas.Entradas:
         b = brent_2025 / self.conversao
         e = wham_entradas.interpolar(self.casos, pd.Series({ano: b}))
-        if self.transporte is None:
+        if self.w3 is None:
             return e
-        peso = wham_entradas.peso_do_preco(self.casos, ano, b)
-        return replace(e, demanda=self.transporte.ajustar(e.demanda, ano, *peso))
+        return self.w3.ajustar(e, ano, *wham_entradas.peso_do_preco(self.casos, ano, b))
 
     def _a_mais_na_eia(self, estado: VisaoEstado, c: str) -> float:
         """Demanda do Brasil que a EIA tem a mais que o NEMS-BR no primeiro ano da rodada."""
@@ -184,8 +183,8 @@ class WhamLigado(Wham):
             self.linha("wham_margem_refino", "MUNDO", (margem - self.margem_base) * self.conversao)
         )
         linhas += [self.linha("weps_wham_demanda", i, v, c) for (i, c), v in ieo.items()]
-        if self.transporte is not None:
-            linhas += [self.linha(*x) for x in self.transporte.resumo(ano)]
+        if self.w3 is not None:
+            linhas += [self.linha(*x) for x in self.w3.resumo(ano)]
         falta = sum(v for k, v in res.folgas.items() if k.startswith("falta"))
         linhas.append(self.linha("wham_demanda_nao_atendida", "MUNDO", falta))
         return linhas

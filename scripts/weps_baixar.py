@@ -25,6 +25,9 @@ ARQUIVOS = [
     "Inputs/MainInput-RefCase.xlsx",  # tolerâncias de convergência
     "RunConfig/runconfig.IEO.xlsx",
     "Inputs/TranBase.xml",  # parâmetros do módulo de transportes (W3)
+    "Inputs/Restart_final_HM.hdf5",  # PIB alto e baixo: respostas e testes da W3
+    "Inputs/Restart_final_LM.hdf5",
+    "Source/models/aeoreader/data/NEMS_to_WEPS_mapping.xls",  # nomes do AEO no WEPS (W3)
     "Source/models/residential/inputs/ResInput.xlsx",
     "Source/models/commercial/inputs/ComInput.xlsx",
 ]

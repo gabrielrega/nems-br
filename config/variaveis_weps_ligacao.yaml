@@ -1,15 +1,40 @@
 variaveis:
   weps_vendas_eletricos:
-    descricao: Carros elétricos e híbridos plug-in nas vendas de particulares, com a opção da W3 ligada
+    descricao: Carros elétricos e híbridos plug-in nas vendas de particulares, com a W3 ligada
     unidade: "%"
     regioes: weps
     setores: [mundo_eia, mundo_cenario]
     piso: 0.1
-  weps_transporte_diferenca:
-    descricao: Consumo de transportes com a hipótese da W3 menos o do IEO2023
+  weps_w3_consumo:
+    descricao: Consumo de energia do resto do mundo por setor, com a W3 ligada
     unidade: trilhões de Btu
     regioes: weps
-    setores: [mundo_gasolina, mundo_diesel, mundo_gas, mundo_eletricidade]
+    setores: [mundo_edificios, mundo_industria, mundo_transportes, mundo_usinas]
+    piso: 1
+  weps_w3_eletricidade:
+    descricao: Consumo final de eletricidade do resto do mundo, com a W3 ligada
+    unidade: TWh
+    regioes: weps
+    setores: [total]
+    piso: 1
+  weps_w3_geracao:
+    descricao: Geração elétrica do resto do mundo, com a W3 ligada
+    unidade: TWh
+    regioes: weps
+    setores: [mundo_carvao, mundo_gas, mundo_oleo, mundo_nuclear, mundo_hidro, mundo_eolica,
+              mundo_solar, mundo_outras]
+    piso: 1
+  weps_w3_carvao:
+    descricao: Carvão do resto do mundo, com a W3 ligada
+    unidade: milhões de t
+    regioes: weps
+    setores: [mundo_consumo, mundo_producao, mundo_imp, mundo_exp]
+    piso: 1
+  weps_w3_emissoes:
+    descricao: CO2 da queima de combustíveis no resto do mundo, com a W3 ligada
+    unidade: MtCO2
+    regioes: weps
+    setores: [mundo_carvao, mundo_gas, mundo_petroleo]
     piso: 1
   wham_margem_refino:
     descricao: Margem do refino mundial no WHAM (frete e catalisadores), diferença para 2025

@@ -31,9 +31,12 @@ entradas:
   elasticidade_diesel: -0.3  # de longo prazo, ao preço; 0 desliga
   ganho_caminhoes: 0  # % ao ano, além do ritmo histórico
   partida_wham: fria  # ou quente: mais rápida, mas muda a escolha entre soluções de mesmo custo
-  # carros elétricos no resto do mundo: eia (demanda pronta do IEO2023, sem conta a mais) ou os
-  # cenários da AIE, politicas_atuais e politicas_declaradas
-  eletricos_mundo: eia
+  # W3, a demanda do resto do mundo calculada por setor: desligada (a do IEO2023, pronta) ou ligada,
+  # sempre inteira. As três hipóteses abaixo só valem com ela ligada.
+  w3: desligada
+  eletricos_mundo: eia  # ou os cenários da AIE: politicas_atuais ou politicas_declaradas
+  pib_mundo: 0  # pontos percentuais por ano no PIB do resto do mundo, desde 2026
+  eua_mundo: central  # AEO2026: central ou sem_regras (sem os limites de emissão de 2024)
 convergencia:
   tolerancia: 0.001
   max_iteracoes: 50

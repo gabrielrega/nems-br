@@ -9,16 +9,14 @@ International Transportation Energy Demand Determinants Model* (ITEDD). As linha
 
 - **Cobre:** carros por tecnologia, duas e três rodas, ônibus, trem de passageiros, caminhões, trem de
   carga e navegação doméstica, nas 16 regiões, ano a ano de 2022 a 2050.
-- **Segue pronto do IEO2023:** aviação, navegação internacional e gás dos dutos.
+- **Fica com a W3-3:** aviação e navegação internacional. O gás dos dutos segue pronto do IEO2023.
 - **Fora:** o modelo novo de caminhões, que existe no código, mas está desligado em todas as regiões no
   IEO2023 (`SwitchTR = 0`). O modelo em uso não tem caminhão elétrico.
 
-## É opcional
+## Só com a W3 ligada
 
-A entrada `eletricos_mundo` das rodadas `nems_weps` e `nems_weps_brent` vale `eia` por padrão. Nesse caso
-a demanda do resto do mundo é a pronta do IEO2023, nada do módulo roda e o resultado é idêntico ao de
-antes. Nos cenários da AIE, o módulo roda duas vezes com os mesmos preços, com e sem a hipótese, e só a
-**diferença** de consumo entra na demanda do WHAM. A conta mundial de 2022 a 2050 leva 0,2 segundo.
+O módulo faz parte da W3 (`weps_w3.md`), que tem uma chave só, desligada por padrão. Ele roda duas vezes
+com os mesmos preços, com e sem as hipóteses, e só a **diferença** de consumo entra na demanda.
 
 ## Matriz
 
@@ -35,7 +33,7 @@ antes. Nos cenários da AIE, o módulo roda duas vezes com os mesmos preços, co
 | WTR-9 | Gás e eletricidade nos ônibus, por difusão de Bass | TInput, 1250–1322 | Traduzida | `_onibus` |
 | WTR-10 | Percurso por habitante: renda, petróleo, emprego e defasagens | PASSMDL | Traduzida | `_percurso` |
 | WTR-11 | O que a frota não atende vai para ônibus e trem | PASSMDL | Traduzida | `_passageiros` |
-| WTR-12 | Parcela dos carros de tomada deslocada no logito até a meta do cenário | própria | Nova | `_seguir`, `TransporteMundo` |
+| WTR-12 | Parcela dos carros de tomada deslocada no logito até a meta do cenário | própria | Nova | `_seguir`, `W3._transportes` |
 | WTR-13 | Carga: toneladas-milhas seguem a produção bruta de nove grupos; diesel cede ao gás pelo preço | FreightMdl, 3151–3478 | Traduzida | `_carga` |
 
 As particularidades do original que mudam o número foram mantidas e estão marcadas com "no original" no
@@ -65,8 +63,6 @@ cenários; o módulo dá 44% no de políticas atuais e 50% no de políticas decl
 
 **Limites:**
 
-- O WHAM não tem setor elétrico: o consumo a mais de eletricidade sai no resultado, mas o gás e o carvão
-  para gerá-la, não.
 - Só os carros mudam. A AIE atribui 1,3 a 1,5 milhão de b/d de petróleo deslocado em 2035 a caminhões e
   ônibus elétricos, que aqui seguem a EIA.
 - Os elétricos do modelo da EIA deslocam menos petróleo por carro que os da AIE, porque os carros a

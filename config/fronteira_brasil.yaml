@@ -213,7 +213,8 @@ itens:
     tratamento: É o passo 4 do plano.
 
 # Variáveis da trilha que não têm o Brasil como região própria e não atravessam a fronteira.
-fora: [weps_brent, weps_henry_hub, weps_vendas_eletricos, weps_transporte_diferenca]
+fora: [weps_brent, weps_henry_hub, weps_vendas_eletricos, weps_w3_consumo, weps_w3_eletricidade,
+       weps_w3_geracao, weps_w3_carvao, weps_w3_emissoes]
 
 # Dados do Brasil que ainda saem de uma parcela da América do Sul e Central. O teste falha se aparecer
 # um que não esteja aqui, ou se um daqui deixar de sair de parcela.

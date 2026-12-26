@@ -59,7 +59,7 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - O modelo de oferta mundial de petróleo e gás, em AIMMS no original, virou um LP em Pyomo e
   HiGHS (`src/weps/wham.py`), rodado ano a ano de 2022 a 2050 (`config/rodadas/weps_w2.yaml`).
 - **O Brent é dado**, como na EIA. O WHAM não o calcula.
-- As demandas vêm do restart. A de transportes pode mudar com uma hipótese própria (W3, abaixo).
+- As demandas vêm do restart. Com a W3 ligada (abaixo), elas são calculadas.
 - Comparação com o IEO2023 nos casos de referência, preço alto e preço baixo:
   `docs/comparacao/weps_wham.md`. Equações: `docs/rastreabilidade/weps_wham.md`.
 - **Tetos de produção.** Os do gás vêm do GECF e os do Brasil, do NEMS-BR
@@ -102,32 +102,28 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - No fim do horizonte, com o Brent baixo, falta GLP na China (até 1,1 milhão de b/d). É a mesma falha
   do caso de preço baixo da EIA.
 
-### Transportes do resto do mundo: `eletricos_mundo` (W3, opcional)
+### Demanda do resto do mundo calculada: `w3`
 
-A W3 calcula a demanda mundial por setor. Ela é opcional também dentro das rodadas com o mundo: por
-padrão (`eia`), a demanda do IEO2023 entra pronta, e o tempo e o resultado são os de sempre.
-
-O primeiro setor é o de transportes. O módulo da EIA, em Fortran, foi traduzido para Python e bate com o
-original em 0,003% (`docs/comparacao/weps_transportes.md`; equações em
-`docs/rastreabilidade/weps_transportes.md`). A entrada `eletricos_mundo` troca as vendas de carros
-elétricos no resto do mundo pelas do *Global EV Outlook 2026* da AIE:
+A W3 calcula a demanda mundial por setor, com uma chave só. Desligada (padrão), vale a do IEO2023, com o
+tempo e o resultado de sempre. Ligada, entram de uma vez edifícios, indústria, transportes, aquecimento
+distrital, eletricidade, carvão, emissões e os EUA do AEO2026. A conta de 2022 a 2050 leva cerca de um
+segundo; o tempo da rodada quase não muda.
 
 ```bash
-nems rodar config/rodadas/nems_weps.yaml --entrada eletricos_mundo=politicas_declaradas
+nems rodar config/rodadas/nems_weps.yaml --entrada w3=ligada
+nems rodar config/rodadas/nems_weps.yaml --entrada w3=ligada --entrada eletricos_mundo=politicas_declaradas
 ```
 
-| Diferença para a EIA, milhões de b/d de derivados | 2030 | 2035 | 2040 | 2050 |
-|---|---|---|---|---|
-| `politicas_atuais` | −0,2 | −0,5 | −1,0 | −1,4 |
-| `politicas_declaradas` | −0,2 | −0,8 | −1,7 | −3,0 |
+| W3 ligada: diferença para a desligada, milhões de b/d de derivados | 2030 | 2035 | 2040 | 2050 | CO2 em 2050, Gt |
+|---|---|---|---|---|---|
+| Sem hipótese | +0,3 | −0,7 | −1,5 | −2,7 | 41,0 |
+| `eua_mundo=sem_regras` | +0,6 | +0,6 | +0,6 | +0,1 | 41,5 |
+| `eletricos_mundo=politicas_declaradas` | +0,0 | −1,6 | −3,3 | −5,7 | 40,9 |
+| `pib_mundo=0.5` | +1,8 | +2,6 | +4,0 | +8,1 | 45,1 |
 
-- A parcela de elétricos e plug-in nas vendas mundiais de 2035 passa de 33% para 44% (`politicas_atuais`)
-  ou 50% (`politicas_declaradas`).
-- A China e o Sudeste Asiático puxam a queda. Nos EUA é o contrário: a AIE vê menos elétricos que a EIA
-  de 2023, e o consumo de gasolina sobe.
-- A Opep do Oriente Médio, que fecha o balanço, absorve quase toda a diferença.
-
-Indústria, eletricidade, carvão, emissões e o tratamento próprio dos EUA continuam prontos do IEO2023.
+O CO2 é o do mundo sem o Brasil. Equações, hipóteses e limites: `docs/rastreabilidade/weps_w3.md` e
+`docs/rastreabilidade/weps_transportes.md`. Testes contra os casos da EIA: `docs/comparacao/weps_w3.md` e
+`docs/comparacao/weps_transportes.md`.
 
 ### Velocidade: `partida_wham`
 

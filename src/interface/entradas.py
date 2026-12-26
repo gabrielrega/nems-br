@@ -24,6 +24,7 @@ TEMAS = {
     "eletricidade": "Eletricidade",
     "transporte": "Transporte",
     "carbono": "Carbono e hidrogênio",
+    "mundo": "Resto do mundo",
     "outras": "Outras opções do modelo",
 }
 
@@ -355,20 +356,52 @@ _LISTA = [
         "há empate, ele pode escolher outra solução.",
     ),
     Entrada(
+        "w3",
+        "mundo",
+        "Demanda do resto do mundo",
+        "demanda mundial",
+        {
+            "desligada": ("Pronta, da EIA (padrão)", "da EIA"),
+            "ligada": ("Calculada por setor, com os EUA do AEO2026", "calculada"),
+        },
+        ajuda="Ligada, vale por inteiro: edifícios, indústria, transportes, eletricidade, carvão e "
+        "emissões. As três opções seguintes só funcionam com ela.",
+    ),
+    Entrada(
         "eletricos_mundo",
-        "outras",
+        "mundo",
         "Carros elétricos no resto do mundo",
         "elétricos no mundo",
         {
-            "eia": ("Projeção da EIA (padrão, sem conta a mais)", "EIA"),
+            "eia": ("Projeção da EIA (padrão)", "EIA"),
             "politicas_atuais": ("AIE, só as políticas em vigor", "AIE, políticas atuais"),
             "politicas_declaradas": (
                 "AIE, com as políticas anunciadas",
                 "AIE, políticas declaradas",
             ),
         },
-        ajuda="Muda a demanda mundial de gasolina e diesel. As vendas seguem o Global EV Outlook "
-        "2026 até 2035. O Brasil não muda: tem entrada própria.",
+        ajuda="Precisa da demanda mundial calculada. O Brasil tem entrada própria, e os EUA seguem "
+        "o AEO2026.",
+    ),
+    Entrada(
+        "pib_mundo",
+        "mundo",
+        "Ajuste no PIB do resto do mundo",
+        "PIB mundial",
+        numero="p.p. ao ano",
+        passo=0.5,
+        ajuda="Precisa da demanda mundial calculada.",
+    ),
+    Entrada(
+        "eua_mundo",
+        "mundo",
+        "Estados Unidos no AEO2026",
+        "caso dos EUA",
+        {
+            "central": ("Central, com os limites de emissão de 2024 (padrão)", "central"),
+            "sem_regras": ("Sem esses limites para veículos e usinas", "sem limites de emissão"),
+        },
+        ajuda="Precisa da demanda mundial calculada.",
     ),
     Entrada("fator_brent", "outras", "Fator sobre o Brent", "fator do Brent", numero="fator"),
 ]
