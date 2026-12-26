@@ -10,7 +10,7 @@ Gerado por `scripts/comparar_brent_endogeno.py`. O cenário de Brent do NEMS-BR 
 | Constante em 27,9 (AIE, 2025) | 77 | 82 | 66 | 93 | 121 |
 | Cresce 1% ao ano | 77 | 82 | 66 | 63 | 77 |
 | 25 milhões de b/d | 77 | 82 | 82 | 112 | 158 |
-| Constante em 27,9, piso no Brent alto | 87 | 96 | 93 | 91 | 122 |
+| Constante em 27,9, piso no Brent alto | 87 | 96 | 93 | 90 | 122 |
 
 ## Petróleo da Opep do Oriente Médio, milhões de b/d
 
@@ -49,8 +49,8 @@ Gerado por `scripts/comparar_brent_endogeno.py`. O cenário de Brent do NEMS-BR 
 | Sem limite (cenário de referência) | 441 | 459 | 467 | 457 | 451 |
 | Constante em 27,9 (AIE, 2025) | 441 | 459 | 467 | 444 | 430 |
 | Cresce 1% ao ano | 441 | 459 | 467 | 457 | 446 |
-| 25 milhões de b/d | 441 | 459 | 459 | 434 | 416 |
-| Constante em 27,9, piso no Brent alto | 440 | 444 | 448 | 439 | 429 |
+| 25 milhões de b/d | 441 | 459 | 460 | 434 | 417 |
+| Constante em 27,9, piso no Brent alto | 440 | 444 | 447 | 439 | 429 |
 
 ## Primeiro ano em que a capacidade aperta
 
