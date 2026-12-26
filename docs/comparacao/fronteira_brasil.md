@@ -19,8 +19,8 @@ Gerado por `scripts/comparar_fronteira_brasil.py`, da tabela `config/fronteira_b
 |  | WEPS, ligado | 2,21 | 2,27 | 2,38 | 2,38 |
 | Demanda de derivados, sem coque, milhões de b/d | NEMS-BR | 2,29 | 2,36 | 2,40 | 2,43 |
 |  | WEPS, ligado | 2,55 | 2,61 | 2,66 | 2,68 |
-| Importação líquida de derivados, sem coque, milhões de b/d | NEMS-BR | 0,06 | 0,07 | 0,01 | 0,04 |
-|  | WEPS, ligado | 0,26 | 0,27 | 0,20 | 0,23 |
+| Importação líquida de derivados, sem coque, milhões de b/d | NEMS-BR | 0,06 | 0,08 | 0,01 | 0,05 |
+|  | WEPS, ligado | 0,26 | 0,27 | 0,20 | 0,24 |
 | Gás nacional entregue, bilhões de pés cúbicos por dia | NEMS-BR | 1,84 | 2,18 | 2,48 | 2,10 |
 |  | WEPS, ligado | 1,97 | 2,33 | 2,65 | 2,25 |
 |  | EIA, IEO2023 | 2,79 | 2,79 | 2,79 | 2,88 |
