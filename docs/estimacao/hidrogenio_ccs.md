@@ -14,7 +14,7 @@ Gerado por `scripts/comparar_hidrogenio_ccs.py`. Equações em `docs/rastreabili
 |---|---:|---:|---:|---:|---:|
 | reforma | 2,5 | 2,7 | 2,8 | 2,3 | 2,1 |
 | reforma com captura | 3,5 | 3,6 | 3,7 | 3,3 | 3,1 |
-| eletrólise | 10,4 | 10,5 | 10,3 | 10,1 | 10,0 |
+| eletrólise | 10,4 | 10,5 | 10,3 | 10,0 | 10,0 |
 
 - **A eletrólise não entra em nenhum cenário.** Com a tarifa média da indústria, só a eletricidade custa mais que o hidrogênio da reforma. O modelo não representa eletrólise ligada direto a uma usina eólica ou solar, nem exportação de hidrogênio.
 - **A amônia muda o balanço de gás.** As fábricas da Bahia e de Sergipe voltaram a operar em 2026, e o consumo delas não estava no ano base: são 1,0 milhão de m³/d. A entrada `cenario_amonia=planos` soma a de Três Lagoas.
@@ -37,11 +37,11 @@ Gerado por `scripts/comparar_hidrogenio_ccs.py`. Equações em `docs/rastreabili
 | emissões da energia, milhões de t | 2030 | 2035 | 2040 | 2050 |
 |---|---:|---:|---:|---:|
 | Sem preço (referência), brutas | 441 | 458 | 467 | 451 |
-| Sem preço (referência), líquidas | 441 | 458 | 466 | 450 |
+| Sem preço (referência), líquidas | 441 | 458 | 466 | 451 |
 | SBCE (30 em 2040, 60 em 2050), brutas | 441 | 455 | 458 | 440 |
 | SBCE (30 em 2040, 60 em 2050), líquidas | 440 | 455 | 457 | 440 |
 | US$ 100 desde 2035, brutas | 439 | 434 | 440 | 432 |
-| US$ 100 desde 2035, líquidas | 439 | 429 | 426 | 412 |
+| US$ 100 desde 2035, líquidas | 439 | 429 | 426 | 413 |
 | AIE, emissão líquida zero, brutas | 439 | 429 | 429 | 418 |
 | AIE, emissão líquida zero, líquidas | 438 | 421 | 409 | 393 |
 

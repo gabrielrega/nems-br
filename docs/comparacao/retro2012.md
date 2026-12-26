@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md
 
 Demandas setoriais e transporte rodoviário recalibrados no BEN de 2012 e rodados até 2025 com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), 2013–2025. MAPE: erro absoluto médio; viés: erro médio com sinal.
 
-Rodadas: sem tendência `20261225-201056-421986_retro2010`; tendência pré-amostra `20261225-201057-630300_retro2010`; sem tendência, vendas pela equação `20261225-201058-709301_retro2010`; sem tendência, diesel sem preço `20261225-201059-662603_retro2010`.
+Rodadas: sem tendência `20261226-120055-191085_retro2010`; tendência pré-amostra `20261226-120056-441052_retro2010`; sem tendência, vendas pela equação `20261226-120057-577943_retro2010`; sem tendência, diesel sem preço `20261226-120059-039213_retro2010`.
 
 ## Portão
 

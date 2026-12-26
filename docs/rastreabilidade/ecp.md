@@ -102,9 +102,9 @@ põe 6,6 GW de armazenamento até 2035; a ECP, zero além dos 3,5 já contratado
 Até 24/12/2026 o EMM-BR não dava valor à água dos reservatórios, e a ECP foi construída com esse erro conhecido. Agora dá
 (`emm.md`, nota a). Na referência:
 
-- o custo marginal do despacho deixa de saltar entre zero e o preço de uma térmica: R$ 47/MWh em 2027, 20 em 2030 (a faixa do PDE é 19 a 47, figura 3-28) e 229 em 2035;
+- o custo marginal do despacho deixa de saltar entre zero e o preço de uma térmica: R$ 53/MWh em 2027, 19 em 2030 (a faixa do PDE é 19 a 47, figura 3-28) e 240 em 2035;
 - a sobra dos primeiros anos fica guardada: os reservatórios sobem até 2029 e baixam até 2035;
-- a ECP adia a energia nova: nada relevante entra até 2034.
+- a ECP adia a energia nova: nada entra até 2033.
 
 O `eletricidade_custo_expansao` inclui o investimento e continua a ser a melhor medida nos anos em que há obra. A tarifa não usa
 nenhum dos dois (TAR-1 a TAR-3).
@@ -115,24 +115,24 @@ Capacidade nova desde 2026, GW:
 
 | | 2030 | 2035 | PDE, 2035 | 2050 | 2035, PIB do PDE | 2050, PIB do PDE |
 |---|---:|---:|---:|---:|---:|---:|
-| eólica | 0,0 | 0,0 | 13,6 | 52,6 | 23,0 | 158,6 |
-| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 53,8 |
-| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 0,0 | 7,5 | 6,2 | 0,9 | 8,2 |
-| biomassa | 0,0 | 1,9 | 3,7 | 8,2 | 9,5 | 10,9 |
-| gás recontratado | 0,1 | 0,0 | 7,3 | 9,1 | 0,0 | 32,8 |
-| gás novo flexível | 0,0 | 0,0 | 11,7 | 0,0 | 0,0 | 32,3 |
-| bateria | 0,0 | 0,0 | 6,6 | 41,9 | 0,5 | 67,7 |
+| eólica | 0,0 | 5,2 | 13,6 | 55,2 | 27,4 | 164,9 |
+| solar centralizada | 0,0 | 0,0 | 5,6 | 0,0 | 0,0 | 56,4 |
+| PCH (no PDE, com 3,2 GW de hidrelétricas grandes) | 0,0 | 0,0 | 7,5 | 7,2 | 1,0 | 8,2 |
+| biomassa | 0,0 | 3,9 | 3,7 | 8,4 | 9,5 | 10,9 |
+| gás recontratado | 0,0 | 0,0 | 7,3 | 9,6 | 0,0 | 32,8 |
+| gás novo flexível | 0,0 | 0,0 | 11,7 | 0,0 | 0,0 | 34,2 |
+| bateria | 0,0 | 0,0 | 6,6 | 42,6 | 0,8 | 68,7 |
 
 As linhas do PDE não incluem os leilões de 2026, que aqui já estão no sistema contratado.
 
 - **Os leilões de 2026 cobrem a potência até 2036.** Com o PIB da tendência e a hidrelétrica no pior de quatro anos, sobram 12 a 13 GW entre 2029 e
   2032, no mês mais apertado. Depois de 2036 os contratos vencem. Quem repõe a potência é sobretudo a bateria, porque o leilão dela saiu a um
-  terço do preço do gás: 42 GW em 2050, contra 9,1 de gás recontratado.
-- **Mesmo com a hidrelétrica como em 2021** quase basta: entram 1,7 GW de gás recontratado e 1,9 de bateria até 2035.
-- **O PIB decide a energia.** Com o da tendência, a carga de 2035 é 21% maior que a de 2025; com o do PDE, 38%, e a eólica nova passa de 0 a 23 GW.
-- **Eólica mais cara chega mais tarde e passa do que entrava antes.** Em 2035 não entra nenhuma, e a água e o gás fecham a conta. Em 2050 entram 53 GW, em
-  parte porque ela também entrega potência, que ficou cara, e o custo marginal do despacho cai a R$ 11/MWh.
-- Com a solar 30% mais barata, entram 6,1 GW dela em 2035 e 18,1 em 2050, e a eólica de 2050 cai de 52,6 a 47,6.
+  terço do preço do gás: 43 GW em 2050, contra 9,6 de gás recontratado.
+- **Mesmo com a hidrelétrica como em 2021** quase basta: entram 1,7 GW de gás recontratado e 2,1 de bateria até 2035.
+- **O PIB decide a energia.** Com o da tendência, a carga de 2035 é 21% maior que a de 2025; com o do PDE, 38%, e a eólica nova passa de 5 a 27 GW.
+- **Eólica mais cara chega mais tarde e passa do que entrava antes.** Até 2034 não entra nenhuma, e a água e o gás fecham a conta. Em 2050 são 55 GW, em
+  parte porque ela também entrega potência, que ficou cara, e o custo marginal do despacho cai a R$ 30/MWh.
+- Com a solar 30% mais barata, entram 7,5 GW dela em 2035 e 16,9 em 2050, e a eólica de 2050 cai de 55,2 a 49,8.
 - O modelo só compara custos: não vê transmissão nem corte por hora.
 
 ## Limites

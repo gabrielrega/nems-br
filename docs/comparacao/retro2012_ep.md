@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_ep.py`. Leitura em `docs/retro.md`.
 
 HSM-BR com a referência do PDE 2021, que começa em 2012, na escala da ANP de 2012, e o Brent realizado. Depois de 2021, a referência é a extrapolação que a projeção usa depois de 2035. Erro médio: erro absoluto médio sobre a média do realizado.
 
-Rodadas: E&P isolado `20261225-203421-973587_retro2010_ep`; integrada com o E&P do modelo `20261225-203422-177168_retro2010_oferta_ep`; integrada com a produção realizada `20261225-203425-333420_retro2010_oferta`.
+Rodadas: E&P isolado `20261226-120128-250840_retro2010_ep`; integrada com o E&P do modelo `20261226-120128-474344_retro2010_oferta_ep`; integrada com a produção realizada `20261226-120131-470404_retro2010_oferta`.
 
 ## Erro médio
 

@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2012 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2012; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2013 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: utilização do ano base `20261225-203415-661390_retro2010_refino`; utilização observada `20261225-203416-616614_retro2010_refino`; integrada `20261225-203417-094470_retro2010_oferta`.
+Rodadas: utilização do ano base `20261226-120116-298329_retro2010_refino`; utilização observada `20261226-120117-954097_retro2010_refino`; integrada `20261226-120118-844982_retro2010_oferta`.
 
 Maior diferença no ano base: 0,02 (mil b/d ou mil m³, conforme a série).
 

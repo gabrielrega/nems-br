@@ -117,6 +117,16 @@ def test_valor_da_agua_e_degraus(ons):
     assert ec.piso_fora_do_merito(t["motivo"], "SE", 2012) is None
 
 
+def test_valor_da_agua_sem_saltos(ons):
+    """Entre faixas vizinhas o valor da água muda no máximo 6%: o CMO não salta por ruído."""
+    t = ec.ler_termicas(RAIZ)
+    for ano in (2010, 2025):
+        faixas = ec.valor_agua(ons[0], t["deflator"], ano)
+        assert sum(largura for largura, _ in faixas) == pytest.approx(1.0)
+        v = [x + ec.SOMA_CMO for _, x in faixas]
+        assert all(b / a > 0.94 for a, b in zip(v[:-1], v[1:], strict=True))
+
+
 def test_parametros_do_despacho_so_usam_o_passado(ons):
     m = ons[0]
     futuro = m.index.get_level_values("ano") > 2018

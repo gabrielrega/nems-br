@@ -122,9 +122,9 @@ Medido em 26/12/2026, de 2026 a 2050, numa máquina de dois núcleos:
 
 A `fria` dá os mesmos resultados de antes, valor a valor. Na `quente`, a produção mundial de petróleo e
 a de cada região (até 0,2%) e o Brent (até 0,2%) quase não mudam. Mudam a divisão entre tipos de
-petróleo, o refino por região (até 2% do maior), a margem do refino (até US$ 0,42 por barril) e, em 4 dos
-25 anos, o custo marginal da eletricidade em mais de 1% (em 2040, na `nems_weps`, de R$ 136 para
-R$ 176/MWh). Ela serve para explorar cenários; para comparar com as rodadas de referência, use a `fria`.
+petróleo, o refino por região (até 2% do maior), a margem do refino (até US$ 0,42 por barril) e, em alguns
+anos, o custo marginal da eletricidade, em cerca de 5% (em 2040, na `nems_weps`, de R$ 151 para
+R$ 159/MWh; antes das 100 faixas do valor da água, de 136 para 176, ver `docs/rastreabilidade/emm.md`). Ela serve para explorar cenários; para comparar com as rodadas de referência, use a `fria`.
 
 ### Brent pela capacidade da Opep do Oriente Médio
 

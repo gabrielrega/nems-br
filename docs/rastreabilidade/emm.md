@@ -30,7 +30,7 @@ a expansão no lugar da parte indicativa.
 | ELE-7 | CVU do gás (cada degrau) e do óleo = CVU de 2025 · (0,1 + 0,9 · índice do custo do combustível), com o índice dos preços (PRE-5) | preço dos combustíveis das usinas vindo dos módulos de oferta | adaptada (nota d) | `Despacho.rodar` | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
 | ELE-8 | Afluência usada = afluência bruta × (1 − mediana da água não usada nos cinco anos até 2025), por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.aproveitamento` | `test_correcoes_reduzem_o_erro_por_origem_movel` |
 | ELE-9 | Afluência padrão = MLT × média da razão ENA/MLT desde 2013, por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.afluencia_relativa` | `test_projecao_usa_as_correcoes` |
-| ELE-10 | A água que fica no fim do ano vale v(nível), decrescente, em 20 faixas do armazenamento máximo | sem equivalente | nativa (nota a) | `emm.calibracao.valor_agua` | `test_valor_da_agua_deixa_o_reservatorio_baixar` |
+| ELE-10 | A água que fica no fim do ano vale v(nível), decrescente, em 100 faixas do armazenamento máximo | sem equivalente | nativa (nota a) | `emm.calibracao.valor_agua` | `test_valor_da_agua_deixa_o_reservatorio_baixar`, `test_valor_da_agua_sem_saltos` |
 | ELE-11 | Gás existente em até quatro degraus de custo por subsistema; o gás novo fica com o custo médio | custo variável por usina no EFD | adaptada (nota d) | `emm.calibracao.degraus_gas` | `test_valor_da_agua_e_degraus` |
 
 ## Notas
@@ -40,6 +40,14 @@ armazenada. O EMM-BR continua determinístico, mas a água que fica no fim do an
 v sai da regressão do CMO mensal do ONS no armazenamento, desde 2006. Com 20% do máximo, a água vale perto de R$ 1.100 por MWh;
 com 50%, R$ 200; com 80%, R$ 50. Antes, o ano terminava no nível em que começava, e o modelo não conseguia esvaziar nem encher o
 reservatório de um ano para o outro.
+
+**Por que 100 faixas.** Quando nenhuma térmica está na margem, o CMO é o valor da faixa em que o reservatório termina o ano. Até
+26/12/2026 eram 20 faixas, e cada uma valia 21% menos que a anterior: o CMO só podia ser 229, 178, 138, 107... Mudanças mínimas
+faziam o ano pular de uma para outra. Com 0,01 ponto a mais de PIB ao ano, o CMO de 2034 ia de R$ 178 para 229/MWh; em 2040, a
+`nems_weps` dava 136 ou 176 conforme o ponto de partida do cálculo. Com 100, o degrau é de 5% (R$ 7 em 2040), e o mesmo choque leva
+2034 de 197 para 207. A curva é a mesma, e o erro no passado também (térmicas: 19,9%). Com 400, o CMO de 2040 muda R$ 1, e a rodada
+demora 70% mais. Depois de 2042 o CMO ainda varia alguns reais por MWh com o número de faixas, porque a expansão escolhe entre
+opções de custo quase igual.
 
 A curva supõe que a relação entre nível e custo não muda, embora a solar e a eólica a estejam mudando. A hidrologia é uma
 entrada da rodada: `recente` (padrão, ELE-9), `mlt`, `2025` (a observada) ou um fator sobre a MLT (por exemplo, `0.8`).

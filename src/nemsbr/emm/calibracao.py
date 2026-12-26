@@ -20,7 +20,8 @@ FIXAS = ("carga", "eolica", "solar", "nuclear", "biomassa")  # medidas no ano em
 INICIO_MOTIVO = 2013
 JANELA_PISO = 3  # anos da geração fora do mérito (ELE-4)
 DEGRAUS = 4  # do custo do gás em cada subsistema (ELE-11)
-FAIXAS_AGUA = 20  # do armazenamento (ELE-10)
+# ELE-10: com 20, o CMO saltava 21% de uma faixa para a outra; com 100, 5%
+FAIXAS_AGUA = 100
 SOMA_CMO = 10.0  # R$/MWh somados ao CMO antes do log, porque há meses com zero
 
 

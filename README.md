@@ -33,7 +33,7 @@ siderurgia quando o preço de carbono paga. Na referência, só entra o projeto 
 **Fase 5, expansão elétrica.** A ECP-BR escolhe a cada ano
 a capacidade nova por fonte, ao menor custo de investimento e operação, com atendimento da ponta, no lugar da expansão do
 PDE 2035 (`config/rodadas/fase5.yaml`). Com o PIB da tendência, os leilões de capacidade de 2026 cobrem a potência até 2036, e até 2035 entram só
-4,6 GW de eólica e 3,9 de biomassa, sem gás novo; no PDE são 13,6 de eólica e 11,7 de gás. Em 2050 são 55 GW de eólica e 43 de bateria. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
+5,2 GW de eólica e 3,9 de biomassa, sem gás novo; no PDE são 13,6 de eólica e 11,7 de gás. Em 2050 são 55 GW de eólica e 43 de bateria. Limites conhecidos: o modelo resolve um ano de cada vez e não vê a hora do dia;
 os números de 2040 e 2050 são os mais frágeis (`docs/rastreabilidade/ecp.md`, `docs/comparacao/pde2035_expansao.md`).
 
 **Fase 5, macro e demandas.** O MAM-BR dá o PIB pela população de 15 a 64 anos e pela produtividade média desde 2000: 1,3% ao ano até 2035 e 0,6%
