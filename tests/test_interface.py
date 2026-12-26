@@ -1,6 +1,7 @@
 """Interface: entradas, catálogo, indicadores, fila e a montagem das telas."""
 
 import json
+import subprocess
 import sys
 import time
 
@@ -215,6 +216,37 @@ def test_catalogo_nomeia_arquiva_e_acha_igual(raiz_fila):
     assert catalogo.procurar(lista, MVP, {"cenario_brent": "referencia"}, "outro") is None
     man = yaml.safe_load((raiz / "rodadas" / a.id / "manifesto.yaml").read_text("utf-8"))
     assert "titulo" not in man  # o nome não entra nos resultados
+
+
+def test_versao_do_modelo_ignora_a_interface(tmp_path):
+    def git(*a):
+        cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", *a]
+        return subprocess.run(cmd, cwd=tmp_path, check=True, capture_output=True, text=True).stdout
+
+    def mudar(arq: str, texto: str) -> str | None:
+        p = tmp_path / arq
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(texto, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", arq)
+        return catalogo.versao_modelo(tmp_path, git("rev-parse", "HEAD").strip())
+
+    git("init", "-q")
+    base = mudar("src/nemsbr/m.py", "1")
+    for arq in (
+        "src/interface/app.py",
+        "docs/a.md",
+        "dados/base/painel/historico.parquet",
+        "dados/base/aneel/README.md",
+        "src/nucleo/cli.py",
+    ):
+        assert mudar(arq, "x") == base, arq
+    vistas = {base}
+    for arq in ("src/nemsbr/m.py", "dados/base/b.csv", "contratos/c.yaml", "src/nucleo/rodada.py"):
+        vistas.add(mudar(arq, "2"))
+    assert len(vistas) == 5  # cada uma destas muda o modelo
+    assert catalogo.versao_modelo(tmp_path, "0" * 40) == "0" * 40  # commit fora do clone
+    assert catalogo.versao_modelo(tmp_path, None) is None
 
 
 def test_esvaziar_a_fila(tmp_path):

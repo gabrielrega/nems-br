@@ -6,7 +6,7 @@ from shiny import reactive, render, ui
 
 from interface import catalogo
 from interface.entradas import texto_mudanca
-from interface.tela import MAX_COMPARADOS, Tela, commit_atual, pasta
+from interface.tela import MAX_COMPARADOS, Tela, pasta, versao_atual
 
 
 def ui_aba() -> ui.NavPanel:
@@ -40,7 +40,7 @@ def servidor(input, output, session, tela: Tela) -> None:
         itens = [c for c in tela.cenarios() if input.l_arquivados() or not c.arquivado]
         if not itens:
             return ui.p("Nenhum cenário ainda. Monte o primeiro em Novo cenário.", class_="sec")
-        atual = commit_atual()
+        atual = versao_atual()
         na_tela = {c.id for c in tela.escolhidos()}
         linhas = []
         for c in itens:
@@ -48,7 +48,7 @@ def servidor(input, output, session, tela: Tela) -> None:
             estado = [
                 ui.div("Convergiu" if c.convergiu else "Não convergiu em todos os anos"),
             ]
-            if c.commit and atual and c.commit != atual:
+            if c.commit and c.versao and atual and c.versao != atual:
                 estado.append(
                     ui.div("Versão anterior do modelo", class_="sec peq", title=c.commit[:10])
                 )

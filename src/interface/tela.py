@@ -31,13 +31,15 @@ RAIZ = achar_raiz()
 FILA = Fila(RAIZ)
 
 
-def commit_atual() -> str | None:
+def versao_atual() -> str | None:
+    """A versão do modelo e dos dados no commit atual (mudanças sem commit não contam)."""
     try:
-        return subprocess.run(
+        commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=RAIZ, capture_output=True, text=True, check=True
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
+    return catalogo.versao_modelo(RAIZ, commit)
 
 
 def base_sugerida(cenarios: list[Cenario]) -> str | None:

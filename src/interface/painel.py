@@ -136,12 +136,12 @@ def servidor(input, output, session, tela: Tela) -> None:
                 )
             )
         partes = [ui.tags.ul(*linhas, class_="dif")] if linhas else []
-        if len({c.commit for c in esc}) > 1:
+        if len({c.versao for c in esc}) > 1:
             partes.append(
                 ui.p(
-                    "Estes cenários foram feitos com versões diferentes do modelo. Parte da "
-                    "diferença pode vir do código, e não das entradas. Para uma comparação "
-                    "limpa, rode-os de novo.",
+                    "Estes cenários foram feitos com versões diferentes do modelo ou dos dados. Parte "
+                    "da diferença pode vir daí, e não das entradas. Para uma comparação limpa, "
+                    "rode-os de novo.",
                     class_="aviso",
                 )
             )

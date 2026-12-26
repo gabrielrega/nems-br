@@ -147,8 +147,9 @@ interrompe a rodada. Os cenários rodados no terminal aparecem sozinhos.
 - **Painel.** Quinze indicadores-chave de um cenário base e a diferença de até três outros, num ano
   à escolha, com o gráfico do indicador ao lado e os gráficos por tema (economia, petróleo,
   derivados, gás, eletricidade, transporte, consumo e emissões). Avisa quando os cenários foram
-  feitos com versões diferentes do código. Mostra também o observado de 2010 a 2025, com a
-  passagem para a projeção marcada; no teste contra o passado, o observado aparece ao lado do modelo.
+  feitos com versões diferentes do modelo ou dos dados (mudar só a interface não conta). Mostra
+  também o observado de 2010 a 2025, com a passagem para a projeção marcada; no teste contra o
+  passado, o observado aparece ao lado do modelo.
 - **Novo cenário.** Todas as entradas do modelo escolhido, por tema e em palavras, com as que
   fogem do padrão realçadas e o comando equivalente do terminal. As comparações prontas (Brent,
   PIB, reservas, carbono, eletrificação e hidrologia) rodam a referência e duas variações,

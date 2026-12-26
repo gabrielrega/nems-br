@@ -6,7 +6,9 @@ O nome vem de `rotulo.json` na pasta da rodada (dado pelo usuário, na tela ou c
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -32,6 +34,7 @@ class Cenario:
     anos: tuple[int, int]
     convergiu: bool
     commit: str | None
+    versao: str | None = None  # do modelo e dos dados: ver versao_modelo
     arquivado: bool = False
 
     @property
@@ -41,6 +44,43 @@ class Cenario:
     @property
     def quando(self) -> str:
         return self.criada.strftime("%d/%m/%Y %H:%M") if self.criada else ""
+
+
+# O que decide os resultados de uma rodada. A interface, os scripts, os testes e os documentos
+# ficam de fora, e destas pastas também o que só acompanha, mostra ou descreve.
+CAMINHOS_MODELO = ("src/nemsbr", "src/weps", "src/nucleo", "config", "contratos", "dados")
+NAO_MUDA_RESULTADO = (
+    "src/nucleo/cli.py",
+    "src/nucleo/execucao.py",
+    "src/nucleo/fluxo.py",
+    "src/nucleo/trilha.py",
+    "dados/base/painel/",
+)
+
+
+@lru_cache(maxsize=256)
+def versao_modelo(raiz: Path, commit: str | None) -> str | None:
+    """Impressão digital do modelo e dos dados num commit: igual em dois commits que só diferem na
+    interface ou nos documentos. Se o commit não está neste clone, vale ele mesmo."""
+    if commit is None:
+        return None
+    try:
+        r = subprocess.run(
+            ["git", "ls-tree", "-r", commit, "--", *CAMINHOS_MODELO],
+            cwd=raiz,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return commit
+    linhas = [
+        x
+        for x in r.stdout.splitlines()
+        if not x.endswith(".md") and not x.split("\t", 1)[-1].startswith(NAO_MUDA_RESULTADO)
+    ]
+    return hashlib.sha256("\n".join(linhas).encode()).hexdigest() if linhas else commit
 
 
 def gravar_rotulo(pasta: Path, **campos) -> None:
@@ -72,6 +112,7 @@ def _segundos(pasta: Path) -> float | None:
 def _um(raiz: Path, pasta: Path) -> Cenario:
     man = manifesto(raiz, pasta.name)
     rot = execucao.ler_rotulo(pasta)
+    commit = (man.get("codigo") or {}).get("commit")
     config = man.get("config") or f"config/rodadas/{man['nome']}.yaml"
     entradas = {k: normalizar(v) for k, v in (man.get("entradas") or {}).items()}
     try:
@@ -92,7 +133,8 @@ def _um(raiz: Path, pasta: Path) -> Cenario:
         segundos=_segundos(pasta),
         anos=tuple(man.get("anos", (0, 0))),
         convergiu=bool(man.get("convergencia", {}).get("todos_os_anos_convergiram", True)),
-        commit=(man.get("codigo") or {}).get("commit"),
+        commit=commit,
+        versao=versao_modelo(raiz, commit),
         arquivado=bool(rot.get("arquivado")),
     )
 
@@ -126,12 +168,12 @@ def listar(raiz: Path) -> list[Cenario]:
 
 
 def procurar(
-    cenarios: list[Cenario], config: str, entradas: dict, commit: str | None
+    cenarios: list[Cenario], config: str, entradas: dict, versao: str | None
 ) -> Cenario | None:
-    """Um cenário pronto com a mesma configuração, entradas e versão do código."""
+    """Um cenário pronto com a mesma configuração, entradas e versão do modelo."""
     alvo = {k: normalizar(v) for k, v in entradas.items()}
     for c in cenarios:
-        if c.config == config and c.entradas == alvo and c.commit == commit and not c.arquivado:
+        if c.config == config and c.entradas == alvo and c.versao == versao and not c.arquivado:
             return c
     return None
 

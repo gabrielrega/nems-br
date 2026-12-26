@@ -27,7 +27,7 @@ from interface.entradas import (
     texto_mudanca,
 )
 from interface.fila import Item
-from interface.tela import FILA, MAX_COMPARADOS, RAIZ, Tela, commit_atual, pasta
+from interface.tela import FILA, MAX_COMPARADOS, RAIZ, Tela, pasta, versao_atual
 from nucleo import execucao
 
 
@@ -191,7 +191,7 @@ def servidor(input, output, session, tela: Tela) -> None:
     @reactive.calc
     def _igual() -> Cenario | None:
         cfg = input.r_config()
-        return catalogo.procurar(tela.cenarios(), cfg, _entradas(), commit_atual()) if cfg else None
+        return catalogo.procurar(tela.cenarios(), cfg, _entradas(), versao_atual()) if cfg else None
 
     @render.ui
     def r_resumo():
@@ -283,11 +283,11 @@ def servidor(input, output, session, tela: Tela) -> None:
     def _pedir(cfg: str, pedidos: list[tuple[dict, str]], aproveitar: bool) -> None:
         with reactive.isolate():
             prontos, base = tela.cenarios(), padroes(RAIZ, cfg)
-        commit = commit_atual()
+        versao = versao_atual()
         itens = []
         for ent, titulo in pedidos:
             cheio = {**base, **ent}
-            igual = catalogo.procurar(prontos, cfg, cheio, commit) if aproveitar else None
+            igual = catalogo.procurar(prontos, cfg, cheio, versao) if aproveitar else None
             it = Item(cfg, mudancas(cheio, base), titulo)
             if igual:
                 it.id, it.pronto = igual.id, True
