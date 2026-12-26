@@ -139,9 +139,9 @@ def servidor(input, output, session, tela: Tela) -> None:
         if len({c.versao for c in esc}) > 1:
             partes.append(
                 ui.p(
-                    "Estes cenários foram feitos com versões diferentes do modelo ou dos dados. Parte "
-                    "da diferença pode vir daí, e não das entradas. Para uma comparação limpa, "
-                    "rode-os de novo.",
+                    "Estes cenários foram feitos com versões diferentes do modelo ou dos dados. "
+                    "Parte da diferença pode vir daí, e não das entradas. Para uma comparação "
+                    "limpa, rode-os de novo.",
                     class_="aviso",
                 )
             )
