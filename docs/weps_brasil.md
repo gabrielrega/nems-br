@@ -122,5 +122,5 @@ população. As 15 regiões de fora vêm do IEO2023 (ou da W3); o Brasil vem sem
 - A passagem do poder calorífico inferior ao superior usa um fator por grupo (5% nos sólidos e biocombustíveis, 6,5% nos
   derivados), e não um por combustível.
 - O nível do PIB em dólares é o da EIA em 2025; só o crescimento é do NEMS-BR.
-- O preço mundial do gás chega ao Brasil pelo GNL (WHM-25); o do carvão ainda não chega. Nas outras regiões, os preços de gás, carvão e
+- O preço mundial do gás chega ao Brasil pelo GNL (WHM-25) e o do carvão, pelas usinas a carvão importado (WHM-26). Nas outras regiões, os preços de gás, carvão e
   eletricidade voltam para a demanda desde 27/12/2026, com a W3 ligada (`docs/rastreabilidade/weps_w3.md`).

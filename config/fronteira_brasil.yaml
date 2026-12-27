@@ -229,7 +229,7 @@ itens:
       No balanço, o setor público entra no comércio, e a lenha das casas sai, porque a EIA não a conta.
 
 # Variáveis da trilha que não têm o Brasil como região própria e não atravessam a fronteira.
-fora: [weps_brent, weps_henry_hub, weps_vendas_eletricos]
+fora: [weps_brent, weps_carvao_preco, weps_henry_hub, weps_vendas_eletricos]
 
 # Dados do Brasil que ainda saem de uma parcela da América do Sul e Central. O teste falha se aparecer
 # um que não esteja aqui, ou se um daqui deixar de sair de parcela.

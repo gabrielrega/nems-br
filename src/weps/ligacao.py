@@ -14,7 +14,7 @@ import pandas as pd
 import yaml
 
 from nemsbr.iem.modulo import IEMBR
-from nemsbr.precos.modulos import gas_mundial
+from nemsbr.precos.modulos import PrecosEnergia, preco_mundial
 from nemsbr.tdm.constantes import BBL_POR_M3
 from nucleo.modulo import VisaoEstado
 
@@ -114,7 +114,7 @@ class WhamLigado(Wham):
             self.w3.dolar = self.conversao
         cal = yaml.safe_load((self.raiz / self.p["calibracao_reservas"]).read_text("utf-8"))
         self.brent_base = float(cal["brent_historico"][BASE])
-        self.gas_mundial = gas_mundial(self.entradas)
+        self.gas_mundial = preco_mundial(self.entradas, "gas_mundial")
         self.primeiro = min(anos)
         if self.primeiro != BASE + 1:
             raise ValueError(f"{self.nome}: a rodada precisa começar em {BASE + 1}")
@@ -241,7 +241,9 @@ class WhamLigado(Wham):
             self.w3.resolver(ano, *peso)  # na busca do Brent, o último resolvido pode ser outro
             x = self.w3.balanco(ano)
         self.carvao[ano] = x["carvao"]
+        fonte = self.pronto if self.w3 is None else self.w3
         linhas = mundo.linhas(x, self.populacao[ano])
+        linhas.append(("weps_carvao_preco", "MUNDO", fonte.preco_carvao(ano, *peso), "total"))
         if self.w3 is not None:
             linhas += self.w3.eletricos(ano)
         return [self.linha(*y) for y in linhas]
@@ -285,3 +287,11 @@ class IEMLigado(IEMBR):
         margem = estado.valor("wham_margem_refino", "MUNDO", padrao=anterior)
         d.loc[d.variavel == "iem_preco_derivado", "valor"] += margem
         return d
+
+
+class PrecosLigados(PrecosEnergia):
+    """PRE-5 com a trajetória do preço mundial do carvão da EIA (WHM-26)."""
+
+    def _carvao(self, estado: VisaoEstado) -> float:
+        anterior = estado.valor("weps_carvao_preco", "MUNDO", ano=estado.ano - 1, padrao=1.0)
+        return estado.valor("weps_carvao_preco", "MUNDO", padrao=anterior)

@@ -12,6 +12,7 @@ anos:
 entradas:
   cenario_brent: referencia
   gas_mundial: 1  # preço mundial do gás em relação ao do petróleo, 2025 = 1; de 2009 a 2025 foi de 0,5 a 1,9
+  carvao_mundial: 1  # preço mundial do carvão, 2025 = 1; de 2009 a 2025 foi de 0,7 a 3,8
   hidrologia: recente
   cenario_pib: tendencia  # tendencia, alto (PDE 2035) ou baixo
   pib_delta: 0  # pontos percentuais ao ano sobre o cenário

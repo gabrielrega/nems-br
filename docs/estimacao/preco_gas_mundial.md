@@ -30,7 +30,8 @@ Cada ano é levado a todos os seguintes por uma regra, em US$ de 2025. O número
    petróleo, com 2025 = 1 (padrão). Nos dados, essa relação foi de 0,48 (2019) a 1,90 (2022).
 2. Nas rodadas ligadas, o gás do WHAM fora dos EUA e do México segue a mesma regra (WHM-25). A EIA também o indexa ao Brent, mas ao da
    referência dela, em todos os casos. Com o Brent da rodada em US$ 57 em 2050 e o da EIA em US$ 120 (dólares de 2025), a mesma rodada
-   tinha dois preços de gás: US$ 14,8 por MMBtu no Brasil do WHAM e 11,0 no GNL do NEMS-BR. Agora são 11,3 e 11,0.
+   tinha dois preços de gás, que variavam de forma diferente desde 2025. No Brasil do WHAM, o de 2050 era de US$ 14,8 por MMBtu; agora é 11,3. Os dois
+   modelos seguem com níveis próprios (o GNL do NEMS-BR vale 8,2) e a mesma variação.
 
 O preço que sai do WHAM não volta ao NEMS-BR. Ele é o mesmo Brent mais um frete que salta quando o LP troca de rota, e as razões
 regionais do pacote da EIA são fictícias. Usá-lo não acrescentaria informação.
@@ -38,13 +39,16 @@ regionais do pacote da EIA são fictícias. Usá-lo não acrescentaria informaç
 ## Efeito
 
 - Na referência, nada muda: com Raia e Sergipe, o modelo não importa GNL depois de 2027.
-- Sem projetos novos de gás (`cenario_projetos_gas: nenhum`), com `gas_mundial: 1.5`, em 2035: preço industrial de 22,9 para 25,7
-  US$/MMBtu (+12%), demanda de gás de 70,9 para 68,6 milhões de m³/d (−3%), tarifa residencial +0,5%.
+- Sem projetos novos de gás (`cenario_projetos_gas: nenhum`), com `gas_mundial: 1.5`, em 2035: preço industrial de 21,9 para 24,0
+  US$/MMBtu (+10%), demanda de gás de 72,2 para 69,2 milhões de m³/d (−4%), tarifa residencial +0,1%.
 - No mundo, com a W3 ligada, `gas_mundial: 1.5` reduz o consumo de gás em 0,5%, porque só os edifícios respondem a preço.
 
 ## Limites
 
-- **O nível de 2025 diverge entre as fontes.** O modelo usa 13,49 US$/MMBtu (Boletim do MME, dados de comércio exterior); o Anuário da ANP dá
-  10,0. Em 2023 as duas concordavam (12,3 e 12,2). O nível só pesa quando há GNL na carteira. Não foi trocado.
+- **O nível de 2025 é o do Anuário da ANP, 9,99 US$/MMBtu,** desde 27/12/2026. Antes era 13,49, atribuído ao Boletim do MME. O do Anuário
+  cobre o ano inteiro e é a série dos testes acima. As duas fontes concordam em 2023 (12,2 e 12,3), mas não em 2024 (9,7 e 12,5), e a causa não
+  foi achada. Na mesma troca, o GNL e o gás da Bolívia passam a somar o transporte (1,86), que o preço do gás nacional já trazia. O preço
+  industrial da referência cai cerca de 1%.
+- **A regaseificação fica fora do preço do GNL,** por falta de fonte pública com o valor. O GNL entregue está subestimado por essa parcela.
 - Os contratos de gás nacional ficam só no Brent: não há série longa e comparável para testar se seguem o GNL.
 - `gas_mundial` vale inteiro desde 2026 e é constante. Não muda o Henry Hub nem o gás do México.

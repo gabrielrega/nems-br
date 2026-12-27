@@ -93,6 +93,8 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
   Brent, que o NEMS-BR usa, erra menos que a margem fixa do WHAM (`docs/estimacao/preco_derivados.md`).
 - **O preço mundial do gás é um só:** o GNL que o Brasil importa e o gás do WHAM fora dos EUA e do México seguem o Brent da
   rodada, vezes a entrada `gas_mundial` (`docs/estimacao/preco_gas_mundial.md`).
+- **O preço mundial do carvão** move o custo das usinas a carvão importado do Norte e do Nordeste, com a trajetória da EIA e a
+  entrada `carvao_mundial` (`docs/estimacao/preco_carvao.md`).
 - **O resto do mundo** são os três casos do IEO2023, interpolados para o Brent da rodada.
 - **O Brent não é resultado** nesta rodada. A `nems_weps_brent`, abaixo, o calcula.
 - Resultados: `docs/comparacao/nems_weps.md`.

@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import REGIOES
+from . import REGIOES, w3_dados
 from .w3_dados import ANO0, ANOS, ARQUIVO, FONTES, SETORES, C, S
 
 BRASIL = REGIOES.index("BRZ")
@@ -72,7 +72,9 @@ class Pronto:
     def __init__(self, raiz: Path):
         with np.load(raiz / ARQUIVO) as z:
             self.dados = {
-                f"{c}_{k}": z[f"{c}_{k}"].astype(float) for c in ("R", "HP", "LP") for k in LIDOS
+                f"{c}_{k}": z[f"{c}_{k}"].astype(float)
+                for c in ("R", "HP", "LP")
+                for k in (*LIDOS, "preco")
             }
 
     def ano(self, ano: int, caso: str, peso: float) -> dict[str, np.ndarray]:
@@ -80,6 +82,16 @@ class Pronto:
         x = {k: (1 - peso) * d[f"R_{k}"][..., t] + peso * d[f"{caso}_{k}"][..., t] for k in LIDOS}
         x["carvao"] = x["carvao"] * MT_POR_TONELADA_CURTA
         return x
+
+    def preco_carvao(self, ano: int, caso: str, peso: float) -> float:
+        return preco_carvao(self.dados, ano, caso, peso)
+
+
+def preco_carvao(dados: dict[str, np.ndarray], ano: int, caso: str, peso: float) -> float:
+    """WHM-26: preço do carvão térmico no Japão, que importa tudo o que usa, 2025 = 1."""
+    i, r = w3_dados.PRECOS.index("cl"), REGIOES.index("JPN")
+    p = (1 - peso) * dados["R_preco"][i, 0, r] + peso * dados[f"{caso}_preco"][i, 0, r]
+    return float(p[ano - ANO0] / p[2025 - ANO0])
 
 
 def populacao(raiz: Path) -> pd.DataFrame:

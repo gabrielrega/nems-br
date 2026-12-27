@@ -20,7 +20,7 @@ import pandas as pd
 import yaml
 
 from . import REGIOES, w3_dados
-from .mundo import MT_POR_TONELADA_CURTA, TWH
+from .mundo import MT_POR_TONELADA_CURTA, TWH, preco_carvao
 from .transportes import ANOS as ANOS_TR
 from .transportes import COMBUSTIVEIS as COMB_TR
 from .transportes import INICIO, TOMADA, Condutores, Transportes
@@ -118,6 +118,7 @@ class Ano:
     carvao: np.ndarray  # milhões de t: consumo, produção, importação e exportação × região
     emissoes: np.ndarray  # MtCO2, combustível × setor × região
     fatores: dict[str, np.ndarray]  # efeito dos preços nos edifícios: setor (rs, cm) × região
+    ln_carvao: float  # variação da demanda mundial de carvão, que move o preço (W3-14)
 
 
 class Crescimento:
@@ -367,6 +368,12 @@ class W3:
             self.feitos[ano] = (chave, self._resolver(ano, caso, peso, gas))
         return self.feitos[ano][1]
 
+    def preco_carvao(self, ano: int, caso: str, peso: float) -> float:
+        """WHM-26 com a resposta do preço à demanda do mundo (W3-14)."""
+        i, r = w3_dados.PRECOS.index("cl"), REGIOES.index("JPN")
+        resposta = np.exp(self.precos.k[i, 0, r] * self.feitos[ano][1].ln_carvao)
+        return preco_carvao(self.dados, ano, caso, peso) * float(resposta)
+
     def _entre(self, nome: str, caso: str, peso: float, t: int) -> np.ndarray:
         d = self.dados
         return (1 - peso) * d[f"R_{nome}"][..., t] + peso * d[f"{caso}_{nome}"][..., t]
@@ -421,7 +428,15 @@ class W3:
         car = carvao(c0[0] * dividir(q[cl].sum(0), base[cl].sum(0), 1.0), c0)
         energia = q.copy()  # W3-8: o que tem captura de CO2 não emite
         energia[:, S["pg"]] -= np.minimum(self.dados["R_ccs"][..., t], energia[:, S["pg"]])
-        return Ano(base, q, ger, car, energia * self.dados["R_fator"][..., t] / 1000, fatores)
+        return Ano(
+            base,
+            q,
+            ger,
+            car,
+            energia * self.dados["R_fator"][..., t] / 1000,
+            fatores,
+            float(mundo[0]),
+        )
 
     def _transportes(self, ano: int, caso: str, peso: float) -> np.ndarray:
         """Consumo com as hipóteses menos sem elas: região × combustível do módulo."""

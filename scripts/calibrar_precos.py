@@ -26,6 +26,10 @@ import pandas as pd
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
+
+from nemsbr.precos.modulos import custo_da_carteira  # noqa: E402
+
 ANO_BASE = 2025
 AVISO = "# Gerado por scripts/calibrar_precos.py. Não edite à mão.\n"
 BOLETIM_MME = (
@@ -43,11 +47,15 @@ MME = {
     "residencial_set": 40.738,
     # suprimento (sem tributos): contratos do Novo Mercado de Gás com as distribuidoras
     # (molécula e transporte), média dos quatro contratos citados: 10,445; 11,144; 11,545;
-    # 9,942; gás boliviano na fronteira e GNL importado (FOB, Comexstat), médias de 2025
+    # 9,942; gás boliviano na fronteira, média de 2025. O GNL importado é o do Anuário da ANP
     "nacional": round((10.445 + 11.144 + 11.545 + 9.942) / 4, 4),
     "gasoduto": 6.42,
-    "gnl": 13.49,
 }
+# Valor médio do GNL importado (Anuário da ANP): docs/estimacao/preco_gas_mundial.md
+GAS_MUNDIAL = "dados/base/mundo/gas_precos_anual.parquet"
+# Transporte nos mesmos quatro contratos, US$/MMBtu: o gás da Bolívia e o GNL têm preço na fronteira
+_TARIFA = round((2.058 + 2.058 + 1.760 + 1.561) / 4, 4)
+TRANSPORTE = {"gasoduto": _TARIFA, "gnl": _TARIFA}
 INFORMATIVO_TARIFARIO = (
     "https://www.gov.br/mme/pt-br/assuntos/secretarias/secretaria-nacional-energia-eletrica/"
     "informativo-tarifario-do-setor-eletrico/informativo-tarifario-do-setor-eletrico-ano-2025.pdf"
@@ -120,8 +128,10 @@ def main() -> int:
         "gasoduto": cg["importacao_gasoduto"],
         "gnl": cg["importacao_gnl"],
     }
-    origem = {o: MME[o] for o in oferta}
-    suprimento = sum(origem[o] * oferta[o] for o in oferta) / sum(oferta.values())
+    gm = pd.read_parquet(RAIZ / GAS_MUNDIAL)
+    gnl = gm[(gm.serie == "brasil_gnl") & (gm.ano == ANO_BASE)].valor.item()
+    origem = {"nacional": MME["nacional"], "gasoduto": MME["gasoduto"], "gnl": round(gnl, 4)}
+    suprimento = custo_da_carteira({"transporte": TRANSPORTE}, origem, oferta)
     razao = MME["industrial_media_2025"] / MME["industrial_set"]
     segmento = {
         "industrial": MME["industrial_media_2025"],
@@ -151,8 +161,6 @@ def main() -> int:
         },
     }
     # --- eletricidade (EFP-BR) -------------------------------------------------------------
-    sys.path.insert(0, str(RAIZ / "src"))
-    sys.path.insert(0, str(RAIZ / "scripts"))
     import calibrar_eletricidade as ce_mod  # noqa: PLC0415
 
     from nemsbr.dados import mercado  # noqa: PLC0415
@@ -206,6 +214,7 @@ def main() -> int:
         "cambio_ano_base": cambio25,
         "gas": {
             "preco_origem_ano_base": origem,
+            "transporte": TRANSPORTE,
             "oferta_ano_base": oferta,
             "suprimento_ano_base": round(suprimento, 6),
             "segmento_ano_base": segmento,
@@ -224,8 +233,8 @@ def main() -> int:
             "Gás por origem indexado ao Brent (contratos nacionais, Bolívia e GNL de longo "
             "prazo); o GNL spot não é modelado.",
             "Preço do gás nacional: contratos do Novo Mercado de Gás com as distribuidoras "
-            "(molécula e transporte). Bolívia na fronteira e GNL FOB, sem transporte nem "
-            "regaseificação.",
+            "(molécula e transporte). Bolívia na fronteira e GNL importado mais a tarifa "
+            "de transporte dos mesmos contratos; a regaseificação fica fora, sem fonte pública.",
             "Repasse do gás 1,27: tributos sobre o valor; margens de distribuição fixas em "
             "reais de 2025.",
             "Óleo combustível: sem preço público ao consumidor industrial, o preço é a "
@@ -305,7 +314,7 @@ def main() -> int:
             "descricao": "Índice do custo do combustível das térmicas (2025 = 1)",
             "unidade": "índice (ano base = 1)",
             "regioes": ["BR"],
-            "setores": ["gas", "oleo"],
+            "setores": ["gas", "oleo", "carvao"],
             "piso": 0.01,
         },
     }

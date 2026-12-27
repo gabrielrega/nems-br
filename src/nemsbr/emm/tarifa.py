@@ -28,7 +28,7 @@ import yaml
 from nucleo.modulo import Modulo, VisaoEstado
 
 from ..precos.carbono import fatores
-from .despacho import PESO_COMBUSTIVEL, TERMICAS, carbono_por_mwh
+from .despacho import CARVAO_IMPORTADO, PESO_COMBUSTIVEL, TERMICAS, carbono_por_mwh
 
 HORAS = 8760.0
 
@@ -64,6 +64,14 @@ class TarifaEletricidade(Modulo):
             cvu = cvu25 * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind) + co2.get(g, 0.0)
             t = estado.valor("eletricidade_geracao", "BR", g)
             variavel += HORAS * (cvu * t - cvu25 * e["geracao_termica_ano_base"][g])
+        # ELE-12: o carvão importado, do Norte e do Nordeste, segue o preço mundial
+        if estado.tem("eletricidade_indice_combustivel", "BR", "carvao"):
+            ind = estado.valor("eletricidade_indice_combustivel", "BR", "carvao")
+            t = sum(
+                estado.valor("eletricidade_geracao", r, "carvao") for r in CARVAO_IMPORTADO.values()
+            )
+            cvu25 = e["custo_variavel_ano_base"]["carvao"]
+            variavel += HORAS * cvu25 * PESO_COMBUSTIVEL * (ind - 1) * t
         # TAR-2: anuidade da capacidade nova (R$/ano); MW × R$/kW.ano × 1000
         nova = 0.0
         reserva = "eletricidade_receita_reserva" in self.contrato.le

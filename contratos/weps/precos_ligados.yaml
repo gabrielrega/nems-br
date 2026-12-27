@@ -1,0 +1,11 @@
+modulo: precos
+tipo: real
+descricao: >
+  Os preços de contratos/fase5/precos.yaml, com o carvão importado das térmicas na trajetória do
+  preço mundial. Equação WHM-26 em docs/rastreabilidade/weps_wham.md.
+classe: weps.ligacao:PrecosLigados
+le: [brent, cambio, carbono_custo, gas_oferta, iem_preco_derivado, weps_carvao_preco]
+grava: [gas_preco, preco_energia, eletricidade_indice_combustivel]
+parametros:
+  calibracao: dados/parametros/calibracao_precos_fase5.yaml
+  calibracao_carbono: dados/parametros/calibracao_carbono.yaml

@@ -56,7 +56,7 @@ from calibrar_demandas import GRUPOS, _ben_grupos  # noqa: E402
 from nemsbr.dados import mercado  # noqa: E402
 from nemsbr.demanda import edificios as ed  # noqa: E402
 from nemsbr.demanda import segmentos as sg  # noqa: E402
-from nemsbr.precos.modulos import GJ_POR_MMBTU  # noqa: E402
+from nemsbr.precos.modulos import GJ_POR_MMBTU, custo_da_carteira  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 from nemsbr.tdm import estimacao as est  # noqa: E402
 from nemsbr.tdm.constantes import LITROS_POR_BARRIL, TEP_M3, tep_por_m3_gasolina_c  # noqa: E402
@@ -142,16 +142,16 @@ def _precos_ano_base(ab: int, brent, cambio, paridade: dict, glp_gnv) -> dict:
             "preco_ano_base": round(preco, 4),
             "paridade_ano_base": round(paridade[p], 4),
         }
+    origem = {o: round(float(v) * fator, 4) for o, v in g["preco_origem_ano_base"].items()}
     return {
         "ano_base": ab,
         "brent_ano_base": round(float(brent[ab]), 4),
         "cambio_ano_base": round(fx, 6),
         "gas": {
-            "preco_origem_ano_base": {
-                o: round(float(v) * fator, 4) for o, v in g["preco_origem_ano_base"].items()
-            },
+            "preco_origem_ano_base": origem,
+            "transporte": g["transporte"],
             "oferta_ano_base": g["oferta_ano_base"],
-            "suprimento_ano_base": round(g["suprimento_ano_base"] * fator, 4),
+            "suprimento_ano_base": round(custo_da_carteira(g, origem, g["oferta_ano_base"]), 4),
             "segmento_ano_base": seg,
             "repasse": g["repasse"],
         },

@@ -28,6 +28,7 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 from avaliar_edificios import _n  # noqa: E402
 
+from nemsbr.precos.modulos import custo_da_carteira  # noqa: E402
 from nemsbr.retro.gas import balanco  # noqa: E402
 
 ANO_BASE = 2025
@@ -147,7 +148,7 @@ def main() -> int:
     origem = precos["gas"]["preco_origem_ano_base"]
     precos["gas"]["oferta_ano_base"] = oferta
     precos["gas"]["suprimento_ano_base"] = round(
-        sum(origem[o] * q for o, q in oferta.items()) / sum(oferta.values()), 6
+        custo_da_carteira(precos["gas"], origem, oferta), 6
     )
     _yaml("dados/parametros/calibracao_precos_fase5.yaml", precos)
 

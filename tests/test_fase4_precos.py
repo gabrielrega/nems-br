@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 import yaml
 
-from nemsbr.precos.modulos import gas_mundial
+from nemsbr.precos.modulos import preco_mundial
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -24,6 +24,7 @@ def _rodar(raiz, anos, entradas, saida):
     d["anos"] = {"inicio": anos[0], "fim": anos[1]}
     d["entradas"].update(
         {"cenario_brent": "referencia", "pib_delta": 0, "hidrologia": "recente", "gas_mundial": 1}
+        | {"carvao_mundial": 1}
     )
     d["entradas"].update(entradas)
     cfg.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
@@ -101,7 +102,7 @@ def test_gas_mundial_muda_so_o_gnl(raiz, referencia):
         referencia, "gas_preco", "industrial", 2026
     )
     with pytest.raises(ValueError, match="gas_mundial"):
-        gas_mundial({"gas_mundial": 0})
+        preco_mundial({"gas_mundial": 0}, "gas_mundial")
 
 
 def test_brent_alto_encarece_o_gas_e_reduz_a_demanda(raiz, referencia):

@@ -6,12 +6,15 @@ gas:
   preco_origem_ano_base:
     nacional: 12.3998
     gasoduto: 7.3922
-    gnl: 15.5328
+    gnl: 11.5
+  transporte:
+    gasoduto: 1.8592
+    gnl: 1.8592
   oferta_ano_base:
     nacional: 48.7955
     gasoduto: 13.0
     gnl: 3.9396
-  suprimento_ano_base: 11.5972
+  suprimento_ano_base: 11.8347
   segmento_ano_base:
     industrial: 21.4166
     comercial: 33.7676

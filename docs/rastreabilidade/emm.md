@@ -32,6 +32,7 @@ a expansão no lugar da parte indicativa.
 | ELE-9 | Afluência padrão = MLT × média da razão ENA/MLT desde 2013, por subsistema | sem equivalente | nativa (nota a) | `emm.calibracao.afluencia_relativa` | `test_projecao_usa_as_correcoes` |
 | ELE-10 | A água que fica no fim do ano vale v(nível), decrescente, em 100 faixas do armazenamento máximo | sem equivalente | nativa (nota a) | `emm.calibracao.valor_agua` | `test_valor_da_agua_deixa_o_reservatorio_baixar`, `test_valor_da_agua_sem_saltos` |
 | ELE-11 | Gás existente em até quatro degraus de custo por subsistema; o gás novo fica com o custo médio | custo variável por usina no EFD | adaptada (nota d) | `emm.calibracao.degraus_gas` | `test_valor_da_agua_e_degraus` |
+| ELE-12 | CVU do carvão no Norte e no Nordeste = CVU de 2025 · (0,1 + 0,9 · índice do preço mundial em reais) | preço do carvão entregue às usinas (CMM) | adaptada; `docs/estimacao/preco_carvao.md` | `Despacho.montar`, `TarifaEletricidade.rodar` |
 
 ## Notas
 
@@ -86,7 +87,8 @@ térmica casou pelo nome da usina com o cadastro de capacidade; o custo de cada 
 carvão, óleo) é a média das usinas que casaram. Nuclear: média de Angra 1 e 2. Na etapa 3, o CVU
 do gás e do óleo passa a seguir o preço do combustível em reais (ELE-7): o custo médio de
 suprimento do gás do NGMM-BR e a paridade de importação do óleo combustível. O combustível é
-90% do CVU (hipótese); carvão e nuclear ficam constantes em R$ de 2025.
+90% do CVU (hipótese); o carvão importado, do Norte e do Nordeste, segue o preço mundial (ELE-12); o nacional e a
+nuclear ficam constantes em R$ de 2025.
 
 **(e) Eólica e solar.** A geração mensal de 2025 em cada subsistema, multiplicada pelo índice
 de capacidade da fonte. O cadastro de capacidade do ONS por subsistema não fecha com o balanço

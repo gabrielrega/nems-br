@@ -113,3 +113,16 @@ def test_razao_parada_e_a_regra_de_menor_erro():
 
     for ini, fim in AMOSTRAS.values():
         assert erros(series(), ini, fim).medio.idxmin() == ADOTADA
+
+
+def test_carvao_mundial_so_move_as_usinas_de_carvao_importado(tmp_path):
+    def geracao(preco):
+        r = Rodada("config/rodadas/fase5.yaml", RAIZ, {"carvao_mundial": preco})
+        r.anos = [2026]
+        e = pd.read_parquet(r.executar(tmp_path / str(preco)) / "estado.parquet")
+        e = e[(e.variavel == "eletricidade_geracao") & (e.setor == "carvao")]
+        return e.set_index("regiao").valor
+
+    caro, barato = geracao(1), geracao(0.6)
+    assert barato["SIN_NE"] > caro["SIN_NE"] + 100
+    assert barato["SIN_S"] <= caro["SIN_S"] + 1e-6

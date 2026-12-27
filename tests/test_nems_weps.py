@@ -76,6 +76,21 @@ def test_um_so_preco_mundial_do_gas(ligada):
         assert hh == pytest.approx(float(e.henry_hub[ano]))
 
 
+def test_carvao_importado_segue_o_preco_mundial(ligada):
+    """WHM-26 e ELE-12: índice perto de 1 em 2026, subindo devagar, igual nos dois modelos."""
+    t, _, _ = ligada
+    cambio = t["cambio", "BR", "total"]
+    base = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_precos_fase5.yaml").read_text("utf-8")
+    )["cambio_ano_base"]
+    for ano in (2026, 2028):
+        mundo = t["weps_carvao_preco", "MUNDO", "total", ano]
+        assert 0.9 < mundo < 1.2
+        assert t["eletricidade_indice_combustivel", "BR", "carvao", ano] == pytest.approx(
+            mundo * cambio[ano] / base, rel=1e-3
+        )
+
+
 def test_partida_invalida():
     with pytest.raises(ValueError, match="partida_wham"):
         r = Rodada("config/rodadas/nems_weps.yaml", RAIZ, {"partida_wham": "morna"})

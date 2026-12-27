@@ -32,6 +32,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 
 from nemsbr.emm import calibracao as ec  # noqa: E402
+from nemsbr.precos.modulos import custo_da_carteira  # noqa: E402
 from nemsbr.retro import eletricidade as el  # noqa: E402
 from nemsbr.retro import gas as rg  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
@@ -175,9 +176,7 @@ def main() -> int:
     g = precos["gas"]
     g["oferta_ano_base"] = {o: round(float(g0[o]), 4) for o in ("nacional", "gasoduto", "gnl")}
     g["suprimento_ano_base"] = round(
-        sum(g["preco_origem_ano_base"][o] * q for o, q in g["oferta_ano_base"].items())
-        / sum(g["oferta_ano_base"].values()),
-        6,
+        custo_da_carteira(g, g["preco_origem_ano_base"], g["oferta_ano_base"]), 6
     )
     _yaml(f"calibracao_precos_{ab}_gas", precos)
 

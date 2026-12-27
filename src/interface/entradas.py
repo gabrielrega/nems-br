@@ -54,6 +54,16 @@ _LISTA = [
         "De 2009 a 2025, foi de 0,5 a 1,9 na Ásia.",
     ),
     Entrada(
+        "carvao_mundial",
+        "economia",
+        "Preço mundial do carvão (2025 = 1)",
+        "carvão mundial",
+        numero="vez(es) o de 2025",
+        passo=0.1,
+        ajuda="Muda o custo das usinas a carvão importado, no Norte e no Nordeste. De 2009 a 2025, "
+        "foi de 0,7 a 3,8.",
+    ),
+    Entrada(
         "capacidade_opep",
         "economia",
         "Capacidade da Opep do Oriente Médio",

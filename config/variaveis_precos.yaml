@@ -74,4 +74,5 @@ variaveis:
     setores:
     - gas
     - oleo
+    - carvao
     piso: 0.01

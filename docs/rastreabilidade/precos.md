@@ -18,11 +18,11 @@ estrutura. A tarifa de eletricidade segue o custo médio, como o EFP (`emm/tarif
 | Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |
 |---|---|---|---|---|---|
 | PRE-1 | Preço do gás por origem (nacional, Bolívia, GNL) = preço de 2025 · Brent / Brent de 2025; no GNL, vezes `gas_mundial` | preços de importação e de suprimento do NGMM | adaptada (nota a) | `PrecosEnergia.rodar` | `test_ano_base_reproduz_os_precos_de_2025` |
-| PRE-2 | Custo médio de suprimento = média dos preços por origem ponderada pela oferta do NGMM-BR | preço no *city gate* (equilíbrio) | adaptada (nota b) | idem | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
+| PRE-2 | Custo médio de suprimento = média dos preços por origem ponderada pela oferta do NGMM-BR; Bolívia e GNL com o transporte | preço no *city gate* (equilíbrio) | adaptada (nota b) | idem | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
 | PRE-3 | Preço por segmento (industrial, comercial, residencial, GNV) = o de 2025 + 1,27 · variação do custo de suprimento em reais | margens de distribuição por setor do NGMM | adaptada (nota c) | idem | idem |
 | PRE-4 | GLP (P13) e óleo combustível = preço de 2025 + variação da paridade de importação do IEM-BR em reais | preços dos derivados ao consumidor do LFMM | adaptada (nota d) | idem | idem |
 | CO2-3 | Na fase 5, preço de carbono somado ao do gás, do GLP, do óleo combustível e ao custo variável das térmicas | ver `epm.md`, nota g | adaptada | `PrecosEnergia._carbono` | `test_preco_chega_aos_combustiveis_pelo_que_emitem` |
-| PRE-5 | Índice do custo do combustível das térmicas: gás = custo de suprimento em reais, com as origens do ano anterior, / o de 2025; óleo = paridade do óleo combustível em reais / a de 2025 | preço dos combustíveis das usinas no EMM | adaptada | idem | idem |
+| PRE-5 | Índice do custo do combustível das térmicas: gás = custo de suprimento em reais, com as origens do ano anterior, / o de 2025; óleo = paridade do óleo combustível em reais / a de 2025; carvão importado = preço mundial em reais / o de 2025 (`carvao_mundial`, `docs/estimacao/preco_carvao.md`) | preço dos combustíveis das usinas no EMM | adaptada | idem | idem |
 | TAR-1 | Custo variável: 8760 · Σ_g (CVU_g·T_g − CVU_g,2025·T_g,2025), com o CVU de ELE-7 e a geração térmica do despacho | custo de combustível na receita requerida do EFP | adaptada (nota f) | `TarifaEletricidade.rodar` | `test_brent_alto_encarece_a_eletricidade` |
 | TAR-2 | Capacidade nova: Σ_g ΔCap_g · (investimento · FRC(8%, vida) + O&M fixo + encargos), com a capacidade acrescentada desde 2025 (do PDE na fase 4; contratada e da ECP na fase 5) | custo de capital e O&M na receita requerida do EFP | adaptada (nota g) | idem | idem |
 | TAR-3 | Custo médio = (E_2025 · c_2025 + TAR-1 + TAR-2) / E(t); tarifa da classe = tarifa de 2025 + (custo médio − c_2025) | preço médio = receita requerida / vendas (EFP) | adaptada (nota h) | idem | `test_tarifa_de_2025_e_a_do_informativo` |
@@ -32,13 +32,14 @@ estrutura. A tarifa de eletricidade segue o custo médio, como o EFP (`emm/tarif
 **(a) Ano base.** Boletim Mensal de Acompanhamento da Indústria de Gás Natural do MME,
 setembro de 2025 (US$/MMBtu): contratos do Novo Mercado de Gás com as distribuidoras
 (molécula e transporte), média de quatro contratos, 10,77; gás boliviano na fronteira, média
-de 2025, 6,42; GNL importado (FOB), média de 2025, 13,49. Todos são indexados ao petróleo nos
+de 2025, 6,42; GNL importado, valor médio de 2025 no Anuário da ANP, 9,99. Os dois últimos são preços
+na fronteira e somam 1,86 de transporte, a média dos mesmos quatro contratos, constante. Todos são indexados ao petróleo nos
 contratos. O GNL importado acompanha o da Ásia, que segue o Brent com desvios grandes; a entrada
 `gas_mundial` os representa (`docs/estimacao/preco_gas_mundial.md`).
 
 **(b) Carteira, não preço marginal.** O NGMM-BR decide as quantidades por ordem de mérito
 (nacional, gasoduto, GNL). O preço que chega ao consumidor é o custo médio da carteira, como
-nos contratos das distribuidoras. Em 2025: 10,07 US$/MMBtu.
+nos contratos das distribuidoras. Em 2025: 10,34 US$/MMBtu.
 
 **(c) Segmentos.** Preço com tributos do Boletim do MME: industrial (20.000 m³/d), média de
 2025, 18,60 US$/MMBtu; comercial (800 m³/mês) e residencial (12 m³/mês), setembro, levados à
@@ -98,7 +99,7 @@ tarifa residencial, 771. A reserva de capacidade pesa cerca de R$ 50/MWh. A gera
 
 ## Resultados (referência e Brent 50% acima)
 
-Na referência, o custo de suprimento do gás vai de 10,1 US$/MMBtu em 2025 a 13,0 em 2035, com
-o Brent de 69 para 82 US$/bbl. Com o Brent 50% acima, em 2035: suprimento 19,3 US$/MMBtu,
-industrial 30,4 (22,4 na referência), residencial 50,7 (42,7); o custo do combustível das
+Na referência, o custo de suprimento do gás vai de 10,3 US$/MMBtu em 2025 a 12,9 em 2035, com
+o Brent de 69 para 82 US$/bbl. Com o Brent 50% acima, em 2035: suprimento 18,9 US$/MMBtu,
+industrial 29,5 (21,8 na referência), residencial 49,9 (42,2); o custo do combustível das
 térmicas a gás sobe 48% em relação à referência.

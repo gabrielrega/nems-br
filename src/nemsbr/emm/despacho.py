@@ -41,6 +41,7 @@ from ..precos.carbono import fatores
 
 SUBSISTEMAS = {"SE": "SIN_SECO", "S": "SIN_S", "NE": "SIN_NE", "N": "SIN_N"}
 TERMICAS = ["nuclear", "carvao", "gas", "oleo"]  # despacháveis; a biomassa é fixa
+CARVAO_IMPORTADO = {"NE": "SIN_NE", "N": "SIN_N"}  # Pecém I e II e Itaqui; no Sul, é nacional
 PESO_COMBUSTIVEL = 0.9  # parcela do combustível no custo variável (ELE-7)
 # Térmicas a gás novas inflexíveis da Lei 14.182/2021: até 8.000 MW, com 70% de
 # inflexibilidade (ELE-4). Entram na proporção da capacidade a gás acrescentada pelo PDE.
@@ -73,7 +74,8 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
     crédito único da fonte.
 
     `dados[s]`: carga, ena, ren, bio (listas de 12), cap_hidro, cap_termica {g: MW},
-    piso {g: lista de 12}, e_max, e0, e_fim_min, limite. `dados['_cvu']`, `['_deficit']`,
+    piso {g: lista de 12}, e_max, e0, e_fim_min, limite e, se houver, `cvu` {g: custo próprio do
+    subsistema}. `dados['_cvu']`, `['_deficit']`,
     `['_disp']`. Devolve geração, armazenamento e CMO por subsistema e mês."""
     import pyomo.environ as pyo
 
@@ -269,7 +271,12 @@ def resolver_despacho(dados: dict, expansao: dict | None = None) -> dict:
         )
     m.custo = pyo.Objective(
         expr=(
-            sum(cvu.get(g, 0.0) * m.T[s, g, t] for s in S for g in TERMICAS for t in M)
+            sum(
+                dados[s].get("cvu", {}).get(g, cvu.get(g, 0.0)) * m.T[s, g, t]
+                for s in S
+                for g in TERMICAS
+                for t in M
+            )
             + sum((passos[k][1] - cvu.get("gas", 0.0)) * m.G[k, t] for k in passos for t in M)
             - sum(valor_agua[i][1] * m.W[s, i] for s in S for i in range(len(valor_agua)))
             + sum(2 * cdef * m.F[s] for s in S)
@@ -422,6 +429,11 @@ class Despacho(Modulo):
             if g in ("gas", "oleo") and self._tem_combustivel(estado, g):
                 ind = estado.valor("eletricidade_indice_combustivel", "BR", g)
             cvu[g] = cal["custo_variavel"][g] * (1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind)
+        # ELE-12: nas usinas a carvão importado, o combustível segue o preço mundial
+        cvu_importado = cvu["carvao"]
+        if self._tem_combustivel(estado, "carvao"):
+            ind = estado.valor("eletricidade_indice_combustivel", "BR", "carvao")
+            cvu_importado *= 1 - PESO_COMBUSTIVEL + PESO_COMBUSTIVEL * ind
         ind_gas = cvu["gas"] / cal["custo_variavel"]["gas"]
         co2 = carbono_por_mwh(estado, self.fatores_co2)
         cvu = {g: v + co2.get(g, 0.0) for g, v in cvu.items()}
@@ -494,6 +506,9 @@ class Despacho(Modulo):
                 "cap_hidro": cap.get("hidro", 0.0) * idx["hidro"],
                 "cap_termica": cap_termica,
                 "piso": piso,
+                "cvu": {"carvao": cvu_importado + co2.get("carvao", 0.0)}
+                if s in CARVAO_IMPORTADO
+                else {},
                 "degraus_gas": [
                     (
                         cap.get("gas", 0.0) * idx["gas"] * parcela,

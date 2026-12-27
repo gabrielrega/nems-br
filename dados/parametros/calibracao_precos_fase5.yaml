@@ -10,12 +10,15 @@ gas:
   preco_origem_ano_base:
     nacional: 10.769
     gasoduto: 6.42
-    gnl: 13.49
+    gnl: 9.9876
+  transporte:
+    gasoduto: 1.8592
+    gnl: 1.8592
   oferta_ano_base:
     nacional: 47.0834
     gasoduto: 10.8431
     gnl: 6.0965
-  suprimento_ano_base: 10.291546
+  suprimento_ano_base: 10.449953
   segmento_ano_base:
     industrial: 18.6
     comercial: 29.3266
@@ -82,7 +85,8 @@ notas:
 - Gás por origem indexado ao Brent (contratos nacionais, Bolívia e GNL de longo prazo); o GNL spot não
   é modelado.
 - 'Preço do gás nacional: contratos do Novo Mercado de Gás com as distribuidoras (molécula e transporte).
-  Bolívia na fronteira e GNL FOB, sem transporte nem regaseificação.'
+  Bolívia na fronteira e GNL importado mais a tarifa de transporte dos mesmos contratos; a regaseificação
+  fica fora, sem fonte pública.'
 - 'Repasse do gás 1,27: tributos sobre o valor; margens de distribuição fixas em reais de 2025.'
 - 'Óleo combustível: sem preço público ao consumidor industrial, o preço é a paridade de importação.'
 - 'Eletricidade: tarifa por custo médio. A energia existente fica no custo médio de compra das distribuidoras

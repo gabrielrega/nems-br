@@ -8,7 +8,7 @@ le: [brent_cenario, producao_petroleo, gas_oferta, gas_demanda, derivados_demand
      weps_mundo_carvao]
 grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
         weps_gas_importacao_liquida, weps_petroleo_importacao_liquida,
-        weps_derivados_importacao_liquida, weps_wham_preco,
+        weps_derivados_importacao_liquida, weps_wham_preco, weps_carvao_preco,
         weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida,
         weps_mundo_consumo, weps_mundo_setor, weps_mundo_eletricidade, weps_mundo_geracao,
         weps_mundo_carvao, weps_mundo_emissoes, weps_mundo_pib, weps_mundo_populacao,

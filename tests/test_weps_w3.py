@@ -152,6 +152,12 @@ def test_mais_pib_encarece_a_energia_e_segura_a_demanda():
     assert np.allclose(f["el"][:, BRASIL], 1) and np.allclose(f["cl"][:, BRASIL], 1)
 
 
+def test_mais_pib_encarece_o_carvao(sem_hipotese):
+    w = rodar(2040, pib=0.5)
+    assert w.preco_carvao(2025, "HP", 0.0) == pytest.approx(1.0, abs=0.01)
+    assert w.preco_carvao(2040, "HP", 0.0) > sem_hipotese.preco_carvao(2040, "HP", 0.0)
+
+
 def test_margem_que_alterna_fica_com_a_media():
     m, antes = Margens(), object()
     for i, v in enumerate((-0.1, 0.1, -0.1, 0.1)):

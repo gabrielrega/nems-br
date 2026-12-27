@@ -6,14 +6,17 @@
   contratos de gás nacional, o da Bolívia e o GNL importado são indexados ao petróleo. O GNL
   leva também a entrada `gas_mundial`, o preço do gás no mundo em relação ao do petróleo.
 - PRE-2: custo médio de suprimento = média dos preços por origem, ponderada pela oferta do
-  NGMM-BR (as distribuidoras compram uma carteira, não o gás marginal).
+  NGMM-BR (as distribuidoras compram uma carteira, não o gás marginal). O gás da Bolívia e o GNL,
+  com preço na fronteira, somam a tarifa de transporte, que o contrato do nacional já traz.
 - PRE-3: preço ao consumidor por segmento (industrial, comercial, residencial, GNV) = preço de
   2025 + repasse · (custo médio de suprimento − o de 2025); o repasse inclui os tributos
   sobre o valor.
 - PRE-4: GLP (P13) e óleo combustível: preço de 2025 + (paridade de importação do IEM-BR em
   reais − a de 2025).
 - CO2-3: na fase 5, o preço de carbono soma-se ao do gás, do GLP e do óleo combustível.
-- PRE-5: índice do custo do combustível das térmicas a gás e a óleo (EMM-BR), em reais.
+- PRE-5: índice do custo do combustível das térmicas a gás, a óleo e a carvão importado
+  (EMM-BR), em reais. O do carvão segue a entrada `carvao_mundial` e, nas rodadas ligadas ao
+  WEPS, também o preço mundial da EIA.
 
 Os preços ao consumidor vão em R$ de 2025 por GJ (`preco_energia`), para as demandas; o gás
 também em US$/MMBtu (`gas_preco`). Equações em docs/rastreabilidade/precos.md.
@@ -37,19 +40,28 @@ GRUPO_GAS = {
 }  # quem paga o carbono; o resto, prédios
 
 
-def gas_mundial(entradas: dict) -> float:
-    """Preço do gás no mercado mundial em relação ao do petróleo, 2025 = 1. O NEMS-BR usa no GNL
-    importado e o WHAM, nas regiões cujo gás segue o petróleo (WHM-25)."""
-    v = entradas.get("gas_mundial")
+def preco_mundial(entradas: dict, nome: str) -> float:
+    """As hipóteses de preço mundial, com 2025 = 1. `gas_mundial`: gás em relação ao petróleo, no
+    GNL importado e nas regiões do WHAM cujo gás segue o petróleo (WHM-25). `carvao_mundial`:
+    carvão importado, em US$ constantes."""
+    v = entradas.get(nome)
     x = 1.0 if v is None else float(v)
     if not x > 0:
-        raise ValueError(f"gas_mundial precisa ser maior que zero: {v}")
+        raise ValueError(f"{nome} precisa ser maior que zero: {v}")
     return x
+
+
+def custo_da_carteira(gas: dict, preco: dict, oferta: dict) -> float:
+    """PRE-2, em US$/MMBtu. `gas`: a calibração, de onde vem o transporte."""
+    transporte = gas.get("transporte") or {}
+    total = sum(oferta[o] for o in ORIGENS)
+    return sum((preco[o] + transporte.get(o, 0.0)) * oferta[o] for o in ORIGENS) / total
 
 
 class PrecosEnergia(Modulo):
     def preparar(self, anos: list[int]) -> None:
-        self.gas_mundial = gas_mundial(self.entradas)
+        self.gas_mundial = preco_mundial(self.entradas, "gas_mundial")
+        self.carvao_mundial = preco_mundial(self.entradas, "carvao_mundial")
         self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
         self.fatores = fatores(self)
 
@@ -72,6 +84,10 @@ class PrecosEnergia(Modulo):
             return estado.valor("gas_oferta", "BR", origem, ano=ano)
         return self.cal["gas"]["oferta_ano_base"][origem]
 
+    def _carvao(self, estado: VisaoEstado) -> float:
+        """Trajetória do preço mundial do carvão, 2025 = 1. Aqui, constante."""
+        return 1.0
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         g, d = self.cal["gas"], self.cal["derivados"]
         brent = estado.valor("brent", "MUNDO")
@@ -81,10 +97,9 @@ class PrecosEnergia(Modulo):
         preco_origem = {o: g["preco_origem_ano_base"][o] * fator for o in ORIGENS}
         preco_origem["gnl"] *= self.gas_mundial
         q = {o: self._oferta(estado, o) for o in ORIGENS}
-        soma = sum(q.values())
         suprimento = (
-            sum(preco_origem[o] * q[o] for o in ORIGENS) / soma
-            if soma > 0
+            custo_da_carteira(g, preco_origem, q)
+            if sum(q.values()) > 0
             else g["suprimento_ano_base"] * fator
         )
         # PRE-3: em US$/MMBtu; o repasse se aplica à variação em reais
@@ -115,11 +130,15 @@ class PrecosEnergia(Modulo):
         # com as origens do ano anterior: com as do ano, a térmica na margem muda o preço que a põe
         # na margem, e a rodada fica alternando entre dois despachos
         q = {o: self._oferta_anterior(estado, o) for o in ORIGENS}
-        termicas = sum(preco_origem[o] * q[o] for o in ORIGENS) / sum(q.values())
+        termicas = custo_da_carteira(g, preco_origem, q)
         ind_gas = termicas * cambio / (g["suprimento_ano_base"] * self.cal["cambio_ano_base"])
         oc = estado.valor("iem_preco_derivado", "BR", "oleo_combustivel_importacao") * cambio
         ind_oleo = oc / d["oleo_combustivel"]["paridade_ano_base"]
+        ind_carvao = self._carvao(estado) * cambio / self.cal["cambio_ano_base"]
+        if ano > self.cal["ano_base"]:
+            ind_carvao *= self.carvao_mundial
         linhas += [
+            self.linha("eletricidade_indice_combustivel", "BR", ind_carvao, "carvao"),
             self.linha("eletricidade_indice_combustivel", "BR", ind_gas, "gas"),
             self.linha("eletricidade_indice_combustivel", "BR", ind_oleo, "oleo"),
         ]
