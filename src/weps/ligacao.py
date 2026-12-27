@@ -1,4 +1,4 @@
-"""NEMS-BR e WHAM na mesma rodada, nos dois sentidos (WHM-17 a WHM-20).
+"""NEMS-BR e WHAM na mesma rodada, nos dois sentidos (WHM-17 a WHM-25).
 
 Do NEMS-BR ao WHAM: o Brent, a produção de petróleo, a oferta nacional e a demanda de gás e a
 demanda de derivados do Brasil. Do WHAM ao NEMS-BR: a margem do refino mundial, que se soma ao preço
@@ -14,6 +14,7 @@ import pandas as pd
 import yaml
 
 from nemsbr.iem.modulo import IEMBR
+from nemsbr.precos.modulos import gas_mundial
 from nemsbr.tdm.constantes import BBL_POR_M3
 from nucleo.modulo import VisaoEstado
 
@@ -112,6 +113,8 @@ class WhamLigado(Wham):
         if self.w3 is not None:
             self.w3.dolar = self.conversao
         cal = yaml.safe_load((self.raiz / self.p["calibracao_reservas"]).read_text("utf-8"))
+        self.brent_base = float(cal["brent_historico"][BASE])
+        self.gas_mundial = gas_mundial(self.entradas)
         self.primeiro = min(anos)
         if self.primeiro != BASE + 1:
             raise ValueError(f"{self.nome}: a rodada precisa começar em {BASE + 1}")
@@ -137,9 +140,20 @@ class WhamLigado(Wham):
             self._informar_gas(e, antes.resultado)
         self.margem_base = wham.margem_refino_mundial(self.dados, e, antes.resultado, REFINO_BRASIL)
 
+    def _brent_do_gas(self, ano: int, brent_2025: float) -> float:
+        """WHM-25: o gás de fora dos EUA e do México parte do preço da EIA em 2025 e segue o Brent
+        da rodada, como o GNL importado no NEMS-BR (PRE-1), vezes a entrada `gas_mundial`."""
+        nivel = float(self.casos["R"].brent_gas[BASE])
+        if ano <= BASE:
+            return float(self.casos["R"].brent_gas[ano])
+        return nivel * brent_2025 / self.brent_base * self.gas_mundial
+
     def _mundo(self, ano: int, brent_2025: float) -> wham_entradas.Entradas:
         b = brent_2025 / self.conversao
         e = wham_entradas.interpolar(self.casos, pd.Series({ano: b}))
+        gas = e.brent_gas.astype(float).copy()
+        gas.loc[ano] = self._brent_do_gas(ano, brent_2025)
+        e = replace(e, brent_gas=gas)
         if self.w3 is None:
             return e
         return self.w3.ajustar(e, ano, *wham_entradas.peso_do_preco(self.casos, ano, b))

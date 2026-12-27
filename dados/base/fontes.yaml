@@ -2061,3 +2061,14 @@ ibge_pib_regiao:
   sha256: 78a03053fe3a21bfdfb583ca3d3ea2421454dccb6128e0f00d94508847afaf31
   baixado_em: '2026-12-26'
   uso: PIB a preços correntes por macrorregião (SIDRA 5938)
+# Preço do gás importado: scripts/montar_base_gas_mundial.py.
+anp_anuario2019_valor_gas_importado:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2019/anuario-2019-tabela-2-58.xls
+  sha256: d2dd5a2f2c9518ca2b5fe7deaba0a8b1aeeea97a85c7e4cb880607a1953560ce
+  baixado_em: '2026-12-27'
+  uso: valor médio do gás e do GNL importados, 2009–2015 (Anuário da ANP)
+anp_anuario2026_valor_gas_importado:
+  url: https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/anuario-estatistico/arquivos-anuario-estatistico-2026/secao-2/t2-66.xls
+  sha256: da3b773e24ad7cea8a557608d8224da65bc47e0b7702bc82f861142dbe52d8a8
+  baixado_em: '2026-12-27'
+  uso: valor médio do gás e do GNL importados, 2016–2025 (Anuário da ANP)

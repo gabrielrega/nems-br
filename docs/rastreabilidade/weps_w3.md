@@ -32,7 +32,7 @@ hipótese, só os EUA mudam. O Brasil fica fora, porque vem do NEMS-BR.
 | W3-7 | Carvão: importador mantém a parcela importada; exportadores dividem o comércio pelo que exportam | ICMM | Substituída |
 | W3-8 | CO2 = (consumo − captura) × fator × parcela queimada | `WEPSGHG.py` | Traduzida |
 | W3-9 | EUA: AEO2026 menos o AEO2023 que está no IEO2023, série por série, desde 2025 | `AEOoverwrite.py`, `aeoreader.py` | Atualizada |
-| W3-13 | Gás nos edifícios: Q × ((p + Δ) / p)^β; Δ é a média, nos três anos anteriores, do preço do gás do WHAM na rodada menos o de referência no mesmo Brent; as margens até o consumidor são fixas | `residential.py`, `commercial.py`; Δ é próprio | Adaptada |
+| W3-13 | Gás nos edifícios: Q × ((p + Δ) / p)^β; Δ é a média, nos três anos anteriores, do preço do gás do WHAM na rodada menos o de referência no mesmo Brent; as margens até o consumidor são fixas. O gás de referência não muda com o Brent, e o da rodada muda (WHM-25) | `residential.py`, `commercial.py`; Δ é próprio | Adaptada |
 | W3-14 | Preços de carvão e de eletricidade: Δln p = k · Δln demanda; k por região, dos casos de PIB alto e baixo | IEMM, ICMM | Substituída |
 | W3-15 | Eletricidade nos edifícios: Q × (razão do preço)^β, com preço e demanda do mesmo ano | `residential.py`, `commercial.py` | Traduzida |
 | W3-16 | Carvão nos edifícios: idem, com a demanda de carvão do mundo | idem | Traduzida |

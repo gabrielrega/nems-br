@@ -59,6 +59,23 @@ def test_ano_montado_uma_vez_da_o_mesmo_que_montar_sempre(ligada):
     assert all(guardados.passadas[k] is p for k, p in montados.items())
 
 
+def test_um_so_preco_mundial_do_gas(ligada):
+    """WHM-25: o gás do WHAM fora dos EUA e do México varia como o GNL que o Brasil importa."""
+    t, _, wham = ligada
+    base = lp.preco_oferta(
+        wham.dados, wham._mundo(2025, wham.brent_base), 2025, "sup_ANZ", "natgas"
+    )
+    gnl = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_precos_fase5.yaml").read_text("utf-8")
+    )["gas"]["preco_origem_ano_base"]["gnl"]
+    for ano in (2026, 2028):
+        e = wham._mundo(ano, t["brent", "MUNDO", "total", ano])
+        razao = lp.preco_oferta(wham.dados, e, ano, "sup_ANZ", "natgas") / base
+        assert razao == pytest.approx(t["gas_preco", "BR", "gnl", ano] / gnl, rel=1e-6)
+        hh = lp.preco_oferta(wham.dados, e, ano, lp.EUA, "natgas")
+        assert hh == pytest.approx(float(e.henry_hub[ano]))
+
+
 def test_partida_invalida():
     with pytest.raises(ValueError, match="partida_wham"):
         r = Rodada("config/rodadas/nems_weps.yaml", RAIZ, {"partida_wham": "morna"})

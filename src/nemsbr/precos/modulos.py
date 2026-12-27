@@ -3,7 +3,8 @@
 `PrecosEnergia` forma, a cada ano:
 
 - PRE-1: preço do gás por origem (US$/MMBtu) = preço de 2025 × Brent / Brent de 2025. Os
-  contratos de gás nacional, o da Bolívia e o GNL importado são indexados ao petróleo.
+  contratos de gás nacional, o da Bolívia e o GNL importado são indexados ao petróleo. O GNL
+  leva também a entrada `gas_mundial`, o preço do gás no mundo em relação ao do petróleo.
 - PRE-2: custo médio de suprimento = média dos preços por origem, ponderada pela oferta do
   NGMM-BR (as distribuidoras compram uma carteira, não o gás marginal).
 - PRE-3: preço ao consumidor por segmento (industrial, comercial, residencial, GNV) = preço de
@@ -36,8 +37,19 @@ GRUPO_GAS = {
 }  # quem paga o carbono; o resto, prédios
 
 
+def gas_mundial(entradas: dict) -> float:
+    """Preço do gás no mercado mundial em relação ao do petróleo, 2025 = 1. O NEMS-BR usa no GNL
+    importado e o WHAM, nas regiões cujo gás segue o petróleo (WHM-25)."""
+    v = entradas.get("gas_mundial")
+    x = 1.0 if v is None else float(v)
+    if not x > 0:
+        raise ValueError(f"gas_mundial precisa ser maior que zero: {v}")
+    return x
+
+
 class PrecosEnergia(Modulo):
     def preparar(self, anos: list[int]) -> None:
+        self.gas_mundial = gas_mundial(self.entradas)
         self.cal = yaml.safe_load((self.raiz / self.p["calibracao"]).read_text("utf-8"))
         self.fatores = fatores(self)
 
@@ -67,6 +79,7 @@ class PrecosEnergia(Modulo):
         fator = brent / self.cal["brent_ano_base"]
         # PRE-1 e PRE-2
         preco_origem = {o: g["preco_origem_ano_base"][o] * fator for o in ORIGENS}
+        preco_origem["gnl"] *= self.gas_mundial
         q = {o: self._oferta(estado, o) for o in ORIGENS}
         soma = sum(q.values())
         suprimento = (

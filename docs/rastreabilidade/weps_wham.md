@@ -45,6 +45,7 @@ acrescenta uma regra própria para achá-lo (WHM-21).
 | WHM-22 | Refino do Brasil (`ref_BRZ`) separado do da América do Sul e Central, pela capacidade por país | `ref_proportion_cap.txt`; o original usa a mesma parcela só para repartir o resultado | própria; `refino_brasil: junto` volta ao original |
 | WHM-23 | Refino e comércio de derivados do Brasil dados pelo NEMS-BR; o WHAM escolhe só os parceiros | `docs/weps_brasil.md`, passo 2 | própria, só nas rodadas ligadas; `refino: wham` desliga |
 | WHM-24 | Se a margem do refino alterna entre dois valores na mesma iteração do ano, fica a média, e o ano só é refeito se as entradas do Brasil mudarem mais de 5% | própria: o LP troca de rota com 0,5 mil b/d de diferença | própria, só em `nems_weps` |
+| WHM-25 | Preço do gás na origem, fora dos EUA e do México, depois de 2025: o de 2025 da EIA · Brent da rodada / Brent de 2025 · `gas_mundial` | WHM-2, com o Brent da rodada no lugar do de referência; `docs/estimacao/preco_gas_mundial.md` | própria, só nas rodadas ligadas |
 
 Implementação: `src/weps/wham.py` (modelo e preços), `wham_dados.py` (tabelas),
 `wham_entradas.py` (restart), `wham_modulo.py` (módulo do núcleo), `brasil.py` e `ligacao.py`

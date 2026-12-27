@@ -44,6 +44,16 @@ class Entrada:
 _LISTA = [
     Entrada("cenario_brent", "economia", "Preço do Brent", "Brent"),
     Entrada(
+        "gas_mundial",
+        "economia",
+        "Preço mundial do gás em relação ao do petróleo (2025 = 1)",
+        "gás mundial",
+        numero="vez(es) o de 2025",
+        passo=0.1,
+        ajuda="Muda o GNL importado e, com a oferta mundial, o gás fora dos EUA e do México. "
+        "De 2009 a 2025, foi de 0,5 a 1,9 na Ásia.",
+    ),
+    Entrada(
         "capacidade_opep",
         "economia",
         "Capacidade da Opep do Oriente Médio",

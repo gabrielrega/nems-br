@@ -17,7 +17,7 @@ estrutura. A tarifa de eletricidade segue o custo médio, como o EFP (`emm/tarif
 
 | Nº | Equação no NEMS-BR | Origem no NEMS | Status | Implementação | Teste |
 |---|---|---|---|---|---|
-| PRE-1 | Preço do gás por origem (nacional, Bolívia, GNL) = preço de 2025 · Brent / Brent de 2025 | preços de importação e de suprimento do NGMM | adaptada (nota a) | `PrecosEnergia.rodar` | `test_ano_base_reproduz_os_precos_de_2025` |
+| PRE-1 | Preço do gás por origem (nacional, Bolívia, GNL) = preço de 2025 · Brent / Brent de 2025; no GNL, vezes `gas_mundial` | preços de importação e de suprimento do NGMM | adaptada (nota a) | `PrecosEnergia.rodar` | `test_ano_base_reproduz_os_precos_de_2025` |
 | PRE-2 | Custo médio de suprimento = média dos preços por origem ponderada pela oferta do NGMM-BR | preço no *city gate* (equilíbrio) | adaptada (nota b) | idem | `test_brent_alto_encarece_o_gas_e_reduz_a_demanda` |
 | PRE-3 | Preço por segmento (industrial, comercial, residencial, GNV) = o de 2025 + 1,27 · variação do custo de suprimento em reais | margens de distribuição por setor do NGMM | adaptada (nota c) | idem | idem |
 | PRE-4 | GLP (P13) e óleo combustível = preço de 2025 + variação da paridade de importação do IEM-BR em reais | preços dos derivados ao consumidor do LFMM | adaptada (nota d) | idem | idem |
@@ -33,7 +33,8 @@ estrutura. A tarifa de eletricidade segue o custo médio, como o EFP (`emm/tarif
 setembro de 2025 (US$/MMBtu): contratos do Novo Mercado de Gás com as distribuidoras
 (molécula e transporte), média de quatro contratos, 10,77; gás boliviano na fronteira, média
 de 2025, 6,42; GNL importado (FOB), média de 2025, 13,49. Todos são indexados ao petróleo nos
-contratos; o modelo não tem GNL spot nem a ligação com o Henry Hub ou o TTF.
+contratos. O GNL importado acompanha o da Ásia, que segue o Brent com desvios grandes; a entrada
+`gas_mundial` os representa (`docs/estimacao/preco_gas_mundial.md`).
 
 **(b) Carteira, não preço marginal.** O NGMM-BR decide as quantidades por ordem de mérito
 (nacional, gasoduto, GNL). O preço que chega ao consumidor é o custo médio da carteira, como

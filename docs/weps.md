@@ -91,6 +91,8 @@ python scripts/weps_ponto_fixo.py  # roda config/rodadas/weps_w1.yaml e grava o 
 - **Do mundo para o Brasil:** a margem do refino mundial, somada ao preço FOB dos derivados. O
   preço do WHAM não substitui o do NEMS-BR: nos dados de 2000 a 2025, a margem proporcional ao
   Brent, que o NEMS-BR usa, erra menos que a margem fixa do WHAM (`docs/estimacao/preco_derivados.md`).
+- **O preço mundial do gás é um só:** o GNL que o Brasil importa e o gás do WHAM fora dos EUA e do México seguem o Brent da
+  rodada, vezes a entrada `gas_mundial` (`docs/estimacao/preco_gas_mundial.md`).
 - **O resto do mundo** são os três casos do IEO2023, interpolados para o Brent da rodada.
 - **O Brent não é resultado** nesta rodada. A `nems_weps_brent`, abaixo, o calcula.
 - Resultados: `docs/comparacao/nems_weps.md`.
@@ -125,6 +127,18 @@ O CO2 desta tabela é o do mundo sem o Brasil. As variáveis `weps_mundo_*` traz
 a W3 ligada ou desligada (`docs/weps_brasil.md`). Equações, hipóteses e limites: `docs/rastreabilidade/weps_w3.md` e
 `docs/rastreabilidade/weps_transportes.md`. Testes contra os casos da EIA: `docs/comparacao/weps_w3.md` e
 `docs/comparacao/weps_transportes.md`.
+
+### Portão da ligação
+
+Critério adotado em 27/12/2026, com o teste de cada condição:
+
+| Condição | Situação | Teste |
+|---|---|---|
+| A rodada ligada converge em todos os anos | Cumprida | O CI roda `nems_weps` de 2026 a 2050, com a W3 ligada |
+| Nada é contado duas vezes | Cumprida | `test_o_brasil_da_eia_nao_entra_em_nenhuma_soma`, `test_comercio_de_carvao_fecha_e_responde_ao_brasil`, `test_eletricidade_e_calor_nao_contam_duas_vezes` |
+| Edifícios, indústria e transportes respondem a menos de 1 ponto dos casos da EIA | Cumprida; o maior erro é 0,6 ponto | `test_modulos_respondem_como_nos_casos_da_eia` |
+
+A eletricidade e o carvão erram mais (até 8 pontos no carvão, com PIB baixo) e ficam fora do critério.
 
 ### Velocidade: `partida_wham`
 
