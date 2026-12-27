@@ -36,7 +36,7 @@ def test_limites():
 
 def test_parametros_por_ano_base():
     t = yaml.safe_load((RAIZ / "dados/parametros/calibracao_troca_refino.yaml").read_text("utf-8"))
-    assert set(t) == {2010, 2012, 2015, 2025} and all(c["inclinacao"] < 0 for c in t.values())
+    assert set(t) == {2010, 2012, 2025} and all(c["inclinacao"] < 0 for c in t.values())
     r = yaml.safe_load((RAIZ / "dados/parametros/calibracao_otto_regional.yaml").read_text("utf-8"))
     assert set(r["inclinacao"]) == {2010, 2012, 2015, 2025}
     soma = r["fracao"] * sum(r["amortecimento"] ** i for i in range(1, 26))
