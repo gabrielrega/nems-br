@@ -31,7 +31,7 @@ from nemsbr.tdm.constantes import BBL_POR_M3  # noqa: E402
 
 INICIO, FIM = 2000, 2025
 ANOS = list(range(INICIO, FIM + 1))
-BASES = (2010, 2012, 2025)
+BASES = (2010, 2012, 2015, 2025)
 PARTIDAS = range(2010, FIM)
 HORIZONTE = 10
 HORIZONTES = (1, 3, 5, 8)

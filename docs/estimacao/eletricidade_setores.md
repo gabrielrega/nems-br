@@ -1,6 +1,6 @@
 # O erro da eletricidade, setor por setor (gerado)
 
-Gerado por `scripts/avaliar_eletricidade.py`. O tamanho do erro de cada setor está em `../comparacao/retro2010.md`; a leitura, em `../retro.md`.
+Gerado por `scripts/avaliar_eletricidade.py`. O tamanho do erro de cada setor está em `../comparacao/retro2015.md`; a leitura, em `../retro.md`.
 
 ## Prédios públicos: elasticidade de longo prazo (adotada)
 

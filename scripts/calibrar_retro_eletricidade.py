@@ -16,7 +16,7 @@ Usa os motores de scripts/calibrar_retro.py (rode antes). Gera:
   dados/espelhos/retro/eletricidade_<ano>_<renovaveis>.parquet
   dados/espelhos/retro/gas_<ano>.parquet
 
-    python scripts/calibrar_retro_eletricidade.py [--ano-base 2010]
+    python scripts/calibrar_retro_eletricidade.py [--ano-base 2015]
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def _gravar(nome: str, linhas: list[tuple]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
     anos = list(range(ab, ANO_FIM + 1))
     m, cap, cvu = el.ler(RAIZ)

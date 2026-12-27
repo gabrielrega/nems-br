@@ -59,10 +59,10 @@ def destino_realizado(ep: pd.DataFrame, anos: list[int]) -> pd.DataFrame:
 def edicao(producao: pd.DataFrame, ano: int) -> dict[str, pd.DataFrame]:
     """Uma edição do PDE por classe: petróleo em mil b/d e gás líquido em milhões de m³/d. O gás
     líquido por classe é o total líquido repartido como o gás bruto, que é o que as edições antigas
-    publicam por classe."""
+    publicam por classe; as que não têm o bruto trazem o próprio líquido por classe."""
     p = producao[producao.edicao == ano]
     t = {k: g.pivot(index="ano", columns="classe", values="valor") for k, g in p.groupby("produto")}
-    bruto = t["gas_bruto"].reindex(columns=CLASSES).fillna(0.0)
+    bruto = t.get("gas_bruto", t["gas_liquido"]).reindex(columns=CLASSES).fillna(0.0)
     return {
         "petroleo": t["petroleo"].reindex(columns=CLASSES).fillna(0.0) * 1e3,
         "gas": bruto.div(bruto.sum(axis=1), axis=0).mul(t["gas_liquido"].total, axis=0),

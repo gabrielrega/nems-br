@@ -4,9 +4,9 @@ Roda três versões desde o ano base: refino isolado (demanda de derivados reali
 do ano base, refino isolado com a utilização observada e a rodada integrada (demanda e preços do
 modelo, utilização do ano base). Grava docs/comparacao/retro<ano>_refino.md.
 
-    python scripts/calibrar_retro.py --ano-base 2010
-    python scripts/calibrar_retro_oferta.py --ano-base 2010
-    python scripts/comparar_refino.py --ano-base 2010
+    python scripts/calibrar_retro.py --ano-base 2015
+    python scripts/calibrar_retro_oferta.py --ano-base 2015
+    python scripts/comparar_refino.py --ano-base 2015
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ from nucleo.rodada import Rodada  # noqa: E402
 
 FIM = 2025
 RODADAS = {  # versão: (rótulo, configuração, utilização)
-    "fixa": ("utilização do ano base", "retro2010_refino", "fixa"),
-    "realizada": ("utilização observada", "retro2010_refino", "realizada"),
-    "integrada": ("integrada", "retro2010_oferta", "fixa"),
+    "fixa": ("utilização do ano base", "retro_refino", "fixa"),
+    "realizada": ("utilização observada", "retro_refino", "realizada"),
+    "integrada": ("integrada", "retro_oferta", "fixa"),
 }
 PRODUTOS = {
     "oleo_diesel": "diesel A",
@@ -83,7 +83,7 @@ def consumo_energetico(estado: pd.DataFrame, ab: int) -> pd.Series:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
 
     refinarias = of.refinarias_modelo(RAIZ)

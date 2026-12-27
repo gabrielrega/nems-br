@@ -10,6 +10,7 @@ Com a carga certa, os rendimentos fixos erravam a gasolina para menos e a nafta 
 |---|---:|---:|
 | 2010 | -0,39 | 5% a 35% |
 | 2012 | -0,39 | 5% a 35% |
+| 2015 | -0,46 | 5% a 35% |
 | 2025 | -0,47 | 5% a 35% |
 
 ## Origem móvel, partidas de 2008 a 2024

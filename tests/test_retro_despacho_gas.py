@@ -82,21 +82,21 @@ def test_consumo_de_gas_por_mwh_e_estavel(ons, balanco):
     assert lig["gas_termico_pde_ano_base"] / geracao < 3
 
 
-@pytest.mark.parametrize("ab", [2010, 2012])
+@pytest.mark.parametrize("ab", [2010, 2012, 2015])
 def test_portao_ano_base(ab, ons, balanco, tmp_path):
-    e = _rodar("retro2010_eletricidade", tmp_path / "e", ab)["eletricidade_geracao", "BR"]
+    e = _rodar("retro_eletricidade", tmp_path / "e", ab)["eletricidade_geracao", "BR"]
     y = el.anual(ons[0]).loc[ab]
     for f in ("hidro", "gas", "carvao", "oleo"):
         assert e[f, ab] == pytest.approx(y[f], rel=0.03), f
     assert e["deficit", ab] == pytest.approx(0, abs=1)
-    g = _rodar("retro2010_gas", tmp_path / "g", ab)["gas_oferta", "BR"]
+    g = _rodar("retro_gas", tmp_path / "g", ab)["gas_oferta", "BR"]
     for o in ("nacional", "gasoduto", "gnl"):
         assert g[o, ab] == pytest.approx(balanco.loc[ab, o], rel=1e-3), o
 
 
 def test_valor_da_agua_deixa_o_reservatorio_baixar(ons, tmp_path):
     """ELE-10: o modelo segue o esvaziamento de 2012 a 2014 e a recuperação de 2022 e 2023."""
-    m = _rodar("retro2010_eletricidade", tmp_path, renovaveis="geracao")
+    m = _rodar("retro_eletricidade", tmp_path, renovaveis="geracao")
     arm = m["eletricidade_armazenamento", "BR", "total"]
     obs = el.armazenamento_final(ons[0])
     assert arm[2014] < 0.5 * arm[2011] and obs[2014] < 0.5 * obs[2011]
@@ -172,7 +172,7 @@ def test_correcoes_reduzem_o_erro_por_origem_movel():
 
 
 def test_rodada_completa_liga_despacho_e_gas(tmp_path):
-    e = _rodar("retro2010_completa", tmp_path)
+    e = _rodar("retro_completa", tmp_path)
     cal = yaml.safe_load(
         (RAIZ / "dados/parametros/retro/calibracao_demandas_2010_ligada.yaml").read_text("utf-8")
     )["ligacoes"]

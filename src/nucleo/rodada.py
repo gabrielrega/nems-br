@@ -68,7 +68,7 @@ class Rodada:
         self.contratos = [self._contrato(m) for m in self.config["modulos"]]
         self.modulos = [_importar(c.classe)(c, self.raiz, self.entradas) for c in self.contratos]
         anos = self.config["anos"]
-        self.anos = list(range(int(anos["inicio"]), int(anos["fim"]) + 1))
+        self.anos = list(range(int(self._formatar(anos["inicio"])), int(anos["fim"]) + 1))
         conv = self.config.get("convergencia") or {}
         self.cfg_conv = ConfigConvergencia(
             tolerancia=float(conv.get("tolerancia", 1e-3)),

@@ -25,7 +25,7 @@ from avaliar_flex import dm  # noqa: E402
 from nemsbr.retro import oferta as of  # noqa: E402
 
 INICIO, FIM = 2000, 2025
-BASES = (2010, 2012, 2025)
+BASES = (2010, 2012, 2015, 2025)
 PARTIDAS = range(2008, FIM)
 HORIZONTES = (1, 3, 5, 8)
 PISO = 0.05  # hipótese; nunca é alcançado no teste nem na projeção

@@ -1,13 +1,13 @@
-nome: retro2010_eletricidade
+nome: retro_eletricidade
 descricao: >
   Teste retroativo, etapa 3 (oferta), despacho isolado: o EMM-BR com a carga, a capacidade e a
   afluência realizadas (ONS). `renovaveis`: capacidade ou geracao. `armazenamento`: modelo ou
   realizado. `hidrologia`: realizada ou mlt. Comparação: scripts/comparar_eletricidade.py.
 anos:
-  inicio: 2010
+  inicio: "{retro_ano_base}"
   fim: 2025
 entradas:
-  retro_ano_base: 2010
+  retro_ano_base: 2015
   hidrologia: realizada
   renovaveis: capacidade
   armazenamento: modelo

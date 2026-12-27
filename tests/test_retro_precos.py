@@ -12,7 +12,7 @@ from nemsbr.retro import historico as h
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
-CONFIG = "config/rodadas/retro2010_precos.yaml"
+CONFIG = "config/rodadas/retro_precos.yaml"
 
 
 def _base(nome):
@@ -23,7 +23,7 @@ def _motores(ab):
     return pd.read_parquet(RAIZ / f"dados/espelhos/retro/motores_{ab}_nenhuma.parquet")
 
 
-@pytest.fixture(scope="module", params=[2010, 2012])
+@pytest.fixture(scope="module", params=[2010, 2012, 2015])
 def rodada(request, tmp_path_factory):
     ab = request.param
     r = Rodada(CONFIG, RAIZ, {"retro_ano_base": ab})
@@ -66,7 +66,7 @@ def test_precos_do_modelo_seguem_as_equacoes(rodada):
 def test_o_espelho_nao_entrega_precos_realizados_na_etapa_2():
     c = {m.modulo: m for m in Rodada(CONFIG, RAIZ).contratos}["motores_realizados"]
     assert not {"preco_consumidor", "preco_energia", "preco_etanol"} & set(c.grava)
-    etapa1 = Rodada("config/rodadas/retro2010.yaml", RAIZ).contratos[0]
+    etapa1 = Rodada("config/rodadas/retro.yaml", RAIZ).contratos[0]
     assert not {"brent", "cambio", "iem_preco_derivado"} & set(etapa1.grava)
 
 

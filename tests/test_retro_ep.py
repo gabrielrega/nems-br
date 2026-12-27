@@ -14,7 +14,7 @@ from nucleo.rodada import Rodada
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-EDICOES = {2010: 2019, 2012: 2021}
+EDICOES = {2010: 2019, 2012: 2021, 2015: 2024}
 
 
 @pytest.fixture(scope="module")
@@ -36,10 +36,10 @@ def _rodar(config, ab, destino):
     return e.set_index(["variavel", "regiao", "setor", "ano"])["valor"].sort_index()
 
 
-@pytest.fixture(scope="module", params=[2010, 2012])
+@pytest.fixture(scope="module", params=[2010, 2012, 2015])
 def isolado(request, tmp_path_factory):
     ab = request.param
-    return ab, _rodar("retro2010_ep", ab, tmp_path_factory.mktemp(f"ep{ab}"))
+    return ab, _rodar("retro_ep", ab, tmp_path_factory.mktemp(f"ep{ab}"))
 
 
 TABELA = """Tabela 9 – Previsão
@@ -160,8 +160,8 @@ def test_o_pde_da_epoca_erra_mais_que_o_passeio_aleatorio(isolado, anp):
     x = obs.loc[ab + 1 :]
     erro = (e["producao_petroleo", "BR", "total"][x.index] - x).abs().sum() / x.sum()
     rw = (obs[ab] - x).abs().sum() / x.sum()
-    assert erro == pytest.approx({2010: 0.537, 2012: 0.393}[ab], abs=0.005)
-    assert rw == pytest.approx({2010: 0.138, 2012: 0.199}[ab], abs=0.005)
+    assert erro == pytest.approx({2010: 0.537, 2012: 0.393, 2015: 0.293}[ab], abs=0.005)
+    assert rw == pytest.approx({2010: 0.138, 2012: 0.199, 2015: 0.161}[ab], abs=0.005)
 
 
 def test_desconto_so_usa_o_passado():
@@ -181,8 +181,8 @@ def test_desconto_so_usa_o_passado():
 
 def test_rodada_integrada(tmp_path):
     """Com o E&P do modelo, a produção a mais sai como exportação de petróleo."""
-    e = _rodar("retro2010_oferta_ep", 2010, tmp_path / "ep")
-    r = _rodar("retro2010_oferta", 2010, tmp_path / "ref")
+    e = _rodar("retro_oferta_ep", 2010, tmp_path / "ep")
+    r = _rodar("retro_oferta", 2010, tmp_path / "ref")
     dif = {
         v: e[v, "BR", s, 2019] - r[v, "BR", s, 2019]
         for v, s in (("producao_petroleo", "total"), ("comercio_volume", "petroleo_exportacao"))

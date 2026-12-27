@@ -136,8 +136,8 @@ de 5% do PDE. As diferenças maiores vêm de dois pontos:
 
 ## Teste retroativo
 
-O LFMM-BR calibrado em 2010 e em 2012 e rodado até 2025 está em `docs/retro.md` ("Refino") e em
-`docs/comparacao/retro2010_refino.md` e `retro2012_refino.md`. Dois resultados pesam sobre a
+O LFMM-BR calibrado em 2015, 2012 e 2010 e rodado até 2025 está em `docs/retro.md` ("Refino") e em
+`docs/comparacao/retro2015_refino.md`, `retro2012_refino.md` e `retro2010_refino.md`. Dois resultados pesam sobre a
 projeção: a utilização fixa (nota e) erra mais a carga total do que o passeio aleatório, e os
 rendimentos fixos erravam a divisão entre nafta e gasolina (corrigida pela REF-11). O teste usa uma marca que a projeção não
 usa, `sempre_opera`: a Potiguar tinha, até 2013, só parte da produção registrada na ANP, e sem a

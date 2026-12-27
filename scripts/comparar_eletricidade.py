@@ -3,8 +3,8 @@
 Roda o EMM-BR desde o ano base com a carga e a capacidade realizadas, em quatro versões que
 trocam uma coisa por vez (ver VERSOES). Grava docs/comparacao/retro<ano>_eletricidade.md.
 
-    python scripts/calibrar_retro_eletricidade.py --ano-base 2010
-    python scripts/comparar_eletricidade.py --ano-base 2010
+    python scripts/calibrar_retro_eletricidade.py --ano-base 2015
+    python scripts/comparar_eletricidade.py --ano-base 2015
 """
 
 from __future__ import annotations
@@ -82,12 +82,12 @@ def erro(x: pd.Series, y: pd.Series, ab: int) -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
     y = realizado()
     pastas, t = {}, {}
     for nome, entradas in VERSOES.items():
-        pasta, estado = rodar(ab, "retro2010_eletricidade", entradas)
+        pasta, estado = rodar(ab, "retro_eletricidade", entradas)
         pastas[nome], t[nome] = pasta.name, geracao(estado)
     fontes = {**FONTES, "despachaveis": "gás, carvão e óleo"}
     L = [

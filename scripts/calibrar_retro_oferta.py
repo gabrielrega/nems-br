@@ -16,7 +16,7 @@ Usa os motores de scripts/calibrar_retro.py (rode antes). Gera:
   dados/parametros/retro/calibracao_refino_<ano>.yaml
   dados/espelhos/retro/refino_<ano>_<utilizacao>.parquet
 
-    python scripts/calibrar_retro_oferta.py [--ano-base 2010]
+    python scripts/calibrar_retro_oferta.py [--ano-base 2015]
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ AVISO = "# Gerado por scripts/calibrar_retro_oferta.py. Não edite à mão.\n"
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
     anos = list(range(ab, ANO_FIM + 1))
 

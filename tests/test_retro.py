@@ -11,8 +11,8 @@ from nemsbr.retro import historico as h
 from nucleo.rodada import Rodada
 
 RAIZ = Path(__file__).resolve().parents[1]
-AB = 2010
-CONFIG = "config/rodadas/retro2010.yaml"
+AB = 2015
+CONFIG = "config/rodadas/retro.yaml"
 
 
 def _cal(nome):
@@ -24,7 +24,7 @@ def test_rodada_sobrepoe_parametros_com_campos_das_entradas():
     r = Rodada(CONFIG, RAIZ, {"tendencia": "pre_amostra"})
     por_modulo = {c.modulo: c for c in r.contratos}
     assert por_modulo["residencial"].parametros["calibracao"] == (
-        "dados/parametros/retro/calibracao_demandas_2010_pre_amostra.yaml"
+        "dados/parametros/retro/calibracao_demandas_2015_pre_amostra.yaml"
     )
     assert por_modulo["motores_realizados"].fonte.endswith(
         "motores_{retro_ano_base}_{tendencia}.parquet"
@@ -80,7 +80,7 @@ def test_motores_historicos():
 
 def test_precos_realizados_batem_com_a_calibracao_de_2025():
     """O mesmo caminho de preços dá, em 2025, os preços das calibrações da projeção."""
-    mot = pd.read_parquet(RAIZ / "dados/espelhos/retro/motores_2010_nenhuma.parquet")
+    mot = pd.read_parquet(RAIZ / "dados/espelhos/retro/motores_2015_nenhuma.parquet")
     f2 = _cal("calibracao_fase2.yaml")
     for r in h.REGIOES:
         for p in ("gasolina_c", "etanol_hidratado", "diesel_b"):
@@ -157,11 +157,11 @@ def test_tendencia_muda_so_o_que_deve(comparacoes):
 
 
 def test_industria_por_segmento_explica_o_consumo(comparacoes):
-    """Com a produção física dos segmentos e sem tendência, a indústria erra menos de 2% na
-    média (com o índice único de valor adicionado, 9,8%); por segmento, o erro é maior."""
+    """Com a produção física dos segmentos e sem tendência, a indústria erra menos de 3% na
+    média desde 2015; por segmento, o erro é maior."""
     _, df, _ = comparacoes["nenhuma"]
     m = cmp.metricas(df, AB)
-    assert m[m.serie == "industrial"].mape.iloc[0] < 2.0
+    assert m[m.serie == "industrial"].mape.iloc[0] < 3.0
     seg = m[m.nivel == "segmento"]
     assert len(seg) == 11
     d = df[df.nivel == "segmento"].groupby("ano")[["modelo", "observado"]].sum()

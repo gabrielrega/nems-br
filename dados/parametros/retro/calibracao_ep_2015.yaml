@@ -1,0 +1,31 @@
+# Gerado por scripts/calibrar_retro_ep.py. Não edite à mão.
+ano_base: 2015
+edicao_pde: 2024
+unidades:
+  petroleo: mil b/d
+  gas: milhões m³/d (gás natural líquido)
+producao_petroleo_ano_base: 2437.44
+gas_disponivel_ano_base: 55.9193
+escala_petroleo_anp_pde: 0.973419
+escala_gas_anp_pde: 1.048611
+elasticidade_oferta: 0.25
+janela_expectativa:
+  de: 7
+  ate: 3
+classes_que_respondem_a_preco:
+- contingente
+- nao_descoberto_empresas
+- nao_descoberto_uniao
+brent_historico:
+  2008: 96.94
+  2009: 61.74
+  2010: 79.61
+  2011: 111.26
+  2012: 111.63
+  2013: 108.56
+  2014: 98.97
+  2015: 52.32
+notas:
+- 'Teste retroativo (fase 5, etapa 3): referência do PDE 2024, na escala da ANP de 2015; depois de 2024,
+  a extrapolação da projeção.'
+- Brent nominal (EIA); o do PDE levado a dólares correntes pelo CPI dos EUA.

@@ -4,7 +4,7 @@ Grava docs/comparacao/retro<ano>.md e, em cada pasta de rodada, comparacao.parqu
 realizado por série e ano).
 
     python scripts/calibrar_retro.py      # uma vez, ou depois de mudar a calibração
-    python scripts/comparar_retro.py [--ano-base 2010]
+    python scripts/comparar_retro.py [--ano-base 2015]
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ VARIANTES = {
 }
 
 
-CONFIG = "config/rodadas/retro2010.yaml"
+CONFIG = "config/rodadas/retro.yaml"
 
 
 def rodar(ano_base: int, variante: str, config: str = CONFIG) -> tuple[Path, pd.DataFrame, dict]:
@@ -74,7 +74,7 @@ def _abs(x: float) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
 
     ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
@@ -108,7 +108,7 @@ def main() -> int:
         "Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md`.",
         "",
         f"Demandas setoriais e transporte rodoviário recalibrados no BEN de {ab} e rodados até "
-        f"{ult} com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo "
+        f"{ult} com os motores realizados (`config/rodadas/retro.yaml`). Erros do modelo "
         f"contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), "
         f"{ab + 1}–{ult}. MAPE: erro absoluto médio; viés: erro médio com sinal.",
         "",

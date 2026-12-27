@@ -1,9 +1,9 @@
 """Calibra o E&P do teste retroativo (fase 5, etapa 3) com o PDE da época.
 
 O HSM-BR parte da trajetória do PDE. Com o PDE 2035 o teste seria circular; aqui a referência é a
-edição que começa no ano base: PDE 2019 (publicado em 2010) e PDE 2021 (de 2012). O resto é o da
-projeção: escala da ANP no ano base, elasticidade, janela da expectativa de preço, classes que
-respondem e extrapolação depois do último ano da edição.
+edição que começa no ano base: PDE 2019 (publicado em 2010), PDE 2021 (de 2012) e PDE 2024 (de
+2015). O resto é o da projeção: escala da ANP no ano base, elasticidade, janela da expectativa de
+preço, classes que respondem e extrapolação depois do último ano da edição.
 
 O Brent do modelo é o nominal da EIA. O do PDE está em dólares constantes; aqui ele é levado a
 dólares de cada ano pelo índice de preços realizado dos EUA, para a razão entre os dois não
@@ -13,7 +13,7 @@ Gera:
   dados/parametros/retro/calibracao_ep_<ano>.yaml
   dados/espelhos/retro/ep_<ano>.parquet   referência por classe, Brent do PDE e Brent realizado
 
-    python scripts/calibrar_retro_ep.py [--ano-base 2010]
+    python scripts/calibrar_retro_ep.py [--ano-base 2015]
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 from nemsbr.hsm import calibracao as ce  # noqa: E402
 
 ANO_FIM = 2025
-EDICOES = {2010: 2019, 2012: 2021}  # ano base: edição do PDE que começa nele
+EDICOES = {2010: 2019, 2012: 2021, 2015: 2024}  # ano base: edição do PDE que começa nele
 AVISO = "# Gerado por scripts/calibrar_retro_ep.py. Não edite à mão.\n"
 
 
@@ -41,7 +41,7 @@ def _ler(nome: str) -> pd.DataFrame:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010, choices=EDICOES)
+    ap.add_argument("--ano-base", type=int, default=2015, choices=EDICOES)
     ab = ap.parse_args().ano_base
     edicao = EDICOES[ab]
     anos = list(range(ab, ANO_FIM + 1))

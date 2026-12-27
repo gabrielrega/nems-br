@@ -4,8 +4,8 @@ Roda o HSM-BR desde o ano base com a referência do PDE da época e o Brent real
 integrada com o E&P do modelo, comparada à mesma rodada com a produção realizada. Grava
 docs/comparacao/retro<ano>_ep.md.
 
-    python scripts/calibrar_retro_ep.py --ano-base 2010
-    python scripts/comparar_ep.py --ano-base 2010
+    python scripts/calibrar_retro_ep.py --ano-base 2015
+    python scripts/comparar_ep.py --ano-base 2015
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ def erro_medio(t: pd.DataFrame, inicio: int, fim: int) -> pd.Series:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
     anos = list(range(ab, FIM + 1))
     cal = yaml.safe_load(
@@ -74,9 +74,9 @@ def main() -> int:
     )
     edicao = cal["edicao_pde"]
     obs = ce.realizado(pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet"), anos)
-    pasta, estado = rodar(ab, "retro2010_ep")
-    pasta_i, integrada = rodar(ab, "retro2010_oferta_ep")
-    pasta_r, com_realizado = rodar(ab, "retro2010_oferta")
+    pasta, estado = rodar(ab, "retro_ep")
+    pasta_i, integrada = rodar(ab, "retro_oferta_ep")
+    pasta_r, com_realizado = rodar(ab, "retro_oferta")
 
     L = [
         f"# Teste retroativo do E&P desde {ab} (fase 5, etapa 3)",

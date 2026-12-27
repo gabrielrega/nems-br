@@ -96,6 +96,6 @@ def test_plano_acrescenta_diesel_e_qav_desde_2030(tmp_path):
 
 def test_parametros_do_qav():
     c = yaml.safe_load((RAIZ / "dados/parametros/calibracao_qav_refino.yaml").read_text("utf-8"))
-    assert set(c) == {2010, 2012, 2025}
+    assert set(c) == {2010, 2012, 2015, 2025}
     for x in c.values():
         assert 0.5 < x["parcela_diesel"] < 0.9

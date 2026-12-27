@@ -1,14 +1,14 @@
-nome: retro2010_oferta
+nome: retro_oferta
 descricao: >
-  Teste retroativo, etapa 3 (oferta), integrada: a rodada de retro2010_precos com o refino do
+  Teste retroativo, etapa 3 (oferta), integrada: a rodada de retro_precos com o refino do
   LFMM-BR no lugar da carga realizada das refinarias. A demanda de gasolina, diesel e GLP sai dos
   módulos de demanda, e o consumo do setor energético segue a carga do modelo. Comparação:
   scripts/comparar_refino.py.
 anos:
-  inicio: 2010
+  inicio: "{retro_ano_base}"
   fim: 2025
 entradas:
-  retro_ano_base: 2010
+  retro_ano_base: 2015
   tendencia: nenhuma
   elasticidade_diesel: -0.3
   vendas_leves: realizadas

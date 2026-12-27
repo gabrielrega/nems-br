@@ -128,8 +128,9 @@ def servidor(input, output, session, tela: Tela) -> None:
         texto = " ".join(str(c.get("descricao", "")).split())
         frase = DESCRICOES.get(Path(cfg).stem) or texto.split(". ")[0].rstrip(".") + "."
         anos = c["anos"]
+        inicio = str(anos["inicio"]).format(**(c.get("entradas") or {}))
         return ui.p(
-            f"De {anos['inicio']} a {anos['fim']}, {len(c['modulos'])} módulos. ",
+            f"De {inicio} a {anos['fim']}, {len(c['modulos'])} módulos. ",
             ui.span(frase, title=texto),
             class_="sec peq",
         )

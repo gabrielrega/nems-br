@@ -2,7 +2,7 @@
 
 O E&P do modelo segue o PDE. Para testá-lo com o que se sabia na época, junta a produção de petróleo
 e de gás natural das edições de 2019 a 2034 (por classe de recurso, onde a edição publica) e o Brent
-suposto nas edições de 2019 e 2021. Grava:
+suposto nas edições de 2019, 2021 e 2024. Grava:
 
   dados/base/pde_edicoes/producao.parquet   edicao, produto, classe, ano, valor. Petróleo em milhões
                                             de b/d; gás bruto e líquido em milhões de m³/d
@@ -94,7 +94,11 @@ GRAFICOS = {
         2034: (34, (68.0, 134.0)),
     },
 }
-BRENT = {2019: (173, "Tabela 125", 2008), 2021: (215, "Tabela 119", 2011)}
+BRENT = {
+    2019: (173, "Tabela 125", 2008),
+    2021: (215, "Tabela 119", 2011),
+    2024: (270, "Tabela 122", 2014),
+}
 PRIMEIRO_ANO = {2030: 2021, 2031: 2021, 2032: 2022, 2034: 2024}  # nas outras, edição − 9
 # No PDE 2023, as classes do gás líquido de 2018 somam 0,34 a menos que o total publicado.
 TOLERANCIA = {"petroleo": 0.003, "gas_bruto": 0.01, "gas_liquido": 0.35}

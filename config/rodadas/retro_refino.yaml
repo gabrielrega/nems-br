@@ -1,13 +1,13 @@
-nome: retro2010_refino
+nome: retro_refino
 descricao: >
   Teste retroativo, etapa 3 (oferta), refino isolado: o LFMM-BR calibrado no ano base, com a
   capacidade, o petróleo nacional e a demanda de derivados realizados. A entrada utilizacao escolhe
   a do ano base (fixa) ou a observada (realizada). Comparação: scripts/comparar_refino.py.
 anos:
-  inicio: 2010
+  inicio: "{retro_ano_base}"
   fim: 2025
 entradas:
-  retro_ano_base: 2010
+  retro_ano_base: 2015
   utilizacao: fixa
 convergencia:
   tolerancia: 0.001

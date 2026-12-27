@@ -1,13 +1,13 @@
-nome: retro2010_completa
+nome: retro_completa
 descricao: >
   Teste retroativo, etapa 3 (oferta), completa: demandas, preços, refino, balanço de gás e despacho do
   modelo. A produção de petróleo e o gás disponível são os realizados.
   Comparação: scripts/comparar_gas.py.
 anos:
-  inicio: 2010
+  inicio: "{retro_ano_base}"
   fim: 2025
 entradas:
-  retro_ano_base: 2010
+  retro_ano_base: 2015
   tendencia: nenhuma
   elasticidade_diesel: -0.3
   vendas_leves: realizadas

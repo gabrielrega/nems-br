@@ -22,9 +22,9 @@ Nessas rodadas, o Brasil é uma região própria, que sai inteira do NEMS-BR, e 
 `docs/weps_brasil.md`, e a tabela de
 definições, em `docs/comparacao/fronteira_brasil.md`.
 
-**Situação do NEMS-BR: fase 5 encerrada, com o portão do teste retroativo não cumprido.** Todos os módulos previstos rodam sem o PDE. No teste desde 2010,
-o consumo total erra 1,4%, mas só 1 de 6 agregados fica dentro de 3% e 17 de 24 setores e regiões, dentro de 10%. O que falta pede dado novo
-(`docs/retro.md`, "Fechamento da fase 5").
+**Situação do NEMS-BR: fase 5 encerrada, com o portão do teste retroativo não cumprido.** Todos os módulos previstos rodam sem o PDE. No teste, que
+desde 27/12/2026 parte de 2015 (antes, de 2010), o consumo total erra 1,7%; 3 de 6 agregados ficam dentro de 3% e 20 de 24 setores e regiões, dentro de 10%
+(`docs/retro.md`).
 
 **Fase 5, hidrogênio e captura de CO2.** O HMM-BR escolhe entre reforma do gás, reforma com captura e eletrólise; o CCATS-BR captura CO2 do etanol, do hidrogênio e da
 siderurgia quando o preço de carbono paga. Na referência, só entra o projeto em obra de Lucas do Rio Verde; a captura mais barata, a do etanol, custa US$ 71 por tonelada
@@ -72,7 +72,7 @@ combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam
 Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 459 em 2035 (PDE: 516) e 451 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
 e a resposta do modelo é um piso (`docs/estimacao/carbono.md`, `docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
-**Fase 5, etapa 3 (teste retroativo da oferta).** As
+**Fase 5, etapa 3 (teste retroativo da oferta; números da base 2010, anterior à mudança para 2015).** As
 demandas setoriais e o TDM-BR, recalibrados no BEN de 2010 e alimentados com os motores
 realizados até 2025, reproduzem 2010 e convergem, mas não cumprem o portão do plano: a
 divisão regional do etanol hidratado e a do diesel, a lenha das casas e a eletricidade dos prédios
@@ -93,8 +93,8 @@ realizada, mas a utilização fixa erra a carga total mais do que o passeio alea
 que as usinas não aproveitam, com um piso térmico alto demais; a correção, já na projeção, corta o erro
 das térmicas de 66% para 20% por origem móvel, com valor para a água guardada, piso pelo que roda fora do
 mérito e custo por usina a gás. Desenho, resultado e próximos passos em
-`docs/retro.md`; números em `docs/comparacao/retro2010.md` e, com ano base 2012,
-`docs/comparacao/retro2012.md` (por etapa: `retro<ano>_precos.md`,
+`docs/retro.md`; números em `docs/comparacao/retro2015.md` e, com os outros anos base,
+`retro2010.md` e `retro2012.md` (por etapa: `retro<ano>_precos.md`,
 `_refino.md`, `_ep.md`, `_eletricidade.md` e `_gas.md`, na mesma pasta).
 
 **Fase 4 concluída (etapa 3b: tarifa de eletricidade).** O EFP-BR forma a tarifa
@@ -200,7 +200,7 @@ nems rodar config/rodadas/fase3.yaml                  # fase 3 (petróleo e gás
 nems rodar config/rodadas/fase2.yaml                  # fase 2 (primeiro laço)
 nems rodar config/rodadas/fase2.yaml --entrada cenario_brent=alto
 nems rodar config/rodadas/mvp_fase1.yaml              # MVP da fase 1 (só IEM-BR)
-nems rodar config/rodadas/retro2010.yaml --entrada tendencia=pre_amostra  # teste retroativo
+nems rodar config/rodadas/retro.yaml --entrada tendencia=pre_amostra  # teste retroativo
 nems rodar config/rodadas/fase5.yaml --entrada cenario_pib=baixo --titulo "PIB fraco"  # nome na interface
 nems brent gerar meu_cenario --nivel-longo-prazo 85    # novo cenário sintético
 nems interface                                         # interface em http://127.0.0.1:8000
@@ -531,7 +531,7 @@ gases somam o total; seca e PIB maior aumentam as emissões.
 ## Teste retroativo (fase 5, etapas 1 a 3)
 
 ```bash
-python scripts/calibrar_retro.py   # calibração no BEN de 2010 e motores realizados até 2025
+python scripts/calibrar_retro.py   # calibração no BEN de 2015 e motores realizados até 2025
 python scripts/comparar_retro.py   # roda as variantes de tendência e compara com o BEN
 python scripts/avaliar_flex.py        # escolha da equação dos flex (origem móvel)
 python scripts/montar_base_eficiencia.py # km por litro por safra (inventário veicular)
@@ -539,45 +539,46 @@ python scripts/avaliar_diesel.py         # atividade que move o diesel dos camin
 python scripts/avaliar_eficiencia.py     # eficiência por safra: origem móvel, desvio contra o PDE e cenários
 python scripts/avaliar_energetico.py  # escolha dos motores do setor energético (origem móvel)
 python scripts/montar_base_edificios.py  # vendas de eletrodomésticos (PMC) e área comercial (EPE)
+python scripts/avaliar_gas_energetico.py  # gás das plataformas e das refinarias no BEN
 python scripts/avaliar_edificios.py   # escolha dos motores da eletricidade dos edifícios
 python scripts/avaliar_coccao.py      # escolha da escala e da renda no GLP e na lenha das casas
 python scripts/montar_base_precos.py  # preços dos produtores (ANP) e oferta de etanol (Conab, BEN)
 python scripts/comparar_precos.py     # etapa 2: preços do modelo contra os realizados
 python scripts/avaliar_precos.py      # equações de preço contra passeio aleatório e AR(1)
 python scripts/montar_base_refino.py     # capacidade por refinaria, 2005–2025 (Anuário da ANP)
-python scripts/calibrar_retro_oferta.py  # etapa 3: refino calibrado em 2010 (depois de calibrar_retro)
+python scripts/calibrar_retro_oferta.py  # etapa 3: refino calibrado em 2015 (depois de calibrar_retro)
 python scripts/comparar_refino.py     # refino isolado e integrado contra a ANP
 python scripts/avaliar_refino.py      # utilização das refinarias contra passeio aleatório e AR(1)
 python scripts/montar_base_pde_ep.py  # petróleo, gás e Brent nas edições do PDE desde a de 2019 (240 MB)
-python scripts/calibrar_retro_ep.py   # etapa 3: E&P em 2010 com o PDE da época
+python scripts/calibrar_retro_ep.py   # etapa 3: E&P em 2015 com o PDE 2024
 python scripts/comparar_ep.py         # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py          # o PDE como referência contra passeio aleatório e AR(1)
 python scripts/montar_base_eletricidade.py     # etapa 3: séries do ONS desde 2006 (baixa 730 MB)
 python scripts/montar_base_termicas.py         # térmicas por motivo, custo por usina e o ano em curso (130 MB)
 python scripts/montar_base_gas.py              # importação de gás por origem (Anuário da ANP)
-python scripts/calibrar_retro_eletricidade.py  # despacho e balanço de gás em 2010
+python scripts/calibrar_retro_eletricidade.py  # despacho e balanço de gás em 2015
 python scripts/comparar_eletricidade.py        # despacho isolado contra o ONS
 python scripts/comparar_gas.py                 # gás isolado e rodada completa contra o BEN
 python scripts/avaliar_despacho.py             # despacho por origem móvel, com as correções
 python scripts/sensibilidade_despacho.py       # o peso das correções na projeção
 ```
 
-A rodada `config/rodadas/retro2010.yaml` troca a calibração das demandas e do TDM-BR pela do
-ano base 2010 (`dados/parametros/retro/`) e põe no lugar da atividade e das premissas do PDE um
+A rodada `config/rodadas/retro.yaml` troca a calibração das demandas e do TDM-BR pela do
+ano base, 2015 por padrão (`dados/parametros/retro/`; 2010 e 2012 também existem), e põe no lugar da atividade e das premissas do PDE um
 espelho com os motores realizados (`contratos/retro/motores.yaml`): PIB e valor adicionado, produção dos segmentos industriais,
 população, domicílios, estoques dos edifícios, preços da ANP, teores de anidro e biodiesel, frota flex, carga das
 refinarias e produção de petróleo. A entrada `tendencia` escolhe entre `nenhuma` (τ = 0) e
-`pre_amostra` (tendência de 2001–2010). Tarifas de eletricidade e preços do gás ainda não têm
+`pre_amostra` (tendência dos dez anos até o ano base). Tarifas de eletricidade e preços do gás ainda não têm
 série realizada.
 
-Na etapa 2 (`config/rodadas/retro2010_precos.yaml`), os preços da gasolina, do etanol, do diesel, do
+Na etapa 2 (`config/rodadas/retro_precos.yaml`), os preços da gasolina, do etanol, do diesel, do
 GLP e do GNV saem dos módulos da projeção, movidos pelo Brent, pelo câmbio e pela oferta de etanol
 realizados (`contratos/retro/motores_precos.yaml`).
 
-Na etapa 3, o refino roda isolado, com a demanda realizada (`config/rodadas/retro2010_refino.yaml`,
+Na etapa 3, o refino roda isolado, com a demanda realizada (`config/rodadas/retro_refino.yaml`,
 entrada `utilizacao`: `fixa` ou `realizada`), ou ligado às demandas e aos preços do modelo
-(`config/rodadas/retro2010_oferta.yaml`). O E&P roda com a referência do PDE que existia no ano base, isolado
-(`config/rodadas/retro2010_ep.yaml`) ou na rodada integrada (`config/rodadas/retro2010_oferta_ep.yaml`). O
+(`config/rodadas/retro_oferta.yaml`). O E&P roda com a referência do PDE que existia no ano base, isolado
+(`config/rodadas/retro_ep.yaml`) ou na rodada integrada (`config/rodadas/retro_oferta_ep.yaml`). O
 balanço de gás e o despacho ainda não entraram.
 
 Uma rodada pode trocar parâmetros de um módulo sem duplicar o contrato: na lista `modulos`, o
@@ -587,7 +588,7 @@ item aceita `parametros` (e `fonte`, nos espelhos), com campos das entradas como
 Testes (`tests/test_retro.py`): a troca de parâmetros, as séries dos motores, os preços
 realizados contra as calibrações de 2025, a reprodução do ano base e a convergência das duas
 variantes. O portão do plano (agregados até 3%, setores e regiões até 10%) é medido em
-`docs/comparacao/retro2010.md` e ainda não é cumprido.
+`docs/comparacao/retro2015.md` e ainda não é cumprido.
 
 ## WEPS (trilha internacional, etapas W1 e W2)
 

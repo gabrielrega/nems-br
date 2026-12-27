@@ -1,0 +1,332 @@
+# Gerado por scripts/calibrar_retro_oferta.py. Não edite à mão.
+ano_base: 2015
+unidades:
+  carga: mil b/d
+  produtos: mil m³/ano
+  comercio: mil b/d
+refinarias:
+  lubnor:
+    capacidade: 9.434715
+    carga: 8.4753
+    utilizacao: 0.89831
+    fracao_petroleo_na_carga: 0.988791
+    rendimentos:
+      asfalto: 0.410279
+      coque: 0.0
+      gasolina_a: 0.0
+      glp: 0.009747
+      lubrificante: 0.147313
+      nafta: 0.0
+      parafina: 0.0
+      querosene_de_aviacao: 0.0
+      solvente: 0.0
+      oleo_combustivel: 0.315077
+      oleo_diesel: 0.066548
+      outros: 0.0
+  potiguar:
+    capacidade: 37.73886037012387
+    carga: 33.9212
+    utilizacao: 0.89884
+    fracao_petroleo_na_carga: 1.0
+    rendimentos:
+      asfalto: 0.0
+      coque: 0.0
+      gasolina_a: 0.294035
+      glp: 0.0
+      lubrificante: 0.0
+      nafta: 0.0
+      parafina: 0.0
+      querosene_de_aviacao: 0.057148
+      solvente: 0.0
+      oleo_combustivel: 0.626309
+      oleo_diesel: 0.126843
+      outros: 0.099412
+  recap:
+    capacidade: 62.8981
+    carga: 40.5421
+    utilizacao: 0.644568
+    fracao_petroleo_na_carga: 0.997469
+    rendimentos:
+      asfalto: 0.0
+      coque: 0.0
+      gasolina_a: 0.340527
+      glp: 0.098148
+      lubrificante: 0.0
+      nafta: 0.014106
+      parafina: 0.0
+      querosene_de_aviacao: 0.0
+      solvente: 0.032787
+      oleo_combustivel: 0.027399
+      oleo_diesel: 0.484036
+      outros: 0.077357
+  reduc:
+    capacidade: 251.5924
+    carga: 200.8782
+    utilizacao: 0.798427
+    fracao_petroleo_na_carga: 0.981966
+    rendimentos:
+      asfalto: 0.007835
+      coque: 0.042313
+      gasolina_a: 0.155133
+      glp: 0.074071
+      lubrificante: 0.041708
+      nafta: 0.120764
+      parafina: 0.001373
+      querosene_de_aviacao: 0.104218
+      solvente: 0.0
+      oleo_combustivel: 0.211642
+      oleo_diesel: 0.256696
+      outros: 0.062688
+  refap:
+    capacidade: 220.14335
+    carga: 175.7492
+    utilizacao: 0.79834
+    fracao_petroleo_na_carga: 0.988621
+    rendimentos:
+      asfalto: 0.015867
+      coque: 0.025415
+      gasolina_a: 0.270768
+      glp: 0.081074
+      lubrificante: 0.0
+      nafta: 0.04847
+      parafina: 0.0
+      querosene_de_aviacao: 0.02158
+      solvente: 3.6e-05
+      oleo_combustivel: 0.035946
+      oleo_diesel: 0.492902
+      outros: 0.020326
+  refmat:
+    capacidade: 377.388
+    carga: 260.8024
+    utilizacao: 0.691072
+    fracao_petroleo_na_carga: 0.933938
+    rendimentos:
+      asfalto: 0.00642
+      coque: 0.0
+      gasolina_a: 0.199561
+      glp: 0.071599
+      lubrificante: 0.005408
+      nafta: 0.051881
+      parafina: 0.007991
+      querosene_de_aviacao: 0.014456
+      solvente: 8.0e-05
+      oleo_combustivel: 0.278841
+      oleo_diesel: 0.357323
+      outros: 0.020073
+  regap:
+    capacidade: 166.050984
+    carga: 152.6239
+    utilizacao: 0.919139
+    fracao_petroleo_na_carga: 0.98925
+    rendimentos:
+      asfalto: 0.055162
+      coque: 0.05684
+      gasolina_a: 0.227929
+      glp: 0.079973
+      lubrificante: 0.0
+      nafta: 0.0
+      parafina: 0.0
+      querosene_de_aviacao: 0.080349
+      solvente: 0.0
+      oleo_combustivel: 0.087294
+      oleo_diesel: 0.440343
+      outros: 0.000514
+  repar:
+    capacidade: 213.85354
+    carga: 198.4996
+    utilizacao: 0.928203
+    fracao_petroleo_na_carga: 0.991096
+    rendimentos:
+      asfalto: 0.024331
+      coque: 0.052832
+      gasolina_a: 0.255468
+      glp: 0.070734
+      lubrificante: 0.0
+      nafta: 0.001391
+      parafina: 0.0
+      querosene_de_aviacao: 0.02727
+      solvente: 0.004203
+      oleo_combustivel: 0.069611
+      oleo_diesel: 0.490318
+      outros: 0.042146
+  replan:
+    capacidade: 433.996
+    carga: 394.5643
+    utilizacao: 0.909143
+    fracao_petroleo_na_carga: 0.975919
+    rendimentos:
+      asfalto: 0.017144
+      coque: 0.068456
+      gasolina_a: 0.249062
+      glp: 0.059246
+      lubrificante: 0.0
+      nafta: 0.000711
+      parafina: 0.0
+      querosene_de_aviacao: 0.039429
+      solvente: 0.0
+      oleo_combustivel: 0.052724
+      oleo_diesel: 0.527205
+      outros: 0.024601
+  revap:
+    capacidade: 251.5924004674964
+    carga: 244.5648
+    utilizacao: 0.972068
+    fracao_petroleo_na_carga: 0.980751
+    rendimentos:
+      asfalto: 0.015436
+      coque: 0.045527
+      gasolina_a: 0.214502
+      glp: 0.0719
+      lubrificante: 0.0
+      nafta: 0.053594
+      parafina: 0.0
+      querosene_de_aviacao: 0.129801
+      solvente: 0.00016
+      oleo_combustivel: 0.142054
+      oleo_diesel: 0.340073
+      outros: 0.015347
+  rnest:
+    capacidade: 70.0
+    carga: 63.3575
+    utilizacao: 0.905107
+    fracao_petroleo_na_carga: 0.822625
+    rendimentos:
+      asfalto: 0.0
+      coque: 0.071064
+      gasolina_a: 0.0
+      glp: 0.016548
+      lubrificante: 0.0
+      nafta: 0.14196
+      parafina: 0.0
+      querosene_de_aviacao: 0.0
+      solvente: 0.0
+      oleo_combustivel: 0.055503
+      oleo_diesel: 0.603544
+      outros: 0.0
+  rpbc:
+    capacidade: 169.82487016556036
+    carga: 157.4297
+    utilizacao: 0.927012
+    fracao_petroleo_na_carga: 0.998335
+    rendimentos:
+      asfalto: 0.0
+      coque: 0.067794
+      gasolina_a: 0.231991
+      glp: 0.038546
+      lubrificante: 0.0
+      nafta: 0.00817
+      parafina: 0.0
+      querosene_de_aviacao: 0.0
+      solvente: 0.017524
+      oleo_combustivel: 0.051869
+      oleo_diesel: 0.530987
+      outros: 0.022003
+  ssoil:
+    capacidade: 0.0
+    carga: 0.0
+    utilizacao: 0.852902
+    fracao_petroleo_na_carga: 0.995155
+    rendimentos:
+      asfalto: 0.0
+      coque: 0.0
+      gasolina_a: 1.140953
+      glp: 0.0
+      lubrificante: 0.0
+      nafta: 0.021035
+      parafina: 0.0
+      querosene_de_aviacao: 0.0
+      solvente: 0.0
+      oleo_combustivel: 0.003869
+      oleo_diesel: 0.034383
+      outros: 0.0
+    ano_dos_rendimentos: 2025
+formuladoras:
+  dax:
+    carga: 0.8724
+    soma_rendimentos: 0.969
+  ream:
+    carga: 35.163
+    soma_rendimentos: 1.073
+  refit:
+    carga: 6.7805
+    soma_rendimentos: 1.008
+  riograndense:
+    carga: 9.8198
+    soma_rendimentos: 1.145
+fracao_petroleo_nacional: 0.854118
+producao_outros:
+  asfalto: 82.833
+  coque: 0.0
+  gasolina_a: 2127.194
+  glp: 3018.151
+  lubrificante: 0.0
+  nafta: 498.867
+  parafina: 0.0
+  querosene_de_aviacao: 119.904
+  solvente: 68.64
+  oleo_combustivel: 356.988
+  oleo_diesel: 1093.569
+  outros: 36.456
+producao_formuladoras:
+  asfalto: 82.833
+  coque: 0.0
+  gasolina_a: 930.286
+  glp: 103.759
+  lubrificante: 0.0
+  nafta: 498.867
+  parafina: 0.0
+  querosene_de_aviacao: 119.904
+  solvente: 64.528
+  oleo_combustivel: 356.988
+  oleo_diesel: 1093.569
+  outros: 36.456
+glp_plantas_gas_natural_ben: 2644.897
+exportacao_cruzada_minima:
+  asfalto: 2.3912
+  coque: 7.6329
+  gasolina_a: 10.5037
+  glp: 0.4732
+  lubrificante: 1.6249
+  nafta: 0.0
+  parafina: 0.242
+  querosene_de_aviacao: 51.1567
+  solvente: 11.035
+  oleo_combustivel: 145.7581
+  oleo_diesel: 1.4007
+consumo_aparente:
+  asfalto: 1884.662
+  coque: 7488.279
+  gasolina_a: 28785.135
+  glp: 13504.512
+  lubrificante: 1196.097
+  nafta: 11612.809
+  parafina: 148.379
+  querosene_de_aviacao: 4062.167
+  solvente: 447.084
+  oleo_combustivel: 6235.619
+  oleo_diesel: 56316.425
+residuo_demanda:
+  gasolina_a: -1415.545
+  oleo_diesel: 3104.619
+producao_petroleo: 2437.44
+residuo_exportacao_petroleo: 95.606
+residuo_importacao_petroleo: 49.924
+tep_m3:
+  glp: 0.61272
+  nafta: 0.746226
+  gasolina_a: 0.77168
+  querosene_de_aviacao: 0.83096
+  oleo_diesel: 0.8484
+  oleo_combustivel: 0.959
+  coque: 0.87256
+  asfalto: 1.003475
+  lubrificante: 0.8855
+  solvente: 0.781755
+  parafina: 0.869235
+  outros: 0.88128
+absorcao_upgn: 1.0
+notas:
+- 'Teste retroativo (fase 5, etapa 3): ano base 2015; refinarias e formuladoras da projeção.'
+- Exportação de combustível de bordo somada ao QAV (aeronaves) e ao óleo combustível (navios), como a
+  ANP publica desde 2019.
+- O GLP das plantas de gás segue o BEN (gas_upgn do espelho, ano base = 1).

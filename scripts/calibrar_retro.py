@@ -22,7 +22,7 @@ leves sai do módulo de frota, com as vendas da Anfavea (realizadas) ou a equaç
 Ficam sem preço realizado, e por isso sem efeito de preço nesta etapa: tarifas de
 eletricidade, gás canalizado e óleo combustível.
 
-Na etapa 2 (config/rodadas/retro2010_precos.yaml) os preços saem dos módulos da projeção; o mesmo
+Na etapa 2 (config/rodadas/retro_precos.yaml) os preços saem dos módulos da projeção; o mesmo
 espelho traz o Brent, o câmbio, os preços de importação (IEM-14 com a razão do ano base) e a oferta
 de etanol ao preço do ano base.
 
@@ -34,7 +34,7 @@ Gera, para cada variante:
   dados/espelhos/retro/motores_<ano>_<variante>.parquet
   dados/base/anp/precos_glp_gnv_mensal.parquet (dos arquivos de preços da ANP em build/fontes)
 
-    python scripts/calibrar_retro.py [--ano-base 2010]
+    python scripts/calibrar_retro.py [--ano-base 2015]
 """
 
 from __future__ import annotations
@@ -167,7 +167,7 @@ def _precos_ano_base(ab: int, brent, cambio, paridade: dict, glp_gnv) -> dict:
 
 def main() -> int:  # noqa: PLR0915
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
     anos = list(range(ab, ANO_FIM + 1))
     anos_pre = list(range(ab - JANELA_TENDENCIA + 1, ab + 1))

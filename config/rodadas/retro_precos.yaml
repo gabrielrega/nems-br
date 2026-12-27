@@ -1,13 +1,13 @@
-nome: retro2010_precos
+nome: retro_precos
 descricao: >
-  Teste retroativo, etapa 2 (preços endógenos): a mesma rodada de retro2010, com os preços da
+  Teste retroativo, etapa 2 (preços endógenos): a mesma rodada de retro, com os preços da
   gasolina C, do etanol, do diesel B, do GLP e do GNV calculados pelos módulos da projeção a partir
   do Brent, do câmbio e da oferta de etanol realizados. Comparação: scripts/comparar_precos.py.
 anos:
-  inicio: 2010
+  inicio: "{retro_ano_base}"
   fim: 2025
 entradas:
-  retro_ano_base: 2010
+  retro_ano_base: 2015
   tendencia: nenhuma
   elasticidade_diesel: -0.3
   vendas_leves: realizadas

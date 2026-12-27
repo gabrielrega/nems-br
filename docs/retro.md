@@ -1,29 +1,33 @@
 # Teste retroativo (fase 5)
 
-O teste retroativo pergunta: se o modelo tivesse sido calibrado em 2010 e alimentado com o que
+O teste retroativo pergunta: se o modelo tivesse sido calibrado em 2015 e alimentado com o que
 de fato aconteceu depois (PIB, população, preços, mistura, frota), quanto ele erraria o consumo
-de 2011 a 2025? Os números estão em `docs/comparacao/retro2010.md`; aqui ficam o desenho e a
+de 2016 a 2025? Os números estão em `docs/comparacao/retro2015.md`; aqui ficam o desenho e a
 leitura.
 
+**O ano base oficial é 2015 desde 27/12/2026; antes, era 2010.** Os scripts e as rodadas aceitam também 2010 e 2012
+(`--ano-base`, entrada `retro_ano_base`), que ficam como conferência. As seções sobre cada módulo foram escritas quando a base
+era 2010 e trazem os números daquela época.
+
 ```bash
-python scripts/calibrar_retro.py     # calibração em 2010 e espelho dos motores realizados
+python scripts/calibrar_retro.py     # calibração em 2015 e espelho dos motores realizados
 python scripts/comparar_retro.py     # roda as duas variantes e grava a comparação
-nems rodar config/rodadas/retro2010.yaml --entrada tendencia=pre_amostra
+nems rodar config/rodadas/retro.yaml --entrada tendencia=pre_amostra
 python scripts/montar_base_precos.py # preços dos produtores (ANP) e oferta de etanol
 python scripts/comparar_precos.py    # etapa 5.2: preços endógenos contra os realizados
 python scripts/avaliar_precos.py     # equações de preço por origem móvel
 python scripts/montar_base_refino.py    # capacidade por refinaria (Anuário da ANP)
-python scripts/calibrar_retro_oferta.py # etapa 5.3: refino em 2010 e motores realizados
+python scripts/calibrar_retro_oferta.py # etapa 5.3: refino em 2015 e motores realizados
 python scripts/comparar_refino.py       # refino isolado e integrado contra a ANP
 python scripts/avaliar_refino.py        # utilização das refinarias por origem móvel
 python scripts/montar_base_pde_ep.py    # edições passadas do PDE: petróleo, gás e Brent (240 MB)
-python scripts/calibrar_retro_ep.py     # E&P em 2010 com o PDE da época
+python scripts/calibrar_retro_ep.py     # E&P em 2015 com o PDE 2024
 python scripts/comparar_ep.py           # E&P isolado e integrado contra a ANP
 python scripts/avaliar_ep.py            # o PDE como referência, edição por edição
 python scripts/montar_base_eletricidade.py    # balanço, afluência e reservatórios do ONS (730 MB)
 python scripts/montar_base_termicas.py        # térmicas por motivo de despacho e custo por usina
 python scripts/montar_base_gas.py             # importação de gás por origem (Anuário da ANP)
-python scripts/calibrar_retro_eletricidade.py # despacho e balanço de gás em 2010
+python scripts/calibrar_retro_eletricidade.py # despacho e balanço de gás em 2015
 python scripts/comparar_eletricidade.py       # despacho isolado contra o ONS
 python scripts/comparar_gas.py                # gás isolado e rodada completa contra o BEN
 python scripts/avaliar_despacho.py            # despacho por origem móvel, com as correções
@@ -38,7 +42,7 @@ realizados (etapa 5.1, as seções até a cocção), depois os preços endógeno
 "Petróleo e gás", "Despacho" e "Balanço de gás"). As três camadas estão feitas.
 
 **Recalibração.** As equações e as elasticidades são as da projeção. O que muda é o ano base:
-os níveis do BEN, das vendas e dos preços da ANP em 2010, e as constantes do logit flex por
+os níveis do BEN, das vendas e dos preços da ANP em 2015, e as constantes do logit flex por
 macrorregião. A rodada troca a calibração de cada módulo pela da pasta
 `dados/parametros/retro/` (parâmetro `parametros` na lista de módulos da rodada; o núcleo
 registra a troca e o hash dos arquivos no manifesto), sem duplicar contratos.
@@ -65,66 +69,52 @@ Tudo em R$ de 2025 (IPCA). Na projeção, o PIB de referência do transporte é 
 do ano base, para que o desvio de renda do TDM-BR seja o crescimento realizado.
 
 **Variantes de tendência.** Na projeção, a tendência autônoma τ das demandas e as trajetórias
-de referência do transporte vêm do PDE 2035. Não há PDE para 2010–2025, então:
+de referência do transporte vêm do PDE 2035. O teste não pode usá-lo, então:
 
 - `nenhuma`: τ = 0 e referências = 1. Mede quanto os motores e as elasticidades explicam
   sozinhos.
-- `pre_amostra`: τ e referências seguem a inclinação de 2001–2010 do que sobra do consumo
-  depois de tirar a atividade com a elasticidade do modelo (na indústria, de 2002–2010, porque a
-  PIM-PF começa em 2002; na eletricidade comercial, de 2006–2010, início da área construída). É a regra mais simples que não
+- `pre_amostra`: τ e referências seguem a inclinação dos dez anos até o ano base (2006–2015) do que sobra
+  do consumo depois de tirar a atividade com a elasticidade do modelo. É a regra mais simples que não
   olha o futuro.
 
 **Portão do plano:** agregados nacionais até 3% de erro médio; setores e regiões até 10%.
 
 ## Resultado
 
-O portão não é cumprido em nenhuma das variantes. O modelo reproduz 2010 exatamente e as
-rodadas convergem. Os números abaixo já incluem a frota de veículos, a reestimação da escolha
-dos flex, a indústria por segmento, os motores do setor energético, os estoques dos edifícios e a
-cocção nas casas (seções seguintes), e o diesel da fase 5 (TDM-8 e TDM-9); a evolução está no histórico do repositório.
+**O portão não é cumprido.** Ficam dentro da tolerância 3 de 6 agregados e 20 de 24 setores e regiões. As rodadas convergem e
+reproduzem o ano base.
 
-Desde 2010, ficam dentro da tolerância 1 de 6 agregados e 17 de 24 setores e regiões; desde 2012, 3 de 6 e 16 de 24.
-A seção "Fechamento da fase 5", no fim, diz o que mudou por último e o que ficou. **A tabela e a lista abaixo são de antes dessas mudanças.**
+| erro médio, sem tendência | 2015 (oficial) | em 2025 | 2012 | 2010 |
+|---|---:|---:|---:|---:|
+| eletricidade | 0,7% | −0,8% | 1,0% | 3,8% |
+| derivados de petróleo | 2,6% | +0,7% | 3,3% | 3,4% |
+| biomassa | 3,3% | +0,6% | 2,0% | 3,9% |
+| carvão e outros | 3,6% | −6,6% | 5,3% | 6,1% |
+| gás natural | 8,6% | +21,2% | 6,8% | 6,5% |
+| consumo coberto, total | 1,7% | +0,8% | 1,2% | 1,3% |
+| agregados dentro de 3% | 3 de 6 | | 3 de 6 | 1 de 6 |
+| setores e regiões dentro de 10% | 20 de 24 | | 16 de 24 | 17 de 24 |
 
-| desde 2010, erro médio 2011–2025 (erro em 2025) | sem tendência | tendência pré-amostra | vendas pela equação |
-|---|---|---|---|
-| consumo coberto total | 1,2% (−0,8%) | 4,7% (+8,2%) | 1,1% (−0,5%) |
-| residencial | 3,1% (−3,3%) | 7,0% (+5,1%) | 3,1% (−3,3%) |
-| eletricidade | 5,7% (−9,6%) | 3,9% (−6,4%) | 5,8% (−9,6%) |
-| rodoviário total | 3,2% (−7,3%) | 3,2% (−7,3%) | 3,1% (−6,3%) |
-| gasolina A | 5,8% (−3,9%) | 5,8% (−3,9%) | 5,9% (−0,1%) |
-| etanol | 4,3% (−3,8%) | 4,3% (−3,8%) | 3,8% (−4,5%) |
-| setor energético | 4,2% (+9,8%) | 4,2% (+9,8%) | 3,6% (+9,4%) |
-| industrial | 1,1% (+0,2%) | 7,2% (+16,8%) | 1,1% (+0,2%) |
+- **Agregados fora:** gás; biomassa e carvão, por pouco.
+- **Detalhes fora:** etanol do Norte (18%), do Nordeste (35%) e do Sul (47%); gás e eletricidade no transporte (16%).
+- **A mudança de base não melhora o modelo.** São 10 anos de projeção, e não 15, e as elasticidades usam a amostra toda nas três
+  bases. O gás e o total pioram.
+- **2015 é ano de recessão:** a base parte de uma indústria deprimida.
+- **A tendência pré-amostra não ajuda:** o total erra 1,8% e o gás, 10,0%.
 
-O consumo total fica dentro de 3%, em parte por compensação entre blocos: a eletricidade sai 10%
-abaixo em 2025 e o gás natural, 17% acima. O que falta:
+Nas outras etapas, desde 2015 (passeio aleatório entre parênteses):
 
-1. **Rodoviário: a divisão regional e o diesel.** O total nacional da gasolina A erra 5,8% e o do
-   etanol, 4,3%, mas o hidratado do Sul sai 34% acima na média e o do Nordeste, 17% fora. O diesel
-   fica 5,3% abaixo, com o Centro-Oeste 19% abaixo, porque a atividade é nacional e a agropecuária cresceu mais lá
-   (seção "Diesel dos caminhões").
-2. **Setor energético: a queda do consumo no refino.** Os derivados consumidos no refino caíram um
-   quarto com a carga 12% maior, e o gás caiu 14%: em 2025 o modelo fica 48% e 30% acima. O diesel
-   caiu dois terços, a maior parte só em 2025. O total do setor erra 4,2%, em parte porque a
-   eletricidade, 14% baixa, compensa.
-3. **Indústria: o total fecha, as fontes e alguns segmentos não.** Com a produção por segmento
-   (seção abaixo), o total erra 1,1%. Sem tendência, os derivados de petróleo saem 63% acima em
-   2025 e a eletricidade, 14% abaixo: a troca de fontes não está na produção. O segmento
-   "outros" fica 42% abaixo.
-4. **Edifícios: fora a eletricidade.** Com os estoques (seção abaixo), a eletricidade residencial
-   erra 2,5% e a comercial, 3,1%; a dos prédios públicos segue 10,5% baixa. O GLP das casas erra 1,5%
-   e a lenha, 12,2% (seção "Cocção nas casas"). O gás encanado das casas fica 32% abaixo em 2025,
-   porque a rede cresceu. A tendência pré-amostra exagera onde
-   a década de 2000 foi atípica: em 2025 o GNV sai 500% acima do realizado e o gás não
-   energético, 446% acima (este já erra 357% sem tendência, com o fechamento de fábricas de
-   fertilizantes).
+| etapa | erro médio |
+|---|---|
+| preços calculados pelo modelo | 2 de 6 agregados e 13 de 24 detalhes dentro; gasolina 5,3% (8,5%), etanol 5,3% (11,9%), diesel 6,0% (13,9%) |
+| carga das refinarias | 9,4% (7,7%) |
+| petróleo, com o PDE 2024 | 30,3% (18,5%) |
+| gás disponível, com o PDE 2024 | 41,0% (6,6%) |
+| geração hidráulica | 4,1% (7,7%) |
+| geração a gás | 32,6% (71,4%) |
+| demanda de gás do mercado, rodada completa | 8,0% (29,4%) |
 
-**Preços que faltam.** As tarifas de eletricidade, o gás canalizado e o óleo combustível
-ficaram sem série realizada; nessas, o efeito de preço é zero. Incluir as tarifas não fecharia
-a diferença da eletricidade: as tarifas subiram (o reajuste extraordinário de 2015, por
-exemplo), o que reduziria um consumo que o modelo já subestima. A série de tarifas por classe
-está nos dados abertos da ANEEL (dadosabertos.aneel.gov.br), que este ambiente não alcança.
+O PDE 2024 é o único que começa em 2015. Só a carga das refinarias e o E&P perdem do passeio aleatório.
 
 ## Diesel dos caminhões
 
@@ -330,7 +320,7 @@ caiu menos do que a renda faria esperar, e a regra extrapola essa diferença.
 ## Preços endógenos (etapa 5.2)
 
 Nesta etapa os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV deixam de ser os da ANP e
-saem dos módulos da projeção (`config/rodadas/retro2010_precos.yaml`), sem mudar nenhuma equação.
+saem dos módulos da projeção (`config/rodadas/retro_precos.yaml`), sem mudar nenhuma equação.
 Entram realizados só o que vem de fora desses módulos:
 
 | motor | como entra |
@@ -396,11 +386,11 @@ capacidade de cada refinaria, a fração de petróleo nacional, a produção de 
 plantas de gás. São três rodadas:
 
 - **utilização do ano base:** a demanda de derivados é a realizada e cada refinaria mantém a
-  utilização de 2010 (`config/rodadas/retro2010_refino.yaml`);
+  utilização de 2010 (`config/rodadas/retro_refino.yaml`);
 - **utilização observada:** a mesma, com a utilização de cada ano. Separa o erro da utilização do
   erro dos rendimentos;
 - **integrada:** a demanda e os preços são os do modelo, e o setor energético segue a carga do modelo
-  (`config/rodadas/retro2010_oferta.yaml`).
+  (`config/rodadas/retro_oferta.yaml`).
 
 O modelo reproduz o ano base. Depois dele:
 
@@ -454,7 +444,7 @@ Escolhas de medida:
 O HSM-BR não prevê a produção do zero: leva o nível do ano base adiante com o crescimento do PDE e aplica
 a resposta ao Brent às classes que ainda dependem de investimento. Com o PDE 2035, o teste seria circular.
 Por isso a referência é a edição que existia em cada ano base: o **PDE 2019**, que começa em 2010, e o **PDE
-2021**, que começa em 2012 (`config/rodadas/retro2010_ep.yaml`). Nenhuma equação muda. Os números estão em
+2021**, que começa em 2012 (`config/rodadas/retro_ep.yaml`). Nenhuma equação muda. Os números estão em
 `docs/comparacao/retro2010_ep.md` e `retro2012_ep.md`.
 
 | erro médio | desde 2010: modelo | sem resposta ao preço | passeio aleatório | desde 2012: modelo | sem resposta ao preço | passeio aleatório |
@@ -798,26 +788,6 @@ estados e meses ele é claro (`estimacao/calor_solar_casas.md`).
 - O teste usa o clima e os telhados solares observados. Com clima médio, o ganho é menor.
 - **Sem explicação ainda:** a indústria "outros" desde 2021 e cerca de 2% das casas.
 
-## Partindo de 2015 (27/12/2026)
-
-`python scripts/calibrar_retro.py --ano-base 2015` e `scripts/comparar_retro.py --ano-base 2015`; tabelas em `comparacao/retro2015.md`.
-
-| erro médio, sem tendência | 2010 | 2012 | 2015 |
-|---|---:|---:|---:|
-| eletricidade | 3,8% | 1,0% | 0,7% |
-| derivados de petróleo | 3,4% | 3,3% | 2,6% |
-| biomassa | 3,9% | 2,0% | 3,3% |
-| carvão e outros | 6,1% | 5,3% | 3,6% |
-| gás natural | 6,5% | 6,8% | 8,6% |
-| consumo coberto, total | 1,3% | 1,2% | 1,7% |
-| agregados dentro de 3% | 1 de 6 | 3 de 6 | 3 de 6 |
-| setores e regiões dentro de 10% | 17 de 24 | 16 de 24 | 20 de 24 |
-
-- **O portão também não é cumprido.** Faltam biomassa e carvão, por pouco, e o gás. Nos detalhes, ficam fora o etanol do Norte, do Nordeste e do Sul e
-  o gás e a eletricidade no transporte.
-- **Não é prova de que o modelo melhorou:** são 10 anos de projeção, e não 15, e as elasticidades usam a amostra toda nos três casos.
-- O gás e o total pioram: o setor energético e a indústria, em recessão em 2015, saem altos demais.
-
 ## Indústria "outros" (27/12/2026)
 
 O segmento sobe de 44,9 TWh em 2018 para 65,1 em 2025 no BEN. Nos dados da EPE por ramo (CNAE; energia da rede), os mesmos ramos sobem de 42,7 para 47,6.
@@ -835,3 +805,18 @@ O segmento sobe de 44,9 TWh em 2018 para 65,1 em 2025 no BEN. Nos dados da EPE p
   contra 15% do PIB.
 - **Nada muda no modelo.** Trocar o motor para acertar "outros" ajustaria o modelo a uma mudança de classificação.
 - Fontes: dados abertos de consumo mensal da EPE; BEN 2019, 2023, 2025 e 2026, anexo II.
+
+## Gás natural (27/12/2026)
+
+O modelo termina 2025 com 21% de gás a mais que o BEN: 3,2 milhões de tep. O setor energético responde por 1,8 milhão; a
+indústria, por 0,8; a matéria-prima, por 0,4; o GNV, por 0,3 (`estimacao/gas_setor_energetico.md`).
+
+- **Setor energético.** A conta soma plataformas e refinarias, e o modelo move tudo com a carga das refinarias. No BEN, a parte das
+  refinarias cai pela metade de 2015 a 2025, com a mesma carga. O MME não mostra essa queda no gás entregue a elas.
+- **Dado de 2025.** Faltam 1,0 milhão de tep de gás das plataformas no BEN 2026 em relação à ANP. Nos outros oito anos conferidos, as duas fontes
+  coincidem. Com esse gás, o erro de 2025 cairia de 21% para cerca de 13%.
+- **Nada muda no modelo.** Separar plataformas e refinarias erra um pouco mais que a regra atual.
+- **Na projeção**, o gás das plataformas segue a carga das refinarias, e não a produção de petróleo. Não pesa no teste, mas pode pesar
+  quando as duas se afastarem.
+- **Matéria-prima e GNV:** o consumo oscila com a abertura e o fechamento das fábricas de fertilizantes, e o GNV cai desde 2022. O modelo não vê
+  nenhum dos dois.

@@ -35,12 +35,12 @@ def _rodar(config, ab, utilizacao, destino):
     return pd.read_parquet(pasta / "estado.parquet")
 
 
-@pytest.fixture(scope="module", params=[2010, 2012])
+@pytest.fixture(scope="module", params=[2010, 2012, 2015])
 def isolado(request, tmp_path_factory, dados):
     ab = request.param
     obs = of.realizado(dados, REFINARIAS, list(range(ab, 2026)))
     t = {
-        u: of.comparar(_rodar("retro2010_refino", ab, u, tmp_path_factory.mktemp(f"{u}{ab}")), obs)
+        u: of.comparar(_rodar("retro_refino", ab, u, tmp_path_factory.mktemp(f"{u}{ab}")), obs)
         for u in ("fixa", "realizada")
     }
     return ab, t
@@ -136,7 +136,7 @@ def test_producao_segue_os_rendimentos_do_ano_base(isolado):
 
 def test_rodada_integrada(tmp_path):
     """A carga do modelo chega ao setor energético e a demanda do transporte chega ao refino."""
-    e = _rodar("retro2010_oferta", 2010, "fixa", tmp_path)
+    e = _rodar("retro_oferta", 2010, "fixa", tmp_path)
     v = e[e.regiao == "BR"].set_index(["variavel", "setor", "ano"])["valor"]
     cal = yaml.safe_load(
         (RAIZ / "dados/parametros/retro/calibracao_refino_2010.yaml").read_text("utf-8")

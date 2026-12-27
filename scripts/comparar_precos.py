@@ -4,8 +4,8 @@ Roda a demanda com os preços realizados (etapa 1) e com os preços calculados p
 projeção, e compara: os preços com os da ANP e com o passeio aleatório (preço do ano base mantido),
 e o consumo das duas rodadas com o BEN. Grava docs/comparacao/retro<ano>_precos.md.
 
-    python scripts/calibrar_retro.py --ano-base 2010
-    python scripts/comparar_precos.py --ano-base 2010
+    python scripts/calibrar_retro.py --ano-base 2015
+    python scripts/comparar_precos.py --ano-base 2015
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from comparar_retro import CONFIG, _abs, _pct, rodar  # noqa: E402
 from nemsbr.retro import comparacao as cmp  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 
-CONFIG_PRECOS = "config/rodadas/retro2010_precos.yaml"
+CONFIG_PRECOS = "config/rodadas/retro_precos.yaml"
 FIM = 2025
 
 
@@ -36,7 +36,7 @@ def _preco(x: float) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
 
     ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")

@@ -4,8 +4,8 @@ Roda o NGMM-BR isolado (gás disponível e demanda realizados) e a rodada comple
 demanda de gás e a carga do SIN saem do modelo, com o gás disponível realizado e com o do HSM-
 BR. Compara com o BEN, a ANP e o ONS. Grava docs/comparacao/retro<ano>_gas.md.
 
-    python scripts/calibrar_retro_eletricidade.py --ano-base 2010
-    python scripts/comparar_gas.py --ano-base 2010
+    python scripts/calibrar_retro_eletricidade.py --ano-base 2015
+    python scripts/comparar_gas.py --ano-base 2015
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from nemsbr.retro import gas as rg  # noqa: E402
 
 FIM = 2025
 RODADAS = {
-    "gás isolado": "retro2010_gas",
-    "completa": "retro2010_completa",
-    "completa, E&P do modelo": "retro2010_completa_ep",
+    "gás isolado": "retro_gas",
+    "completa": "retro_completa",
+    "completa, E&P do modelo": "retro_completa_ep",
 }
 SERIES = {
     "demanda": "demanda do mercado",
@@ -68,7 +68,7 @@ def balanco_modelo(estado: pd.DataFrame, base: pd.Series) -> pd.DataFrame:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ano-base", type=int, default=2010)
+    ap.add_argument("--ano-base", type=int, default=2015)
     ab = ap.parse_args().ano_base
     y, ye = realizado(ab), realizado_eletrico()
     pastas, estados = {}, {}
