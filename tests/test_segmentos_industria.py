@@ -138,7 +138,7 @@ def test_choque_num_segmento_move_so_o_que_ele_usa(tmp_path):
 
     m = object.__new__(DemandaSetorial)
     m.cal, m.ano_base, m.setores = _cal(), 2025, ["industrial"]
-    m.contrato = type("C", (), {"le": []})()
+    m.contrato = type("C", (), {"le": [], "grava": []})()
     m.linha = lambda var, reg, v, setor="total": {"variavel": var, "setor": setor, "valor": v}
 
     def rodar(choque):

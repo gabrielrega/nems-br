@@ -12,7 +12,8 @@ Três módulos:
   lenha, que cozinham, seguem a população) e
   A_s o índice da atividade do setor; τ é a tendência autônoma calibrada no PDE 2035, o papel
   do TPC no IDM. No setor energético, A é a atividade da oferta que consome a energia
-  (refino, E&P, etanol de cana), lida no barramento. Na indústria, A é a média dos índices de
+  (refino, E&P, etanol de cana), lida no barramento; o gás das plataformas segue o consumo
+  próprio do E&P, e o resto do gás, o refino (DEM-17). Na indústria, A é a média dos índices de
   produção dos segmentos, pesada pelo consumo de cada um no grupo de fontes no ano base, e o
   consumo por segmento também sai (DEM-10). Na eletricidade residencial e na comercial entra
   ainda E_t^θ, com E o estoque de eletrodomésticos por domicílio ou a área construída.
@@ -115,6 +116,11 @@ class DemandaSetorial(Modulo):
             base = e["etanol_ano_base"]
             demanda = self._recente(estado, "etanol_demanda", "total", base) / base
             return demanda * self._recente(estado, "etanol_cana_razao", "total", 1.0)
+        if nome == "plataformas":  # DEM-17: gás usado no E&P
+            if "gas_destino" in self.contrato.le:
+                base = e["consumo_proprio_ano_base"]
+                return self._recente(estado, "gas_destino", "consumo_proprio", base) / base
+            return self._oferta(estado, "ep") ** e["elasticidade_plataformas"]
         if nome == "energetico_composto":
             return sum(p * self._oferta(estado, k) for k, p in e["pesos_composto"].items())
         return estado.valor("atividade_indice", "BR", nome)
@@ -156,6 +162,7 @@ class DemandaSetorial(Modulo):
         linhas = []
         cache: dict[str, float] = {}
         veiculos = "eletricidade_veiculos" in self.contrato.le
+        gas_plataformas = 0.0
         for s in self.setores:
             cfg = self.cal["setores"][s]
             total = 0.0
@@ -177,6 +184,7 @@ class DemandaSetorial(Modulo):
                     preco += eta * cache[k]
                 solar = c.get("solar")
                 medido = c["base"] - (self._solar(estado, solar, self.ano_base) if solar else 0.0)
+                medido -= c.get("plataformas", 0.0)
                 d = medido * escala * a ** c["elasticidade"] * math.exp(tau + preco)
                 if c.get("estoque"):
                     e = estado.valor("atividade_indice", "BR", c["estoque"]["indice"])
@@ -185,6 +193,9 @@ class DemandaSetorial(Modulo):
                     d *= edificios.efeito_do_calor(c["calor"], ano, self.ano_base)
                 if solar:
                     d += self._solar(estado, solar, ano)
+                if "plataformas" in c:
+                    gas_plataformas = c["plataformas"] * self._oferta(estado, "plataformas")
+                    d += gas_plataformas
                 if veiculos and (s, g) == ("transportes_complemento", "eletricidade"):
                     # DEM-13: trens e metrôs com a atividade, sem a tendência; carros, da frota
                     carros25 = self.p["eletricidade_carros_ano_base"]
@@ -200,6 +211,8 @@ class DemandaSetorial(Modulo):
             linhas += [
                 self.linha(f"demanda_{s}_segmento", "BR", v, k) for k, v in por_segmento.items()
             ]
+        if "gas_plataformas" in self.contrato.grava:
+            linhas.append(self.linha("gas_plataformas", "BR", gas_plataformas))
         return pd.DataFrame(linhas)
 
 
@@ -247,10 +260,13 @@ class Consolidacao(Modulo):
         ic = eletricidade / lig["eletricidade_consumo_ano_base"] * razao
         linhas.append(self.linha("eletricidade_indice_carga", "BR", ic))
         # DEM-8: gás (não térmico deste módulo; térmico da geração a gás do EMM-BR) e GLP
+        # o gás das plataformas não passa pelo mercado (DEM-17)
+        plataformas = lig.get("gas_plataformas_ano_base", 0.0)
+        do_mercado = por_fonte["gas_natural"] - estado.valor("gas_plataformas", "BR")
         nao_termico = (
             lig["gas_nao_termico_ano_base"]
-            * por_fonte["gas_natural"]
-            / lig["gas_consumo_final_ano_base"]
+            * do_mercado
+            / (lig["gas_consumo_final_ano_base"] - plataformas)
         )
         gas = nao_termico + lig["gas_termico_ano_base"] * self._indice_termico(estado)
         gas += h2["hidrogenio_gas"]

@@ -90,8 +90,8 @@ reproduzem o ano base.
 | derivados de petróleo | 2,6% | +0,7% | 3,3% | 3,4% |
 | biomassa | 3,3% | +0,6% | 2,0% | 3,9% |
 | carvão e outros | 3,6% | −6,6% | 5,3% | 6,1% |
-| gás natural | 8,6% | +21,2% | 6,8% | 6,5% |
-| consumo coberto, total | 1,7% | +0,8% | 1,2% | 1,3% |
+| gás natural | 9,6% | +23,8% | 7,5% | 7,0% |
+| consumo coberto, total | 1,7% | +0,9% | 1,3% | 1,4% |
 | agregados dentro de 3% | 3 de 6 | | 3 de 6 | 1 de 6 |
 | setores e regiões dentro de 10% | 20 de 24 | | 16 de 24 | 17 de 24 |
 
@@ -112,7 +112,7 @@ Nas outras etapas, desde 2015 (passeio aleatório entre parênteses):
 | gás disponível, com o PDE 2024 | 41,0% (6,6%) |
 | geração hidráulica | 4,1% (7,7%) |
 | geração a gás | 32,6% (71,4%) |
-| demanda de gás do mercado, rodada completa | 8,0% (29,4%) |
+| demanda de gás do mercado, rodada completa | 7,9% (29,4%) |
 
 O PDE 2024 é o único que começa em 2015. Só a carga das refinarias e o E&P perdem do passeio aleatório.
 
@@ -808,15 +808,22 @@ O segmento sobe de 44,9 TWh em 2018 para 65,1 em 2025 no BEN. Nos dados da EPE p
 
 ## Gás natural (27/12/2026)
 
-O modelo termina 2025 com 21% de gás a mais que o BEN: 3,2 milhões de tep. O setor energético responde por 1,8 milhão; a
-indústria, por 0,8; a matéria-prima, por 0,4; o GNV, por 0,3 (`estimacao/gas_setor_energetico.md`).
+**Entrou:** o gás das plataformas separado do das refinarias (DEM-17). Antes, os dois seguiam a carga das refinarias, e o das plataformas
+crescia também na demanda de mercado, por onde não passa. Medidas em `estimacao/gas_setor_energetico.md`.
 
-- **Setor energético.** A conta soma plataformas e refinarias, e o modelo move tudo com a carga das refinarias. No BEN, a parte das
-  refinarias cai pela metade de 2015 a 2025, com a mesma carga. O MME não mostra essa queda no gás entregue a elas.
-- **Dado de 2025.** Faltam 1,0 milhão de tep de gás das plataformas no BEN 2026 em relação à ANP. Nos outros oito anos conferidos, as duas fontes
-  coincidem. Com esse gás, o erro de 2025 cairia de 21% para cerca de 13%.
-- **Nada muda no modelo.** Separar plataformas e refinarias erra um pouco mais que a regra atual.
-- **Na projeção**, o gás das plataformas segue a carga das refinarias, e não a produção de petróleo. Não pesa no teste, mas pode pesar
-  quando as duas se afastarem.
+| sem tendência | 2015, antes | 2015, agora | 2012, antes | 2012, agora | 2010, antes | 2010, agora |
+|---|---:|---:|---:|---:|---:|---:|
+| gás natural, erro médio | 8,6% | 9,6% | 6,8% | 7,5% | 6,5% | 7,0% |
+| gás natural, em 2025 | +21,2% | +23,8% | +21,0% | +23,7% | +21,9% | +25,0% |
+| setor energético, total | 7,1% | 8,2% | 3,7% | 3,6% | 4,0% | 4,7% |
+| demanda de gás do mercado, rodada completa | 8,0% | 7,9% | 16,4% | 17,3% | 5,3% | 5,5% |
+
+- **É correção de conceito, não ganho de previsão.** O erro contra o BEN sobe um pouco. O portão não muda.
+- **O que sobra está nas refinarias e no dado de 2025.** No BEN, o gás das refinarias cai pela metade de 2015 a 2025, com a mesma carga; o MME não mostra
+  essa queda. E faltam 1,0 milhão de tep de gás das plataformas no BEN 2026 em relação à ANP; de 2015 a 2024, as duas fontes coincidem.
+  Com esse gás, o erro de 2025 cairia de 24% para cerca de 16%.
+- **Regra no teste:** produção de petróleo com elasticidade 0,5, a mesma do consumo próprio no E&P. Na projeção, o consumo próprio
+  calculado pelo E&P.
+- **Base 2010:** o BEN não separava o gás seco das autoprodutoras; usa o de 2012 (hipótese).
 - **Matéria-prima e GNV:** o consumo oscila com a abertura e o fechamento das fábricas de fertilizantes, e o GNV cai desde 2022. O modelo não vê
   nenhum dos dois.

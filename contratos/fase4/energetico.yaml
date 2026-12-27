@@ -7,7 +7,7 @@ descricao: >
 classe: nemsbr.demanda.modulos:DemandaSetorial
 le: [atividade_indice, refino_carga, producao_petroleo, etanol_demanda, etanol_cana_razao,
      preco_energia, preco_energia_referencia, eletricidade_tarifa, eletricidade_tarifa_referencia]
-grava: [demanda_setor_energetico, demanda_transportes_complemento]
+grava: [demanda_setor_energetico, demanda_transportes_complemento, gas_plataformas]
 parametros:
   calibracao: dados/parametros/calibracao_demandas.yaml
   setores: [setor_energetico, transportes_complemento]

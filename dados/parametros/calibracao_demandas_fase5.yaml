@@ -411,6 +411,7 @@ setores:
         elasticidade: 1.0
         tendencia:
         - 0.0
+        plataformas: 1887.693
       oleo_diesel:
         base: 293.258
         atividade: ep
@@ -544,6 +545,8 @@ energetico:
     refino: 0.3333333333333333
     ep: 0.3333333333333333
     etanol_cana: 0.3333333333333333
+  consumo_proprio_ano_base: 17.6209
+  elasticidade_plataformas: 0.5
 ligacoes:
   eletricidade_consumo_ano_base: 57434.452
   razao_carga_consumo:
@@ -580,10 +583,13 @@ ligacoes:
   gas_demanda_mercado_ano_base: 64.023
   geracao_gas_ano_base: 4328.876
   glp_consumo_ano_base: 8490.161
+  gas_plataformas_ano_base: 1887.693
 notas:
 - 'Cópia de calibracao_demandas.yaml sem a tendência ajustada ao PDE 2035: τ = 0, a regra que menos erra
   no teste de origem móvel (docs/estimacao/macro.md).'
 - A razão entre a carga do SIN e o consumo fica parada em 2025 (docs/estimacao/carga_consumo.md).
+- 'Gás do setor energético: o das plataformas segue o consumo próprio do E&P, e o resto, a carga das refinarias
+  (docs/estimacao/gas_setor_energetico.md).'
 - 'Edifícios: a eletricidade residencial segue também o estoque de eletrodomésticos por domicílio e a
   comercial, a área construída; na projeção, as vendas seguem a renda e a obra nova, o valor adicionado
   dos serviços.'

@@ -184,7 +184,10 @@ def test_rodada_completa_liga_despacho_e_gas(tmp_path):
         )
         outros = (
             cal["gas_nao_termico_ano_base"]
-            * e["demanda_final_fonte", "BR", "gas_natural", a]
-            / cal["gas_consumo_final_ano_base"]
+            * (
+                e["demanda_final_fonte", "BR", "gas_natural", a]
+                - e["gas_plataformas", "BR", "total", a]  # fora do mercado (DEM-17)
+            )
+            / (cal["gas_consumo_final_ano_base"] - cal["gas_plataformas_ano_base"])
         )
         assert e["gas_demanda", "BR", "total", a] == pytest.approx(termico + outros, rel=0.01)

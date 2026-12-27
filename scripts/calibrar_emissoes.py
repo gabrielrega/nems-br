@@ -26,6 +26,8 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 from calibrar_demandas import GRUPOS, NOME_SETOR  # noqa: E402
 
+from nemsbr.dados import gas_plataformas  # noqa: E402
+
 ANO_BASE = 2025
 AVISO = "# Gerado por scripts/calibrar_emissoes.py. Não edite à mão.\n"
 TJ = 41.868  # TJ por 10³ tep
@@ -292,11 +294,19 @@ def main() -> int:
     isolados = mt(cp["oleo_diesel"], fatores("oleo_diesel", "industria"))
     serie = isolados_indice()
 
-    # EMI-4: autoprodução. O gás segue o consumo final de gás, como na DEM-8; o resto, a indústria
+    # EMI-4: autoprodução. O gás úmido é o das plataformas e segue o consumo próprio do E&P; o seco,
+    # o consumo final de gás; o resto, a indústria
     au = b["centrais_eletricas_autoprodutoras"]
     gas25 = dem["ligacoes"]["gas_consumo_final_ano_base"]
-    emi = mt(au["gas_natural"], fatores("gas_natural", "industria"))
+    seco = gas_plataformas.AUTOPRODUTORAS_SECO[ANO_BASE] * gas_plataformas.SECO
+    emi = mt(seco, fatores("gas_natural", "industria"))
     item("autoproducao", "gas_natural", "demanda_final_fonte", "gas_natural", gas25, emi)
+    reservas = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_reservas.yaml").read_text("utf-8")
+    )
+    proprio25 = reservas["gas_destino_observado"][ANO_BASE]["consumo_proprio"]
+    emi = mt(au["gas_natural"] - seco, fatores("gas_natural", "industria"))
+    item("autoproducao", "gas_natural", "gas_destino", "consumo_proprio", proprio25, emi)
     ind25 = sum(g["base"] for g in dem["setores"]["industrial"]["grupos"].values())
     for f in (
         "carvao_vapor",

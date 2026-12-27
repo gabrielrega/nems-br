@@ -53,8 +53,9 @@ sys.path.insert(0, str(RAIZ / "scripts"))
 
 from calibrar_casas import aplicar as aplicar_casas  # noqa: E402
 from calibrar_demandas import GRUPOS, _ben_grupos  # noqa: E402
+from calibrar_reservas import ELASTICIDADE_CONSUMO_PROPRIO  # noqa: E402
 
-from nemsbr.dados import mercado  # noqa: E402
+from nemsbr.dados import gas_plataformas, mercado  # noqa: E402
 from nemsbr.demanda import edificios as ed  # noqa: E402
 from nemsbr.demanda import segmentos as sg  # noqa: E402
 from nemsbr.precos.modulos import GJ_POR_MMBTU, custo_da_carteira  # noqa: E402
@@ -436,7 +437,7 @@ def main() -> int:  # noqa: PLR0915
         lig25 = cal25["ligacoes"]
         gas_final = por_fonte.get("gas_natural", 0.0)
         gas_mm3d = gas_final / lig25["gas_tep_por_milhao_m3_dia"]
-        return {
+        cal = {
             "ano_base": ab,
             "anos": [ab, ANO_FIM],
             "unidade": cal25["unidade"],
@@ -481,6 +482,8 @@ def main() -> int:  # noqa: PLR0915
                 *notas_grupos,
             ],
         }
+        gas_plataformas.aplicar(cal, ben, ep, ELASTICIDADE_CONSUMO_PROPRIO)  # DEM-17
+        return cal
 
     # --- tendências do transporte (pre_amostra) -----------------------------------------
     lr_pib_d = tdm["diesel"]["pib"] / (1 - tdm["diesel"]["lambda"])

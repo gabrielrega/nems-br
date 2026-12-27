@@ -952,6 +952,14 @@ def main() -> int:  # noqa: PLR0915
         "setores": sg.INDICES,
         "piso": 1.0,
     }
+    variaveis["gas_plataformas"] = {
+        "descricao": "Gás natural das plataformas no consumo do setor energético (parte de "
+        "demanda_setor_energetico)",
+        "unidade": "10³ tep/ano",
+        "regioes": ["BR"],
+        "setores": ["total"],
+        "piso": 1.0,
+    }
     (RAIZ / "config/variaveis_demandas.yaml").write_text(
         AVISO + yaml.safe_dump({"variaveis": variaveis}, allow_unicode=True, sort_keys=False),
         "utf-8",

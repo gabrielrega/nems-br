@@ -46,6 +46,7 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-14 | Na fase 5, o segmento industrial "outros" segue o PIB, e não a produção física | produção por indústria do IDM | nativa (`docs/estimacao/demandas_fase5.md`) | `mam.modulos.Macro` | – |
 | DEM-15 | Na fase 5, calor nas casas: D · exp(c(t) − c(2025)), com c(t) = [4,5% + 1,5% · (t − 2015)/10] · graus-dia acima de 22 °C; na projeção, a média de 2016 a 2025 | graus-dia no resfriamento do RDM (resd.f) | adaptada (`docs/estimacao/calor_solar_casas.md`) | `edificios.efeito_do_calor` | `test_calor_entra_na_demanda_das_casas` |
 | DEM-16 | Na fase 5, solar usada em casa: soma ao consumo medido 16 tep por MW de geração distribuída, na capacidade média do ano; a atividade, o estoque, o calor e o preço agem só no medido | geração própria do RDM, que lá desconta da rede | nativa (idem) | `edificios.solar_propria`, `DemandaSetorial._solar` | `test_solar_se_soma_ao_consumo_medido` |
+| DEM-17 | Na fase 5 e no teste retroativo, gás do setor energético = plataformas(2025) · C(t)/C(2025) + refinarias(2025) · carga(t)/carga(2025), com C o consumo próprio do E&P (EP-13); a parte das plataformas sai da demanda de mercado da DEM-8 | consumo de gás nos campos (lease and plant fuel) do HSM/NGMM, fora da demanda dos setores | adaptada (`docs/estimacao/gas_setor_energetico.md`) | `DemandaSetorial._oferta`, `Consolidacao` | `test_gas_das_plataformas_segue_o_consumo_proprio` |
 
 ## Notas
 
@@ -86,8 +87,8 @@ eletricidade a 69% do consumo residencial e a lenha a 7%. Na indústria, a tend�
 de fontes, não por segmento. A troca do índice único pelos segmentos não muda a referência até
 2035 e muda o consumo industrial de 2050 em 0,1% (até 0,3% por fonte).
 
-**(e) Setor energético.** O bagaço das destilarias acompanha o etanol de cana; o gás natural e os
-derivados, a carga das refinarias; a eletricidade, a média simples de refino, produção de petróleo
+**(e) Setor energético.** O bagaço das destilarias acompanha o etanol de cana; os derivados e o gás das refinarias, a carga
+delas; o gás das plataformas, o consumo próprio do E&P (DEM-17; na fase 4, todo o gás segue a carga); a eletricidade, a média simples de refino, produção de petróleo
 e etanol de cana; o diesel fica constante. A escolha está em `docs/estimacao/setor_energetico.md`.
 ρ é o etanol de cana produzido por unidade de demanda (o resto é milho e comércio exterior): na
 projeção, figuras 8-7 e 8-9 do PDE (cai 10% até 2035); no teste retroativo, o BEN. O consumo

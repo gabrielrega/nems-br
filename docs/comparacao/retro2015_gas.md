@@ -4,19 +4,19 @@ Gerado por `scripts/comparar_gas.py`. Leitura em `docs/retro.md`.
 
 NGMM-BR calibrado em 2015. No gás isolado, o gás disponível (ANP) e a demanda (BEN) são os realizados, e sobram a fração absorvida nas UPGNs, fixa no ano base, e a ordem das importações. Na completa, a demanda e a carga do SIN saem do modelo, com a afluência e a geração de eólica, solar e biomassa observadas. Milhões de m³/d na energia por m³ do gás produzido. Erro médio: erro absoluto médio sobre a média do realizado. Passeio aleatório: o valor de 2015 mantido.
 
-Rodadas: gás isolado `20261227-170535-198464_retro_gas`; completa `20261227-170535-656662_retro_completa`; completa, E&P do modelo `20261227-170540-329617_retro_completa_ep`.
+Rodadas: gás isolado `20261227-191345-483323_retro_gas`; completa `20261227-191345-872165_retro_completa`; completa, E&P do modelo `20261227-191349-194334_retro_completa_ep`.
 
 ## Erro médio
 
 | série | 2015 | 2025 | gás isolado | completa | completa, E&P do modelo | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| demanda do mercado | 90,3 | 64,0 | 0,0% | 8,0% | 7,6% | 29,4% |
-| demanda térmica | 37,8 | 20,6 | – | 20,9% | 19,0% | 72,9% |
-| demanda não térmica | 52,5 | 43,4 | – | 10,6% | 10,5% | 9,5% |
+| demanda do mercado | 90,3 | 64,0 | 0,0% | 7,9% | 7,4% | 29,4% |
+| demanda térmica | 37,8 | 20,6 | – | 20,9% | 18,3% | 72,9% |
+| demanda não térmica | 52,5 | 43,4 | – | 10,4% | 10,3% | 9,5% |
 | oferta nacional | 45,6 | 47,1 | 1,9% | 1,9% | 32,4% | 6,8% |
-| importação | 44,7 | 16,9 | 3,5% | 21,7% | 52,4% | 84,8% |
-| importação por gasoduto | 27,7 | 10,8 | 31,0% | 42,8% | 47,1% | 64,7% |
-| importação de GNL | 17,0 | 6,1 | 78,2% | 79,4% | 95,1% | 147,3% |
+| importação | 44,7 | 16,9 | 3,5% | 21,5% | 52,1% | 84,8% |
+| importação por gasoduto | 27,7 | 10,8 | 31,0% | 42,8% | 46,3% | 64,7% |
+| importação de GNL | 17,0 | 6,1 | 78,2% | 79,5% | 95,2% | 147,3% |
 
 ## Trajetórias
 
@@ -24,8 +24,8 @@ Rodadas: gás isolado `20261227-170535-198464_retro_gas`; completa `20261227-170
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | realizado | 90,3 | 79,7 | 73,7 | 86,6 | 62,6 | 56,0 | 60,6 | 64,0 |
 | gás isolado | 90,3 | 79,7 | 73,7 | 86,6 | 62,6 | 56,0 | 60,6 | 64,0 |
-| completa | 90,3 | 82,3 | 74,4 | 76,7 | 61,7 | 61,0 | 66,9 | 74,3 |
-| completa, E&P do modelo | 90,3 | 82,8 | 74,4 | 79,8 | 62,2 | 60,9 | 67,9 | 74,2 |
+| completa | 90,3 | 82,2 | 74,2 | 76,7 | 61,7 | 60,9 | 66,9 | 74,5 |
+| completa, E&P do modelo | 90,3 | 82,7 | 74,2 | 79,8 | 62,2 | 60,8 | 67,9 | 74,4 |
 
 | demanda térmica | 2015 | 2017 | 2019 | 2021 | 2022 | 2023 | 2024 | 2025 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -37,15 +37,15 @@ Rodadas: gás isolado `20261227-170535-198464_retro_gas`; completa `20261227-170
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | realizado | 44,7 | 26,0 | 23,8 | 40,9 | 21,3 | 15,7 | 19,6 | 16,9 |
 | gás isolado | 44,7 | 26,6 | 24,1 | 41,5 | 20,5 | 13,5 | 19,2 | 15,2 |
-| completa | 44,7 | 29,2 | 24,8 | 31,6 | 19,7 | 18,5 | 25,5 | 25,5 |
-| completa, E&P do modelo | 44,7 | 32,9 | 23,1 | 15,0 | 0,0 | 0,0 | 0,0 | 0,0 |
+| completa | 44,7 | 29,1 | 24,6 | 31,6 | 19,7 | 18,3 | 25,6 | 25,7 |
+| completa, E&P do modelo | 44,7 | 32,8 | 23,0 | 15,0 | 0,0 | 0,0 | 0,0 | 0,0 |
 
 | oferta nacional | 2015 | 2017 | 2019 | 2021 | 2022 | 2023 | 2024 | 2025 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | realizado | 45,6 | 53,6 | 49,9 | 45,6 | 41,2 | 40,3 | 41,0 | 47,1 |
 | gás isolado | 45,6 | 53,1 | 49,6 | 45,1 | 42,0 | 42,6 | 41,4 | 48,8 |
 | completa | 45,6 | 53,1 | 49,6 | 45,1 | 42,0 | 42,6 | 41,4 | 48,8 |
-| completa, E&P do modelo | 45,6 | 49,9 | 51,3 | 64,9 | 62,2 | 60,9 | 67,9 | 74,2 |
+| completa, E&P do modelo | 45,6 | 49,9 | 51,3 | 64,9 | 62,2 | 60,8 | 67,9 | 74,4 |
 
 ## Carga e geração na rodada completa
 
@@ -68,12 +68,12 @@ Rodadas: gás isolado `20261227-170535-198464_retro_gas`; completa `20261227-170
 | Agropecuário | 2,5% | 2,5% |
 | Industrial | 2,9% | 2,9% |
 | Não energético | 4,2% | 4,2% |
-| Setor energético | 18,8% | 20,4% |
+| Setor energético | 19,4% | 22,0% |
 | Transportes: gás natural e eletricidade | 14,8% | 14,7% |
 | Rodoviário (TDM-BR) | 4,4% | 4,4% |
 | Biomassa | 8,6% | 8,6% |
 | Carvão e outros | 3,6% | 3,6% |
 | Derivados de petróleo | 3,9% | 3,9% |
 | Eletricidade | 1,0% | 1,5% |
-| Gás natural | 9,4% | 9,3% |
-| Consumo coberto (total) | 2,8% | 3,0% |
+| Gás natural | 10,3% | 11,6% |
+| Consumo coberto (total) | 2,9% | 3,1% |

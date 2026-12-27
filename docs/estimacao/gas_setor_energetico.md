@@ -9,8 +9,8 @@ Mil tep. Plataformas: consumo próprio da ANP menos o gás úmido das autoprodut
 | ano | setor energético | plataformas | refinarias | hidrogênio ("outras transformações") | carga das refinarias, milhões de m³ | gás das refinarias no MME, milhões de m³/d |
 |---|---:|---:|---:|---:|---:|---:|
 | 2015 | 5.325 | 1.703 | 3.621 | 1.941 | 115,1 | 11,6 |
-| 2016 | 5.528 | 1.792 | 3.736 | 1.895 | 106,5 | 11,4 |
-| 2017 | 5.297 | 1.688 | 3.609 | 1.719 | 100,8 | 10,9 |
+| 2016 | 5.528 | 1.722 | 3.807 | 1.895 | 106,5 | 11,4 |
+| 2017 | 5.297 | 1.669 | 3.628 | 1.719 | 100,8 | 10,9 |
 | 2018 | 6.060 | 1.803 | 4.257 | 874 | 100,2 | – |
 | 2019 | 5.277 | 1.665 | 3.612 | 2.144 | 101,4 | – |
 | 2020 | 4.986 | 1.497 | 3.489 | 2.653 | 102,9 | – |
@@ -27,6 +27,8 @@ Milhões de m³. BEN: gás úmido das autoprodutoras mais o do setor energético
 | ano | BEN | ANP | diferença |
 |---|---:|---:|---:|
 | 2015 | 4.453 | 4.451 | 2 |
+| 2016 | 4.705 | 4.718 | -13 |
+| 2017 | 4.905 | 4.906 | -1 |
 | 2018 | 5.015 | 5.014 | 1 |
 | 2019 | 5.171 | 5.171 | 0 |
 | 2020 | 5.336 | 5.353 | -17 |
@@ -42,8 +44,9 @@ Erro médio, partidas de 2015 a 2024, alvos até 2025, motores realizados.
 
 | regra | BEN como publicado | 2025 com o consumo próprio da ANP |
 |---|---:|---:|
-| todo o gás com a carga das refinarias (modelo) | 30,2% | 25,6% |
-| plataformas com o consumo próprio, resto com a carga | 32,4% | 26,9% |
+| todo o gás com a carga das refinarias (até 27/12/2026) | 30,2% | 25,6% |
+| plataformas com o consumo próprio, resto com a carga (projeção) | 32,4% | 26,8% |
+| plataformas com a produção de petróleo, elasticidade 0,5 (teste retroativo) | 31,0% | 25,9% |
 | constante | 22,3% | 18,1% |
 
 ## Leitura
@@ -52,6 +55,6 @@ Erro médio, partidas de 2015 a 2024, alvos até 2025, motores realizados.
 - **O hidrogênio explica pouco:** sobe 361 mil tep.
 - **O MME não mostra a queda:** o gás entregue às refinarias em 2025 é quase o de 2015. Uma mudança no que o BEN conta nessa linha é possível, mas é inferência: não achei nota da EPE.
 - **2025 não fecha com a ANP.** Faltam 1.030 mil tep de gás das plataformas; nos outros anos conferidos, as duas fontes coincidem. Pode ser dado preliminar.
-- **Nada muda no modelo.** Separar plataformas e refinarias não reduz o erro, e a regra constante só ganha porque a carga caiu e voltou no período.
-- 2016 e 2017 usam o gás seco das autoprodutoras interpolado.
-- Fontes: BEN 2016, 2019 a 2026 (matrizes em unidades comerciais); ANP; MME, Boletim de Acompanhamento da Indústria de Gás Natural, outubro de 2018 e setembro de 2025.
+- **O modelo separa as duas partes desde 27/12/2026 (DEM-17).** As plataformas seguem o consumo próprio do E&P e saem da demanda de mercado, porque esse gás não passa por ela. É correção de conceito: o erro contra o BEN não cai, sobe um pouco.
+- **O nível de 2025 é o do BEN como publicado.** Se a EPE completar o dado, basta recalibrar.
+- Fontes: BEN 2016 a 2026 (matrizes em unidades comerciais); ANP; MME, Boletim de Acompanhamento da Indústria de Gás Natural, outubro de 2018 e setembro de 2025.

@@ -21,29 +21,29 @@ Gerado por `scripts/comparar_fronteira_brasil.py`, da tabela `config/fronteira_b
 |  | WEPS, ligado | 2,21 | 2,27 | 2,38 | 2,38 |
 | Demanda de derivados, sem coque, milhões de b/d | NEMS-BR | 2,29 | 2,36 | 2,40 | 2,43 |
 |  | WEPS, ligado | 2,55 | 2,61 | 2,66 | 2,68 |
-| Importação líquida de derivados, sem coque, milhões de b/d | NEMS-BR | 0,06 | 0,08 | 0,01 | 0,05 |
+| Importação líquida de derivados, sem coque, milhões de b/d | NEMS-BR | 0,06 | 0,08 | 0,01 | 0,04 |
 |  | WEPS, ligado | 0,26 | 0,27 | 0,20 | 0,24 |
-| Gás nacional entregue, bilhões de pés cúbicos por dia | NEMS-BR | 1,84 | 2,18 | 2,54 | 2,10 |
-|  | WEPS, ligado | 1,97 | 2,33 | 2,72 | 2,25 |
+| Gás nacional entregue, bilhões de pés cúbicos por dia | NEMS-BR | 1,84 | 2,17 | 2,48 | 2,11 |
+|  | WEPS, ligado | 1,97 | 2,32 | 2,65 | 2,26 |
 |  | EIA, IEO2023 | 2,79 | 2,79 | 2,79 | 2,88 |
-| Demanda de gás, bilhões de pés cúbicos por dia | NEMS-BR | 2,34 | 2,18 | 2,54 | 2,10 |
-|  | WEPS, ligado | 2,34 | 2,18 | 2,54 | 2,10 |
+| Demanda de gás, bilhões de pés cúbicos por dia | NEMS-BR | 2,33 | 2,17 | 2,48 | 2,26 |
+|  | WEPS, ligado | 2,33 | 2,17 | 2,48 | 2,26 |
 |  | EIA, IEO2023 | 4,21 | 4,76 | 4,46 | 3,99 |
-| Importação líquida de gás, bilhões de pés cúbicos por dia | NEMS-BR | 0,50 | 0,00 | 0,00 | 0,00 |
-|  | WEPS, ligado | 0,50 | 0,00 | 0,00 | 0,00 |
+| Importação líquida de gás, bilhões de pés cúbicos por dia | NEMS-BR | 0,49 | 0,00 | 0,00 | 0,15 |
+|  | WEPS, ligado | 0,49 | 0,00 | 0,00 | 0,15 |
 |  | EIA, IEO2023 | 1,42 | 1,97 | 1,67 | 1,11 |
 | Consumo de carvão mineral e derivados, trilhões de Btu | NEMS-BR | 562 | 557 | 571 | 534 |
-|  | WEPS, ligado | 612 | 612 | 630 | 601 |
+|  | WEPS, ligado | 612 | 612 | 630 | 602 |
 |  | EIA, IEO2023 | 589 | 601 | 635 | 671 |
-| Geração de eletricidade, TWh | NEMS-BR | 721 | 771 | 856 | 1042 |
-|  | WEPS, ligado | 792 | 858 | 954 | 1162 |
+| Geração de eletricidade, TWh | NEMS-BR | 721 | 777 | 867 | 1060 |
+|  | WEPS, ligado | 793 | 865 | 965 | 1182 |
 |  | EIA, IEO2023 | 724 | 740 | 783 | 852 |
 | Importação líquida de eletricidade, TWh | EIA, IEO2023 | 0,00 | 0,00 | 0,00 | 0,00 |
-| CO2 da queima de combustíveis, milhões de t | NEMS-BR | 425 | 433 | 452 | 446 |
-|  | WEPS, ligado | 458 | 465 | 485 | 479 |
+| CO2 da queima de combustíveis, milhões de t | NEMS-BR | 426 | 434 | 452 | 449 |
+|  | WEPS, ligado | 459 | 467 | 484 | 482 |
 |  | EIA, IEO2023 | 472 | 486 | 490 | 503 |
-| Residências e comércio, trilhões de Btu | NEMS-BR | 1689 | 1795 | 1940 | 2296 |
-|  | WEPS, ligado | 1618 | 1747 | 1920 | 2324 |
+| Residências e comércio, trilhões de Btu | NEMS-BR | 1691 | 1816 | 1975 | 2356 |
+|  | WEPS, ligado | 1620 | 1767 | 1955 | 2385 |
 |  | EIA, IEO2023 | 1687 | 1762 | 1872 | 2064 |
 
 ## Definições

@@ -491,9 +491,17 @@ itens:
   variavel: demanda_final_fonte
   chave: gas_natural
   coef:
-    co2: 0.00064256322
-    ch4: 3.2070891e-07
-    n2o: 3.0352808e-07
+    co2: 0.00010075336
+    ch4: 5.0286883e-08
+    n2o: 4.7592943e-08
+- setor: autoproducao
+  fonte: gas_natural
+  variavel: gas_destino
+  chave: consumo_proprio
+  coef:
+    co2: 0.46237143
+    ch4: 0.00023077362
+    n2o: 0.00021841074
 - setor: autoproducao
   fonte: carvao
   variavel: demanda_industrial

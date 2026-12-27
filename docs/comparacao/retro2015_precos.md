@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_precos.py`. Leitura em `docs/retro.md`.
 
 Os preços da gasolina C, do etanol, do diesel B, do GLP e do GNV saem dos módulos da projeção, com o Brent, o câmbio e a oferta de etanol realizados e as equações calibradas em 2015. Os demais motores são os da etapa 1, sem tendência. Erros em 2016–2025.
 
-Rodadas: preços realizados `20261227-170449-202457_retro`; endógenos `20261227-170450-181219_retro_precos`.
+Rodadas: preços realizados `20261227-191333-188374_retro`; endógenos `20261227-191334-012355_retro_precos`.
 
 ## Preços ao consumidor
 
@@ -43,7 +43,7 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 | Agropecuário | 2,5% | +9,2% | 2,5% | +9,2% |
 | Industrial | 2,9% | +3,9% | 2,9% | +4,0% |
 | Não energético | 4,2% | +0,6% | 4,2% | +0,6% |
-| Setor energético | 7,1% | +12,7% | 15,2% | +23,2% |
+| Setor energético | 8,2% | +14,4% | 16,4% | +24,9% |
 | Transportes: gás natural e eletricidade | 15,7% | +21,5% | 14,9% | +24,9% |
 | Rodoviário: Gasolina A | 6,2% | -10,0% | 13,2% | -23,7% |
 | Rodoviário: Etanol (anidro e hidratado) | 6,1% | -1,7% | 19,8% | +17,2% |
@@ -54,8 +54,8 @@ Contra o BEN (regiões: vendas da ANP), com preços realizados (etapa 1) e endó
 | Carvão e outros | 3,6% | -6,6% | 3,6% | -6,6% |
 | Derivados de petróleo | 2,6% | +0,7% | 3,7% | -1,7% |
 | Eletricidade | 0,7% | -0,8% | 0,9% | -0,5% |
-| Gás natural | 8,6% | +21,2% | 8,6% | +21,4% |
-| Consumo coberto (total) | 1,7% | +0,8% | 2,5% | +2,0% |
+| Gás natural | 9,6% | +23,8% | 9,6% | +24,1% |
+| Consumo coberto (total) | 1,7% | +0,9% | 2,6% | +2,1% |
 | Norte: gasolina C | 4,6% | -0,7% | 5,0% | -4,8% |
 | Norte: etanol hidratado | 18,0% | -2,1% | 85,7% | +32,9% |
 | Norte: diesel B | 9,9% | +18,1% | 10,3% | +20,6% |

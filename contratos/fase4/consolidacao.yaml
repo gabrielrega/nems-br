@@ -8,7 +8,7 @@ descricao: >
 classe: nemsbr.demanda.modulos:Consolidacao
 le: [demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
      demanda_industrial, demanda_nao_energetico, demanda_setor_energetico,
-     demanda_transportes_complemento, eletricidade_geracao]
+     demanda_transportes_complemento, gas_plataformas, eletricidade_geracao]
 grava: [demanda_final_fonte, eletricidade_indice_carga, gas_indice_demanda,
         derivados_indice_demanda]
 parametros:

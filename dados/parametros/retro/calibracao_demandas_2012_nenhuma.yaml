@@ -854,6 +854,7 @@ setores:
         - 0.0
         - 0.0
         - 0.0
+        plataformas: 1359.323
       oleo_diesel:
         atividade: ep
         elasticidade: 0.0
@@ -955,6 +956,8 @@ energetico:
     refino: 0.3333333333333333
     ep: 0.3333333333333333
     etanol_cana: 0.3333333333333333
+  consumo_proprio_ano_base: 10.599
+  elasticidade_plataformas: 0.5
 ligacoes:
   eletricidade_consumo_ano_base: 43330.475
   razao_carga_consumo:
@@ -994,6 +997,7 @@ ligacoes:
     2025: 1.0
   geracao_gas_ano_base: 1.0
   glp_consumo_ano_base: 8011.316
+  gas_plataformas_ano_base: 1359.323
 notas:
 - 'Teste retroativo (fase 5): ano base 2012 (BEN), variante de tendência ''nenhuma''. Elasticidades, atividades
   e elasticidades-preço da projeção; na indústria, os pesos dos segmentos são os do ano base.'

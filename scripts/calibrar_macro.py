@@ -27,7 +27,9 @@ sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 from avaliar_macro import contas, ln_idade_ativa, ln_pib, ln_razoes  # noqa: E402
 from calibrar_casas import aplicar as aplicar_casas  # noqa: E402
+from calibrar_reservas import ELASTICIDADE_CONSUMO_PROPRIO  # noqa: E402
 
+from nemsbr.dados import gas_plataformas  # noqa: E402
 from nemsbr.demanda.segmentos import INDICES  # noqa: E402
 from nemsbr.mam import crescimento as cr  # noqa: E402
 from nemsbr.mam.demografia import ATIVA, projetar  # noqa: E402
@@ -166,6 +168,12 @@ def main() -> int:
         for g in s["grupos"].values():
             g["tendencia"] = [0.0]
     aplicar_casas(dem["setores"])
+    gas_plataformas.aplicar(  # DEM-17
+        dem,
+        pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet"),
+        pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet"),
+        ELASTICIDADE_CONSUMO_PROPRIO,
+    )
     gas = yaml.safe_load((RAIZ / "dados/parametros/calibracao_gas_fase5.yaml").read_text("utf-8"))
     dem["atividade"]["populacao_ano_base"] = _r(pop25 / 1e6)
     dem["atividade"]["habitantes_por_domicilio_ano_base"] = hab25
@@ -186,6 +194,8 @@ def main() -> int:
         "que menos erra no teste de origem móvel (docs/estimacao/macro.md).",
         "A razão entre a carga do SIN e o consumo fica parada em 2025 "
         "(docs/estimacao/carga_consumo.md).",
+        "Gás do setor energético: o das plataformas segue o consumo próprio do E&P, e o resto, a "
+        "carga das refinarias (docs/estimacao/gas_setor_energetico.md).",
         *[n for n in dem["notas"] if n.startswith(("Edifícios", "Cocção", "Setor energ", "Gás"))],
         "Eletricidade das casas: calor, solar e o coeficiente do estoque são os de "
         "scripts/calibrar_casas.py (docs/estimacao/calor_solar_casas.md).",

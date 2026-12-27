@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2012 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2012; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2013 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2012 mantido.
 
-Rodadas: utilização do ano base `20261226-143807-276532_retro2010_refino`; utilização observada `20261226-143808-126057_retro2010_refino`; integrada `20261226-143808-684678_retro2010_oferta`.
+Rodadas: utilização do ano base `20261227-191308-783881_retro_refino`; utilização observada `20261227-191309-381333_retro_refino`; integrada `20261227-191309-768441_retro_oferta`.
 
 Maior diferença no ano base: 0,02 (mil b/d ou mil m³, conforme a série).
 
@@ -61,7 +61,7 @@ Importação menos exportação. Níveis e erros médios em mil b/d.
 
 | série | 2012 | 2025 | utilização do ano base | utilização observada | integrada | passeio aleatório |
 |---|---:|---:|---:|---:|---:|---:|
-| diesel A | 131 | 282 | 175,7 | 71,5 | 94,2 | 79,1 |
+| diesel A | 131 | 282 | 175,7 | 71,5 | 94,3 | 79,1 |
 | gasolina A | 63 | 39 | 21,3 | 30,6 | 58,8 | 27,9 |
 | óleo combustível | -181 | -265 | 41,5 | 40,7 | 41,5 | 52,4 |
 | GLP | 43 | 50 | 29,9 | 10,8 | 33,1 | 18,0 |
@@ -94,18 +94,18 @@ Contra o BEN, com a carga das refinarias do modelo no setor energético.
 
 | série | erro médio | em 2025 |
 |---|---:|---:|
-| Residencial | 2,1% | -5,5% |
+| Residencial | 1,5% | -2,2% |
 | Comercial | 2,8% | -1,1% |
-| Público | 6,5% | -5,2% |
+| Público | 4,7% | 2,1% |
 | Agropecuário | 5,3% | 13,5% |
 | Industrial | 3,1% | 4,9% |
 | Não energético | 4,2% | 1,2% |
-| Setor energético | 6,7% | 4,8% |
-| Transportes: gás natural e eletricidade | 12,8% | 45,7% |
+| Setor energético | 7,0% | 6,0% |
+| Transportes: gás natural e eletricidade | 12,7% | 45,2% |
 | Rodoviário (TDM-BR) | 6,3% | 1,7% |
 | Biomassa | 2,8% | -2,0% |
 | Carvão e outros | 5,3% | -9,6% |
 | Derivados de petróleo | 9,5% | 10,1% |
-| Eletricidade | 1,5% | -4,1% |
-| Gás natural | 9,0% | 25,2% |
-| Consumo coberto (total) | 2,7% | 2,8% |
+| Eletricidade | 1,0% | -1,8% |
+| Gás natural | 9,3% | 27,0% |
+| Consumo coberto (total) | 2,9% | 3,4% |

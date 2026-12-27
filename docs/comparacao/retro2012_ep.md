@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_ep.py`. Leitura em `docs/retro.md`.
 
 HSM-BR com a referência do PDE 2021, que começa em 2012, na escala da ANP de 2012, e o Brent realizado. Depois de 2021, a referência é a extrapolação que a projeção usa depois de 2035. Erro médio: erro absoluto médio sobre a média do realizado.
 
-Rodadas: E&P isolado `20261226-143813-517960_retro2010_ep`; integrada com o E&P do modelo `20261226-143813-743050_retro2010_oferta_ep`; integrada com a produção realizada `20261226-143816-726079_retro2010_oferta`.
+Rodadas: E&P isolado `20261227-191312-966431_retro_ep`; integrada com o E&P do modelo `20261227-191313-141358_retro_oferta_ep`; integrada com a produção realizada `20261227-191315-323028_retro_oferta`.
 
 ## Erro médio
 
@@ -52,6 +52,7 @@ O que muda quando a produção de petróleo sai do modelo, e não da ANP.
 
 | consumo, erro médio | com a produção realizada | com o E&P do modelo |
 |---|---:|---:|
-| Setor energético | 6,7% | 7,4% |
-| Eletricidade | 1,5% | 1,1% |
-| Consumo coberto (total) | 2,7% | 3,0% |
+| Setor energético | 7,0% | 8,1% |
+| Eletricidade | 1,0% | 0,9% |
+| Gás natural | 9,3% | 10,9% |
+| Consumo coberto (total) | 2,9% | 3,2% |

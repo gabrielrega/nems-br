@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_refino.py`. Leitura em `docs/retro.md`.
 
 LFMM-BR calibrado em 2015 e rodado até 2025 com a capacidade por refinaria, a fração de petróleo nacional e a produção de petróleo realizadas. Três versões: refino isolado, com a demanda de derivados realizada e a utilização de 2015; o mesmo com a utilização observada; e integrada, com a demanda e os preços do modelo. Erro médio: erro absoluto médio de 2016 a 2025 sobre a média do realizado. Passeio aleatório: o valor de 2015 mantido.
 
-Rodadas: utilização do ano base `20261227-170453-562416_retro_refino`; utilização observada `20261227-170454-466198_retro_refino`; integrada `20261227-170455-059139_retro_oferta`.
+Rodadas: utilização do ano base `20261227-191336-545715_retro_refino`; utilização observada `20261227-191337-086341_retro_refino`; integrada `20261227-191337-430391_retro_oferta`.
 
 Maior diferença no ano base: 0,02 (mil b/d ou mil m³, conforme a série).
 
@@ -100,12 +100,12 @@ Contra o BEN, com a carga das refinarias do modelo no setor energético.
 | Agropecuário | 2,5% | 9,2% |
 | Industrial | 2,9% | 4,0% |
 | Não energético | 4,2% | 0,6% |
-| Setor energético | 18,8% | 24,0% |
+| Setor energético | 19,4% | 25,6% |
 | Transportes: gás natural e eletricidade | 14,9% | 24,9% |
 | Rodoviário (TDM-BR) | 4,4% | -5,5% |
 | Biomassa | 8,6% | 7,9% |
 | Carvão e outros | 3,6% | -6,6% |
 | Derivados de petróleo | 3,9% | -1,6% |
 | Eletricidade | 1,0% | -0,4% |
-| Gás natural | 9,4% | 22,0% |
-| Consumo coberto (total) | 2,8% | 2,0% |
+| Gás natural | 10,2% | 24,5% |
+| Consumo coberto (total) | 2,9% | 2,2% |

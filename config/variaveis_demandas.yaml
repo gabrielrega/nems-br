@@ -208,3 +208,11 @@ variaveis:
     - ind_ceramica
     - ind_outros
     piso: 1.0
+  gas_plataformas:
+    descricao: 'Gás natural das plataformas no consumo do setor energético (parte de demanda_setor_energetico)'
+    unidade: 10³ tep/ano
+    regioes:
+    - BR
+    setores:
+    - total
+    piso: 1.0
