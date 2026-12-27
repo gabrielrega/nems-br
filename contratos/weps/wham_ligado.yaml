@@ -3,15 +3,17 @@ tipo: real
 descricao: >
   O WHAM dentro da rodada do NEMS-BR: recebe o Brent, a produção e a demanda do Brasil e devolve a
   margem do refino mundial. O resto do mundo são os três casos de preço do IEO2023, interpolados
-  para o Brent da rodada. Equações WHM-17 a WHM-20 em docs/rastreabilidade/weps_wham.md.
+  para o Brent da rodada. Grava também o balanço de energia das 15 regiões de fora. Equações WHM-17 a WHM-20 em docs/rastreabilidade/weps_wham.md.
 classe: weps.ligacao:WhamLigado
-le: [brent, producao_petroleo, gas_oferta, gas_demanda, derivados_demanda, comercio_volume]
+le: [brent, producao_petroleo, gas_oferta, gas_demanda, derivados_demanda, comercio_volume,
+     weps_mundo_carvao]
 grava: [weps_petroleo_producao, weps_gas_producao, weps_lgn_producao, weps_refino_carga,
         weps_gas_importacao_liquida, weps_petroleo_importacao_liquida,
         weps_derivados_importacao_liquida, weps_wham_preco,
-        weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida]
-grava_opcional: [weps_vendas_eletricos, weps_w3_consumo, weps_w3_eletricidade, weps_w3_geracao,
-                 weps_w3_carvao, weps_w3_emissoes]  # com w3: ligada
+        weps_wham_demanda, weps_brent, wham_margem_refino, wham_demanda_nao_atendida,
+        weps_mundo_consumo, weps_mundo_setor, weps_mundo_eletricidade, weps_mundo_geracao,
+        weps_mundo_carvao, weps_mundo_emissoes, weps_mundo_pib, weps_mundo_populacao]
+grava_opcional: [weps_vendas_eletricos]  # com w3: ligada
 parametros:
   capacidade_refino: paises
   refino_brasil: separado  # ou junto, a refinaria única do original

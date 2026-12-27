@@ -5,36 +5,53 @@ variaveis:
     regioes: weps
     setores: [mundo_eia, mundo_cenario]
     piso: 0.1
-  weps_w3_consumo:
-    descricao: Consumo de energia do resto do mundo por setor, com a W3 ligada
+  weps_mundo_consumo:
+    descricao: Consumo primário de energia por região do mundo e fonte
     unidade: trilhões de Btu
-    regioes: weps
-    setores: [mundo_edificios, mundo_industria, mundo_transportes, mundo_usinas]
-    piso: 1
-  weps_w3_eletricidade:
-    descricao: Consumo final de eletricidade do resto do mundo, com a W3 ligada
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
+    setores: [mundo_liquidos, mundo_gas, mundo_carvao, mundo_nuclear, mundo_hidro, mundo_eolica, mundo_solar, mundo_outras]
+    piso: 10
+  weps_mundo_setor:
+    descricao: Energia entregue por região do mundo e setor, com a eletricidade
+    unidade: trilhões de Btu
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
+    setores: [mundo_edificios, mundo_industria, mundo_transportes, mundo_usinas, mundo_nao_especificado]
+    piso: 10
+  weps_mundo_eletricidade:
+    descricao: Consumo final de eletricidade por região do mundo
     unidade: TWh
-    regioes: weps
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
     setores: [total]
     piso: 1
-  weps_w3_geracao:
-    descricao: Geração elétrica do resto do mundo, com a W3 ligada
+  weps_mundo_geracao:
+    descricao: Geração elétrica por região do mundo e fonte
     unidade: TWh
-    regioes: weps
-    setores: [mundo_carvao, mundo_gas, mundo_oleo, mundo_nuclear, mundo_hidro, mundo_eolica,
-              mundo_solar, mundo_outras]
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
+    setores: [mundo_carvao, mundo_gas, mundo_oleo, mundo_nuclear, mundo_hidro, mundo_eolica, mundo_solar, mundo_outras]
     piso: 1
-  weps_w3_carvao:
-    descricao: Carvão do resto do mundo, com a W3 ligada
+  weps_mundo_carvao:
+    descricao: Carvão por região do mundo
     unidade: milhões de t
-    regioes: weps
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
     setores: [mundo_consumo, mundo_producao, mundo_imp, mundo_exp]
     piso: 1
-  weps_w3_emissoes:
-    descricao: CO2 da queima de combustíveis no resto do mundo, com a W3 ligada
+  weps_mundo_emissoes:
+    descricao: CO2 da queima de combustíveis por região do mundo
     unidade: MtCO2
-    regioes: weps
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
     setores: [mundo_carvao, mundo_gas, mundo_petroleo]
+    piso: 1
+  weps_mundo_pib:
+    descricao: PIB por região do mundo, em paridade de poder de compra
+    unidade: bilhões de US$ de 2015
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
+    setores: [total]
+    piso: 1
+  weps_mundo_populacao:
+    descricao: População por região do mundo
+    unidade: milhões
+    regioes: [USA, CAN, MXC, EUR, JPN, ANZ, SKO, RUS, URA, CHI, IND, OAS, MID, AFR, BRZ, CSA, MUNDO]
+    setores: [total]
     piso: 1
   wham_margem_refino:
     descricao: Margem do refino mundial no WHAM (frete e catalisadores), diferença para 2025

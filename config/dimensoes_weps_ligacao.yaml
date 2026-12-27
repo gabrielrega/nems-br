@@ -1,20 +1,22 @@
-setores:  # saídas da W3 (resto do mundo)
+setores:  # balanço das regiões do mundo e carros elétricos da W3
   mundo_eia: Resto do mundo, projeção da EIA
   mundo_cenario: Resto do mundo, cenário escolhido
-  mundo_edificios: Resto do mundo, edifícios
-  mundo_industria: Resto do mundo, indústria
-  mundo_transportes: Resto do mundo, transportes
-  mundo_usinas: Resto do mundo, usinas e aquecimento distrital
-  mundo_carvao: Resto do mundo, carvão
-  mundo_gas: Resto do mundo, gás natural
-  mundo_oleo: Resto do mundo, óleo
-  mundo_petroleo: Resto do mundo, petróleo
-  mundo_nuclear: Resto do mundo, nuclear
-  mundo_hidro: Resto do mundo, hidrelétrica
-  mundo_eolica: Resto do mundo, eólica
-  mundo_solar: Resto do mundo, solar
-  mundo_outras: Resto do mundo, outras fontes
-  mundo_consumo: Resto do mundo, consumo
-  mundo_producao: Resto do mundo, produção
-  mundo_imp: Resto do mundo, importação
-  mundo_exp: Resto do mundo, exportação
+  mundo_edificios: Mundo, edifícios
+  mundo_industria: Mundo, indústria
+  mundo_transportes: Mundo, transportes
+  mundo_usinas: Mundo, usinas e aquecimento distrital
+  mundo_carvao: Mundo, carvão
+  mundo_gas: Mundo, gás natural
+  mundo_oleo: Mundo, óleo
+  mundo_petroleo: Mundo, petróleo
+  mundo_nuclear: Mundo, nuclear
+  mundo_hidro: Mundo, hidrelétrica
+  mundo_eolica: Mundo, eólica
+  mundo_solar: Mundo, solar
+  mundo_outras: Mundo, outras fontes
+  mundo_consumo: Mundo, consumo
+  mundo_producao: Mundo, produção
+  mundo_imp: Mundo, importação
+  mundo_exp: Mundo, exportação
+  mundo_liquidos: Mundo, petróleo e outros líquidos
+  mundo_nao_especificado: Mundo, não especificado

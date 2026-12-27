@@ -121,7 +121,8 @@ nems rodar config/rodadas/nems_weps.yaml --entrada w3=ligada --entrada eletricos
 | `eletricos_mundo=politicas_declaradas` | +0,0 | −1,6 | −3,3 | −5,7 | 40,9 |
 | `pib_mundo=0.5` | +1,8 | +2,6 | +4,0 | +8,1 | 45,1 |
 
-O CO2 é o do mundo sem o Brasil. Equações, hipóteses e limites: `docs/rastreabilidade/weps_w3.md` e
+O CO2 desta tabela é o do mundo sem o Brasil. As variáveis `weps_mundo_*` trazem o balanço das 16 regiões e do mundo, com
+a W3 ligada ou desligada (`docs/weps_brasil.md`). Equações, hipóteses e limites: `docs/rastreabilidade/weps_w3.md` e
 `docs/rastreabilidade/weps_transportes.md`. Testes contra os casos da EIA: `docs/comparacao/weps_w3.md` e
 `docs/comparacao/weps_transportes.md`.
 

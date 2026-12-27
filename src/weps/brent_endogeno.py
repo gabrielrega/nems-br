@@ -111,4 +111,4 @@ class WhamBrent(WhamLigado):
                 self.linha("opep_excesso", "MUNDO", excesso),
             ]
             self.usadas[ano] = (chave, antes, linhas, preco)
-        return pd.DataFrame(self.usadas[ano][2])
+        return pd.DataFrame(self.usadas[ano][2] + self._carvao(estado, ano))

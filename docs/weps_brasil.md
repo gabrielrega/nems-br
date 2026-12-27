@@ -18,7 +18,7 @@ Sul e Central e, depois, deixar o NEMS-BR ocupar a região.
 
 - **WEPS:** o Brasil é calculado com os dados da EIA, só que separado. Continua comparável ao IEO2023
   (rodada `weps_w2`).
-- **NEMS-BR:** a região sai do NEMS-BR (rodadas `nems_weps` e `nems_weps_brent`; hoje em parte).
+- **NEMS-BR:** a região sai do NEMS-BR (rodadas `nems_weps` e `nems_weps_brent`).
 
 ## Passos
 
@@ -27,8 +27,8 @@ Sul e Central e, depois, deixar o NEMS-BR ocupar a região.
 | 1 | Separar o refino no WHAM | A soma fica perto da refinaria única e o resto do mundo quase não muda | Feito |
 | 2 | Refino do Brasil vindo do NEMS-BR: carga, produção e comércio de derivados | Comércio igual nos dois modelos | Feito |
 | 3 | Fronteira única da região (petróleo, derivados, gás, eletricidade, carvão, PIB, emissões) e tabela de definições | Teste acusa dado do Brasil calculado por parcela da região | Feito |
-| 4 | Demandas do Brasil vindas do NEMS-BR: residencial e comercial primeiro; as outras já nascem separadas na W3 | Definições conciliadas | A fazer |
-| 5 | Balanço mundial = NEMS-BR + 15 regiões | Nada contado duas vezes | A fazer |
+| 4 | Demandas do Brasil vindas do NEMS-BR, em todos os setores | Definições conciliadas | Feito |
+| 5 | Balanço mundial = NEMS-BR + 15 regiões | Nada contado duas vezes | Feito |
 
 ## Passo 1: refino separado (WHM-22)
 
@@ -86,5 +86,41 @@ aproximação: nela também cabe diferença entre as duas fontes.
   refino, o frete com os vizinhos e a gasolina do comércio.
 - **Nas rodadas ligadas, isso pesa pouco:** o refino e a demanda do Brasil vêm do NEMS-BR. Sobra o
   frete com os vizinhos e um efeito pequeno do coque do refino na diferença de 2026 entre a EIA e o NEMS-BR.
-- **Só o que tem módulo está ligado.** Carvão, eletricidade e emissões têm definição e comparação, mas a
-  trilha do WEPS ainda não os calcula. Itaipu precisa ser separada no NEMS-BR antes da eletricidade.
+- **Carvão, eletricidade e emissões** entraram nos passos 4 e 5, abaixo.
+
+## Passos 4 e 5: demandas do Brasil e balanço do mundo (26/12/2026)
+
+As rodadas `nems_weps` e `nems_weps_brent` passam a gravar o balanço de energia das 16 regiões e do mundo, com a W3
+ligada ou desligada: consumo primário por fonte, energia entregue por setor, eletricidade, geração, carvão, CO2, PIB e
+população. As 15 regiões de fora vêm do IEO2023 (ou da W3); o Brasil vem sempre do NEMS-BR. O módulo
+`src/weps/regiao_brasil.py` roda no fim e não devolve nada ao resto, a não ser a importação de carvão. Equações em
+`docs/rastreabilidade/weps_brasil.md`; valores em `docs/comparacao/fronteira_brasil.md`.
+
+**O que poderia contar duas vezes, e como ficou:**
+
+| Risco | Tratamento |
+|---|---|
+| Brasil da EIA somado ao do NEMS-BR | O da EIA não entra em nenhuma soma; um teste o dobra e confere que o mundo não muda |
+| Eletricidade e o combustível que a gerou | O consumo primário não soma eletricidade, calor nem hidrogênio |
+| Parte paraguaia de Itaipu, na geração do Brasil e na da região vizinha | Sai do Brasil e vira importação: 10,6 TWh, o valor de 2025, constante |
+| Navios e aviões em rota internacional | Na demanda, e não na exportação, como já era no WHAM |
+| Etanol e biodiesel | Dentro dos líquidos, como na EIA, e fora da demanda de petróleo |
+| Carvão que o Brasil compra | A compra da EIA sai do comércio mundial e a do NEMS-BR entra; exportação e importação fecham |
+
+**O que faltava no NEMS-BR para a definição da EIA:**
+
+- **Gás das plataformas.** O mercado de gás do NEMS-BR não o inclui; o BEN e a EIA, sim. A diferença de 2025 é quase
+  igual ao consumo próprio informado à ANP (razão de 1,07), o que confirma a causa.
+- **Geração própria fora do SIN,** cerca de 80 TWh em 2026: é o que falta para cobrir consumo e perdas do BEN. Os
+  combustíveis dela ficam na proporção de 2025.
+- **Lenha das casas:** sai, porque a EIA não conta biomassa tradicional.
+
+**Limites:**
+
+- Os transportes ficam com o resto dos líquidos, depois dos outros setores. O valor fica 4% acima do que sai somando
+  rodovias, aviões, trens e navios.
+- A passagem do poder calorífico inferior ao superior usa um fator por grupo (5% nos sólidos e biocombustíveis, 6,5% nos
+  derivados), e não um por combustível.
+- O nível do PIB em dólares é o da EIA em 2025; só o crescimento é do NEMS-BR.
+- O Brasil manda, mas ainda não recebe de volta os preços mundiais de carvão. É o que resta da fase 6, junto com os
+  preços de gás e eletricidade na demanda das outras regiões.

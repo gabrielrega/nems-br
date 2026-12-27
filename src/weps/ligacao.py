@@ -17,7 +17,7 @@ from nemsbr.iem.modulo import IEMBR
 from nemsbr.tdm.constantes import BBL_POR_M3
 from nucleo.modulo import VisaoEstado
 
-from . import wham, wham_entradas
+from . import mundo, wham, wham_entradas
 from .w3 import criar as criar_w3
 from .wham_modulo import BCFD_POR_MM3D, PRODUTOS_DEMANDA, Wham
 
@@ -70,6 +70,9 @@ class WhamLigado(Wham):
             c: wham_entradas.carregar(self.raiz, self.dados, todos, c) for c in ("R", "HP", "LP")
         }
         self.w3 = criar_w3(self.raiz, self.entradas)  # None com a W3 desligada
+        self.pronto = mundo.Pronto(self.raiz) if self.w3 is None else None
+        self.populacao = mundo.populacao(self.raiz)
+        self.carvao: dict[int, np.ndarray] = {}
         ipc = pd.read_parquet(self.raiz / "dados/base/eua/cpi_anual.parquet")
         ipc = ipc.set_index("ano").valor
         self.conversao = float(ipc[2025] / ipc[2015])
@@ -158,7 +161,30 @@ class WhamLigado(Wham):
             passadas, e, ieo = self._resolver(ano, brent, brasil, refino, oferta, antes)
             self.passadas[ano] = passadas
             self.usadas[ano] = (chave, antes, self._linhas_ligadas(ano, passadas, e, ieo))
-        return pd.DataFrame(self.usadas[ano][2])
+        return pd.DataFrame(self.usadas[ano][2] + self._carvao(estado, ano))
+
+    def _carvao(self, estado: VisaoEstado, ano: int) -> list[dict]:
+        """O comércio de carvão muda com o do Brasil, sem refazer o ano do WHAM."""
+        base = self.carvao[ano]
+        imp = base[2, mundo.BRASIL]  # na primeira passada do ano, a da EIA
+        if estado.tem("weps_mundo_carvao", "BRZ", "mundo_imp"):
+            imp = estado.valor("weps_mundo_carvao", "BRZ", "mundo_imp")
+        novo = mundo.trocar_brasil_no_carvao(base, imp)
+        return [self.linha(*x) for x in mundo.linhas_carvao(novo)]
+
+    def _balanco(self, ano: int, brent: float) -> list[dict]:
+        """As 15 regiões de fora no Brent da rodada (US$ de 2015), com ou sem a W3."""
+        peso = wham_entradas.peso_do_preco(self.casos, ano, brent)
+        if self.w3 is None:
+            x = self.pronto.ano(ano, *peso)
+        else:
+            self.w3.resolver(ano, *peso)  # na busca do Brent, o último resolvido pode ser outro
+            x = self.w3.balanco(ano)
+        self.carvao[ano] = x["carvao"]
+        linhas = mundo.linhas(x, self.populacao[ano])
+        if self.w3 is not None:
+            linhas += self.w3.eletricos(ano)
+        return [self.linha(*y) for y in linhas]
 
     def _resolver(self, ano, brent, brasil, refino, oferta, antes):
         """O WHAM de um ano com o Brent (US$ de 2025) e o Brasil dados."""
@@ -183,11 +209,9 @@ class WhamLigado(Wham):
             self.linha("wham_margem_refino", "MUNDO", (margem - self.margem_base) * self.conversao)
         )
         linhas += [self.linha("weps_wham_demanda", i, v, c) for (i, c), v in ieo.items()]
-        if self.w3 is not None:
-            linhas += [self.linha(*x) for x in self.w3.resumo(ano)]
         falta = sum(v for k, v in res.folgas.items() if k.startswith("falta"))
         linhas.append(self.linha("wham_demanda_nao_atendida", "MUNDO", falta))
-        return linhas
+        return linhas + self._balanco(ano, float(e.brent[ano]))
 
 
 class IEMLigado(IEMBR):

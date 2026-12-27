@@ -1,0 +1,16 @@
+modulo: regiao_brasil
+tipo: real
+descricao: >
+  O Brasil do NEMS-BR como região do WEPS: leva demandas, geração, carvão e CO2 às definições do
+  IEO2023 e soma o mundo com as 15 regiões de fora. O Brasil da EIA não entra em nenhuma soma.
+  Equações BAL-W em docs/rastreabilidade/weps_brasil.md.
+classe: weps.regiao_brasil:RegiaoBrasil
+le: [demanda_residencial, demanda_comercial, demanda_publico, demanda_agropecuario,
+     demanda_industrial, demanda_setor_energetico, demanda_nao_energetico,
+     demanda_transportes_complemento, demanda_final_fonte, hidrogenio_eletricidade,
+     transporte_consumo, derivados_demanda, refino_carga, eletricidade_geracao, emissoes,
+     emissoes_fonte, emissoes_gas, gas_destino, pib_indice, populacao, weps_wham_demanda]
+grava: [weps_mundo_consumo, weps_mundo_setor, weps_mundo_eletricidade, weps_mundo_geracao,
+        weps_mundo_carvao, weps_mundo_emissoes, weps_mundo_pib, weps_mundo_populacao]
+parametros:
+  calibracao: dados/parametros/calibracao_regiao_brasil.yaml

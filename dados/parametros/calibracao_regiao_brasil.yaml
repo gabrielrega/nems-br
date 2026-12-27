@@ -1,0 +1,14 @@
+# Gerado por scripts/calibrar_regiao_brasil.py. Não edite à mão.
+ano_base: 2025
+eletricidade:
+  perdas_por_consumo: 0.17281
+  importacao_twh: 10.606
+  exportacao_twh: 3.247
+geracao_propria:
+  gas: 0.22952
+  outras: 0.65148
+  oleo: 0.08725
+  carvao: 0.03175
+gas_refinaria_ktep_por_kbd: 0.84853
+gas_do_campo_por_consumo_proprio: 1.07103
+carvao_parcela_importada: 0.82231

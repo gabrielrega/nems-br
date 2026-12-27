@@ -18,7 +18,7 @@ próprio NEMS-BR; por região, a diferença média é de 7,8% no petróleo e 7,2
 sai do próprio NEMS-BR (`docs/comparacao/weps_wham_brasil.md`). A rodada `nems_weps` junta os dois
 modelos, nos dois sentidos (`docs/comparacao/nems_weps.md`), e a `nems_weps_brent` também acha o Brent pela
 capacidade da Opep do Oriente Médio (`docs/comparacao/brent_endogeno.md`).
-O Brasil está virando uma região inteiramente própria no WEPS: o refino já sai do NEMS-BR nas rodadas ligadas. O plano está em
+Nessas rodadas, o Brasil é uma região própria, que sai inteira do NEMS-BR, e o balanço de energia do mundo é ele mais 15 regiões. O desenho está em
 `docs/weps_brasil.md`, e a tabela de
 definições, em `docs/comparacao/fronteira_brasil.md`.
 
@@ -478,6 +478,7 @@ são atendidas até 2050; a capacidade não diminui e respeita ritmo e potencial
 python scripts/montar_base_reservas.py   # reservas da ANP desde 2000 e previsão de produção das empresas
 python scripts/avaliar_reservas.py       # teste retroativo contra tendência, passeio aleatório e PDE
 python scripts/calibrar_reservas.py      # depois de calibrar_ep.py
+python scripts/calibrar_regiao_brasil.py  # o Brasil nas definições do WEPS
 python scripts/avaliar_troca_gasolina.py       # nafta que passa para a gasolina
 python scripts/avaliar_modos_refino.py         # QAV pela demanda e modos por preço
 python scripts/avaliar_demandas_fase5.py       # divisão regional do Otto e segmento "outros"

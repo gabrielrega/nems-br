@@ -15,20 +15,25 @@ itens:
     unidade: 2026 = 100
     indice: true
     nems: [{variavel: pib_indice, setor: total}]
+    weps: [{variavel: weps_mundo_pib, setor: total}]
     eia: [{serie: gdp_ppp}]
-    variaveis_weps: [weps_pib_ppp, weps_renda_disponivel_ppp, weps_producao_bruta_ppp]
-    ligacao: separado
+    variaveis_weps: [weps_pib_ppp, weps_renda_disponivel_ppp, weps_producao_bruta_ppp,
+                     weps_mundo_pib]
+    ligacao: igual
     definicao: PIB real. No WEPS, em dólares de 2015 por paridade de poder de compra; no NEMS-BR, um índice.
-    tratamento: Comparar a variação. O nível do WEPS só entra em razões entre regiões.
+    tratamento: >-
+      No balanço do mundo, o nível da EIA em 2025 cresce com o PIB do NEMS-BR.
   populacao:
     nome: População
     unidade: milhões
     nems: [{variavel: populacao, setor: total}]
+    weps: [{variavel: weps_mundo_populacao, setor: total}]
     eia: [{serie: pop}]
-    variaveis_weps: [weps_populacao]
-    ligacao: separado
+    variaveis_weps: [weps_populacao, weps_mundo_populacao]
+    ligacao: igual
     definicao: População residente nos dois. O NEMS-BR usa a projeção do IBGE; a EIA parte de uma população maior.
-    tratamento: Vale a do NEMS-BR quando a região for ligada.
+    tratamento: >-
+      Vale a do NEMS-BR.
   petroleo_producao:
     nome: Produção de petróleo
     unidade: milhões de b/d
@@ -144,15 +149,16 @@ itens:
     nems:
     - {variavel: demanda_final_fonte, setor: carvao, fator: 0.0396832}
     - {variavel: eletricidade_geracao, setor: carvao, fator: 0.0854}
+    weps: [{variavel: weps_mundo_consumo, setor: mundo_carvao}]
     eia: [{serie: qclin}, {serie: qclpg}, {serie: qclun}]
-    variaveis_weps: []
-    ligacao: sem_modulo
+    variaveis_weps: [weps_mundo_consumo, weps_mundo_carvao]
+    ligacao: diferenca
     definicao: >-
       Carvão a vapor e metalúrgico, com o coque. No NEMS-BR, pelo poder calorífico inferior; na EIA, pelo
       superior, cerca de 5% maior. O carvão das usinas é estimado aqui com rendimento de 35%.
     tratamento: >-
-      O NEMS-BR não separa produção nacional e importação. A importação sai por diferença quando o módulo
-      de carvão for ligado.
+      No balanço, entra pelo poder calorífico superior, com o carvão da geração própria. A parcela
+      importada fica na de 2025 (82%), e os exportadores do mundo respondem à importação do Brasil.
   eletricidade_geracao:
     nome: Geração de eletricidade
     unidade: TWh
@@ -161,15 +167,18 @@ itens:
     - {variavel: eletricidade_geracao, setor: termica, fator: 0.00876}
     - {variavel: eletricidade_geracao, setor: eolica, fator: 0.00876}
     - {variavel: eletricidade_geracao, setor: solar, fator: 0.00876}
+    weps: [{variavel: weps_mundo_geracao, setor: "mundo_*"}]
     eia:
     - {serie: "sugn??/1"}
     - {serie: "sugn??/2"}
-    variaveis_weps: []
-    ligacao: sem_modulo
+    variaveis_weps: [weps_mundo_geracao, weps_mundo_eletricidade]
+    ligacao: diferenca
     definicao: >-
       No NEMS-BR, a geração que atende a carga do SIN. Na EIA, a de usinas e de cogeração, sem o calor. O
       total é parecido em 2026, mas a EIA tem bem menos solar.
-    tratamento: Falta conciliar Itaipu e a solar de telhado antes de ligar.
+    tratamento: >-
+      No balanço, a geração é consumo mais perdas menos importação: soma a geração própria que não passa
+      pelo SIN e tira a parte paraguaia de Itaipu.
   eletricidade_importacao_liquida:
     nome: Importação líquida de eletricidade
     unidade: TWh
@@ -181,40 +190,46 @@ itens:
     definicao: >-
       O IEO2023 público traz zero para todo o comércio de eletricidade da região. O NEMS-BR também não o
       calcula: a parte paraguaia de Itaipu não aparece separada da hidráulica.
-    tratamento: Separar a parte paraguaia de Itaipu no NEMS-BR antes de ligar a eletricidade.
+    tratamento: >-
+      No balanço, fica no valor de 2025 do BEN: importação de 10,6 TWh, quase toda a parte paraguaia de
+      Itaipu, e exportação de 3,2 TWh. A geração paraguaia já está na região vizinha.
   emissoes_co2:
     nome: CO2 da queima de combustíveis
     unidade: milhões de t
     nems:
     - {variavel: emissoes_gas, setor: co2}
     - {variavel: emissoes, setor: coque_siderurgia}
+    weps: [{variavel: weps_mundo_emissoes, setor: "mundo_*"}]
     eia:
     - {serie: "ec????", exceto: [ecbm, ecel]}
-    variaveis_weps: []
-    ligacao: sem_modulo
+    variaveis_weps: [weps_mundo_emissoes]
+    ligacao: diferenca
     definicao: >-
       Só CO2 fóssil. Metano, óxido nitroso e fugitivas do NEMS-BR ficam fora, e o coque da siderurgia, que
       ele mostra à parte, entra. A EIA inclui as rotas internacionais.
-    tratamento: Biomassa e biocombustíveis ficam fora nos dois.
+    tratamento: >-
+      No balanço, o CO2 é o do EPM-BR mais o das rotas internacionais. Biomassa e biocombustíveis ficam
+      fora nos dois.
   consumo_edificios:
     nome: Residências e comércio
     unidade: trilhões de Btu
     nems:
     - {variavel: demanda_residencial, setor: "*", fator: 0.0396832}
     - {variavel: demanda_comercial, setor: "*", fator: 0.0396832}
+    weps: [{variavel: weps_mundo_setor, setor: mundo_edificios}]
     eia:
     - {serie: "q??rs", exceto: [qel]}
     - {serie: "q??cm", exceto: [qel]}
     - {serie: qelrs}
     - {serie: qelcm}
-    variaveis_weps: [weps_consumo, weps_preco]
-    ligacao: separado
+    variaveis_weps: [weps_consumo, weps_preco, weps_mundo_setor]
+    ligacao: diferenca
     definicao: Residencial e comercial. O setor público está no comercial da EIA e à parte no NEMS-BR.
-    tratamento: É o passo 4 do plano.
+    tratamento: >-
+      No balanço, o setor público entra no comércio, e a lenha das casas sai, porque a EIA não a conta.
 
 # Variáveis da trilha que não têm o Brasil como região própria e não atravessam a fronteira.
-fora: [weps_brent, weps_henry_hub, weps_vendas_eletricos, weps_w3_consumo, weps_w3_eletricidade,
-       weps_w3_geracao, weps_w3_carvao, weps_w3_emissoes]
+fora: [weps_brent, weps_henry_hub, weps_vendas_eletricos]
 
 # Dados do Brasil que ainda saem de uma parcela da América do Sul e Central. O teste falha se aparecer
 # um que não esteja aqui, ou se um daqui deixar de sair de parcela.

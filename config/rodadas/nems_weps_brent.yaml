@@ -86,3 +86,4 @@ modulos:
 - contrato: contratos/fase5/emissoes.yaml
 - contrato: contratos/fase5/captura.yaml
 - contrato: contratos/weps/wham_equilibrio.yaml
+- contrato: contratos/weps/regiao_brasil.yaml

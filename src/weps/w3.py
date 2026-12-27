@@ -18,6 +18,7 @@ import pandas as pd
 import yaml
 
 from . import REGIOES, w3_dados
+from .mundo import MT_POR_TONELADA_CURTA, TWH
 from .transportes import ANOS as ANOS_TR
 from .transportes import COMBUSTIVEIS as COMB_TR
 from .transportes import INICIO, TOMADA, Condutores, Transportes
@@ -31,8 +32,6 @@ AEO = "dados/base/eua/aeo2026.parquet"
 PRIMEIRO_AEO = 2025
 INICIO_PIB = 2026
 EUA, BRASIL = REGIOES.index("USA"), REGIOES.index("BRZ")
-TWH = 3.412  # trilhões de Btu por TWh
-MT_POR_TONELADA_CURTA = 0.907185
 OPCOES = {"w3": ("desligada", "ligada"), "eua_mundo": ("central", "sem_regras")}
 # produto do WHAM: combustíveis e trilhões de Btu por milhão de b/d (gás: por bilhão de pés cúbicos
 # por dia), a conversão do próprio WHAM
@@ -46,27 +45,6 @@ PRODUTOS = {
     "pet_seq": (["sp"], 2213.725),
     "petcoke_mktd": (["pc"], 2198.76),
     "natgas": (["ng"], TBTU_POR_BCFD),
-}
-GRUPOS_FONTE = {
-    "mundo_carvao": ["cl"],
-    "mundo_gas": ["ng"],
-    "mundo_oleo": ["ds", "rs", "cd"],
-    "mundo_nuclear": ["nu"],
-    "mundo_hidro": ["he"],
-    "mundo_eolica": ["wn"],
-    "mundo_solar": ["sl"],
-    "mundo_outras": ["gt", "bm", "ws", "or"],
-}
-GRUPOS_EMISSAO = {
-    "mundo_carvao": ["cl"],
-    "mundo_gas": ["ng"],
-    "mundo_petroleo": ["cd", "ds", "jf", "ks", "lg", "mg", "op", "pc", "rs", "sp"],
-}
-GRUPOS_SETOR = {
-    "mundo_edificios": ["rs", "cm"],
-    "mundo_industria": ["in"],
-    "mundo_transportes": ["tr"],
-    "mundo_usinas": ["pg", "dh"],
 }
 
 
@@ -414,29 +392,32 @@ class W3:
         dem.loc[no_ano, "valor"] = np.maximum(dem.valor[no_ano] + soma, 0.0)
         return self.corrigir(replace(e, demanda=dem), ano)
 
-    def resumo(self, ano: int) -> list[tuple[str, str, float, str]]:
-        """(variável, região, valor, setor) para o barramento, sem o Brasil."""
-        a, out = self.feitos[ano][1], []
-        i = ano - INICIO
+    def balanco(self, ano: int) -> dict[str, np.ndarray]:
+        """O ano resolvido, no formato de `mundo.linhas`."""
+        a, t = self.feitos[ano][1], ano - ANO0
+        q, d = a.consumo.copy(), self.dados
+        if ano >= PRIMEIRO_AEO:
+            # o AEO2026 conta 3.412 Btu por kWh de fonte sem combustível; o IEO2023, o que uma usina
+            # térmica gastaria. No balanço, todas as regiões seguem o IEO2023.
+            for f in ("he", "wn", "sl", "gt"):
+                i, pg = FONTES.index(f), S["pg"]
+                por_twh = d["R_consumo"][C[f], pg, EUA, t] / d["R_geracao"][i, EUA, t]
+                q[C[f], pg, EUA] = por_twh * a.geracao[i, EUA]
+        return {
+            "consumo": q,
+            "geracao": a.geracao,
+            "carvao": a.carvao,
+            "emissoes": a.emissoes,
+            "pib": d["R_pib"][:, t] * self.crescimento[:, t],
+        }
+
+    def eletricos(self, ano: int) -> list[tuple[str, str, float, str]]:
+        """Parcela dos carros de tomada nas vendas, por região, fora o Brasil e os EUA."""
+        out, i = [], ano - INICIO
         for k, r in enumerate(REGIOES):
-            if k == BRASIL:
+            if k in (BRASIL, EUA):
                 continue
             for nome, m in (("mundo_eia", self.tr_base), ("mundo_cenario", self.tr_com)):
-                if k != EUA:
-                    v = m.venda_tec[i, k, 0]
-                    out.append(("weps_vendas_eletricos", r, 100 * v[TOMADA].sum() / v.sum(), nome))
-            for g, setores in GRUPOS_SETOR.items():
-                j = [S[s] for s in setores]
-                out.append(("weps_w3_consumo", r, float(a.consumo[:, j, k].sum()), g))
-            finais = [S[s] for s in SETORES if s not in ("pg", "dh")]
-            el = float(a.consumo[C["el"], finais, k].sum()) / TWH
-            out.append(("weps_w3_eletricidade", r, el, "total"))
-            for g, fontes in GRUPOS_FONTE.items():
-                x = float(sum(a.geracao[FONTES.index(f), k] for f in fontes))
-                out.append(("weps_w3_geracao", r, x, g))
-            for n, g in enumerate(("mundo_consumo", "mundo_producao", "mundo_imp", "mundo_exp")):
-                out.append(("weps_w3_carvao", r, float(a.carvao[n, k]), g))
-            for g, combs in GRUPOS_EMISSAO.items():
-                x = float(sum(a.emissoes[C[f], :, k].sum() for f in combs))
-                out.append(("weps_w3_emissoes", r, x, g))
+                v = m.venda_tec[i, k, 0]
+                out.append(("weps_vendas_eletricos", r, 100 * v[TOMADA].sum() / v.sum(), nome))
         return out
