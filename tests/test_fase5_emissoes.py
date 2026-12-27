@@ -93,4 +93,5 @@ def test_nenhum_modulo_le_as_emissoes():
     for arq in (RAIZ / "contratos").rglob("*.yaml"):
         c = yaml.safe_load(arq.read_text("utf-8"))
         lidas = [v for v in c.get("le") or [] if str(v).startswith(("emissoes", "co2_capturado"))]
-        assert not lidas or c["modulo"] == "captura", arq.name
+        # a captura abate do total, e a região Brasil do WEPS só soma o balanço do mundo
+        assert not lidas or c["modulo"] in ("captura", "regiao_brasil"), arq.name
