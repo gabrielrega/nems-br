@@ -1,0 +1,144 @@
+# Gerado por scripts/calibrar_retro.py. Não edite à mão.
+ano_base: 2015
+unidades:
+  precos: R$ de 2025/l
+  volumes: mil m³/ano
+  energia: 10³ tep/ano
+mistura_anidro_ano_base: 0.265858
+mistura_biodiesel_ano_base: 0.0699
+fracao_flex_ano_base: 0.7340123198
+fracao_etanol_dedicado_ano_base: 0.011124455
+cambio_ano_base: 5.643231
+brent_ano_base: 52.32
+preco_etanol_ano_base: 3.783535
+etanol_outros_usos_ano_base: 955.14
+demanda_etanol_ano_base: 29754.601
+populacao_ano_base:
+  N: 17.237184
+  NE: 55.832902
+  CO: 15.465476
+  SE: 85.213764
+  S: 29.388457
+  BR: 203.137783
+fatores_ben:
+  gasolina_a: 0.997924
+  etanol: 1.032171
+  diesel_a: 0.770227
+  biodiesel: 0.754025
+fatores_tep_m3:
+  gasolina_a: 0.77168
+  gasolina_c: 0.70876
+  etanol_anidro: 0.533925
+  etanol_hidratado: 0.50967
+  diesel_a: 0.8484
+  biodiesel: 0.792
+regioes:
+  N:
+    volume_gasolina_c: 2932.11
+    volume_etanol_hidratado: 229.933
+    volume_diesel_b: 5691.709
+    preco_gasolina_c: 6.033309
+    preco_etanol_hidratado: 4.735541
+    preco_diesel_b: 5.104298
+    participacao_flex: 0.068419
+    participacao_flex_ano_anterior: 0.04343
+    intensidade_etanol_dedicado: 0.28594
+    constante_logit: -1.201919
+    fixo_gasolina_c: 3.269864
+    diferencial_etanol: 0.952006
+    fixo_diesel_b: 2.521432
+  NE:
+    volume_gasolina_c: 8353.572
+    volume_etanol_hidratado: 1359.648
+    volume_diesel_b: 9603.331
+    preco_gasolina_c: 5.739529
+    preco_etanol_hidratado: 4.369331
+    preco_diesel_b: 4.749262
+    participacao_flex: 0.136433
+    participacao_flex_ano_anterior: 0.076711
+    intensidade_etanol_dedicado: 0.420133
+    constante_logit: -0.799197
+    fixo_gasolina_c: 2.976084
+    diferencial_etanol: 0.585796
+    fixo_diesel_b: 2.166397
+  CO:
+    volume_gasolina_c: 3821.414
+    volume_etanol_hidratado: 2284.134
+    volume_diesel_b: 7400.345
+    preco_gasolina_c: 5.815285
+    preco_etanol_hidratado: 3.827319
+    preco_diesel_b: 5.031238
+    participacao_flex: 0.396544
+    participacao_flex_ano_anterior: 0.29946
+    intensidade_etanol_dedicado: 0.865597
+    constante_logit: -0.558521
+    fixo_gasolina_c: 3.05184
+    diferencial_etanol: 0.043784
+    fixo_diesel_b: 2.448373
+  SE:
+    volume_gasolina_c: 17383.757
+    volume_etanol_hidratado: 11973.828
+    volume_diesel_b: 23437.905
+    preco_gasolina_c: 5.587971
+    preco_etanol_hidratado: 3.667309
+    preco_diesel_b: 4.706511
+    participacao_flex: 0.439337
+    participacao_flex_ano_anterior: 0.335493
+    intensidade_etanol_dedicado: 0.796004
+    constante_logit: -0.430286
+    fixo_gasolina_c: 2.824526
+    diferencial_etanol: -0.116226
+    fixo_diesel_b: 2.123645
+  S:
+    volume_gasolina_c: 8646.548
+    volume_etanol_hidratado: 2015.196
+    volume_diesel_b: 11077.58
+    preco_gasolina_c: 5.602119
+    preco_etanol_hidratado: 3.920637
+    preco_diesel_b: 4.683983
+    participacao_flex: 0.184658
+    participacao_flex_ano_anterior: 0.133829
+    intensidade_etanol_dedicado: 0.723515
+    constante_logit: -1.027979
+    fixo_gasolina_c: 2.838674
+    diferencial_etanol: 0.137102
+    fixo_diesel_b: 2.101118
+frota:
+  sucateamento:
+    automoveis:
+    - 1.798
+    - -0.113837
+    comerciais_leves:
+    - 1.618
+    - -0.131358
+  peso_eletrificado: 0.5
+  vendas:
+    a: -3.136504
+    lambda: 0.526295
+    c: 0.802069
+    k: -0.154481
+    beta: -7.420365
+  ano_base: 2015
+  posse_ano_base: 0.207708
+  vendas_por_habitante_ano_base: 0.01221108
+  populacao_ano_base: 203.137783
+  pib_per_capita_relativo_2025: 0.912373
+  participacoes_base:
+    automoveis:diesel: 0.01143424
+    automoveis:eletrificado: 0.00033985
+    automoveis:etanol: 5.24e-06
+    automoveis:flex: 0.79009987
+    automoveis:gasolina: 0.05398922
+    comerciais_leves:diesel: 0.04884154
+    comerciais_leves:eletrificado: 1.21e-06
+    comerciais_leves:etanol: 1.21e-06
+    comerciais_leves:flex: 0.09438943
+    comerciais_leves:gasolina: 0.00089819
+  ano_alvo_eletrificados: 2025
+  eletrificados_alvo: 0.111867
+  otto_efetiva_ano_base: 40231682.3
+notas:
+- 'Teste retroativo (fase 5): ano base 2015. Só as chaves que o transporte, os preços ao consumidor e
+  o mercado de etanol usam. Na etapa 1 os preços entram realizados, pelo espelho.'
+- Câmbio em R$ de 2025 por US$ corrente, para usar com o Brent corrente.
+- 'Frota Otto efetiva e parcelas dos flex e dos carros a etanol no uso: módulo de frota (vendas da Anfavea).'

@@ -797,3 +797,41 @@ estados e meses ele é claro (`estimacao/calor_solar_casas.md`).
   os outros setores.
 - O teste usa o clima e os telhados solares observados. Com clima médio, o ganho é menor.
 - **Sem explicação ainda:** a indústria "outros" desde 2021 e cerca de 2% das casas.
+
+## Partindo de 2015 (27/12/2026)
+
+`python scripts/calibrar_retro.py --ano-base 2015` e `scripts/comparar_retro.py --ano-base 2015`; tabelas em `comparacao/retro2015.md`.
+
+| erro médio, sem tendência | 2010 | 2012 | 2015 |
+|---|---:|---:|---:|
+| eletricidade | 3,8% | 1,0% | 0,7% |
+| derivados de petróleo | 3,4% | 3,3% | 2,6% |
+| biomassa | 3,9% | 2,0% | 3,3% |
+| carvão e outros | 6,1% | 5,3% | 3,6% |
+| gás natural | 6,5% | 6,8% | 8,6% |
+| consumo coberto, total | 1,3% | 1,2% | 1,7% |
+| agregados dentro de 3% | 1 de 6 | 3 de 6 | 3 de 6 |
+| setores e regiões dentro de 10% | 17 de 24 | 16 de 24 | 20 de 24 |
+
+- **O portão também não é cumprido.** Faltam biomassa e carvão, por pouco, e o gás. Nos detalhes, ficam fora o etanol do Norte, do Nordeste e do Sul e
+  o gás e a eletricidade no transporte.
+- **Não é prova de que o modelo melhorou:** são 10 anos de projeção, e não 15, e as elasticidades usam a amostra toda nos três casos.
+- O gás e o total pioram: o setor energético e a indústria, em recessão em 2015, saem altos demais.
+
+## Indústria "outros" (27/12/2026)
+
+O segmento sobe de 44,9 TWh em 2018 para 65,1 em 2025 no BEN. Nos dados da EPE por ramo (CNAE; energia da rede), os mesmos ramos sobem de 42,7 para 47,6.
+
+| 2018 a 2025, TWh | variação |
+|---|---:|
+| "outros" no BEN | +20,2 |
+| compra da rede, EPE (madeira, plástico, metal, veículos, máquinas etc.) | +4,9 |
+| geração própria (BEN, tabela II.2: 1,3 para 5,0, quase tudo solar) | +3,7 |
+| sem correspondência nas duas fontes | +11,6 |
+
+- **O sem correspondência aparece quase todo em 2022.** Na mesma época, a diferença entre o BEN e a EPE cai 8,7 TWh em metalurgia, mineração e minerais não
+  metálicos. Parece consumo que o BEN passou a pôr em "outros". É inferência: não achei nota da EPE que o diga.
+- **O motor não está errado no período recente:** de 2020 a 2025, a compra da rede desses ramos sobe 17,6% e o PIB, 18,1%. Desde 2012, porém, ela sobe só 6%,
+  contra 15% do PIB.
+- **Nada muda no modelo.** Trocar o motor para acertar "outros" ajustaria o modelo a uma mudança de classificação.
+- Fontes: dados abertos de consumo mensal da EPE; BEN 2019, 2023, 2025 e 2026, anexo II.

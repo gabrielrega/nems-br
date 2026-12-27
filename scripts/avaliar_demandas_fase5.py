@@ -29,7 +29,7 @@ from nemsbr.demanda import segmentos as sg  # noqa: E402
 
 REGIOES = ["N", "NE", "CO", "SE", "S"]
 FIM = 2025
-BASES = (2010, 2012, FIM)
+BASES = (2010, 2012, 2015, FIM)
 EQUIVALENCIA = 0.7  # litro de gasolina por litro de etanol hidratado
 JANELAS, FIS, FRACOES = (5, 10), (0.8, 0.9, 1.0), (0.5, 1.0)
 SELECAO = range(1999, 2008)  # dez anos de vendas antes de cada partida
