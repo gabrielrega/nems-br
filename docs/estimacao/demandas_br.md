@@ -32,7 +32,7 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | comercial | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 | comercial | glp | 1.000 | regra: proporcional à atividade (IDM) |
 | comercial | outros | 1.000 | regra: proporcional à atividade (IDM) |
-| publico | eletricidade | 0.503 | estimada |
+| publico | eletricidade | 0.988 | estimada em níveis |
 | publico | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 | publico | glp | 1.000 | regra: proporcional à atividade (IDM) |
 | publico | outros | 1.000 | regra: proporcional à atividade (IDM) |
@@ -56,6 +56,8 @@ Regra: a estimativa própria vale se |t| ≥ 1.7 e 0 ≤ ε ≤ 2. Senão, a lit
 | transportes_complemento | gas_natural | 1.000 | regra: proporcional à atividade (IDM) |
 
 Lenha das casas: `ln(lenha por habitante) − 0,20·ln(preço do GLP) ~ ln(PIB per capita) + covid`, em níveis, 2002–2025: -1.46 (erro-padrão Newey-West 0.11, n = 24). A regra acima não vale para ela porque a elasticidade é negativa. Escolha e ressalvas em `coccao_residencial.md`.
+
+Eletricidade dos prédios públicos: `ln(consumo) ~ ln(VA dos serviços) + covid`, em níveis, 2001–2025: 0.99 (erro-padrão Newey-West 0.04, n = 25). A da seção 1 é de curto prazo. Teste em `eletricidade_setores.md`.
 
 ## 3. Estoques dos edifícios
 

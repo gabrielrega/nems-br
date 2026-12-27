@@ -218,7 +218,7 @@ setores:
     grupos:
       eletricidade:
         atividade: servicos
-        elasticidade: 0.503
+        elasticidade: 0.988
         precos:
           eletricidade_publico: -0.174
         base: 3424.384

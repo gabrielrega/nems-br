@@ -4,7 +4,7 @@ Gerado por `scripts/comparar_retro.py`. Leitura dos resultados em `docs/retro.md
 
 Demandas setoriais e transporte rodoviário recalibrados no BEN de 2010 e rodados até 2025 com os motores realizados (`config/rodadas/retro2010.yaml`). Erros do modelo contra o BEN (consumo, 10³ tep) e contra as vendas da ANP (regiões, mil m³), 2011–2025. MAPE: erro absoluto médio; viés: erro médio com sinal.
 
-Rodadas: sem tendência `20261226-201352-479418_retro2010`; tendência pré-amostra `20261226-201353-806398_retro2010`; sem tendência, vendas pela equação `20261226-201355-127369_retro2010`; sem tendência, diesel sem preço `20261226-201356-582246_retro2010`.
+Rodadas: sem tendência `20261226-205924-228362_retro2010`; tendência pré-amostra `20261226-205925-505698_retro2010`; sem tendência, vendas pela equação `20261226-205926-730361_retro2010`; sem tendência, diesel sem preço `20261226-205928-120640_retro2010`.
 
 ## Portão
 
@@ -13,7 +13,7 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 | variante | agregados dentro | setores e regiões dentro | erro no ano base | portão |
 |---|---:|---:|---:|---|
 | sem tendência | 1 de 6 | 17 de 24 | 3e-05 | não cumprido |
-| tendência pré-amostra | 3 de 6 | 16 de 24 | 3e-05 | não cumprido |
+| tendência pré-amostra | 2 de 6 | 16 de 24 | 3e-05 | não cumprido |
 | sem tendência, vendas pela equação | 1 de 6 | 17 de 24 | 3e-05 | não cumprido |
 | sem tendência, diesel sem preço | 1 de 6 | 18 de 24 | 3e-05 | não cumprido |
 
@@ -24,9 +24,9 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 | Biomassa | 3,9% | +3,9% | +1,4% | 12,8% | +12,8% | +18,7% | 3,5% | +3,5% | +1,1% | 4,1% | +4,1% | +1,9% |
 | Carvão e outros | 6,1% | -6,1% | -10,6% | 1,7% | -1,4% | +0,1% | 6,1% | -6,1% | -10,6% | 6,1% | -6,1% | -10,6% |
 | Derivados de petróleo | 3,4% | +3,4% | +3,2% | 2,1% | +0,7% | -1,2% | 3,7% | +3,7% | +4,2% | 4,1% | +4,1% | +5,9% |
-| Eletricidade | 3,9% | -3,9% | -6,9% | 2,9% | -2,9% | -5,0% | 3,9% | -3,9% | -6,9% | 3,9% | -3,9% | -6,9% |
+| Eletricidade | 3,6% | -3,6% | -6,1% | 3,6% | -3,6% | -6,3% | 3,6% | -3,6% | -6,1% | 3,6% | -3,6% | -6,1% |
 | Gás natural | 6,5% | +4,2% | +21,9% | 34,0% | +34,0% | +95,4% | 6,5% | +4,2% | +21,9% | 6,5% | +4,2% | +21,9% |
-| Consumo coberto (total) | 1,4% | +1,3% | +0,3% | 5,1% | +5,1% | +8,8% | 1,3% | +1,3% | +0,6% | 1,6% | +1,6% | +1,5% |
+| Consumo coberto (total) | 1,4% | +1,4% | +0,5% | 4,9% | +4,9% | +8,5% | 1,4% | +1,3% | +0,8% | 1,7% | +1,7% | +1,6% |
 
 ## Setores
 
@@ -34,7 +34,7 @@ Critério do plano: agregados nacionais até 3% de erro médio; setores e regiõ
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Residencial | 3,1% | +2,1% | -3,2% | 6,8% | +6,8% | +4,9% | 3,1% | +2,1% | -3,2% | 3,1% | +2,1% | -3,2% |
 | Comercial | 3,3% | -2,1% | -3,1% | 9,6% | -9,6% | -15,7% | 3,3% | -2,1% | -3,1% | 3,3% | -2,1% | -3,1% |
-| Público | 5,3% | -5,1% | -4,5% | 3,9% | +2,1% | +10,8% | 5,3% | -5,1% | -4,5% | 5,3% | -5,1% | -4,5% |
+| Público | 3,1% | -0,9% | +5,3% | 7,3% | -7,1% | -5,6% | 3,1% | -0,9% | +5,3% | 3,1% | -0,9% | +5,3% |
 | Agropecuário | 4,3% | +4,1% | +12,5% | 2,7% | +2,1% | +9,1% | 4,3% | +4,1% | +12,5% | 4,3% | +4,1% | +12,5% |
 | Industrial | 2,0% | +1,6% | +3,7% | 8,3% | +8,2% | +18,6% | 2,0% | +1,6% | +3,7% | 2,0% | +1,6% | +3,7% |
 | Não energético | 6,7% | +6,2% | +6,2% | 14,5% | +14,5% | +25,8% | 6,7% | +6,2% | +6,2% | 6,7% | +6,2% | +6,2% |
@@ -110,7 +110,7 @@ Contra a frota estimada pela Anfavea (2016–2025). Com as vendas realizadas, a 
 | Comercial: gas_natural | 72,4% | +72,4% | +101,2% | 46,9% | +46,9% | +51,5% | 72,4% | +72,4% | +101,2% | 72,4% | +72,4% | +101,2% |
 | Comercial: glp | 24,9% | -24,9% | -48,4% | 50,1% | -50,1% | -78,2% | 24,9% | -24,9% | -48,4% | 24,9% | -24,9% | -48,4% |
 | Comercial: outros | 11,6% | -8,3% | -26,1% | 51,9% | -51,9% | -82,8% | 11,6% | -8,3% | -26,1% | 11,6% | -8,3% | -26,1% |
-| Público: eletricidade | 10,5% | -10,5% | -11,9% | 4,1% | -0,5% | +7,5% | 10,5% | -10,5% | -11,9% | 10,5% | -10,5% | -11,9% |
+| Público: eletricidade | 6,0% | -6,0% | -1,5% | 10,4% | -10,4% | -10,1% | 6,0% | -6,0% | -1,5% | 6,0% | -6,0% | -1,5% |
 | Público: gas_natural | 165,7% | +165,7% | +818,9% | 433,9% | +433,9% | +2307,6% | 165,7% | +165,7% | +818,9% | 165,7% | +165,7% | +818,9% |
 | Público: glp | 58,9% | +58,1% | +85,8% | 16,8% | +10,4% | -6,2% | 58,9% | +58,1% | +85,8% | 58,9% | +58,1% | +85,8% |
 | Público: outros | 93,1% | +93,1% | +33,9% | 63,6% | -60,2% | -96,5% | 93,1% | +93,1% | +33,9% | 93,1% | +93,1% | +33,9% |

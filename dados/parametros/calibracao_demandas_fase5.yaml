@@ -102,7 +102,7 @@ setores:
       eletricidade:
         base: 4050.157
         atividade: servicos
-        elasticidade: 0.503
+        elasticidade: 0.988
         tendencia:
         - 0.0
         precos:

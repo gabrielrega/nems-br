@@ -757,3 +757,23 @@ indústria (mesmo arquivo).
 
 **Já estavam feitas** e continuavam na lista do plano: a posse de equipamentos nas casas e o valor da água guardada, que
 deixa os reservatórios baixarem de um ano para o outro.
+
+## Eletricidade (26/12/2026)
+
+Sem tendência, a eletricidade saía 6,9% abaixo do BEN em 2025, partindo de 2010: 3,9 milhões de tep. Por setor, em mil tep:
+indústria 1.364 (quase tudo no segmento "outros"), casas 1.159, campo 492, prédios públicos 481, setor energético 410.
+
+**Entrou:** a elasticidade de longo prazo dos prédios públicos, estimada em níveis (0,99) no lugar da de variações anuais
+(0,50).
+
+| erro médio | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| eletricidade | 3,9% | 3,6% | 1,5% | 1,3% |
+| prédios públicos, eletricidade | 10,5% | 6,0% | 7,9% | 5,7% |
+| setor público, total | 5,3% | 3,1% | 6,7% | 4,9% |
+
+**Testados e recusados** (`estimacao/eletricidade_setores.md`): temperatura e conta de luz nas casas e no comércio; outros
+motores no campo e no segmento industrial "outros".
+
+**Sem explicação ainda:** o salto das casas de 2023 a 2025 e o de "outros" desde 2021. Os dois são recentes. A projeção
+parte de 2025 e já os traz no nível; o que não se sabe é se o ritmo continua.

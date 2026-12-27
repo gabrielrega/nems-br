@@ -383,6 +383,8 @@ def _elasticidade(setor: str, grupo: str, estimadas: dict) -> tuple[float, str]:
         return round(estimadas[(setor, grupo)]["eps"], 3), "estimada em níveis, por habitante"
     if setor == "residencial" and grupo == "glp":
         return 0.0, "regra: segue a população"
+    if setor == "publico" and grupo == "eletricidade":
+        return round(estimadas[(setor, grupo)]["eps"], 3), "estimada em níveis"
     est = estimadas.get((setor, grupo))
     if est and abs(est["t"]) >= T_MINIMO and 0 <= est["eps"] <= 2:
         return round(est["eps"], 3), "estimada"
@@ -400,6 +402,14 @@ def _estimar_lenha(painel: pd.DataFrame) -> dict:
     y = ln["lenha"] - eta * ln["preco_glp"]
     e = ed.estimar(y, ln["pib_per_capita"], INICIO_COCCAO, ANO_BASE)
     return {"setor": "residencial", "grupo": "lenha", "eps": e["coef"], **e}
+
+
+def _estimar_publico(painel: pd.DataFrame) -> dict:
+    """Elasticidade da eletricidade dos prédios públicos aos serviços, em níveis (longo prazo). A de
+    primeiras diferenças é de curto prazo e deixa o consumo abaixo do observado."""
+    ln = np.log(painel)
+    e = ed.estimar(ln["publico"], ln["servicos"], 2001, ANO_BASE)
+    return {"setor": "publico", "grupo": "eletricidade", "eps": e["coef"], **e}
 
 
 def _estimar_estoques(painel: pd.DataFrame, estimadas: dict) -> tuple[dict, dict]:
@@ -551,6 +561,8 @@ def main() -> int:  # noqa: PLR0915
     painel = ed.painel(RAIZ, ben_g, ANO_BASE)
     lenha = _estimar_lenha(painel)
     est_d[("residencial", "lenha")] = lenha
+    publico = _estimar_publico(painel)
+    est_d[("publico", "eletricidade")] = publico
     theta, el_vendas = _estimar_estoques(painel, est_d)
     serv = painel["servicos"] / painel["servicos"].loc[ANO_BASE]
     area = ed.prolongar_area(ed.ler_area(RAIZ), serv, ANO_BASE)
@@ -991,6 +1003,11 @@ def main() -> int:  # noqa: PLR0915
         f"covid`, em níveis, {INICIO_COCCAO}–{ANO_BASE}: {lenha['coef']:.2f} (erro-padrão "
         f"Newey-West {lenha['ep']:.2f}, n = {lenha['n']}). A regra acima não vale para ela porque "
         "a elasticidade é negativa. Escolha e ressalvas em `coccao_residencial.md`.",
+        "",
+        "Eletricidade dos prédios públicos: `ln(consumo) ~ ln(VA dos serviços) + covid`, em "
+        f"níveis, 2001–{ANO_BASE}: {publico['coef']:.2f} (erro-padrão Newey-West "
+        f"{publico['ep']:.2f}, n = {publico['n']}). A da seção 1 é de curto prazo. Teste em "
+        "`eletricidade_setores.md`.",
         "",
         "## 3. Estoques dos edifícios",
         "",
