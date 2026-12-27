@@ -36,9 +36,9 @@ def test_limites():
 
 def test_parametros_por_ano_base():
     t = yaml.safe_load((RAIZ / "dados/parametros/calibracao_troca_refino.yaml").read_text("utf-8"))
-    assert set(t) == {2010, 2012, 2025} and all(c["inclinacao"] < 0 for c in t.values())
+    assert set(t) == {2010, 2012, 2015, 2025} and all(c["inclinacao"] < 0 for c in t.values())
     r = yaml.safe_load((RAIZ / "dados/parametros/calibracao_otto_regional.yaml").read_text("utf-8"))
-    assert set(r["inclinacao"]) == {2010, 2012, 2025}
+    assert set(r["inclinacao"]) == {2010, 2012, 2015, 2025}
     soma = r["fracao"] * sum(r["amortecimento"] ** i for i in range(1, 26))
     assert all(0.7 < math.exp(v * soma) < 1.3 for v in r["inclinacao"][2025].values())
 
@@ -49,7 +49,7 @@ def test_diesel_regional_nao_muda_o_total():
     cal = yaml.safe_load(
         (RAIZ / "dados/parametros/calibracao_diesel_regional.yaml").read_text("utf-8")
     )
-    assert set(cal["indice"]) == {2010, 2012, 2025}
+    assert set(cal["indice"]) == {2010, 2012, 2015, 2025}
     m = Transporte.__new__(Transporte)
     m.cal = {"regioes": {r: {"volume_diesel_b": v} for v, r in enumerate(REGIOES, 1)}}
     m.diesel_regional = cal["indice"][2025]["prevista"]
