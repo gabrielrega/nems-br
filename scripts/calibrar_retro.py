@@ -51,6 +51,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 sys.path.insert(0, str(RAIZ / "scripts"))
 
+from calibrar_casas import aplicar as aplicar_casas  # noqa: E402
 from calibrar_demandas import GRUPOS, _ben_grupos  # noqa: E402
 
 from nemsbr.dados import mercado  # noqa: E402
@@ -173,6 +174,7 @@ def main() -> int:  # noqa: PLR0915
 
     comp = h.carregar_compilado(RAIZ)
     cal25 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
+    aplicar_casas(cal25["setores"])  # calor e solar, como na fase 5
     f2_25 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_fase2.yaml").read_text("utf-8"))
     tdm = yaml.safe_load((RAIZ / "dados/parametros/tdm_br.yaml").read_text("utf-8"))["adotado"]
     uf = yaml.safe_load((RAIZ / "config/dimensoes_uf.yaml").read_text("utf-8"))
@@ -399,6 +401,8 @@ def main() -> int:  # noqa: PLR0915
             y = np.log(d) - np.log(escala) - cfg["grupos"][g]["elasticidade"] * np.log(a)
             if e := cfg["grupos"][g].get("estoque"):
                 y = y - e["elasticidade"] * np.log(ativ[e["indice"]])
+            if c := cfg["grupos"][g].get("calor"):
+                y = y - pd.Series({t: ed.carga_do_calor(c, t) for t in y.index})
         incl = _inclinacao(y.reindex(anos_pre))
         return [round(incl * (t - ab), 6) for t in anos]
 

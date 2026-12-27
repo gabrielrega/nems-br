@@ -116,3 +116,67 @@ def test_coeficientes_da_calibracao_sao_os_estimados():
         e = ed.estimar(d[s] - eps[s] * d[ativ], d[indice], ini, av.FIM)
         usado = CAL["setores"][s]["grupos"]["eletricidade"]["estoque"]
         assert usado == {"indice": indice, "elasticidade": round(e["coef"], 3)}
+
+
+def test_calor_e_solar_na_calibracao():
+    c = yaml.safe_load((RAIZ / "dados/parametros/calibracao_casas.yaml").read_text("utf-8"))
+    assert 0.03 < c["calor"]["sensibilidade_2015"] < 0.06
+    assert c["calor"]["ganho_por_decada"] > 0
+    # sem dado do ano, vale o clima médio
+    sem_dado = {**c["calor"], "graus": {}}
+    assert ed.carga_do_calor(c["calor"], 2040) == ed.carga_do_calor(sem_dado, 2040)
+    assert ed.efeito_do_calor(c["calor"], 2025, 2025) == 1
+    # 8,5 TWh em 2025: a diferença entre o BEN e a EPE
+    mw = c["solar"]["mw"]
+    assert ed.solar_propria(c["solar"], mw[2024], mw[2025]) * 0.01163 == pytest.approx(
+        8.5, rel=0.05
+    )
+    for arq in ("calibracao_demandas_fase5", "retro/calibracao_demandas_2010_nenhuma"):
+        d = yaml.safe_load((RAIZ / f"dados/parametros/{arq}.yaml").read_text("utf-8"))
+        g = d["setores"]["residencial"]["grupos"]["eletricidade"]
+        assert g["calor"] == c["calor"] and g["solar"] == c["solar"]
+
+
+@pytest.fixture(scope="module")
+def fase5(tmp_path_factory):
+    r = Rodada("config/rodadas/fase5.yaml", RAIZ, {})
+    r.anos = [2026, 2027]
+    x = pd.read_parquet(r.executar(tmp_path_factory.mktemp("casas")) / "estado.parquet")
+    return x[x.regiao == "BR"].set_index(["variavel", "setor", "ano"])["valor"]
+
+
+def _medido(e, ano, com_calor=True):
+    d = yaml.safe_load(
+        (RAIZ / "dados/parametros/calibracao_demandas_fase5.yaml").read_text("utf-8")
+    )
+    c = d["setores"]["residencial"]["grupos"]["eletricidade"]
+    mw = c["solar"]["mw"]
+    x = c["base"] - ed.solar_propria(c["solar"], mw[2024], mw[2025])
+    x *= e["atividade_indice", "domicilios", ano]
+    x *= e["atividade_indice", "pib_per_capita", ano] ** c["elasticidade"]
+    x *= e["atividade_indice", "eletrodomesticos", ano] ** c["estoque"]["elasticidade"]
+    if com_calor:
+        x *= ed.efeito_do_calor(c["calor"], ano, 2025)
+    return c, x
+
+
+def test_calor_entra_na_demanda_das_casas(fase5):
+    c, com = _medido(fase5, 2027)
+    _, sem = _medido(fase5, 2027, com_calor=False)
+    solar = ed.solar_propria(
+        c["solar"], *(fase5["geracao_distribuida", "capacidade", a] for a in (2026, 2027))
+    )
+    d = fase5["demanda_residencial", "eletricidade", 2027]
+    assert d == pytest.approx(com + solar, rel=2e-3)
+    assert abs(d - sem - solar) > 2 * abs(d - com - solar)
+
+
+def test_solar_se_soma_ao_consumo_medido(fase5):
+    c, medido = _medido(fase5, 2026)
+    solar = ed.solar_propria(
+        c["solar"], c["solar"]["mw"][2025], fase5["geracao_distribuida", "capacidade", 2026]
+    )
+    assert solar > 0.04 * medido
+    assert fase5["demanda_residencial", "eletricidade", 2026] == pytest.approx(
+        medido + solar, rel=2e-3
+    )

@@ -44,6 +44,8 @@ atividade de referência, o consumo siga o PDE 2035 até 2035. Os preços entram
 | DEM-12 | Área comercial: F(t) = 0,985 · F(t − 1) + φ · VA dos serviços(t) | área construída, sobrevivente e nova, do CDM (comm.f:837) | adaptada (nota j) | `edificios.Projecao` | `test_area_constante_quando_a_obra_repoe_a_demolicao` |
 | DEM-13 | Eletricidade do transporte na fase 5: trens e metrôs de 2025 (145 mil tep) · PIB(t) + eletricidade dos carros (FRT-8), sem a tendência do PDE | eletricidade do TDM | adaptada | `DemandaSetorial.rodar` | `test_eletricidade_dos_carros_parte_do_ben_e_entra_na_carga` |
 | DEM-14 | Na fase 5, o segmento industrial "outros" segue o PIB, e não a produção física | produção por indústria do IDM | nativa (`docs/estimacao/demandas_fase5.md`) | `mam.modulos.Macro` | – |
+| DEM-15 | Na fase 5, calor nas casas: D · exp(c(t) − c(2025)), com c(t) = [4,5% + 1,5% · (t − 2015)/10] · graus-dia acima de 22 °C; na projeção, a média de 2016 a 2025 | graus-dia no resfriamento do RDM (resd.f) | adaptada (`docs/estimacao/calor_solar_casas.md`) | `edificios.efeito_do_calor` | `test_calor_entra_na_demanda_das_casas` |
+| DEM-16 | Na fase 5, solar usada em casa: soma ao consumo medido 16 tep por MW de geração distribuída, na capacidade média do ano; a atividade, o estoque, o calor e o preço agem só no medido | geração própria do RDM, que lá desconta da rede | nativa (idem) | `edificios.solar_propria`, `DemandaSetorial._solar` | `test_solar_se_soma_ao_consumo_medido` |
 
 ## Notas
 

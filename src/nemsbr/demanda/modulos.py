@@ -139,6 +139,19 @@ class DemandaSetorial(Modulo):
                 )
         return tot
 
+    def _solar(self, estado: VisaoEstado, c: dict, ano: int) -> float:
+        """DEM-16. Capacidade do RFM-BR, se ele estiver na rodada, ou do cadastro da ANEEL."""
+
+        def mw(a: int) -> float:
+            no_estado = "geracao_distribuida" in self.contrato.le and a > self.ano_base
+            if no_estado and estado.tem("geracao_distribuida", "BR", "capacidade", ano=a):
+                return estado.valor("geracao_distribuida", "BR", "capacidade", ano=a)
+            if a in c["mw"]:
+                return c["mw"][a]
+            return mw(a - 1)  # na primeira passada do ano, o RFM-BR ainda não rodou
+
+        return edificios.solar_propria(c, mw(ano - 1), mw(ano))
+
     def rodar(self, estado: VisaoEstado, ano: int) -> pd.DataFrame:
         linhas = []
         cache: dict[str, float] = {}
@@ -162,10 +175,16 @@ class DemandaSetorial(Modulo):
                     if k not in cache:
                         cache[k] = self._ln_razao_preco(estado, k)
                     preco += eta * cache[k]
-                d = c["base"] * escala * a ** c["elasticidade"] * math.exp(tau + preco)
+                solar = c.get("solar")
+                medido = c["base"] - (self._solar(estado, solar, self.ano_base) if solar else 0.0)
+                d = medido * escala * a ** c["elasticidade"] * math.exp(tau + preco)
                 if c.get("estoque"):
                     e = estado.valor("atividade_indice", "BR", c["estoque"]["indice"])
                     d *= e ** c["estoque"]["elasticidade"]
+                if c.get("calor"):
+                    d *= edificios.efeito_do_calor(c["calor"], ano, self.ano_base)
+                if solar:
+                    d += self._solar(estado, solar, ano)
                 if veiculos and (s, g) == ("transportes_complemento", "eletricidade"):
                     # DEM-13: trens e metrôs com a atividade, sem a tendência; carros, da frota
                     carros25 = self.p["eletricidade_carros_ano_base"]

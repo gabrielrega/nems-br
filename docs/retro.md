@@ -294,8 +294,8 @@ O que o teste de origem móvel diz (`docs/estimacao/eletricidade_edificios.md`):
   estoque de uma reta; a razão para usá-lo é física, e ele responde à renda nos cenários.
 - **Prédios públicos: sem mudança.** A área comercial ajudaria pouco (4,4% para 4,1%) e não mede esses
   prédios.
-- O salto de 2023 a 2025 continua sem explicação completa (−7% nas casas em 2025). Foram anos quentes, e
-  a temperatura não está no modelo.
+- O salto de 2023 a 2025 ficou sem explicação até 27/12/2026, quando o calor e a solar entraram no modelo (fim deste
+  arquivo).
 
 A tendência pré-amostra desde 2012 piora no residencial (de 2,7% para 4,6%). Na projeção a referência
 não muda; muda a resposta a cenários de renda.
@@ -777,3 +777,23 @@ motores no campo e no segmento industrial "outros".
 
 **Sem explicação ainda:** o salto das casas de 2023 a 2025 e o de "outros" desde 2021. Os dois são recentes. A projeção
 parte de 2025 e já os traz no nível; o que não se sabe é se o ritmo continua.
+
+
+## Eletricidade das casas (27/12/2026)
+
+**Entraram:** o calor, por grau-dia, com efeito que cresce no tempo (DEM-15), e a energia solar usada na própria casa, que o BEN soma e o
+medidor não vê (DEM-16). O teste com a temperatura média do país, da véspera, era fraco demais para achar o efeito; com 27
+estados e meses ele é claro (`estimacao/calor_solar_casas.md`).
+
+| erro médio | 2010, antes | 2010, agora | 2012, antes | 2012, agora |
+|---|---:|---:|---:|---:|
+| eletricidade das casas | 2,5% | 1,3% | 2,6% | 1,4% |
+| eletricidade das casas, em 2025 | −7,2% | −2,5% | −8,7% | −2,3% |
+| casas, todas as fontes | 3,1% | 2,0% | 2,1% | 1,4% |
+| eletricidade, total | 3,6% | 3,8% | 1,3% | 1,0% |
+| eletricidade, total, em 2025 | −6,1% | −4,8% | −3,7% | −1,9% |
+
+- **O portão não muda.** Desde 2010, o erro médio da eletricidade total sobe um pouco: as casas acima do BEN no meio do período compensavam
+  os outros setores.
+- O teste usa o clima e os telhados solares observados. Com clima médio, o ganho é menor.
+- **Sem explicação ainda:** a indústria "outros" desde 2021 e cerca de 2% das casas.

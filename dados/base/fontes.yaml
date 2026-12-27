@@ -2072,3 +2072,9 @@ anp_anuario2026_valor_gas_importado:
   sha256: da3b773e24ad7cea8a557608d8224da65bc47e0b7702bc82f861142dbe52d8a8
   baixado_em: '2026-12-27'
   uso: valor médio do gás e do GNL importados, 2016–2025 (Anuário da ANP)
+# Consumo das casas por estado: scripts/montar_base_clima.py.
+epe_consumo_mensal:
+  url: https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/dados-abertos/Documents/Dados_abertos_Consumo_Mensal.xlsx
+  sha256: 4a3c4356240e0958513a1dcb95bc30d77f32c3ab628895eeaaa879960c479654
+  baixado_em: '2026-12-27'
+  uso: consumo e consumidores residenciais por UF e mês (dados abertos da EPE)

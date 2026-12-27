@@ -26,6 +26,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "scripts")]
 
 from avaliar_macro import contas, ln_idade_ativa, ln_pib, ln_razoes  # noqa: E402
+from calibrar_casas import aplicar as aplicar_casas  # noqa: E402
 
 from nemsbr.demanda.segmentos import INDICES  # noqa: E402
 from nemsbr.mam import crescimento as cr  # noqa: E402
@@ -164,6 +165,7 @@ def main() -> int:
     for s in dem["setores"].values():
         for g in s["grupos"].values():
             g["tendencia"] = [0.0]
+    aplicar_casas(dem["setores"])
     gas = yaml.safe_load((RAIZ / "dados/parametros/calibracao_gas_fase5.yaml").read_text("utf-8"))
     dem["atividade"]["populacao_ano_base"] = _r(pop25 / 1e6)
     dem["atividade"]["habitantes_por_domicilio_ano_base"] = hab25
@@ -185,6 +187,8 @@ def main() -> int:
         "A razão entre a carga do SIN e o consumo fica parada em 2025 "
         "(docs/estimacao/carga_consumo.md).",
         *[n for n in dem["notas"] if n.startswith(("Edifícios", "Cocção", "Setor energ", "Gás"))],
+        "Eletricidade das casas: calor, solar e o coeficiente do estoque são os de "
+        "scripts/calibrar_casas.py (docs/estimacao/calor_solar_casas.md).",
     ]
     (RAIZ / "dados/parametros/calibracao_demandas_fase5.yaml").write_text(
         AVISO + yaml.safe_dump(dem, allow_unicode=True, sort_keys=False, width=100), "utf-8"

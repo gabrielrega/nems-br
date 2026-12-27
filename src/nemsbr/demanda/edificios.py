@@ -6,6 +6,11 @@
 - Comercial: área construída (Atlas da Eficiência Energética, EPE). A obra nova acompanha o valor
   adicionado dos serviços e uma parcela fixa da área sai de uso por ano, como no CDM.
 
+- Casas, calor (DEM-15): cada grau-dia acima de 22 °C soma uma parcela ao consumo por domicílio, e
+  essa parcela cresce com o ar-condicionado.
+- Casas, solar (DEM-16): a energia do telhado usada na própria casa não passa pelo medidor e se soma
+  ao consumo.
+
 O projeto e o teste retroativo usam as mesmas funções.
 """
 
@@ -70,6 +75,23 @@ def prolongar_area(area: pd.Series, servicos: pd.Series, fim: int) -> pd.Series:
     for t in range(int(area.index.max()) + 1, fim + 1):
         a.loc[t] = proxima_area(float(a.loc[t - 1]), float(servicos.loc[t]), obra)
     return a
+
+
+def carga_do_calor(c: Mapping, ano: int) -> float:
+    """DEM-15: log do consumo por domicílio pedido pelo calor. `c`: a sensibilidade por grau-dia em
+    2015, o que ela ganha por década, os graus-dia observados e os do clima médio, que vale nos anos
+    sem dado."""
+    graus = c["graus"].get(ano, c["graus_clima"])
+    return (c["sensibilidade_2015"] + c["ganho_por_decada"] * (ano + 0.5 - 2015) / 10) * graus
+
+
+def efeito_do_calor(c: Mapping, ano: int, base: int) -> float:
+    return math.exp(carga_do_calor(c, ano) - carga_do_calor(c, base))
+
+
+def solar_propria(c: Mapping, mw_inicio: float, mw_fim: float) -> float:
+    """DEM-16: energia solar usada nas casas (10³ tep), pela capacidade distribuída média do ano."""
+    return c["tep_por_mw"] * (mw_inicio + mw_fim) / 2000
 
 
 def ler_vendas(raiz: Path) -> dict[int, float]:

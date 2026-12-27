@@ -15,7 +15,7 @@ O consumo segue o valor adicionado dos serviços. A elasticidade vinha das varia
 
 O erro médio quase não muda; o que cai é o viés. A constante e a dummy de 2020 e 2021 são as das outras estimações em níveis.
 
-## Temperatura e conta de luz (não adotadas)
+## Temperatura média do país e conta de luz (não adotadas)
 
 Efeito sobre o que sobra do consumo depois da atividade e do estoque, em níveis; erro-padrão Newey-West entre parênteses.
 
@@ -23,11 +23,11 @@ Efeito sobre o que sobra do consumo depois da atividade e do estoque, em níveis
 |---|---:|---:|
 | casas | 3,7 (2,2) | -0,06 (0,08) |
 | comércio | 5,9 (1,6) | -0,13 (0,05) |
-| público | 4,4 (1,3) | -0,05 (0,07) |
+| público | 5,4 (2,2) | 0,05 (0,10) |
 
-- **Casas:** nem o calor nem o preço explicam o salto de 2023 a 2025. Em 2025 a temperatura (25,16 °C) voltou a ficar perto da de 2010 (25,33 °C), e o consumo não voltou. A conta de luz real era 96 em 2025, com 2010 = 100.
+- **Casas:** esta média anual não acha o efeito do calor. Por estado e mês, com graus-dia, ele é claro e está no modelo desde 27/12/2026 (`calor_solar_casas.md`). A conta de luz real era 96 em 2025, com 2010 = 100.
 - **Comércio:** o calor pesa, mas o erro do setor já é pequeno, e na projeção o ano é sempre de clima médio.
-- É uma média anual do país inteiro, que mistura a Amazônia com onde as pessoas moram. Graus-dia por cidade, pesados pela população, seriam o teste certo.
+- É uma média anual do país inteiro, que mistura a Amazônia com onde as pessoas moram.
 
 ## Campo e indústria (não adotados)
 
