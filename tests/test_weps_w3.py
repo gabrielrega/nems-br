@@ -10,6 +10,7 @@ if not (RAIZ / "build/weps/w3.npz").exists():
     pytest.skip("precisa do pacote do WEPS (scripts/weps_importar.py)", allow_module_level=True)
 
 from weps import REGIOES  # noqa: E402
+from weps.ligacao import TOLERANCIA, Margens  # noqa: E402
 from weps.transportes import INICIO, TOMADA  # noqa: E402
 from weps.w3 import BRASIL, CENARIOS, EUA, PRODUTOS, W3, C, S, criar, metas  # noqa: E402
 from weps.w3_portao import comparar  # noqa: E402
@@ -115,3 +116,48 @@ def test_sem_as_regras_os_eua_gastam_mais_gasolina(sem_hipotese):
     livre = rodar(eua="sem_regras")
     a = livre.demanda(2050, "HP", 0.0)["USA", "gasoline"]
     assert a > sem_hipotese.demanda(2050, "HP", 0.0)["USA", "gasoline"] + 1.0
+
+
+def test_a_volta_dos_precos_aproxima_dos_casos_da_eia():
+    """W3-14 a W3-16, com a resposta dos preços tirada do outro caso de PIB."""
+    t = comparar(RAIZ).set_index(["modulo", "caso", "ano"])
+    erro = (t.calculado - t.publicado).abs()
+    com, sem = erro["edifícios, com a volta dos preços"], erro["edifícios"]
+    assert com[:, 2050].max() < 0.7 * sem[:, 2050].max()
+    assert com.mean() < 0.7 * sem.mean()
+
+
+def test_gas_mais_caro_reduz_so_o_gas_dos_edificios_e_so_depois():
+    w, ref = W3(RAIZ), rodar(2028)
+    jpn = REGIOES.index("JPN")
+    for a in range(2022, 2029):
+        w.resolver(a, "HP", 0.0)
+        caro = {r: float(w.gas_ref["R"][a][r]) + 5.0 for r in ("JPN", "USA", "BRZ")}
+        if a == 2026:
+            w.informar_gas(a, caro, "HP", 0.0)
+    ed = [S["rs"], S["cm"]]
+    for a, muda in ((2026, False), (2027, True), (2028, True)):
+        x, y = w.feitos[a][1].consumo, ref.feitos[a][1].consumo
+        assert (x[C["ng"], ed, jpn].sum() < 0.97 * y[C["ng"], ed, jpn].sum()) == muda
+        # nos EUA e no Brasil, o efeito do preço já está no AEO2026 e no NEMS-BR
+        assert np.allclose(x[..., [EUA, BRASIL]], y[..., [EUA, BRASIL]])
+        assert np.allclose(x[C["el"]], y[C["el"]])
+
+
+def test_mais_pib_encarece_a_energia_e_segura_a_demanda():
+    w = rodar(2040, pib=0.5)
+    f = w.feitos[2040][1].fatores
+    for comb in ("el", "cl"):
+        assert f[comb].max() <= 1 + 1e-9 and f[comb].min() < 0.995
+    assert np.allclose(f["el"][:, BRASIL], 1) and np.allclose(f["cl"][:, BRASIL], 1)
+
+
+def test_margem_que_alterna_fica_com_a_media():
+    m, antes = Margens(), object()
+    for i, v in enumerate((-0.1, 0.1, -0.1, 0.1)):
+        linhas = [{"variavel": "wham_margem_refino", "valor": v}]
+        assert m.tolerancia(2030, antes) == TOLERANCIA
+        m.registrar(2030, antes, linhas)
+        assert linhas[0]["valor"] == pytest.approx(0.0 if i == 3 else v)
+    assert m.tolerancia(2030, antes) > TOLERANCIA
+    assert m.tolerancia(2030, object()) == TOLERANCIA  # o ano anterior mudou: recomeça

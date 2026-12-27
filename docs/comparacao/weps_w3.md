@@ -11,9 +11,11 @@ casos de petróleo caro e barato. O carvão recebe o consumo do caso e reparte a
 | Módulo | Caso | 2030 | EIA | 2040 | EIA | 2050 | EIA |
 |---|---|---|---|---|---|---|---|
 | Edifícios | PIB alto | +2,4% | +2,1% | +6,9% | +6,6% | +12,2% | +11,6% |
+| Edifícios, com a volta dos preços | PIB alto | +2,2% | +2,1% | +6,4% | +6,6% | +11,3% | +11,6% |
 | Indústria | PIB alto | +5,8% | +5,6% | +14,6% | +14,4% | +23,9% | +24,3% |
 | Transportes | PIB alto | +2,5% | +2,8% | +8,3% | +8,6% | +15,3% | +15,5% |
 | Edifícios | PIB baixo | −2,1% | −2,0% | −5,7% | −5,3% | −9,5% | −8,9% |
+| Edifícios, com a volta dos preços | PIB baixo | −2,0% | −2,0% | −5,4% | −5,3% | −9,0% | −8,9% |
 | Indústria | PIB baixo | −5,4% | −5,3% | −12,3% | −12,2% | −18,1% | −18,3% |
 | Transportes | PIB baixo | −2,8% | −2,6% | −7,6% | −7,6% | −12,2% | −12,3% |
 | Geração a carvão | PIB alto | +6,8% | +6,6% | +11,7% | +11,7% | +15,4% | +10,9% |

@@ -32,6 +32,7 @@ PRODUCAO = {
     "IND_CHEM_FEEDSTOCK": ["CHEM_BASIC"],
     "IND_INDUSTRIAL_OTHER_FEEDSTOCK": ["INDUSTRIAL_OTHER"],
 }
+PRECOS = ("ng", "cl", "el")  # preços ao consumidor dos edifícios (rs e cm)
 MODOS_FORA = {"ar": "PASSENGER_AIR", "ar_carga": "FREIGHT_AIR", "mar": "FREIGHT_INTL_MARINE"}
 
 
@@ -76,6 +77,7 @@ def _ler_caso(caminho: Path) -> dict[str, np.ndarray]:
             "pib": ler("gdp_ppp"),
             "renda_pc": ler("disinc_ppp") / ler("pop"),
             "fora": fora,
+            "preco": np.stack([[ler(f"p{f}{s}") for s in ("rs", "cm")] for f in PRECOS]),
             "geracao": np.stack([ler(f"sugn{f}/1") + ler(f"sugn{f}/2") for f in FONTES]),
             "carvao": np.stack(
                 [ler(k) for k in ("concoal_mass", "supcl_mass", "coal_imports", "coal_exports")]

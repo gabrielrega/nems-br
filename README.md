@@ -597,6 +597,7 @@ python scripts/weps_importar.py
 python scripts/weps_ponto_fixo.py
 python scripts/weps_transportes_portao.py  # W3: transportes contra o publicado
 python scripts/weps_w3_portao.py           # W3: todos os módulos contra os casos da EIA
+python scripts/weps_gas_referencia.py     # preço do gás do WHAM sem a W3 (3 min)
 nems rodar config/rodadas/weps_w2.yaml   # WHAM, cerca de 1 minuto
 nems rodar config/rodadas/weps_w2_brasil.yaml   # com o Brasil do NEMS-BR
 nems rodar config/rodadas/nems_weps.yaml        # NEMS-BR e WHAM juntos, cerca de 2 minutos

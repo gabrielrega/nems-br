@@ -90,7 +90,7 @@ class WhamBrent(WhamLigado):
         chave = np.array([cenario, *valores(brasil, refino), *oferta])
         antes = self.passadas[ano - 1]
         velho = self.usadas.get(ano)
-        if mudou(chave, antes, velho):
+        if mudou(chave, antes, velho, self.margens.tolerancia(ano, antes)):
             contas: dict[float, tuple] = {}
 
             def chamada(p: float) -> float:
@@ -105,6 +105,7 @@ class WhamBrent(WhamLigado):
             passadas, e, ieo = contas[preco]
             self.passadas[ano] = passadas
             linhas = self._linhas_ligadas(ano, passadas, e, ieo)
+            self.margens.registrar(ano, antes, linhas)
             linhas += [
                 self.linha("brent_equilibrio", "MUNDO", preco),
                 self.linha("opep_capacidade", "MUNDO", cap),

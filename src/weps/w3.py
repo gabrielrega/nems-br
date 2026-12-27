@@ -5,7 +5,9 @@ módulos: edifícios, indústria, transportes, aquecimento distrital, eletricida
 os EUA do AEO2026. Cada módulo parte do IEO2023 no Brent da rodada e calcula o que muda com as
 hipóteses; sem hipótese, só os EUA mudam. O Brasil fica fora, porque vem do NEMS-BR.
 
-Equações W3-1 a W3-12 em docs/rastreabilidade/weps_w3.md.
+Os preços de gás, carvão e eletricidade voltam para a demanda dos edifícios.
+
+Equações W3-1 a W3-16 em docs/rastreabilidade/weps_w3.md.
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ from .wham_entradas import BCFD_POR_TCF, TBTU_POR_MBD, Entradas
 
 CENARIOS = "dados/parametros/eletricos_mundo.yaml"
 AEO = "dados/base/eua/aeo2026.parquet"
+GAS_REFERENCIA = "dados/parametros/weps_gas_referencia.parquet"
+ANOS_DO_GAS = 3  # a volta do gás usa a média dos três anos anteriores
 PRIMEIRO_AEO = 2025
 INICIO_PIB = 2026
 EUA, BRASIL = REGIOES.index("USA"), REGIOES.index("BRZ")
@@ -113,6 +117,7 @@ class Ano:
     geracao: np.ndarray  # TWh, fonte × região
     carvao: np.ndarray  # milhões de t: consumo, produção, importação e exportação × região
     emissoes: np.ndarray  # MtCO2, combustível × setor × região
+    fatores: dict[str, np.ndarray]  # efeito dos preços nos edifícios: setor (rs, cm) × região
 
 
 class Crescimento:
@@ -169,6 +174,67 @@ class Eletricidade:
         return nova, np.maximum(comb + self.combustivel[:, :, t] * delta, 0.0)
 
 
+class Precos:
+    """W3-13 a W3-16: a volta dos preços de gás, carvão e eletricidade para os edifícios, com as
+    elasticidades da EIA. Nos outros setores, a própria EIA quase não responde a preço."""
+
+    def __init__(self, dados: dict[str, np.ndarray], coef: dict, casos: tuple = ("HM", "LM")):
+        """`casos`: os do IEO2023 de onde sai a resposta dos preços de carvão e eletricidade."""
+
+        def beta(f: str, s: str) -> list[float]:
+            return [coef[s]["coeficientes"][f][r]["elasticidade_preco"] for r in REGIOES]
+
+        self.dados = dados
+        # combustível × setor (rs, cm) × região
+        self.beta = np.array([[beta(f, s) for s in ("rs", "cm")] for f in w3_dados.PRECOS])
+        # W3-14: Δln preço = k · Δln demanda (carvão: a do mundo; eletricidade: a da região)
+        self.k = np.zeros_like(self.beta)
+        xy, xx = np.zeros_like(self.beta), np.zeros_like(self.beta)
+        for c in casos:
+            for i, f in enumerate(w3_dados.PRECOS[1:], 1):
+                d1, d0 = (self.demanda(dados[f"{n}_consumo"], f) for n in (c, "R"))
+                x = np.log(d1 / d0)[:, PRIMEIRO_AEO + 1 - ANO0 :]
+                p1, p0 = dados[f"{c}_preco"][i], dados["R_preco"][i]
+                y = np.log(dividir(p1, p0, 1.0))[..., PRIMEIRO_AEO + 1 - ANO0 :]
+                xy[i] += (x * y).sum(-1)
+                xx[i] += (x * x).sum(-1)
+        self.k = np.clip(dividir(xy, xx), 0.0, 3.0)
+        self.gas: dict[int, np.ndarray] = {}  # ano: US$/MMBtu acima da referência, por região
+
+    @staticmethod
+    def demanda(q: np.ndarray, f: str) -> np.ndarray:
+        """Demanda que move o preço, por região: `q` é combustível × setor × região (× ano)."""
+        if f == "cl":
+            return np.broadcast_to(q[C["cl"]].sum((0, 1)), q.shape[2:])
+        return np.delete(q[C["el"]], [S["dh"], S["pg"]], 0).sum(0)
+
+    def do_gas(self, ano: int) -> np.ndarray:
+        """Média da distância nos anos anteriores: evita um laço dentro do ano e suaviza os saltos
+        de quando a região troca de fornecedor."""
+        x = [self.gas[a] for a in range(ano - ANOS_DO_GAS, ano) if a in self.gas]
+        return np.mean(x, 0) if x else np.zeros(len(REGIOES))
+
+    def fator_do_gas(self, delta: np.ndarray, preco: np.ndarray) -> np.ndarray:
+        """W3-13: as margens do atacado ao consumidor são fixas, então a diferença passa inteira."""
+        ln = np.log(np.maximum(dividir(preco + delta, preco, 1.0), 0.1))
+        return np.exp(self.beta[0] * ln)
+
+    def fator(self, f: str, ln_demanda: np.ndarray) -> np.ndarray:
+        i = w3_dados.PRECOS.index(f)
+        return np.exp(self.beta[i] * self.k[i] * ln_demanda)
+
+    def fator_da_eletricidade(self, q: np.ndarray, antes: np.ndarray) -> np.ndarray:
+        """W3-15: preço e demanda do mesmo ano, por ponto fixo. `q` e `antes`: setor × região."""
+        finais = np.delete(np.arange(len(SETORES)), [S["dh"], S["pg"]])
+        ed = [S["rs"], S["cm"]]
+        cheia, base = q[finais].sum(0), antes[finais].sum(0)
+        x = np.zeros(len(REGIOES))
+        for _ in range(12):  # a resposta é menor que 1: contrai rápido
+            total = cheia + (q[ed] * (self.fator("el", x) - 1)).sum(0)
+            x = np.log(dividir(total, base, 1.0))
+        return self.fator("el", x)
+
+
 def carvao(consumo_novo: np.ndarray, base: np.ndarray) -> np.ndarray:
     """W3-7: quem importa mantém a parcela importada; os exportadores dividem a variação do comércio
     na proporção do que exportam. `base`: consumo, produção, importação, exportação × região."""
@@ -195,10 +261,16 @@ class W3:
         atividade["producao"] = np.broadcast_to(x, self.dados["R_producao"].shape)
         self._montar(raiz, par["setores"], atividade, metas(raiz / CENARIOS, eletricos))
         self.aeo = self._ler_aeo(raiz, eua)
+        g = pd.read_parquet(raiz / GAS_REFERENCIA)
+        self.gas_ref = {
+            c: x.pivot(index="regiao", columns="ano", values="preco").reindex(REGIOES)
+            for c, x in g.groupby("caso")
+        }
 
     def _montar(self, raiz: Path, coef: dict, atividade: dict, alvo: np.ndarray) -> None:
         self.atividade = Crescimento(self.dados, coef, atividade)
         self.eletricidade = Eletricidade(self.dados)
+        self.precos = Precos(self.dados, coef)
         ptr, self.casos = carregar_transportes(raiz)
         self.cond_base = self.casos["R"].copia()
         self.cond_com = self.casos["R"].copia()
@@ -288,24 +360,29 @@ class W3:
         """O ano com o Brent entre o caso R e `caso` (HP ou LP), com peso `peso` no segundo."""
         if ano > ANO0 + 1 and ano - 1 not in self.feitos:
             raise ValueError(f"W3: falta resolver {ano - 1}")
-        chave = (caso, peso)
+        gas = self.precos.do_gas(ano)
+        chave = (caso, peso, gas.tobytes())
         feito = self.feitos.get(ano)
         if feito is None or feito[0] != chave:
-            self.feitos[ano] = (chave, self._resolver(ano, caso, peso))
+            self.feitos[ano] = (chave, self._resolver(ano, caso, peso, gas))
         return self.feitos[ano][1]
 
     def _entre(self, nome: str, caso: str, peso: float, t: int) -> np.ndarray:
         d = self.dados
         return (1 - peso) * d[f"R_{nome}"][..., t] + peso * d[f"{caso}_{nome}"][..., t]
 
-    def _resolver(self, ano: int, caso: str, peso: float) -> Ano:
+    def _resolver(self, ano: int, caso: str, peso: float, gas: np.ndarray) -> Ano:
         t = ano - ANO0
         base = self._entre("consumo", caso, peso, t)
         q = base.copy()
         if ano >= PRIMEIRO_AEO:
             q[:, :, EUA] = np.maximum(q[:, :, EUA] + self.aeo["consumo"][:, :, t], 0.0)
         partida = q.copy()
-        q[:, [S["rs"], S["cm"]]] *= self.atividade.edificios[..., t]
+        ed = [S["rs"], S["cm"]]
+        q[:, ed] *= self.atividade.edificios[..., t]
+        preco = self._entre("preco", caso, peso, t)
+        fatores = {"ng": self.precos.fator_do_gas(gas, preco[0])}
+        q[C["ng"], ed] *= fatores["ng"]
         q[:, S["in"]] *= self.atividade.industria[..., t]
         fora = self._entre("fora", caso, peso, t).sum(1)
         q[:, S["tr"]] += fora * (self.atividade.fora[..., t] - 1)
@@ -313,6 +390,8 @@ class W3:
         for f, comb in enumerate(COMB_TR):
             alvo = "ob" if comb == "rn" else comb
             q[C[alvo], S["tr"]] += d_tr[:, f]
+        fatores["el"] = self.precos.fator_da_eletricidade(q[C["el"]], partida[C["el"]])
+        q[C["el"], ed] *= fatores["el"]
         # W3-4: o aquecimento distrital segue a demanda de calor
         ht = C["ht"]
         usa = [S["rs"], S["cm"], S["in"]]
@@ -332,12 +411,17 @@ class W3:
         ger, q[:, S["pg"]] = self.eletricidade.resolver(t, delta, ger, q[:, S["pg"]])
         q[..., BRASIL] = base[..., BRASIL]
 
+        # W3-16: o preço do carvão segue a demanda do mundo, já com a das usinas
         cl = C["cl"]
+        mundo = np.log(self.precos.demanda(q, "cl") / self.precos.demanda(partida, "cl"))
+        fatores["cl"] = self.precos.fator("cl", mundo)
+        fatores["cl"][:, BRASIL] = 1.0
+        q[cl, ed] *= fatores["cl"]
         c0 = self._entre("carvao", caso, peso, t) * MT_POR_TONELADA_CURTA
         car = carvao(c0[0] * dividir(q[cl].sum(0), base[cl].sum(0), 1.0), c0)
         energia = q.copy()  # W3-8: o que tem captura de CO2 não emite
         energia[:, S["pg"]] -= np.minimum(self.dados["R_ccs"][..., t], energia[:, S["pg"]])
-        return Ano(base, q, ger, car, energia * self.dados["R_fator"][..., t] / 1000)
+        return Ano(base, q, ger, car, energia * self.dados["R_fator"][..., t] / 1000, fatores)
 
     def _transportes(self, ano: int, caso: str, peso: float) -> np.ndarray:
         """Consumo com as hipóteses menos sem elas: região × combustível do módulo."""
@@ -362,6 +446,14 @@ class W3:
         self.cond_com.pib[:, j] *= x
         self.cond_com.renda[:, j] *= x
         self.cond_com.producao[..., j] *= x
+
+    def informar_gas(self, ano: int, precos: dict[str, float], caso: str, peso: float) -> None:
+        """O preço do gás que o WHAM achou no ano; vale para a demanda dos anos seguintes. Nos EUA,
+        o efeito já está no AEO2026; no Brasil, no NEMS-BR."""
+        ref = (1 - peso) * self.gas_ref["R"][ano] + peso * self.gas_ref[caso][ano]
+        d = np.array([precos.get(r, ref[r]) - ref[r] for r in REGIOES])
+        d[[EUA, BRASIL]] = 0.0
+        self.precos.gas[ano] = d
 
     # --- saídas --------------------------------------------------------------------------------
 

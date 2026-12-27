@@ -19,7 +19,7 @@ from nucleo.modulo import VisaoEstado
 
 from . import mundo, wham, wham_entradas
 from .w3 import criar as criar_w3
-from .wham_modulo import BCFD_POR_MM3D, PRODUTOS_DEMANDA, Wham
+from .wham_modulo import BCFD_POR_MM3D, PRODUTOS_DEMANDA, Wham, precos_ieo
 
 BASE = 2025
 REFINO_BRASIL = "ref_BRZ"
@@ -39,6 +39,7 @@ PRODUTOS_BR = {
 ROTA_INTERNACIONAL = ("kerojet", "resid")
 # parte da demanda da EIA que o NEMS-BR não tem (outros derivados do refino): fica constante
 SO_NA_EIA = ("pet_other_x",)
+FOLGA_PRESO = 0.05  # a mesma, depois que o ano alterna entre duas soluções
 TOLERANCIA = 2e-4  # entradas do Brasil que mudam menos que isso não refazem o ano
 
 
@@ -52,12 +53,43 @@ def valores(brasil: dict[str, float], refino: wham_entradas.RefinoBrasil) -> lis
     ]
 
 
-def mudou(chave: np.ndarray, antes, velho: tuple | None) -> bool:
+def mudou(chave: np.ndarray, antes, velho: tuple | None, tolerancia: float = TOLERANCIA) -> bool:
     """Se as entradas do ano mudaram o bastante para resolver de novo."""
     if velho is None or velho[1] is not antes:
         return True
-    folga = TOLERANCIA * np.abs(velho[0]) + 1e-6
+    folga = tolerancia * np.abs(velho[0]) + 1e-6
     return bool(np.any(np.abs(chave - velho[0]) > folga))
+
+
+class Margens:
+    """WHM-24: o LP troca de rota com mudanças mínimas nas entradas do Brasil, e a margem do refino
+    pode alternar entre dois valores sem fim. Quando alterna, o ano fica com a média dos dois e só é
+    refeito se as entradas mudarem mais de 5%."""
+
+    def __init__(self):
+        self.vistas: dict[int, tuple[object, list[float]]] = {}
+
+    def tolerancia(self, ano: int, antes) -> float:
+        velho, m = self.vistas.get(ano, (None, []))
+        return FOLGA_PRESO if velho is antes and self.alterna(m) else TOLERANCIA
+
+    @staticmethod
+    def alterna(m: list[float]) -> bool:
+        if len(m) < 4:
+            return False
+        a, b, c, d = m[-4:]
+        return abs(a - c) < 1e-3 and abs(b - d) < 1e-3 and abs(c - d) > 1e-3
+
+    def registrar(self, ano: int, antes, linhas: list[dict]) -> None:
+        """Guarda a margem e, se ela alterna, troca a das `linhas` pela média."""
+        velho, m = self.vistas.get(ano, (None, []))
+        if velho is not antes:
+            m = []
+        linha = next(x for x in linhas if x["variavel"] == "wham_margem_refino")
+        m = [*m, float(linha["valor"])]
+        self.vistas[ano] = (antes, m)
+        if self.alterna(m):
+            linha["valor"] = (m[-1] + m[-2]) / 2
 
 
 class WhamLigado(Wham):
@@ -65,6 +97,7 @@ class WhamLigado(Wham):
         ultimo = max(anos)
         todos = list(range(2021, ultimo + 1))
         self.fator = 1.0
+        self.margens = Margens()
         super().preparar(anos)
         self.casos = {
             c: wham_entradas.carregar(self.raiz, self.dados, todos, c) for c in ("R", "HP", "LP")
@@ -100,6 +133,8 @@ class WhamLigado(Wham):
         for a in range(2022, BASE + 1):
             antes = wham.resolver_passadas(self.dados, e, a, wham.demanda_do_ano(e, a), antes)
             self.passadas[a] = antes
+        if self.w3 is not None:
+            self._informar_gas(e, antes.resultado)
         self.margem_base = wham.margem_refino_mundial(self.dados, e, antes.resultado, REFINO_BRASIL)
 
     def _mundo(self, ano: int, brent_2025: float) -> wham_entradas.Entradas:
@@ -157,10 +192,12 @@ class WhamLigado(Wham):
         chave = np.array([brent, *valores(brasil, refino), *oferta])
         antes = self.passadas[ano - 1]
         velho = self.usadas.get(ano)
-        if mudou(chave, antes, velho):
+        if mudou(chave, antes, velho, self.margens.tolerancia(ano, antes)):
             passadas, e, ieo = self._resolver(ano, brent, brasil, refino, oferta, antes)
             self.passadas[ano] = passadas
-            self.usadas[ano] = (chave, antes, self._linhas_ligadas(ano, passadas, e, ieo))
+            linhas = self._linhas_ligadas(ano, passadas, e, ieo)
+            self.margens.registrar(ano, antes, linhas)
+            self.usadas[ano] = (chave, antes, linhas)
         return pd.DataFrame(self.usadas[ano][2] + self._carvao(estado, ano))
 
     def _carvao(self, estado: VisaoEstado, ano: int) -> list[dict]:
@@ -171,6 +208,15 @@ class WhamLigado(Wham):
             imp = estado.valor("weps_mundo_carvao", "BRZ", "mundo_imp")
         novo = mundo.trocar_brasil_no_carvao(base, imp)
         return [self.linha(*x) for x in mundo.linhas_carvao(novo)]
+
+    def _informar_gas(self, e: wham_entradas.Entradas, res: wham.Resultado) -> None:
+        """W3-13: o preço do gás do ano vai para a demanda dos anos seguintes."""
+        finais = wham.precos_finais(
+            self.dados, wham.precos_atacado(self.dados, e, res), self.ajuste
+        )
+        gas = {r: p for (r, c), p in precos_ieo(e, finais).items() if c == "natgas"}
+        peso = wham_entradas.peso_do_preco(self.casos, res.ano, float(e.brent[res.ano]))
+        self.w3.informar_gas(res.ano, gas, *peso)
 
     def _balanco(self, ano: int, brent: float) -> list[dict]:
         """As 15 regiões de fora no Brent da rodada (US$ de 2015), com ou sem a W3."""
@@ -209,6 +255,8 @@ class WhamLigado(Wham):
             self.linha("wham_margem_refino", "MUNDO", (margem - self.margem_base) * self.conversao)
         )
         linhas += [self.linha("weps_wham_demanda", i, v, c) for (i, c), v in ieo.items()]
+        if self.w3 is not None:
+            self._informar_gas(e, res)
         falta = sum(v for k, v in res.folgas.items() if k.startswith("falta"))
         linhas.append(self.linha("wham_demanda_nao_atendida", "MUNDO", falta))
         return linhas + self._balanco(ano, float(e.brent[ano]))

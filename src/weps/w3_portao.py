@@ -16,7 +16,7 @@ from . import REGIOES
 from .transportes import Condutores, Transportes
 from .transportes_dados import carregar as carregar_transportes
 from .transportes_dados import ler_condutores
-from .w3 import TWH, Crescimento, Eletricidade, carvao, dividir
+from .w3 import PRIMEIRO_AEO, TWH, Crescimento, Eletricidade, Precos, carvao, dividir
 from .w3_dados import ANO0, FONTES, C, S, carregar
 
 FORA = [REGIOES.index("USA"), REGIOES.index("BRZ")]
@@ -63,6 +63,24 @@ def comparar(raiz: Path) -> pd.DataFrame:
             caso,
             "edifícios",
             (q0[:, ed] * c.edificios).sum((0, 1)),
+            q1[:, ed].sum((0, 1)),
+            q0[:, ed].sum((0, 1)),
+        )
+        # a volta dos preços, com a resposta tirada do outro caso, para o teste ser de fora
+        precos = Precos(d, par["setores"], ("LM",) if caso == "HM" else ("HM",))
+        com = q0[:, ed] * c.edificios
+        for t in range(PRIMEIRO_AEO + 1 - ANO0, com.shape[-1]):
+            q = q0[..., t].copy()
+            q[:, ed] = com[..., t]
+            fim = [S[s] for s in ("in", "tr", "un")]
+            q[C["el"], fim] = q1[C["el"], fim, :, t]
+            com[C["el"], ..., t] *= precos.fator_da_eletricidade(q[C["el"]], q0[C["el"], ..., t])
+            mundo = np.log(precos.demanda(q1[..., t], "cl") / precos.demanda(q0[..., t], "cl"))
+            com[C["cl"], ..., t] *= precos.fator("cl", mundo)
+        junta(
+            caso,
+            "edifícios, com a volta dos preços",
+            com.sum((0, 1)),
             q1[:, ed].sum((0, 1)),
             q0[:, ed].sum((0, 1)),
         )
