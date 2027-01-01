@@ -194,8 +194,12 @@ def documentar_fugitivas(f: dict) -> None:
 
 def main() -> int:
     ben = pd.read_parquet(RAIZ / "dados/base/ben/ben_consolidado.parquet")
+    ep = pd.read_parquet(RAIZ / "dados/base/anp/ep_nacional_mensal.parquet")
+    ben = gas_plataformas.completar_ben(ben, ep)  # 2025: gás das plataformas pela ANP
     b = ben[ben.ano == ANO_BASE].set_index(["conta_id", "fonte_id"]).valor.abs()
-    dem = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
+    # a da fase 5 tem o consumo final de gás com as plataformas pela ANP
+    dem = RAIZ / "dados/parametros/calibracao_demandas_fase5.yaml"
+    dem = yaml.safe_load(dem.read_text("utf-8"))
     ele = yaml.safe_load(
         (RAIZ / "dados/parametros/calibracao_eletricidade.yaml").read_text("utf-8")
     )

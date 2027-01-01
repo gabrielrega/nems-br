@@ -8,6 +8,10 @@ ANP de 2015 a 2024, nas matrizes em volume de cada edição. Assim,
     plataformas no setor energético = consumo próprio (ANP) - gás úmido das autoprodutoras
 
 e o gás úmido das autoprodutoras é o total delas menos o seco, que só a matriz em volume separa.
+
+Em 2025, o BEN 2026 tem 1,0 bilhão de m³ a menos que a ANP. O ano base da projeção usa a ANP
+(decisão de 31/12/2026): o que falta entra no setor energético e no consumo final, até a EPE rever
+o dado. O teste retroativo continua comparado com o BEN como publicado.
 """
 
 from __future__ import annotations
@@ -24,7 +28,8 @@ AUTOPRODUTORAS_SECO |= {2020: 819, 2021: 771, 2022: 682, 2023: 580, 2024: 599, 2
 UMIDO_BEN = {2015: (1944, 2509), 2016: (1947, 2758), 2017: (1971, 2934), 2018: (2016, 2999)}
 UMIDO_BEN |= {2019: (2170, 3001), 2020: (2295, 3041), 2021: (3625, 1598), 2022: (3684, 1619)}
 UMIDO_BEN |= {2023: (3916, 1781), 2024: (3643, 2150), 2025: (3494, 1901)}
-# No BEN 2026, as duas contas de 2025 somam 1,0 bilhão de m³ a menos que a ANP: vale o publicado
+# No BEN 2026, as duas contas de 2025 somam 1,0 bilhão de m³ a menos que a ANP. Quando a EPE
+# completar o dado, basta apagar esta linha e recalibrar.
 PUBLICADO = {2025: UMIDO_BEN[2025][1] * UMIDO}
 
 
@@ -47,11 +52,32 @@ def no_setor_energetico(ben: pd.DataFrame, ep: pd.DataFrame, ano: int) -> float:
     return PUBLICADO[ano] if ano in PUBLICADO else pela_anp(ben, ep, ano)
 
 
+def falta_no_ben(ben: pd.DataFrame, ep: pd.DataFrame, ano: int) -> float:
+    """Mil tep de gás das plataformas que a ANP tem e o BEN não (zero fora de `PUBLICADO`)."""
+    return pela_anp(ben, ep, ano) - no_setor_energetico(ben, ep, ano)
+
+
+def completar_ben(ben: pd.DataFrame, ep: pd.DataFrame) -> pd.DataFrame:
+    """Cópia do BEN com o gás que falta das plataformas somado ao setor energético."""
+    ben = ben.copy()
+    for ano in PUBLICADO:
+        linha = (ben.ano == ano) & (ben.fonte_id == "gas_natural")
+        linha &= ben.conta_id == "setor_energetico"
+        if linha.sum() != 1:
+            raise ValueError(f"gás do setor energético de {ano}: {linha.sum()} linhas no BEN")
+        ben.loc[linha, "valor"] += falta_no_ben(ben, ep, ano)
+    return ben
+
+
 def aplicar(cal: dict, ben: pd.DataFrame, ep: pd.DataFrame, elasticidade: float) -> None:
     """Põe a parte das plataformas numa calibração das demandas já com os níveis do ano base."""
     ano = int(cal["ano_base"])
-    parte = round(no_setor_energetico(ben, ep, ano), 3)
-    cal["setores"]["setor_energetico"]["grupos"]["gas_natural"]["plataformas"] = parte
+    parte, falta = round(pela_anp(ben, ep, ano), 3), falta_no_ben(ben, ep, ano)
+    gas = cal["setores"]["setor_energetico"]["grupos"]["gas_natural"]
+    gas["plataformas"] = parte
+    gas["base"] = round(gas["base"] + falta, 3)
+    final = "gas_consumo_final_ano_base"
+    cal["ligacoes"][final] = round(cal["ligacoes"][final] + falta, 3)
     cal["energetico"]["consumo_proprio_ano_base"] = round(
         float(consumo_proprio(ep)[ano]) / 365, 4
     )  # milhões de m³/d

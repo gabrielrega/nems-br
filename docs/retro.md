@@ -821,7 +821,8 @@ crescia também na demanda de mercado, por onde não passa. Medidas em `estimaca
 - **É correção de conceito, não ganho de previsão.** O erro contra o BEN sobe um pouco. O portão não muda.
 - **O que sobra está nas refinarias e no dado de 2025.** No BEN, o gás das refinarias cai pela metade de 2015 a 2025, com a mesma carga; o MME não mostra
   essa queda. E faltam 1,0 milhão de tep de gás das plataformas no BEN 2026 em relação à ANP; de 2015 a 2024, as duas fontes coincidem.
-  Com esse gás, o erro de 2025 cairia de 24% para cerca de 16%.
+  Com esse gás, o erro de 2025 cairia de 24% para cerca de 16%. Desde 31/12/2026, o ano base da projeção usa a ANP; o teste continua
+  contra o BEN como publicado.
 - **Regra no teste:** produção de petróleo com elasticidade 0,5, a mesma do consumo próprio no E&P. Na projeção, o consumo próprio
   calculado pelo E&P.
 - **Base 2010:** o BEN não separava o gás seco das autoprodutoras; usa o de 2012 (hipótese).

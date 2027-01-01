@@ -89,7 +89,7 @@ A receita do carbono não volta a ninguém, e o PIB não responde a ela.
 Os fatores aplicados ao BEN ficam entre −2,4% e +1,3% do total da EPE em 2000, 2005, 2010, 2024 e 2025. Transportes em 2025, só
 CO2: 220,9 contra 220,8 Mt.
 
-- Na referência, o total vai de 437 Mt em 2025 a 457 em 2035 e 449 em 2050. O PDE dá 438 em 2025 e 516 em 2035. Com o PIB do PDE
+- Na referência, o total vai de 440 Mt em 2025 a 462 em 2035 e 457 em 2050. O PDE dá 438 em 2025 e 516 em 2035. Com o PIB do PDE
   (cenário alto), dá 513 e 675.
 - **O total de 2025 fecha em parte por compensação:** o SIN tem 15 Mt a mais que no PDE, e a indústria e a autoprodução, 25 a menos.
 - Transportes: 233 Mt em 2035, contra 243 no PDE. O diesel (189 contra 195, em todos os setores) segue a atividade, e não o PDE

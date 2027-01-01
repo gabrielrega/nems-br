@@ -406,12 +406,12 @@ setores:
         tendencia:
         - 0.0
       gas_natural:
-        base: 3620.175
+        base: 4650.346
         atividade: refino
         elasticidade: 1.0
         tendencia:
         - 0.0
-        plataformas: 1887.693
+        plataformas: 2917.864
       oleo_diesel:
         base: 293.258
         atividade: ep
@@ -577,13 +577,13 @@ ligacoes:
     2049: 1.0
     2050: 1.0
   gas_tep_por_milhao_m3_dia: 362.3355
-  gas_consumo_final_ano_base: 15037.38
+  gas_consumo_final_ano_base: 16067.551
   gas_nao_termico_ano_base: 43.3933
   gas_termico_ano_base: 20.6297
   gas_demanda_mercado_ano_base: 64.023
   geracao_gas_ano_base: 4328.876
   glp_consumo_ano_base: 8490.161
-  gas_plataformas_ano_base: 1887.693
+  gas_plataformas_ano_base: 2917.864
 notas:
 - 'Cópia de calibracao_demandas.yaml sem a tendência ajustada ao PDE 2035: τ = 0, a regra que menos erra
   no teste de origem móvel (docs/estimacao/macro.md).'

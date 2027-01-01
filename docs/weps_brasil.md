@@ -111,6 +111,8 @@ população. As 15 regiões de fora vêm do IEO2023 (ou da W3); o Brasil vem sem
 
 - **Gás das plataformas.** O mercado de gás do NEMS-BR não o inclui; o BEN e a EIA, sim. A diferença de 2025 é quase
   igual ao consumo próprio informado à ANP (razão de 1,07), o que confirma a causa.
+  Essa razão usa o BEN como publicado; o 1,03 milhão de tep que o ano base da demanda completa com a ANP (31/12/2026) não
+  entra aqui.
 - **Geração própria fora do SIN,** cerca de 80 TWh em 2026: é o que falta para cobrir consumo e perdas do BEN. Os
   combustíveis dela ficam na proporção de 2025.
 - **Lenha das casas:** sai, porque a EIA não conta biomassa tradicional.

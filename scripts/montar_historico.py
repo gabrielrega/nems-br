@@ -39,6 +39,7 @@ from calibrar_emissoes import (  # noqa: E402
     mt,
 )
 
+from nemsbr.dados import gas_plataformas  # noqa: E402
 from nemsbr.retro import eletricidade, gas, oferta  # noqa: E402
 from nemsbr.retro import historico as h  # noqa: E402
 from nemsbr.tdm.constantes import TEP_M3  # noqa: E402
@@ -281,6 +282,7 @@ def montar() -> pd.DataFrame:
     cpi = cpi[ANO_BASE] / cpi
     oleo = petroleo_e_refino(cpi)
     ep = _ler("anp/ep_nacional_mensal")
+    ben = gas_plataformas.completar_ben(ben, ep)  # 2025: gás das plataformas pela ANP
     longa = ep[ep.variavel == "petroleo_m3"].groupby("ano").valor.sum().loc[2005:ANO_BASE]
     series = (
         economia(cpi)

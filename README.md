@@ -69,7 +69,7 @@ desvio pelo preço da gasolina: 68% das vendas em 2035, de 45% a 77% entre os ri
 
 **Fase 5, emissões.** O EPM-BR contabiliza CO2, metano e óxido nitroso da produção e do uso de energia, por setor e
 combustível, com os fatores padrão do IPCC. Aplicados ao BEN, os fatores ficam a menos de 3% do total da EPE entre 2000 e 2025.
-Na referência, o total vai de 437 Mt de CO2 equivalente em 2025 a 459 em 2035 (PDE: 516) e 451 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
+Na referência, o total vai de 440 Mt de CO2 equivalente em 2025 a 462 em 2035 (PDE: 516) e 457 em 2050. O preço de carbono é um cenário (`cenario_carbono`, zero na referência),
 e a resposta do modelo é um piso (`docs/estimacao/carbono.md`, `docs/rastreabilidade/epm.md`, `docs/comparacao/pde2035_emissoes.md`).
 
 **Fase 5, etapa 3 (teste retroativo da oferta; números da base 2010, anterior à mudança para 2015).** As

@@ -136,8 +136,12 @@ def main() -> None:
         "- **O modelo separa as duas partes desde 27/12/2026 (DEM-17).** As plataformas seguem o "
         "consumo próprio do E&P e saem da demanda de mercado, porque esse gás não passa por ela. "
         "É correção de conceito: o erro contra o BEN não cai, sobe um pouco.",
-        "- **O nível de 2025 é o do BEN como publicado.** Se a EPE completar o dado, basta "
-        "recalibrar.",
+        "- **O ano base da projeção usa a ANP desde 31/12/2026.** O gás que falta entra no setor "
+        f"energético ({_n(t.total[2025])} → {_n(t.total[2025] + t.falta[2025])} mil tep) e no "
+        "consumo final; as refinarias e a demanda de mercado não mudam. O ano base deixa de ser "
+        "igual ao BEN nessa linha até a EPE rever o dado.",
+        "- **O teste retroativo continua contra o BEN como publicado**, e as tabelas acima "
+        "também: completar o realizado baixaria o erro sem o modelo mudar.",
         "- Fontes: BEN 2016 a 2026 (matrizes em unidades comerciais); ANP; MME, Boletim de "
         "Acompanhamento da Indústria de Gás Natural, outubro de 2018 e setembro de 2025.",
     ]

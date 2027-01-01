@@ -5,7 +5,7 @@ gwp:
   co2: 1.0
   ch4: 28.0
   n2o: 265.0
-total_ano_base: 437.1396
+total_ano_base: 439.5616
 mistura_biodiesel_ano_base: 0.144167
 isolados:
   emissao:
@@ -491,9 +491,9 @@ itens:
   variavel: demanda_final_fonte
   chave: gas_natural
   coef:
-    co2: 0.00010075336
-    ch4: 5.0286883e-08
-    n2o: 4.7592943e-08
+    co2: 9.4293561e-05
+    ch4: 4.706274e-08
+    n2o: 4.4541522e-08
 - setor: autoproducao
   fonte: gas_natural
   variavel: gas_destino

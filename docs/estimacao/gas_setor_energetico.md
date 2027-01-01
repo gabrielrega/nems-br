@@ -56,5 +56,6 @@ Erro médio, partidas de 2015 a 2024, alvos até 2025, motores realizados.
 - **O MME não mostra a queda:** o gás entregue às refinarias em 2025 é quase o de 2015. Uma mudança no que o BEN conta nessa linha é possível, mas é inferência: não achei nota da EPE.
 - **2025 não fecha com a ANP.** Faltam 1.030 mil tep de gás das plataformas; nos outros anos conferidos, as duas fontes coincidem. Pode ser dado preliminar.
 - **O modelo separa as duas partes desde 27/12/2026 (DEM-17).** As plataformas seguem o consumo próprio do E&P e saem da demanda de mercado, porque esse gás não passa por ela. É correção de conceito: o erro contra o BEN não cai, sobe um pouco.
-- **O nível de 2025 é o do BEN como publicado.** Se a EPE completar o dado, basta recalibrar.
+- **O ano base da projeção usa a ANP desde 31/12/2026.** O gás que falta entra no setor energético (3.620 → 4.650 mil tep) e no consumo final; as refinarias e a demanda de mercado não mudam. O ano base deixa de ser igual ao BEN nessa linha até a EPE rever o dado.
+- **O teste retroativo continua contra o BEN como publicado**, e as tabelas acima também: completar o realizado baixaria o erro sem o modelo mudar.
 - Fontes: BEN 2016 a 2026 (matrizes em unidades comerciais); ANP; MME, Boletim de Acompanhamento da Indústria de Gás Natural, outubro de 2018 e setembro de 2025.

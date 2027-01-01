@@ -38,8 +38,28 @@ def test_ben_e_anp_coincidem_ate_2024():
 def test_parte_das_plataformas_cabe_no_setor_energetico():
     ben, ep = _ler("ben/ben_consolidado.parquet"), _ler("anp/ep_nacional_mensal.parquet")
     g = CAL["setores"]["setor_energetico"]["grupos"]["gas_natural"]
-    assert g["plataformas"] == pytest.approx(gp.no_setor_energetico(ben, ep, 2025), abs=1e-3)
+    assert g["plataformas"] == pytest.approx(gp.pela_anp(ben, ep, 2025), abs=1e-3)
     assert 0 < g["plataformas"] < g["base"]
+
+
+def test_ano_base_usa_a_anp_e_nao_mexe_no_resto():
+    """O que o BEN 2026 não tem entra no setor energético e no consumo final, e só ali."""
+    ben, ep = _ler("ben/ben_consolidado.parquet"), _ler("anp/ep_nacional_mensal.parquet")
+    falta = gp.falta_no_ben(ben, ep, 2025)
+    assert 1000 < falta < 1060  # mil tep
+    assert gp.falta_no_ben(ben, ep, 2024) == 0
+    g = CAL["setores"]["setor_energetico"]["grupos"]["gas_natural"]
+    fase4 = yaml.safe_load((RAIZ / "dados/parametros/calibracao_demandas.yaml").read_text("utf-8"))
+    g4 = fase4["setores"]["setor_energetico"]["grupos"]["gas_natural"]
+    assert g["base"] == pytest.approx(g4["base"] + falta, abs=2e-3)
+    # as refinarias ficam como no BEN
+    refinarias = g4["base"] - gp.no_setor_energetico(ben, ep, 2025)
+    assert g["base"] - g["plataformas"] == pytest.approx(refinarias, abs=2e-3)
+    k = "gas_consumo_final_ano_base"
+    assert CAL["ligacoes"][k] == pytest.approx(fase4["ligacoes"][k] + falta, abs=2e-3)
+    novo = gp.completar_ben(ben, ep)
+    assert (novo.valor != ben.valor).sum() == 1
+    assert (novo.valor - ben.valor).sum() == pytest.approx(falta)
 
 
 def test_gas_das_plataformas_segue_o_consumo_proprio(estado):
